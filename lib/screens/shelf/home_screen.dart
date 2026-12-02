@@ -8,15 +8,11 @@ import '../account/account_screen.dart';
 import 'account_pill.dart';
 import 'home_backdrop.dart';
 import 'shelf_section.dart';
-import 'welcome_notices.dart';
-import 'welcome_week_strip.dart';
 
 /// Back from the background after this long, the shelf is read again.
 const Duration _resumeAfter = Duration(seconds: 30);
 
 /// The shelf: the cloud root drawn as books, a new novel the first of them.
-/// Home is where both welcome-week notices belong: it is the first screen
-/// after signup and the first after a relaunch.
 ///
 /// The shelf is re-read on a pull, on coming back to the app, and on coming
 /// back from a book — the desk adds books this phone has no other way to hear of.
@@ -102,10 +98,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 26, 16, 0),
-                      child: const WelcomeWeekStrip(),
-                    ),
                     const Padding(
                       padding: EdgeInsets.fromLTRB(16, 30, 16, 0),
                       child: ShelfSection(),
@@ -115,7 +107,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
-          const WelcomeNotices(),
         ],
       ),
     );

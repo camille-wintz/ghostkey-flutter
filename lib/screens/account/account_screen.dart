@@ -4,7 +4,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../access/plans.dart';
 import '../../access/web_account.dart';
-import '../../access/welcome_notices.dart';
 import '../../auth/session.dart';
 import '../../ds/tokens.dart';
 import '../../server/auth/api.dart';
@@ -90,10 +89,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   /// What this phone holds for the session, gone — shared by signing out and
   /// by deleting the account.
   Future<void> _forgetSession() async {
-    // The next account to sign in on this phone is not the one that just
-    // registered — an unconsumed arrival flag would greet them with someone
-    // else's welcome week.
-    clearSignupArrival();
     ref.read(activeProjectProvider.notifier).close();
     clearServerCache(ref);
     await ref.read(sessionProvider.notifier).clearSession();
@@ -505,16 +500,10 @@ class _PlanSentence extends StatelessWidget {
     final s = snapshot;
     if (s == null) return const SizedBox.shrink();
     final grant = s.grant;
-    final previous = s.previousGrant;
     final subscription = s.subscription;
     String? line;
 
-    if (grant != null && grant.isWelcome && subscription == null) {
-      final clock = daysLeftLabel(grant.expiresAt);
-      line = grant.expiresAt == null
-          ? 'Your free week.'
-          : 'Your free week — ${clock ?? 'ending'}, until ${formatBillingDate(grant.expiresAt!)}.';
-    } else if (grant != null && grant.isGift) {
+    if (grant != null && grant.isGift) {
       // A gift's expiry is the giver's next renewal, not an end date worth
       // naming — the sentence is the rule instead.
       line = subscription != null
@@ -530,13 +519,6 @@ class _PlanSentence extends StatelessWidget {
       line = 'Ends on ${formatBillingDate(subscription.currentPeriodEnd)}.';
     } else if (subscription != null) {
       line = 'Renews on ${formatBillingDate(subscription.currentPeriodEnd)}.';
-    } else if (grant == null &&
-        previous != null &&
-        previous.isWelcome &&
-        previous.hasExpired &&
-        previous.expiresAt != null) {
-      line =
-          'Your free week of ${planName(previous.plan)} ended on ${formatBillingDate(previous.expiresAt!)}.';
     }
 
     if (line == null) return const SizedBox.shrink();

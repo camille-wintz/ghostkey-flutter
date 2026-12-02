@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../access/welcome_notices.dart';
 import '../../auth/google.dart';
 import '../../auth/session.dart';
 import '../../ds/tokens.dart';
@@ -78,9 +77,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       final session = _mode == _Mode.signin
           ? await postSignin(email, password)
           : await postSignup(email, password);
-      // Registering is the only moment the welcome-week greeting may fire,
-      // and nothing downstream can tell a fresh account from a returning one.
-      if (_mode == _Mode.signup) rememberSignupArrival();
       await ref.read(sessionProvider.notifier).setSession(
             session,
             credentials: StoredCredentials(email: email, password: password),
@@ -105,7 +101,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (idToken == null) return;
       _googleIdToken = idToken;
       final session = await postGoogle(idToken, password: password);
-      if (session.created) rememberSignupArrival();
       // A password remembered for whoever was here before must not be what
       // restores this session.
       await clearStoredCredentials();

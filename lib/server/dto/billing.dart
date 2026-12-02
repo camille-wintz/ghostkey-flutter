@@ -26,7 +26,8 @@ enum Plan {
 }
 
 /// A plan handed out without billing — by an operator (`comp`), by the
-/// system at signup (`welcome`, the welcome week), or by a paying author's
+/// system at signup (`welcome`, the welcome week of September 2026 — old rows
+/// only, and no screen words it any more), or by a paying author's
 /// gift (`gift`, whose expiry follows the giver's billing period).
 class PlanGrant {
   const PlanGrant({
@@ -43,17 +44,8 @@ class PlanGrant {
   final String? expiresAt;
   final String? note;
 
-  bool get isWelcome => kind == 'welcome';
   bool get isComp => kind == 'comp';
   bool get isGift => kind == 'gift';
-
-  /// Has this grant run out? Distinct from "revoked", which has no expiry.
-  bool get hasExpired {
-    final at = expiresAt;
-    if (at == null) return false;
-    final parsed = DateTime.tryParse(at);
-    return parsed != null && !parsed.isAfter(DateTime.now());
-  }
 
   static PlanGrant fromJson(Json json) => PlanGrant(
         plan: Plan.fromWire(json['plan'] as String?),
@@ -98,8 +90,8 @@ class SubscriptionSnapshot {
   final SubscriptionRecord? subscription;
   final PlanGrant? grant;
 
-  /// The newest grant that has *ended* — the only way to tell a lapsed
-  /// welcome week from an account that never had one.
+  /// The newest grant that has *ended*. Nothing reads it since the
+  /// welcome-week notices were removed (2026-12-02); kept as the contract's.
   final PlanGrant? previousGrant;
 
   static SubscriptionSnapshot fromJson(Json json) => SubscriptionSnapshot(

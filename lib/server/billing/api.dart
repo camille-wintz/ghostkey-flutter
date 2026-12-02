@@ -1,9 +1,7 @@
 import '../client.dart';
 import '../dto/billing.dart';
 
-/// What the account is on, and what put it there. Mobile sells nothing, so
-/// this is read to say whether the welcome week is running and to notice once
-/// when it has run out.
+/// What the account is on, and what put it there.
 Future<SubscriptionSnapshot> getSubscription() async {
   final res = await apiFetch('/api/billing/subscription');
   return SubscriptionSnapshot.fromJson(res.jsonObject());

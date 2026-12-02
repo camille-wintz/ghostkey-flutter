@@ -97,9 +97,7 @@ and `routeForRoom` is the one map from a room to its route. A room draws
 
 **There is no first-run flow any more** (removed 2026-09-15, with the desk's;
 `author_profiles` on the server keeps the answers already given). A new
-account lands on the shelf. `access/welcome_notices.dart` keeps its "seen"
-flags in a local file on purpose — they record what a screen has SHOWN, which
-is device state.
+account lands on the shelf.
 
 ## Layout
 
@@ -112,7 +110,7 @@ lib/
                             providers · dto/ · <family>/api.dart · jobs/run_job.dart (poller)
   auth/ store/              session · active project
   core/                     pure modules (see above)
-  access/                   capability (optimistic until the snapshot lands) · plans · welcome_notices
+  access/                   capability (optimistic until the snapshot lands) · plans
   editor/ autosave/         editor_controller · inline_markdown | the autosave owner · draft journal
   rewards/                  the writing rewards as the phone sees them: RewardClaimer (the
                             chapter editor calls it after a save lands; the SERVER decides
