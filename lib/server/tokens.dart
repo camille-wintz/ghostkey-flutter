@@ -29,8 +29,6 @@ TokenHandlers? _handlers;
 
 void setTokenHandlers(TokenHandlers next) => _handlers = next;
 
-void clearTokenHandlers() => _handlers = null;
-
 String? getAccessToken() => _handlers?.getAccessToken();
 
 String? getUserId() => _handlers?.getUserId();

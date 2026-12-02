@@ -430,22 +430,6 @@ class ProjectFull {
         notes: notes ?? this.notes,
         assets: assets,
       );
-
-  /// The project with one document renamed wherever it appears.
-  ProjectFull withRenamedDocument(String documentId, String filename) {
-    DocumentSummary rename(DocumentSummary d) =>
-        d.id == documentId ? d.copyWith(filename: filename) : d;
-    return copyWith(
-      chapters: [
-        for (final entry in chapters)
-          switch (entry) {
-            DocumentSummary() => rename(entry),
-            ChapterGroup() => entry.withChapters(entry.chapters.map(rename).toList()),
-          },
-      ],
-      notes: notes.map(rename).toList(),
-    );
-  }
 }
 
 /// GET /api/series. Every project belongs to exactly one; an `implicit`
@@ -557,9 +541,6 @@ enum PlanActionKind {
         _ => null,
       };
 }
-
-/// Menu order — drafting first, destructive last.
-const List<PlanActionKind> planActionKinds = PlanActionKind.values;
 
 /// The document's state when the action was assigned — what completion is
 /// measured against. `fingerprint` is the desktop's minhash; this client

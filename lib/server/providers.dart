@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../auth/session.dart';
 import 'billing/api.dart';
 import 'dto/billing.dart';
 import 'dto/models.dart';
@@ -93,7 +92,3 @@ void clearServerCache(WidgetRef ref) {
   ref.invalidate(accessProvider);
   ref.invalidate(quotaProvider);
 }
-
-/// The signed-in gate every read above assumes. Watch it where a screen can
-/// be built during the sign-out frame.
-final serverReadyProvider = Provider<bool>((ref) => ref.watch(signedInProvider));

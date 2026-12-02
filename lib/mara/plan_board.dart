@@ -188,20 +188,4 @@ class PlanBoardNotifier extends AsyncNotifier<PlanBoardState> {
     _pendingNotes = null;
     _save(pending);
   }
-
-  /// Only missing rows can leave the board by hand.
-  void removeRow(String rowId) {
-    final current = state.value?.plan;
-    if (current == null) return;
-    _flushNotes();
-    final next = withoutRow(current, rowId);
-    if (next != null) _commit(next);
-  }
-
-  /// Try the last failed write again with what the board shows now.
-  void retrySave() {
-    final current = state.value?.plan;
-    if (current == null) return;
-    _commit(current);
-  }
 }

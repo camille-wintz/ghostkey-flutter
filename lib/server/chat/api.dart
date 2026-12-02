@@ -58,12 +58,6 @@ Future<WorkPlan> getWorkPlan(String projectId, String planId) async {
   return WorkPlan.fromJson(asJson(res.jsonObject()['work_plan']));
 }
 
-/// `text` omitted, the plan starts with its empty headings.
-Future<WorkPlan> createWorkPlan(String projectId, {required String name, String? text}) async {
-  final res = await apiFetch(_plans(projectId), method: 'POST', body: {'name': name, 'text': ?text});
-  return WorkPlan.fromJson(asJson(res.jsonObject()['work_plan']));
-}
-
 /// Rename and/or save the text. `baseVersion` makes a text save conditional:
 /// a miss is 409 `version_conflict` (the chat wrote the plan meanwhile).
 Future<WorkPlan> patchWorkPlan(String projectId, String planId, {String? name, String? text, int? baseVersion}) async {
