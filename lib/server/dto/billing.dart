@@ -223,6 +223,22 @@ String formatUsage(int used, int allowance, QuotaUnit unit, bool asShare) {
   return '$share% used';
 }
 
+/// How much of an allowance is still there, for a bar that drains: "18 of 30
+/// credits left" on Free, "60% left" on a paid plan. Rounded as [formatUsage]
+/// is — 0% only once it is all gone, 100% only with nothing spent. Mirrors the
+/// desktop's `formatLeft`.
+String formatLeft(int used, int allowance, QuotaUnit unit, bool asShare) {
+  final left = allowance - used < 0 ? 0 : allowance - used;
+  if (!asShare) {
+    final count = unit == QuotaUnit.credits ? '$left' : formatQuantity(left, unit);
+    return '$count of ${formatQuantity(allowance, unit)} left';
+  }
+  if (left == 0) return '0% left';
+  if (used <= 0) return '100% left';
+  final share = (left / allowance * 100).round().clamp(1, 99);
+  return '$share% left';
+}
+
 /// One counted feature's standing. Numbers are null when `unlimited`.
 ///
 /// A feature paid out of a pool ([pool] set — `credits`) carries no counts of
@@ -240,6 +256,7 @@ class FeatureQuota {
     required this.used,
     required this.extras,
     required this.remaining,
+    this.extrasLastTopup,
     this.unit = QuotaUnit.runs,
     this.pool,
     this.price,
@@ -261,6 +278,11 @@ class FeatureQuota {
   /// Mobile does not sell packs (Play bills digital goods its own way); this is
   /// here so the balance an author bought elsewhere is visible on the phone.
   final int extras;
+
+  /// The size of the newest pack or grant behind [extras] — what a bought bar
+  /// is full against. Null when there never was one, and on a server that
+  /// predates it. [extras] can exceed it when two packs overlap.
+  final int? extrasLastTopup;
   final int? remaining;
 
   /// The counter that pays for this feature on the caller's plan (`credits`),
@@ -281,6 +303,7 @@ class FeatureQuota {
         allowance: json['allowance'] as int?,
         used: asInt(json['used']),
         extras: asInt(json['extras']),
+        extrasLastTopup: json['extras_last_topup'] as int?,
         remaining: json['remaining'] as int?,
         unit: QuotaUnit.fromWire(json['unit'] as String?),
         pool: json['pool'] as String?,

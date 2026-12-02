@@ -384,8 +384,8 @@ class _QuotaMeter extends StatelessWidget {
   const _QuotaMeter({required this.feature, required this.asShare});
   final FeatureQuota feature;
 
-  /// A paid plan reads as a share ("40% used"), Free as a count ("3 / 5") —
-  /// the desk's `formatUsage`.
+  /// A paid plan reads as a share ("60% left"), Free as a count ("18 of 30
+  /// credits left") — the desk's `formatLeft`.
   final bool asShare;
 
   @override
@@ -394,12 +394,18 @@ class _QuotaMeter extends StatelessWidget {
     // Free's credits since 2026-10-31: none a week, only the signup's and
     // what was bought — a count with no window to fill a bar against.
     final startedOnly = allowance == 0 && feature.unit == QuotaUnit.credits;
+    // What is LEFT, and a bar that drains — "0 / 30 credits" read as spent
+    // or left depending on who looked.
     final fraction = allowance > 0
-        ? (feature.used / allowance).clamp(0.0, 1.0)
+        ? ((allowance - feature.used) / allowance).clamp(0.0, 1.0)
         : 0.0;
+    final lastTopUp = feature.extrasLastTopup ?? 0;
+    final boughtFraction = lastTopUp > 0
+        ? (feature.extras / lastTopUp).clamp(0.0, 1.0)
+        : 1.0;
     final usage = startedOnly
         ? '${formatQuantity(feature.remaining ?? 0, feature.unit)} left'
-        : formatUsage(feature.used, allowance, feature.unit, asShare);
+        : formatLeft(feature.used, allowance, feature.unit, asShare);
     final resets = switch (feature.cadence) {
       QuotaCadence.lifetime => "Doesn't reset",
       QuotaCadence.weekly => 'Resets weekly — next on ${formatBillingDate(feature.periodEnd)}',
@@ -419,37 +425,71 @@ class _QuotaMeter extends StatelessWidget {
               ),
             ),
             Text(
-              // Bought runs are not in the bar and must not be: they belong to
-              // the account rather than to this window, so a full bar with a
-              // pack behind it reads as "the included ones are gone".
-              feature.extras > 0 && !startedOnly
-                  ? '$usage · ${formatQuantity(feature.extras, feature.unit)} bought'
-                  : usage,
+              usage,
               style: DsStyle.ui(
                 DsText.ui,
-                color: Ds.mid,
+                color: fraction > 0 || startedOnly ? Ds.mid : Ds.attention,
               ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ],
         ),
         if (!startedOnly) ...[
           const SizedBox(height: 7),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(DsGeom.radiusRound),
-            child: LinearProgressIndicator(
-              value: fraction,
-              minHeight: 3,
-              backgroundColor: Ds.edge,
-              color: fraction >= 1 ? Ds.attention : Ds.accent,
-            ),
-          ),
+          _MeterTrack(left: fraction),
         ],
         const SizedBox(height: 7),
         Text(
           resets,
           style: DsStyle.ui(DsText.eyebrow, color: Ds.low, tracking: 0.6),
         ),
+        // Bought runs get a bar of their own and never share the window's:
+        // they belong to the account, not to this week. Full against the
+        // newest pack; two overlapping packs clamp at full.
+        if (feature.extras > 0 && !startedOnly) ...[
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: UiText(
+                  'Bought',
+                  step: DsText.ui,
+                  color: Ds.soft,
+                  maxLines: 1,
+                ),
+              ),
+              Text(
+                '${formatQuantity(feature.extras, feature.unit)} left',
+                style: DsStyle.ui(
+                  DsText.ui,
+                  color: Ds.mid,
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          _MeterTrack(left: boughtFraction),
+        ],
       ],
+    );
+  }
+}
+
+/// A meter's 3px bar, filled with what is left (0–1). Empty, it is gold from
+/// end to end: "this one is gone" drawn, rather than a fill gone missing.
+class _MeterTrack extends StatelessWidget {
+  const _MeterTrack({required this.left});
+  final double left;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(DsGeom.radiusRound),
+      child: LinearProgressIndicator(
+        value: left,
+        minHeight: 3,
+        backgroundColor: left <= 0 ? Ds.attention.withValues(alpha: 0.35) : Ds.edge,
+        color: Ds.accent,
+      ),
     );
   }
 }
