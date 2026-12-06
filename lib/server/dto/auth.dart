@@ -49,3 +49,16 @@ class AuthSession {
         created: json['created'] == true,
       );
 }
+
+/// The ways into an account: `GET /api/me/password`.
+class SignInMethods {
+  const SignInMethods({required this.hasPassword, required this.googleLinked});
+
+  final bool hasPassword;
+  final bool googleLinked;
+
+  static SignInMethods fromJson(Json json) => SignInMethods(
+        hasPassword: asBool(json['has_password']),
+        googleLinked: asBool(json['google_linked']),
+      );
+}

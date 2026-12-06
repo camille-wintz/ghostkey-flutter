@@ -98,6 +98,18 @@ Future<void> deleteAccount() async {
   await apiFetch('/api/me', method: 'DELETE');
 }
 
+/// `GET /api/me/password` — whether the account has a password, and Google.
+Future<SignInMethods> getSignInMethods() async {
+  final res = await apiFetch('/api/me/password');
+  return SignInMethods.fromJson(res.jsonObject());
+}
+
+/// `DELETE /api/me/password` — leaves Google as the account's only way in.
+/// `no_other_sign_in` when no Google identity is linked.
+Future<void> deletePassword() async {
+  await apiFetch('/api/me/password', method: 'DELETE');
+}
+
 Future<void> postSignout(String refreshToken) async {
   try {
     await http.post(

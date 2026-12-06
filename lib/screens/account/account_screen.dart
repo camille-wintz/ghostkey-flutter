@@ -16,6 +16,7 @@ import '../../ui/notice_modal.dart';
 import '../../ui/press.dart';
 import '../../ui/text.dart';
 import 'delete_account_dialog.dart';
+import 'password_dialog.dart';
 import 'verify_email_notice.dart';
 
 /// The account: who is signed in, what they are on, what is left of it, and
@@ -95,6 +96,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Future<void> _manage() => openWebAccount(context);
+
+  Future<void> _password() =>
+      showPasswordDialog(context, email: ref.read(sessionProvider).user?.email ?? '');
 
   @override
   Widget build(BuildContext context) {
@@ -296,6 +300,27 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: _Rung(rung: rung, current: rung.plan == plan),
                     ),
+                  const SizedBox(height: 12),
+                  Press(
+                    onPressed: _password,
+                    enabled: !_deleting && !_signingOut,
+                    builder: (context, pressed) => Container(
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: pressed ? Ds.veilHi : Ds.veil,
+                        borderRadius: BorderRadius.circular(DsGeom.radius),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.keyRound, size: 14, color: Ds.mid),
+                          const SizedBox(width: 8),
+                          UiText('Password', step: DsText.ui, color: Ds.mid),
+                        ],
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.only(top: 8),
