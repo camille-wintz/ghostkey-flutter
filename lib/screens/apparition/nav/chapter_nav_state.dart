@@ -104,11 +104,17 @@ class ChapterNavState extends ChangeNotifier {
   Future<void> moveChapter(ProjectFull data, List<ChapterListRow> rows, int from, int to) async {
     if (from == to) return;
     final chapters = moveChapterRow(chaptersOf(data), rows, from, to, isCollapsed);
+    final base = draftVersionOf(data);
     _optimisticChapters = chapters;
+    // Held until the write's version is read back. Before it lands that
+    // version is unknown, but it is past the base; the last landing (or 0)
+    // is one the read already has, and would drop the held order at once —
+    // the moved row blinking back to its old slot until the refetch.
+    _landedDraftVersion = base + 1;
     _pending = true;
     notifyListeners();
     try {
-      final draft = await _writeTree(data, chapters, baseVersion: draftVersionOf(data));
+      final draft = await _writeTree(data, chapters, baseVersion: base);
       _landedDraftVersion = draft.version;
     } catch (_) {
       _optimisticChapters = null;

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,9 +76,17 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
   late final TextEditingController _search = TextEditingController(text: widget.state.query);
 
   /// Where the last hold lifted a row from, per group; a drop back on the
-  /// same slot is the row's menu rather than a move.
+  /// same slot is the row's menu rather than a move — but only when the finger
+  /// stayed put. A drag that wanders off and comes back, or drops short of
+  /// half a row, meant to move and must not pop the menu.
   int? _liftedChapter;
   int? _liftedNote;
+
+  /// Where the finger went down, and the furthest it has been from there.
+  Offset? _downAt;
+  double _travel = 0;
+
+  bool _heldInPlace(int dropped, int? lifted) => dropped == lifted && _travel < kTouchSlop;
 
   String get _projectId => widget.state.projectId;
 
@@ -138,7 +148,8 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
             if (matchesQuery(_seriesLabel(item), state.query)) item,
         ];
         // A search shows matches out of their places, so there is nowhere to drop.
-        final canReorder = state.query.isEmpty && !state.pending;
+        final searching = state.query.isNotEmpty;
+        final canReorder = !searching && !state.pending;
         // A book with no chapters: the whole list — the home, the Chapters
         // header — gives way to the one thing to do, the desk's big "Write
         // the first chapter" door (Cleo, 2026-10-08). Notes stay if the book
@@ -159,128 +170,138 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
               ),
               _SearchRow(controller: _search, query: state.query, onChanged: state.setQuery),
               Expanded(
-                child: CustomScrollView(
-                  controller: _scroll,
-                  slivers: [
-                    if (widget.head case final head? when state.query.isEmpty && !bare) SliverToBoxAdapter(child: head),
-                    if (bare) SliverToBoxAdapter(child: StartWriting(onStart: () => _createChapter(data))),
-                    // Each section is its own group, so its header stays pinned
-                    // while its rows scroll under it and the next header takes
-                    // its place — the + stays a thumb away.
-                    if (!bare)
-                      SliverMainAxisGroup(
-                        slivers: [
-                          PinnedHeaderSliver(
-                            child: SectionHeader(label: 'Chapters', onAdd: data == null ? null : () => _createChapter(data)),
-                          ),
-                          if (layout.chaptersMessage != null)
-                            SliverToBoxAdapter(child: _Message(layout.chaptersMessage!))
-                          else
+                child: Listener(
+                  onPointerDown: (e) {
+                    _downAt = e.position;
+                    _travel = 0;
+                  },
+                  onPointerMove: (e) {
+                    final from = _downAt;
+                    if (from != null) _travel = max(_travel, (e.position - from).distance);
+                  },
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    slivers: [
+                      if (widget.head case final head? when state.query.isEmpty && !bare) SliverToBoxAdapter(child: head),
+                      if (bare) SliverToBoxAdapter(child: StartWriting(onStart: () => _createChapter(data))),
+                      // Each section is its own group, so its header stays pinned
+                      // while its rows scroll under it and the next header takes
+                      // its place — the + stays a thumb away.
+                      if (!bare)
+                        SliverMainAxisGroup(
+                          slivers: [
+                            PinnedHeaderSliver(
+                              child: SectionHeader(label: 'Chapters', onAdd: data == null ? null : () => _createChapter(data)),
+                            ),
+                            if (layout.chaptersMessage != null)
+                              SliverToBoxAdapter(child: _Message(layout.chaptersMessage!))
+                            else
+                              SliverReorderableList(
+                                itemCount: layout.chapterRows.length,
+                                itemExtent: DsGeom.row,
+                                proxyDecorator: _carried,
+                                onReorderStart: (i) => _lift(() => _liftedChapter = i),
+                                onReorderEnd: (i) {
+                                  if (!_heldInPlace(i, _liftedChapter) || data == null) return;
+                                  final row = layout.chapterRows[i];
+                                  if (row is ChapterRow) _rowMenu(data, row.doc);
+                                },
+                                onReorderItem: (from, to) {
+                                  if (data == null) return;
+                                  _guard(() => state.moveChapter(data, layout.chapterRows, from, to), 'Could not move chapter');
+                                },
+                                itemBuilder: (context, i) {
+                                  final row = layout.chapterRows[i];
+                                  return switch (row) {
+                                    FolderRow(:final id, :final name) => FolderTile(
+                                        key: ValueKey('g-$id'),
+                                        name: name,
+                                        open: !state.isCollapsed(id),
+                                        onToggle: () => state.toggleFolder(id),
+                                        onAdd: data == null ? null : () => _createChapter(data, inFolder: id),
+                                      ),
+                                    ChapterRow(:final doc, :final nested) => HoldToDrag(
+                                        key: ValueKey('c-${doc.id}'),
+                                        index: i,
+                                        enabled: canReorder,
+                                        child: ChapterTile(
+                                          label: doc.label,
+                                          active: doc.filename == active,
+                                          nested: nested,
+                                          marker: markers[doc.id],
+                                          onTap: () => _select(doc.filename),
+                                          onLongPress: !searching || data == null ? null : () => _rowMenu(data, doc),
+                                        ),
+                                      ),
+                                  };
+                                },
+                              ),
+                          ],
+                        ),
+                      if ((layout.showNotes || shownSeries.isNotEmpty) &&
+                          (!bare || layout.notes.isNotEmpty || shownSeries.isNotEmpty)) ...[
+                        const SliverToBoxAdapter(child: SizedBox(height: navGapHeight)),
+                        SliverMainAxisGroup(
+                          slivers: [
+                            PinnedHeaderSliver(
+                              child: SectionHeader(
+                                label: 'Notes',
+                                onAdd: data == null || state.query.isNotEmpty ? null : () => _createNote(data),
+                              ),
+                            ),
                             SliverReorderableList(
-                              itemCount: layout.chapterRows.length,
+                              itemCount: layout.notes.length,
                               itemExtent: DsGeom.row,
                               proxyDecorator: _carried,
-                              onReorderStart: (i) => _lift(() => _liftedChapter = i),
+                              onReorderStart: (i) => _lift(() => _liftedNote = i),
                               onReorderEnd: (i) {
-                                if (i != _liftedChapter || data == null) return;
-                                final row = layout.chapterRows[i];
-                                if (row is ChapterRow) _rowMenu(data, row.doc);
+                                if (!_heldInPlace(i, _liftedNote) || data == null) return;
+                                _rowMenu(data, layout.notes[i]);
                               },
                               onReorderItem: (from, to) {
                                 if (data == null) return;
-                                _guard(() => state.moveChapter(data, layout.chapterRows, from, to), 'Could not move chapter');
+                                _guard(() => state.moveNote(data, from, to), 'Could not move note');
                               },
                               itemBuilder: (context, i) {
-                                final row = layout.chapterRows[i];
-                                return switch (row) {
-                                  FolderRow(:final id, :final name) => FolderTile(
-                                      key: ValueKey('g-$id'),
-                                      name: name,
-                                      open: !state.isCollapsed(id),
-                                      onToggle: () => state.toggleFolder(id),
-                                      onAdd: data == null ? null : () => _createChapter(data, inFolder: id),
-                                    ),
-                                  ChapterRow(:final doc, :final nested) => HoldToDrag(
-                                      key: ValueKey('c-${doc.id}'),
-                                      index: i,
-                                      enabled: canReorder,
-                                      child: ChapterTile(
-                                        label: doc.label,
-                                        active: doc.filename == active,
-                                        nested: nested,
-                                        marker: markers[doc.id],
-                                        onTap: () => _select(doc.filename),
-                                        onLongPress: canReorder || data == null ? null : () => _rowMenu(data, doc),
-                                      ),
-                                    ),
-                                };
+                                final doc = layout.notes[i];
+                                return HoldToDrag(
+                                  key: ValueKey('n-${doc.id}'),
+                                  index: i,
+                                  enabled: canReorder,
+                                  child: ChapterTile(
+                                    label: doc.label,
+                                    active: doc.filename == active,
+                                    nested: false,
+                                    onTap: () => _select(doc.filename),
+                                    onLongPress: !searching || data == null ? null : () => _rowMenu(data, doc),
+                                  ),
+                                );
                               },
                             ),
-                        ],
-                      ),
-                    if ((layout.showNotes || shownSeries.isNotEmpty) &&
-                        (!bare || layout.notes.isNotEmpty || shownSeries.isNotEmpty)) ...[
-                      const SliverToBoxAdapter(child: SizedBox(height: navGapHeight)),
-                      SliverMainAxisGroup(
-                        slivers: [
-                          PinnedHeaderSliver(
-                            child: SectionHeader(
-                              label: 'Notes',
-                              onAdd: data == null || state.query.isNotEmpty ? null : () => _createNote(data),
-                            ),
-                          ),
-                          SliverReorderableList(
-                            itemCount: layout.notes.length,
-                            itemExtent: DsGeom.row,
-                            proxyDecorator: _carried,
-                            onReorderStart: (i) => _lift(() => _liftedNote = i),
-                            onReorderEnd: (i) {
-                              if (i != _liftedNote || data == null) return;
-                              _rowMenu(data, layout.notes[i]);
-                            },
-                            onReorderItem: (from, to) {
-                              if (data == null) return;
-                              _guard(() => state.moveNote(data, from, to), 'Could not move note');
-                            },
-                            itemBuilder: (context, i) {
-                              final doc = layout.notes[i];
-                              return HoldToDrag(
-                                key: ValueKey('n-${doc.id}'),
-                                index: i,
-                                enabled: canReorder,
-                                child: ChapterTile(
-                                  label: doc.label,
-                                  active: doc.filename == active,
+                            // After the book's own notes, and not draggable: the
+                            // book's note order holds only its own.
+                            SliverFixedExtentList.builder(
+                              itemExtent: DsGeom.row,
+                              itemCount: shownSeries.length,
+                              itemBuilder: (context, i) {
+                                final item = shownSeries[i];
+                                return ChapterTile(
+                                  key: ValueKey('s-${item.id}'),
+                                  label: _seriesLabel(item),
+                                  tag: 'Series',
+                                  active: false,
                                   nested: false,
-                                  onTap: () => _select(doc.filename),
-                                  onLongPress: canReorder || data == null ? null : () => _rowMenu(data, doc),
-                                ),
-                              );
-                            },
-                          ),
-                          // After the book's own notes, and not draggable: the
-                          // book's note order holds only its own.
-                          SliverFixedExtentList.builder(
-                            itemExtent: DsGeom.row,
-                            itemCount: shownSeries.length,
-                            itemBuilder: (context, i) {
-                              final item = shownSeries[i];
-                              return ChapterTile(
-                                key: ValueKey('s-${item.id}'),
-                                label: _seriesLabel(item),
-                                tag: 'Series',
-                                active: false,
-                                nested: false,
-                                onTap: () => widget.onOpenSeriesNote(item),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
+                                  onTap: () => widget.onOpenSeriesNote(item),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                      // The page runs under the gesture bar; the last row clears it.
+                      SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 24)),
                     ],
-                    // The page runs under the gesture bar; the last row clears it.
-                    SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 24)),
-                  ],
+                  ),
                 ),
               ),
             ],

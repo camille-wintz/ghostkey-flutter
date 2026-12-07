@@ -25,7 +25,8 @@ class ChapterTile extends StatelessWidget {
   final PlanMarker? marker;
   final VoidCallback onTap;
 
-  /// The row's menu, when a hold is not a lift (search, a write in flight).
+  /// The row's menu on a hold, while a search has rows out of their places
+  /// and nothing lifts. Never while a move is saving: that hold was a lift.
   final VoidCallback? onLongPress;
 
   /// A small caps word after the label — "Series" on a note every book of the
