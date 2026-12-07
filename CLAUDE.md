@@ -20,7 +20,10 @@ tasks were removed on 2026-10-02; since 2026-10-08 the manuscript band, the
 range switch, the streak, the cat line and the daily target are hidden, their
 widgets kept, and the latest cat is a tile beside where you left off; "Find me
 a scene to write" was removed on 2026-10-14), **Veil** (the world
-bible), **PhantomMemory** (chat), **Mara** (plot: the Outline, Cards — a board as a list, its order and
+bible), **PhantomMemory** (chat), **Mara** (plot: since 2026-12-07 the desk's landing — Find plot
+(`plots_from_book`: the lines the book runs, then the pick made as an outline
+or a board, or talked through), start one by hand, and the book's plots, each
+opening on its page; `lib/mara/plots.dart`, `screens/mara/plots/`. Under it: the Outline, Cards — a board as a list, its order and
 labels drawn as the desk's chains — and Chapters: the proposal or changeset
 the chat wrote, reviewed and committed, then the book's chapters with their
 notes and targets; since 2026-09-24, spec `../ghost-key/docs/mara-phone-plan.md`),

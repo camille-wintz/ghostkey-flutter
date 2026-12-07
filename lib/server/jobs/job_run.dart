@@ -49,6 +49,11 @@ abstract class JobRun extends Notifier<JobRunState> {
   /// What a landed run (finished, failed or cancelled) makes stale.
   void onLanded();
 
+  /// A run that finished well, with what the job answered. Called before the
+  /// state settles and before [onLanded]; for a page that goes where the
+  /// result points.
+  void onFinished(Object? result) {}
+
   @override
   JobRunState build() {
     Future.microtask(_attach);
@@ -94,6 +99,9 @@ abstract class JobRun extends Notifier<JobRunState> {
           );
           return;
         case JobFinished(:final job):
+          // Before the state: a page listening for the run to settle reads
+          // what onFinished kept the moment the state changes.
+          if (job?.status == JobStatus.done) onFinished(job?.result);
           state = switch (job?.status) {
             JobStatus.error => JobRunState(error: job?.errorDetail ?? "The run didn't finish. Run it again."),
             JobStatus.cancelled => const JobRunState(error: 'The run was cancelled.'),

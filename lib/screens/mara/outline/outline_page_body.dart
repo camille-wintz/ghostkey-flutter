@@ -34,10 +34,16 @@ import 'outline_editor.dart';
 
 /// The Outline page once the row is in: the editor, the proposal waiting on
 /// the Chapters page, the fill from the book, and the break into chapters.
+/// A named outline plot ([plotId]) has no fill: Find wrote it from the book
+/// already, and the fill writes the book's main outline.
 class OutlinePageBody extends ConsumerStatefulWidget {
-  const OutlinePageBody({super.key, required this.projectId, required this.initial});
+  const OutlinePageBody({super.key, required this.projectId, required this.initial, this.plotId, this.title});
   final String projectId;
   final String initial;
+  final String? plotId;
+
+  /// The plot's name, when it has one.
+  final String? title;
 
   @override
   ConsumerState<OutlinePageBody> createState() => _OutlinePageBodyState();
@@ -48,6 +54,7 @@ class _OutlinePageBodyState extends ConsumerState<OutlinePageBody> {
     ProviderScope.containerOf(context, listen: false),
     widget.projectId,
     widget.initial,
+    plotId: widget.plotId,
   );
 
   String get _projectId => widget.projectId;
@@ -99,7 +106,7 @@ class _OutlinePageBodyState extends ConsumerState<OutlinePageBody> {
     // A fill that lands wrote the outline server-side; it replaces the
     // editor's text, which is the one time the page takes the server's.
     ref.listen<JobRunState>(outlineSketchRunProvider(_projectId), (prev, next) {
-      if (prev?.running != true || next.running || next.error != null) return;
+      if (widget.plotId != null || prev?.running != true || next.running || next.error != null) return;
       ref
           .read(authoredOutlineProvider(_projectId).future)
           .then((o) {
@@ -112,19 +119,24 @@ class _OutlinePageBodyState extends ConsumerState<OutlinePageBody> {
     final hasChapters = project != null && chaptersInTree(project.chapters).isNotEmpty;
     final outline = ref.watch(authoredOutlineProvider(_projectId)).value;
     final dismissing = ref.watch(chapterPlanWritesProvider(_projectId).select((s) => s.dismissing));
-    final run = ref.watch(outlineSketchRunProvider(_projectId));
+    // The fill writes the book's main outline; a plot's page doesn't wait on it.
+    final sketch = ref.watch(outlineSketchRunProvider(_projectId));
+    final run = widget.plotId == null ? sketch : const JobRunState();
     final pending = outline?.pending ?? false;
     // Said on the ledge; editing the outline keeps the proposal.
-    final madeHere = pending && (outline?.brokenFrom.isProse ?? false);
+    final madeHere = pending && (outline?.brokenFrom.isOutline(widget.plotId) ?? false);
+    final canFill = widget.plotId == null;
 
     return MaraPageFrame(
-      title: 'Outline',
+      title: widget.title ?? 'Outline',
       subtitle: project == null ? null : RoomSubtitle(project.project.displayTitle),
-      trailing: RoomBarAction(
-        icon: LucideIcons.ellipsis,
-        semanticLabel: 'Outline',
-        onPressed: () => _menu(hasChapters: hasChapters, running: run.running),
-      ),
+      trailing: canFill
+          ? RoomBarAction(
+              icon: LucideIcons.ellipsis,
+              semanticLabel: 'Outline',
+              onPressed: () => _menu(hasChapters: hasChapters, running: run.running),
+            )
+          : null,
       child: Column(
         children: [
           if (outline != null && pending)
@@ -173,7 +185,9 @@ class _OutlinePageBodyState extends ConsumerState<OutlinePageBody> {
                         ref,
                         projectId: _projectId,
                         title: 'Chapters from the outline',
-                        ask: 'Plan the chapters from my outline.',
+                        ask: widget.title == null
+                            ? 'Plan the chapters from my outline.'
+                            : 'Plan the chapters from my outline "${widget.title}".',
                         flush: _autosave.flush,
                       ),
                     ),

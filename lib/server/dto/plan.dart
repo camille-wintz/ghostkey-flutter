@@ -158,20 +158,32 @@ class StoryTemplate {
   );
 }
 
-/// Which plan a proposal was read from: the prose outline, or one board.
-/// Null on the wire (a row from before the field) reads as prose.
+/// Which plan a proposal was read from: the book's main outline (`prose`),
+/// one named outline plot, or one board. Null on the wire (a row from before
+/// the field) reads as prose.
 class PlanRef {
-  const PlanRef.prose() : mapId = null;
-  const PlanRef.board(String this.mapId);
+  const PlanRef.prose() : mapId = null, plotId = null;
+  const PlanRef.board(String this.mapId) : plotId = null;
+  const PlanRef.outline(String this.plotId) : mapId = null;
 
   /// The board's id when the proposal was read from a board.
   final String? mapId;
 
-  bool get isProse => mapId == null;
+  /// The outline plot's id when it was read from a named outline.
+  final String? plotId;
+
+  bool get isProse => mapId == null && plotId == null;
+
+  /// Whether the proposal was read from the outline page showing [pagePlotId]
+  /// (null: the book's main outline).
+  bool isOutline(String? pagePlotId) => pagePlotId == null ? isProse : plotId == pagePlotId;
 
   static PlanRef fromJson(Object? json) {
     if (json is Map && json['kind'] == 'map' && json['map_id'] is String) {
       return PlanRef.board(json['map_id'] as String);
+    }
+    if (json is Map && json['kind'] == 'outline' && json['plot_id'] is String) {
+      return PlanRef.outline(json['plot_id'] as String);
     }
     return const PlanRef.prose();
   }

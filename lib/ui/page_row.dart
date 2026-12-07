@@ -15,6 +15,7 @@ class PageRow extends StatelessWidget {
     required this.onOpen,
     this.status,
     this.trailingLabel,
+    this.descriptionLines = 1,
   });
   final IconData icon;
   final String label;
@@ -27,6 +28,10 @@ class PageRow extends StatelessWidget {
 
   /// A word before the chevron — "Open" on a thing that already exists.
   final String? trailingLabel;
+
+  /// How many lines the description may wrap to before it is cut — more
+  /// where it is a sentence the author picks by (a found plot line).
+  final int descriptionLines;
 
   @override
   Widget build(BuildContext context) => Press(
@@ -61,7 +66,7 @@ class PageRow extends StatelessWidget {
                 const SizedBox(height: 1),
                 Text(
                   status ?? description,
-                  maxLines: 1,
+                  maxLines: descriptionLines,
                   overflow: TextOverflow.ellipsis,
                   style: DsStyle.ui(DsText.eyebrow, color: status != null ? Ds.accent : Ds.low),
                 ),
