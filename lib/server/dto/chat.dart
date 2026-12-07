@@ -94,6 +94,31 @@ class ChatQuestion {
   Json toJson() => {'question': question, 'options': options};
 }
 
+/// What a conversation is for (`ChatWorkMode` in openapi.yaml). Names the
+/// server reads but no longer returns land where it reads them.
+enum ChatWorkMode {
+  plot('plot'),
+  world('world'),
+  manuscript('manuscript'),
+  chapters('chapters'),
+  research('research');
+
+  const ChatWorkMode(this.wire);
+  final String wire;
+
+  /// Null for none (a conversation made before modes) or a name this build
+  /// does not know.
+  static ChatWorkMode? fromWire(Object? value) => switch (value) {
+    'story' => ChatWorkMode.manuscript,
+    'get_started' => ChatWorkMode.plot,
+    _ => ChatWorkMode.values.where((m) => m.wire == value).firstOrNull,
+  };
+}
+
+/// The list read: the conversations, and whether the book is empty — an
+/// empty book's conversations are the server's `plot`, nothing to pick.
+typedef ChatSessionList = ({List<ChatSessionSummary> sessions, bool emptyBook});
+
 class ChatSessionSummary {
   const ChatSessionSummary({
     required this.id,
@@ -101,6 +126,7 @@ class ChatSessionSummary {
     required this.version,
     required this.updatedAt,
     this.workPlanId,
+    this.workMode,
     this.status = ConversationStatus.idle,
   });
   final String id;
@@ -110,6 +136,9 @@ class ChatSessionSummary {
 
   /// The work plan this conversation works under, or null.
   final String? workPlanId;
+
+  /// What it is for; null for one made before modes.
+  final ChatWorkMode? workMode;
 
   /// Whether it is answering — the list's; a single session's read leaves
   /// it idle (the conversation read carries its own).
@@ -121,6 +150,7 @@ class ChatSessionSummary {
     version: asInt(json['version']),
     updatedAt: asString(json['updated_at']),
     workPlanId: nonEmptyString(json['work_plan_id']),
+    workMode: ChatWorkMode.fromWire(json['work_mode']),
     status: ConversationStatus.fromWire(json['status']),
   );
 }
@@ -185,6 +215,7 @@ class ChatSession extends ChatSessionSummary {
     required this.projectId,
     required this.createdAt,
     super.workPlanId,
+    super.workMode,
     this.view,
   });
   final String projectId;
@@ -199,6 +230,7 @@ class ChatSession extends ChatSessionSummary {
     projectId: asString(json['project_id']),
     createdAt: asString(json['created_at']),
     workPlanId: nonEmptyString(json['work_plan_id']),
+    workMode: ChatWorkMode.fromWire(json['work_mode']),
     view: ChatView.fromJson(json['view']),
   );
 }

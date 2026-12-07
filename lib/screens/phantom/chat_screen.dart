@@ -12,6 +12,7 @@ import '../../server/dto/chat_conversation.dart';
 import '../../chat/providers.dart';
 import '../../chat/quota_feature.dart';
 import '../../chat/refusals.dart';
+import '../../chat/work_modes.dart';
 import '../../ds/tokens.dart';
 import '../../server/analytics/gate.dart';
 import '../../server/dto/chat.dart';
@@ -21,6 +22,7 @@ import '../../server/media/api.dart';
 import '../../server/providers.dart';
 import '../../ui/anchored_panel.dart';
 import '../../ui/room_bar_action.dart';
+import '../../ui/room_subtitle.dart';
 import '../../ui/room_title_bar.dart';
 import '../account/quota_notice.dart';
 import '../media/library_picker_screen.dart';
@@ -37,6 +39,7 @@ import 'long_thread_note.dart';
 import 'plan_notice.dart';
 import 'review/review_button.dart';
 import 'review/review_screen.dart';
+import 'work_mode_ask.dart';
 
 /// Top bar (back · the chat's name · settings) · the thread · the pending
 /// turn · composer. It also owns the chat list, because the name in that bar
@@ -68,6 +71,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// A file that could not be attached, said once above the composer.
   String? _attachError;
 
+  /// A message held until the author picks what the conversation is for:
+  /// the words a starter or an arrival sent (null: the composer's own).
+  ({String? override})? _held;
+
+  /// How the open conversation stands on what it is for.
+  WorkModeState _modeState() {
+    final chat = ref.read(conversationProvider(_projectId));
+    return workModeState(
+      kept: chat.workMode,
+      picked: chat.pickedMode,
+      emptyBook: ref.read(chatSessionsProvider(_projectId)).value?.emptyBook,
+      loading: chat.loading,
+    );
+  }
+
   late final ComposerController _composer = ComposerController(
     spentIds: () => [
       for (final m in ref.read(conversationProvider(_projectId)).messages)
@@ -91,6 +109,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     await ref.read(conversationProvider(_projectId).notifier).selectSession(arrival.sessionId);
     if (!mounted) return;
     if (arrival.attach case (:final itemId, :final title)) _composer.attachItemRef(itemId: itemId, title: title);
+    if (arrival.draft case final draft?) _composer.text.text = draft;
     if (arrival.ask case final ask?) await _send(ask);
   }
 
@@ -127,6 +146,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _send([String? override]) async {
+    // A conversation with no mode holds the message until the author picks.
+    if (_modeState().needed) {
+      setState(() => _held = (override: override));
+      return;
+    }
     _scrollToEnd();
     final refusal = await _composer.send(override: override, model: _model);
     if (refusal == null || !mounted) return;
@@ -150,6 +174,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  /// The author's pick of what the conversation is for; a held message goes
+  /// with it.
+  void _pickMode(ChatWorkMode mode) {
+    final held = _held;
+    unawaited(ref.read(conversationProvider(_projectId).notifier).setMode(mode));
+    if (held == null) return;
+    setState(() => _held = null);
+    unawaited(_send(held.override));
+  }
+
   void _openChats(Rect? anchor) {
     showAnchoredPanel<void>(
       context,
@@ -159,13 +193,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _openSettings() => showChatSettingsSheet(
+  void _openSettings(ChatWorkMode? mode) => showChatSettingsSheet(
     context,
     projectId: _projectId,
     model: _model,
     manuscriptWrites: _manuscriptWrites,
     onModel: (model) => setState(() => _model = model),
     onManuscriptWrites: (writes) => setState(() => _manuscriptWrites = writes),
+    mode: mode,
+    onMode: _pickMode,
   );
 
   void _openReview(ChatView view) => Navigator.of(context).push(
@@ -237,11 +273,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final conversation = ref.read(conversationProvider(_projectId).notifier);
     final chapters = ref.watch(projectProvider(_projectId)).value?.chapters;
     final planning = chapters != null && chaptersInTree(chapters).isEmpty;
-    final sessions = ref.watch(chatSessionsProvider(_projectId)).value;
+    final list = ref.watch(chatSessionsProvider(_projectId)).value;
     final activeId = chat.sessionId;
     final title = activeId == null
         ? 'New chat'
-        : (sessions?.where((s) => s.id == activeId).firstOrNull?.title ?? 'Chat');
+        : (list?.sessions.where((s) => s.id == activeId).firstOrNull?.title ?? 'Chat');
+    final mode = workModeState(
+      kept: chat.workMode,
+      picked: chat.pickedMode,
+      emptyBook: list?.emptyBook,
+      loading: chat.loading,
+    );
+    final shownMode = mode.mode;
 
     // A message landing or a conversation opening is the one time the
     // thread must show its end regardless of where the author had scrolled.
@@ -261,11 +304,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               titleLabel: '$title, open your chats',
               onBack: () => Navigator.of(context).pop(),
               onTitle: _openChats,
+              subtitle: shownMode == null ? null : RoomSubtitle(workModeChoice(shownMode).label),
               trailing: RoomBarAction(
                 icon: LucideIcons.settings,
-                onPressed: _openSettings,
+                onPressed: () => _openSettings(mode.locked ? null : shownMode),
                 semanticLabel:
-                    'Chat settings: ${[?modelLabel, _manuscriptWrites ? 'writing in the manuscript' : 'read only'].join(', ')}',
+                    'Chat settings: ${[if (shownMode != null) workModeChoice(shownMode).label, ?modelLabel, _manuscriptWrites ? 'writing in the manuscript' : 'read only'].join(', ')}',
               ),
             ),
             Expanded(
@@ -277,7 +321,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 busy: chat.busy,
                 loading: chat.loading,
                 controller: _scroll,
-                intro: ChatIntro(planning: planning, onPick: _send, disabled: chat.busy),
+                intro: ChatIntro(
+                  planning: planning,
+                  mode: shownMode,
+                  onMode: _pickMode,
+                  onPick: _send,
+                  waitingOnMode: _held != null,
+                  disabled: chat.busy,
+                  quiet: mode.locked || mode.unsure,
+                ),
                 onAnswer: _send,
               ),
             ),
@@ -292,18 +344,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 children: [
                   if (chat.view case final view? when canReview(view))
                     ReviewButton(view: view, onPressed: () => _openReview(view)),
-                  AttachmentTray(attachments: _composer.attachments, onRemove: _composer.remove),
-                  ChatComposerBar(
-                    controller: _composer.text,
-                    pasteInterceptor: _composer.pasteInterceptor,
-                    onSend: _send,
-                    onStop: conversation.stop,
-                    onAttach: _attach,
-                    answering: chat.answering,
-                    posting: chat.posting,
-                    stopping: chat.stopping,
-                    canSend: _composer.canSend,
-                  ),
+                  if (mode.needed && chat.messages.isNotEmpty)
+                    WorkModeAsk(onPick: _pickMode, waiting: _held != null, enabled: !chat.busy),
+                  // Nothing goes until the author says what the conversation
+                  // is for: the intro's doors, or the ask above.
+                  if (!mode.needed) ...[
+                    AttachmentTray(attachments: _composer.attachments, onRemove: _composer.remove),
+                    ChatComposerBar(
+                      controller: _composer.text,
+                      pasteInterceptor: _composer.pasteInterceptor,
+                      onSend: _send,
+                      onStop: conversation.stop,
+                      onAttach: _attach,
+                      answering: chat.answering,
+                      posting: chat.posting,
+                      stopping: chat.stopping,
+                      canSend: _composer.canSend,
+                    ),
+                  ],
                 ],
               ),
             ),

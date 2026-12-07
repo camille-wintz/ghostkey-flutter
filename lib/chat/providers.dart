@@ -12,7 +12,7 @@ import 'conversation.dart';
 /// The project's saved chats, newest first as the server lists them, each
 /// with whether it is answering. A mutation calls the api and invalidates
 /// this; so does the conversation owner on a chat event.
-final chatSessionsProvider = FutureProvider.family<List<ChatSessionSummary>, String>(
+final chatSessionsProvider = FutureProvider.family<ChatSessionList, String>(
   (ref, projectId) => listSessions(projectId),
 );
 

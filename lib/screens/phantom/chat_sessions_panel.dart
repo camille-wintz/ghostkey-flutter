@@ -38,7 +38,7 @@ class ChatSessionsPanel extends ConsumerWidget {
     final quota = quotaLine(ref.watch(quotaProvider).value?.lineFor(chatQuotaFeature));
     final conversation = ref.read(conversationProvider(projectId).notifier);
     final title = ref.watch(projectProvider(projectId)).value?.project.displayTitle ?? 'Project';
-    final count = sessions.value?.length;
+    final count = sessions.value?.sessions.length;
 
     void close() => Navigator.of(context).pop();
 
@@ -77,7 +77,7 @@ class ChatSessionsPanel extends ConsumerWidget {
           ),
           Expanded(
             child: switch (sessions) {
-              AsyncValue(value: final list?) => switch (drawerEntries(plans, list)) {
+              AsyncValue(value: (:final sessions, emptyBook: _)?) => switch (drawerEntries(plans, sessions)) {
                 final entries when entries.isEmpty => Padding(
                   padding: const EdgeInsets.all(14),
                   child: UiText('No saved chats yet.', step: DsText.ui, color: Ds.mid),

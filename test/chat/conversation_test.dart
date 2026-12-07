@@ -98,6 +98,11 @@ class FakeApi extends ConversationApi {
   List<ChatMessage> messages = [message('u1', ChatRole.user, ChatMessageStatus.answered, text: 'Hello'), running('')];
   int reads = 0;
   final List<String> sentIds = [];
+  final List<ChatWorkMode?> sentModes = [];
+  final List<ChatWorkMode> patchedModes = [];
+
+  /// The session row's mode, as reads and sends return it.
+  ChatWorkMode? rowMode;
   Object? sendError;
   final List<String> stopped = [];
 
@@ -112,6 +117,7 @@ class FakeApi extends ConversationApi {
         updatedAt: '',
         projectId: projectId,
         createdAt: '',
+        workMode: rowMode,
       ),
       status: status,
       messages: messages,
@@ -130,15 +136,32 @@ class FakeApi extends ConversationApi {
     ChatView? view,
     String? workPlanId,
     String? approves,
+    ChatWorkMode? mode,
   }) async {
     sentIds.add(id);
+    sentModes.add(mode);
     if (sendError case final e?) throw e;
+    rowMode = mode ?? rowMode;
     final sent = message(id, ChatRole.user, ChatMessageStatus.queued, text: text);
     return ChatSendResult(
       status: ChatSendStatus.answering,
       message: sent,
-      session: ChatSession(id: _session, title: text, version: 1, updatedAt: '', projectId: projectId, createdAt: ''),
+      session: ChatSession(
+        id: _session,
+        title: text,
+        version: 1,
+        updatedAt: '',
+        projectId: projectId,
+        createdAt: '',
+        workMode: rowMode,
+      ),
     );
+  }
+
+  @override
+  Future<void> setMode(String projectId, String sessionId, ChatWorkMode mode) async {
+    patchedModes.add(mode);
+    rowMode = mode;
   }
 
   @override
@@ -366,6 +389,34 @@ void main() {
       await tester.pump();
       expect(api.sentIds, hasLength(2));
       expect(api.sentIds.first, api.sentIds.last);
+    });
+
+    conversationTest('a new conversation carries its pick on the first message, and not after', (tester) async {
+      notifier().newChat();
+      await notifier().setMode(ChatWorkMode.world);
+      expect(state().mode, ChatWorkMode.world);
+      await notifier().send('Hello', const [], null, manuscript: 'write');
+      await tester.pump();
+      expect(state().workMode, ChatWorkMode.world);
+      api
+        ..status = ConversationStatus.idle
+        ..messages = [message('u1', ChatRole.user, ChatMessageStatus.answered, text: 'Hello')];
+      feed.resyncsController.add(null);
+      await tester.pump();
+      await notifier().send('More', const [], null, manuscript: 'write');
+      expect(api.sentModes, [ChatWorkMode.world, null]);
+      expect(api.patchedModes, isEmpty);
+    });
+
+    conversationTest('a conversation with a mode moves by a PATCH, not on its next message', (tester) async {
+      api.rowMode = ChatWorkMode.manuscript;
+      feed.resyncsController.add(null);
+      await tester.pump();
+      expect(state().workMode, ChatWorkMode.manuscript);
+      await notifier().setMode(ChatWorkMode.research);
+      expect(api.patchedModes, [ChatWorkMode.research]);
+      expect(state().mode, ChatWorkMode.research);
+      expect(state().pickedMode, isNull);
     });
   });
 }

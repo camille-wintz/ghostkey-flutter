@@ -11,31 +11,43 @@ import '../dto/work_plan.dart';
 
 String _base(String projectId) => '/api/projects/${Uri.encodeComponent(projectId)}/chat';
 
-Future<List<ChatSessionSummary>> listSessions(String projectId) async {
-  final res = await apiFetch('${_base(projectId)}/sessions');
-  return asJsonList(res.jsonObject()['sessions']).map(ChatSessionSummary.fromJson).toList();
+Future<ChatSessionList> listSessions(String projectId) async {
+  final body = (await apiFetch('${_base(projectId)}/sessions')).jsonObject();
+  return (
+    sessions: asJsonList(body['sessions']).map(ChatSessionSummary.fromJson).toList(),
+    emptyBook: body['empty_book'] == true,
+  );
 }
 
 /// An empty conversation, for a door that opens the chat on a subject (a
 /// scene, the chapter plan) before anything is said in it. A first message
 /// sent with no session makes its own — see [sendMessage].
-Future<ChatSession> createSession(String projectId, {required String title, ChatView? view}) async {
+///
+/// [workMode] is what the conversation is for (`research`, `plot`, …) when
+/// the opener knows; null leaves it to the chat.
+Future<ChatSession> createSession(String projectId, {required String title, ChatView? view, String? workMode}) async {
   final res = await apiFetch(
     '${_base(projectId)}/sessions',
     method: 'POST',
-    body: {'title': title, 'view': ?view?.toJson()},
+    body: {'title': title, 'view': ?view?.toJson(), 'work_mode': ?workMode},
   );
   return ChatSession.fromJson(asJson(res.jsonObject()['session']));
 }
 
 /// `workPlanId` moves the conversation under a plan; this app never moves one
-/// out, so null means "leave it". The transcript is the server's: a PATCH
-/// never carries messages.
-Future<ChatSession> patchSession(String projectId, String sessionId, {String? title, String? workPlanId}) async {
+/// out, so null means "leave it". `workMode` is the author's pick of what it
+/// is for. The transcript is the server's: a PATCH never carries messages.
+Future<ChatSession> patchSession(
+  String projectId,
+  String sessionId, {
+  String? title,
+  String? workPlanId,
+  ChatWorkMode? workMode,
+}) async {
   final res = await apiFetch(
     '${_base(projectId)}/sessions/${Uri.encodeComponent(sessionId)}',
     method: 'PATCH',
-    body: {'title': ?title, 'work_plan_id': ?workPlanId},
+    body: {'title': ?title, 'work_plan_id': ?workPlanId, 'work_mode': ?workMode?.wire},
   );
   return ChatSession.fromJson(asJson(res.jsonObject()['session']));
 }
@@ -101,6 +113,7 @@ Future<ChatSendResult> sendMessage(
   ChatView? view,
   String? workPlanId,
   String? approves,
+  ChatWorkMode? mode,
 }) async {
   final res = await apiFetch(
     '${_base(projectId)}/messages',
@@ -115,6 +128,7 @@ Future<ChatSendResult> sendMessage(
       view: view,
       workPlanId: workPlanId,
       approves: approves,
+      mode: mode,
     ),
   );
   return ChatSendResult.fromJson(res.jsonObject());
@@ -123,7 +137,9 @@ Future<ChatSendResult> sendMessage(
 /// The send's body. [view] and [workPlanId] belong to a conversation the
 /// message starts, so they go only without a [sessionId]; `manuscript`
 /// ("write" / "read_only") goes every time — the server's default is
-/// read-only, the app's is write.
+/// read-only, the app's is write. [mode] is what the conversation is for, sent
+/// on a conversation's first message and on the next one of a conversation
+/// with none; without it the server runs the message as the manuscript.
 Json sendMessageBody({
   required String id,
   String? sessionId,
@@ -134,6 +150,7 @@ Json sendMessageBody({
   ChatView? view,
   String? workPlanId,
   String? approves,
+  ChatWorkMode? mode,
 }) => {
   'id': id,
   'session_id': ?sessionId,
@@ -147,6 +164,7 @@ Json sendMessageBody({
   // And this build draws the question a batch waits on.
   'asks_to_apply': true,
   'approves': ?approves,
+  'mode': ?mode?.wire,
   if (sessionId == null) 'view': ?view?.toJson(),
   if (sessionId == null) 'work_plan_id': ?workPlanId,
 };

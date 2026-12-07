@@ -5,10 +5,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../chat/model_access.dart';
 import '../../chat/models.dart';
 import '../../chat/refusals.dart';
+import '../../chat/work_modes.dart';
 import '../../chat/review/providers.dart';
 import '../../ds/tokens.dart';
 import '../../server/analytics/gate.dart';
 import '../../server/chat/batches.dart';
+import '../../server/dto/chat.dart';
 import '../../server/dto/models.dart';
 import '../../server/providers.dart';
 import '../../ui/press.dart';
@@ -19,7 +21,9 @@ import 'plan_notice.dart';
 /// The conversation's settings, the desktop's "Chat settings" modal: which
 /// model answers, and whether it may write in the manuscript. Both apply from
 /// the next message on, so each choice lands the moment it is pressed and the
-/// sheet stays open to show it. The book's context — the desktop's header
+/// sheet stays open to show it. What the conversation is for heads it once it
+/// has a mode ([mode]; null hides the section — none yet, or an empty book's,
+/// which is the server's to keep). The book's context — the desktop's header
 /// button beside the chat — opens from here too, in its own sheet. [model] is the author's pick, null for none
 /// yet — the catalog's default row shows as selected then.
 Future<void> showChatSettingsSheet(
@@ -29,6 +33,8 @@ Future<void> showChatSettingsSheet(
   required bool manuscriptWrites,
   required ValueChanged<String> onModel,
   required ValueChanged<bool> onManuscriptWrites,
+  ChatWorkMode? mode,
+  ValueChanged<ChatWorkMode>? onMode,
 }) => showGkSheet<void>(
   context,
   header: SheetHeader(eyebrow: 'Chat settings', onClose: () => Navigator.of(context).pop()),
@@ -38,6 +44,8 @@ Future<void> showChatSettingsSheet(
     manuscriptWrites: manuscriptWrites,
     onModel: onModel,
     onManuscriptWrites: onManuscriptWrites,
+    mode: mode,
+    onMode: onMode,
   ),
 );
 
@@ -48,6 +56,8 @@ class _ChatSettings extends ConsumerStatefulWidget {
     required this.manuscriptWrites,
     required this.onModel,
     required this.onManuscriptWrites,
+    this.mode,
+    this.onMode,
   });
 
   final String projectId;
@@ -55,6 +65,8 @@ class _ChatSettings extends ConsumerStatefulWidget {
   final bool manuscriptWrites;
   final ValueChanged<String> onModel;
   final ValueChanged<bool> onManuscriptWrites;
+  final ChatWorkMode? mode;
+  final ValueChanged<ChatWorkMode>? onMode;
 
   @override
   ConsumerState<_ChatSettings> createState() => _ChatSettingsState();
@@ -63,6 +75,7 @@ class _ChatSettings extends ConsumerStatefulWidget {
 class _ChatSettingsState extends ConsumerState<_ChatSettings> {
   late String? _model = widget.model;
   late bool _writes = widget.manuscriptWrites;
+  late ChatWorkMode? _mode = widget.mode;
 
   @override
   void initState() {
@@ -85,6 +98,11 @@ class _ChatSettingsState extends ConsumerState<_ChatSettings> {
     widget.onModel(def.id);
   }
 
+  void _pickMode(ChatWorkMode mode) {
+    setState(() => _mode = mode);
+    widget.onMode?.call(mode);
+  }
+
   void _pickWrites(bool writes) {
     setState(() => _writes = writes);
     widget.onManuscriptWrites(writes);
@@ -101,6 +119,17 @@ class _ChatSettingsState extends ConsumerState<_ChatSettings> {
       shrinkWrap: true,
       padding: const EdgeInsets.only(bottom: 12),
       children: [
+        if ((_mode, widget.onMode) case (final mode?, _?)) ...[
+          const _SectionLabel('This conversation'),
+          for (final choice in workModeChoices(mode))
+            _SettingRow(
+              icon: choice.icon,
+              label: choice.label,
+              detail: choice.hint,
+              selected: choice.mode == mode,
+              onPressed: () => _pickMode(choice.mode),
+            ),
+        ],
         const _SectionLabel('Book'),
         _SettingRow(
           icon: LucideIcons.notebookPen,

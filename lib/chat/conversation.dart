@@ -71,6 +71,8 @@ class ConversationState {
     this.error,
     this.view,
     this.workPlanId,
+    this.workMode,
+    this.pickedMode,
   });
 
   /// Null for a conversation nothing has been said in yet.
@@ -103,6 +105,17 @@ class ConversationState {
   /// one the author started a fresh chat from (the first message carries it).
   final String? workPlanId;
 
+  /// What the conversation is for, as its row keeps it — null for a new
+  /// conversation or one made before modes.
+  final ChatWorkMode? workMode;
+
+  /// The author's pick for a conversation whose row has no mode yet: its next
+  /// message carries it, and the row has it from then on.
+  final ChatWorkMode? pickedMode;
+
+  /// What the conversation is for, kept or picked; null until there is one.
+  ChatWorkMode? get mode => workMode ?? pickedMode;
+
   /// No messages while the conversation answers (Cleo, 2026-09-29): the
   /// composer offers Stop instead.
   bool get answering => status != ConversationStatus.idle;
@@ -128,6 +141,8 @@ class ConversationState {
     bool clearView = false,
     String? workPlanId,
     bool clearWorkPlan = false,
+    ChatWorkMode? workMode,
+    ChatWorkMode? pickedMode,
   }) => ConversationState(
     sessionId: sessionId ?? this.sessionId,
     messages: messages ?? this.messages,
@@ -139,6 +154,8 @@ class ConversationState {
     error: clearError ? null : (error ?? this.error),
     view: clearView ? null : (view ?? this.view),
     workPlanId: clearWorkPlan ? null : (workPlanId ?? this.workPlanId),
+    workMode: workMode ?? this.workMode,
+    pickedMode: pickedMode ?? this.pickedMode,
   );
 }
 
@@ -159,6 +176,7 @@ class ConversationApi {
     ChatView? view,
     String? workPlanId,
     String? approves,
+    ChatWorkMode? mode,
   }) => sendMessage(
     projectId,
     id: id,
@@ -170,7 +188,11 @@ class ConversationApi {
     view: view,
     workPlanId: workPlanId,
     approves: approves,
+    mode: mode,
   );
+
+  Future<void> setMode(String projectId, String sessionId, ChatWorkMode mode) =>
+      patchSession(projectId, sessionId, workMode: mode);
 
   Future<ChatConversation> read(String projectId, String sessionId) => readConversation(projectId, sessionId);
 
@@ -263,6 +285,7 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
         view: state.view,
         workPlanId: state.workPlanId,
         approves: approves,
+        mode: state.workMode == null ? state.pickedMode : null,
       );
       _unsent = null;
       if (!_alive) return const SendDone();
@@ -277,6 +300,7 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
         posting: false,
         view: session?.view,
         workPlanId: session?.workPlanId,
+        workMode: session?.workMode,
       );
       _armSilence();
       unawaited(_reread());
@@ -346,6 +370,27 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
     final showing = view?.kind == ChatViewKind.workPlan && view?.id == planId;
     if (state.workPlanId != planId && !showing) return;
     state = state.copyWith(clearWorkPlan: state.workPlanId == planId, clearView: showing);
+  }
+
+  /// The author's pick of what the conversation is for. One whose row has a
+  /// mode moves now; one with none (new, or made before modes) holds the pick
+  /// for its next message.
+  Future<void> setMode(ChatWorkMode mode) async {
+    final sessionId = state.sessionId;
+    final kept = state.workMode;
+    if (sessionId == null || kept == null) {
+      state = state.copyWith(pickedMode: mode);
+      return;
+    }
+    if (kept == mode) return;
+    final token = _token;
+    state = state.copyWith(workMode: mode);
+    try {
+      await _api.setMode(projectId, sessionId, mode);
+      _invalidateSessions();
+    } catch (e) {
+      if (_alive && token == _token) state = state.copyWith(workMode: kept, error: messageFor(e));
+    }
   }
 
   void clearError() => state = state.copyWith(clearError: true);
@@ -490,6 +535,8 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
       error: state.error,
       view: session.view,
       workPlanId: session.workPlanId,
+      workMode: session.workMode,
+      pickedMode: state.pickedMode,
     );
     _armSilence();
     _landed(before, messages);
