@@ -5,6 +5,7 @@ import '../../../server/dto/plan.dart';
 import '../../../ui/press.dart';
 import '../../../ui/text.dart';
 import 'changeset_badges.dart';
+import 'status_dot.dart';
 
 /// One proposed change as a card: why, which chapters it names, and the
 /// author's answer — skipped, a skipped op simply is not applied and the
@@ -41,19 +42,20 @@ class ChangesetOpCard extends StatelessWidget {
       builder: (context, pressed) => Opacity(
         opacity: skipped ? 0.5 : 1,
         child: Container(
-          margin: const EdgeInsets.fromLTRB(28, 6, 4, 6),
+          margin: const EdgeInsets.fromLTRB(14, 3, 0, 3),
           padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
           decoration: BoxDecoration(
-            color: pressed ? Ds.veil : Ds.panel,
-            border: Border.all(color: badge.color.withValues(alpha: 0.35)),
-            borderRadius: BorderRadius.circular(DsGeom.radius - 6),
+            color: pressed ? Ds.veilHi : Ds.veil,
+            borderRadius: BorderRadius.circular(DsGeom.radius),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Eyebrow(badge.label, color: badge.color),
+                  StatusDot(badge.color),
+                  const SizedBox(width: 8),
+                  Text(badge.label, style: DsStyle.ui(DsText.ui, color: badge.color, weight: FontWeight.w600)),
                   const Spacer(),
                   Press(
                     onPressed: onToggle,

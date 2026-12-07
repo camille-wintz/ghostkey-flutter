@@ -103,9 +103,9 @@ void main() {
     });
     await tester.pumpWidget(host(ProposalView(projectId: 'p', outline: outline, project: project), outline));
     await tester.pump();
-    expect(find.text('ALL'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
     expect(find.text('Opening'), findsOneWidget);
-    expect(find.text('PART TWO'), findsOneWidget);
+    expect(find.text('Part Two'), findsOneWidget);
     expect(find.text('~3,000 w'.replaceAll(',', ' ')), findsOneWidget);
     expect(find.text('CREATE 2 CHAPTERS'), findsOneWidget);
     expect(find.textContaining('Start chapters from their existing text'), findsOneWidget);
@@ -146,7 +146,7 @@ void main() {
     await tester.pumpWidget(host(ChangesetView(projectId: 'p', outline: outline, project: project), outline));
     await tester.pump();
     expect(find.text('Make the ending happy'), findsOneWidget);
-    expect(find.text('REMOVED'), findsWidgets);
+    expect(find.text('Removed'), findsWidgets);
     expect(find.text('Coda'), findsOneWidget);
     expect(find.text('2 of 2 changes accepted'), findsOneWidget);
     await tester.tap(find.text('Skip'));
@@ -169,7 +169,7 @@ void main() {
     await tester.pumpWidget(host(BookList(projectId: 'p', tree: project.chapters), const AuthoredOutline(text: '')));
     await tester.pump();
     expect(find.text('One'), findsOneWidget);
-    expect(find.text('PART TWO'), findsOneWidget);
+    expect(find.text('Part Two'), findsOneWidget);
     expect(find.text('Three'), findsOneWidget);
   });
 }

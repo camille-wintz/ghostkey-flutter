@@ -5,6 +5,7 @@ import '../../../ds/tokens.dart';
 import '../../../mara/proposal.dart';
 import '../../../ui/press.dart';
 import 'status_colors.dart';
+import 'status_dot.dart';
 
 /// What the proposal is made of, as the way to look at one part of it — and,
 /// when chapters were dropped this visit, the way to put them back.
@@ -24,9 +25,8 @@ class ProposalFilters extends StatelessWidget {
   final VoidCallback onRestore;
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Ds.edge))),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 4),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -52,7 +52,7 @@ class ProposalFilters extends StatelessWidget {
                       children: [
                         Icon(LucideIcons.undo2, size: 13, color: pressed ? Ds.accent : Ds.low),
                         const SizedBox(width: 6),
-                        Text('$dropped dropped · restore'.toUpperCase(), style: DsStyle.eyebrow(color: pressed ? Ds.accent : Ds.low)),
+                        Text('$dropped dropped · restore', style: DsStyle.ui(DsText.ui, color: pressed ? Ds.accent : Ds.mid)),
                       ],
                     ),
                   ),
@@ -77,23 +77,23 @@ class _Chip extends StatelessWidget {
         semanticLabel: '$label, $count${selected ? ', showing' : ''}',
         builder: (context, pressed) => AnimatedContainer(
           duration: DsMotion.duration,
-          height: 30,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          height: DsGeom.ctl,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: selected ? Ds.accentMix(10) : (pressed ? Ds.veil : const Color(0x00000000)),
-            border: Border.all(color: selected ? Ds.accent600 : Ds.edge),
+            color: selected ? Ds.accentMix(16) : (pressed ? Ds.raise : Ds.surf),
             borderRadius: BorderRadius.circular(DsGeom.radius),
+            boxShadow: selected ? [BoxShadow(color: Ds.accentMix(28), blurRadius: 14)] : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (dot case final dot?) ...[
-                Container(width: 5, height: 5, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+                StatusDot(dot, size: 6),
                 const SizedBox(width: 7),
               ],
-              Text(label.toUpperCase(), style: DsStyle.eyebrow(color: selected ? Ds.accent200 : Ds.mid)),
+              Text(label, style: DsStyle.ui(DsText.ui, color: selected ? Ds.accent200 : Ds.soft)),
               const SizedBox(width: 6),
-              Text('$count', style: DsStyle.eyebrow(color: Ds.faint)),
+              Text('$count', style: DsStyle.ui(DsText.ui, color: selected ? Ds.accent300 : Ds.low)),
             ],
           ),
         ),

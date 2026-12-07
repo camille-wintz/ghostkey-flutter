@@ -31,8 +31,7 @@ class ChangesetHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Ds.panel,
-            border: Border.all(color: Ds.edge),
+            color: Ds.veil,
             borderRadius: BorderRadius.circular(DsGeom.radius),
           ),
           child: Column(
@@ -93,7 +92,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          border: Border.all(color: color.withValues(alpha: 0.35)),
+          color: color.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(DsGeom.radius),
         ),
         child: Column(

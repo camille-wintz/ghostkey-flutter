@@ -45,7 +45,7 @@ class ChangesetView extends ConsumerWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 32),
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 32),
             children: [
               ChangesetHeader(changeset: changeset, intent: outline.intent, stale: stale),
               if (error != null) ...[const SizedBox(height: 12), PageNotice(error, error: true)],
@@ -56,7 +56,7 @@ class ChangesetView extends ConsumerWidget {
                   OverlayChapter(:final doc, :final number, :final removedBy) => ChapterRowTile(
                       number: number,
                       title: doc.label,
-                      badge: removedBy == null ? null : 'removed',
+                      badge: removedBy == null ? null : 'Removed',
                       badgeColor: Ds.destructive,
                       dimmed: removedBy != null,
                       onTap: () => push(BookChapterPage(projectId: projectId, documentId: doc.id)),

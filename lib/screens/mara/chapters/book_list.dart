@@ -4,14 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../ds/tokens.dart';
 import '../../../mara/book.dart';
 import '../../../mara/chapter_plan.dart';
-import '../../../mara/proposal.dart';
 import '../../../mara/plan_board.dart';
 import '../../../mara/providers.dart';
 import '../../../server/dto/projects.dart';
 import '../../../server/errors.dart';
 import '../../../server/providers.dart';
 import '../../../ui/page_notice.dart';
+import '../../../core/words.dart';
 import 'book_chapter_page.dart';
+import 'book_figure_head.dart';
 import 'chapter_row_tile.dart';
 import 'commit_receipt.dart';
 import 'part_heading.dart';
@@ -35,19 +36,23 @@ class BookList extends ConsumerWidget {
       backgroundColor: Ds.panel,
       onRefresh: () => ref.refresh(projectProvider(projectId).future),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(8, 14, 8, 40),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 40),
         children: [
           if (receipt != null) CommitReceiptBanner(projectId: projectId, receipt: receipt),
           if (error != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: PageNotice(error, error: true)),
           if (board.error case final e?)
             Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: PageNotice(_planError(e), error: true)),
+          if (rows.isNotEmpty) BookFigureHead(figure: bookFigure(rows)),
           for (final row in rows)
             switch (row) {
               BookPartRow(:final name) => PartHeading(name: name),
               BookChapterRow(:final doc, :final number, :final row) => ChapterRowTile(
                   number: number,
                   title: doc.label,
-                  measure: row?.targetWords == null ? null : '${wordLabel(row!.targetWords)} target',
+                  measure: switch (row?.targetWords) {
+                    final words? when words > 0 => '${formatWords(words)} words',
+                    _ => null,
+                  },
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => BookChapterPage(projectId: projectId, documentId: doc.id)),
                   ),

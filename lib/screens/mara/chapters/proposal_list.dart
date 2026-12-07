@@ -162,7 +162,7 @@ class _ProposalListState extends ConsumerState<ProposalList> {
         };
 
     return ReorderableListView.builder(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 32),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 32),
       buildDefaultDragHandles: false,
       itemCount: rows.length,
       proxyDecorator: (child, _, animation) => AnimatedBuilder(

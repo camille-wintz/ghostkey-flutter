@@ -18,11 +18,10 @@ class CommitReceiptBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final first = receipt.firstFilename;
     return Container(
-      margin: const EdgeInsets.fromLTRB(4, 0, 4, 14),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color.lerp(Ds.panel, Ds.done, 0.08),
-        border: Border.all(color: Ds.done.withValues(alpha: 0.35)),
+        color: Ds.done.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(DsGeom.radius),
       ),
       child: Column(
