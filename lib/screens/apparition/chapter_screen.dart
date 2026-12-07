@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/text_search.dart';
 import '../../ds/tokens.dart';
 import '../../editor/capture_launchers.dart';
 import '../../server/dto/projects.dart';
@@ -24,10 +25,13 @@ import 'nav/document_menu.dart';
 /// Deleting the open document from its own menu empties the selection, and
 /// the page goes back to the list with it.
 class ChapterScreen extends ConsumerWidget {
-  const ChapterScreen({super.key, required this.nav, required this.rename, this.onDictate, this.onScan});
+  const ChapterScreen({super.key, required this.nav, required this.rename, this.landAt, this.onDictate, this.onScan});
 
   final ChapterNavState nav;
   final RecentRename rename;
+
+  /// A passage to open on — a search hit.
+  final PassageTarget? landAt;
   final CaptureLauncher? onDictate;
   final CaptureLauncher? onScan;
 
@@ -77,6 +81,7 @@ class ChapterScreen extends ConsumerWidget {
             documentId: documentId,
             filename: filename,
             typography: data.project.typography,
+            landAt: landAt,
             onBack: back,
             onMenu: () => _openMenu(context, ref, documentId),
             onDictate: onDictate,

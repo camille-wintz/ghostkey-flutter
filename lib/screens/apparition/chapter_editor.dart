@@ -10,6 +10,7 @@ import '../../rewards/claim.dart';
 import '../../rewards/strike.dart';
 import '../../rewards/strike_card.dart';
 import '../../rewards/strikes.dart';
+import '../../core/text_search.dart';
 import '../../core/words.dart';
 import '../../dictation/dock_height.dart';
 import '../../ds/tokens.dart';
@@ -84,6 +85,7 @@ class ChapterEditor extends ConsumerStatefulWidget {
     required this.documentId,
     required this.filename,
     required this.typography,
+    this.landAt,
     required this.onBack,
     required this.onMenu,
     this.onDictate,
@@ -94,6 +96,10 @@ class ChapterEditor extends ConsumerStatefulWidget {
   final String documentId;
   final String filename;
   final TypographyMode typography;
+
+  /// A passage to open on (a search hit): selected and scrolled to, if it is
+  /// still in the chapter. Otherwise the page opens at its head as usual.
+  final PassageTarget? landAt;
 
   final VoidCallback onBack;
 
@@ -115,6 +121,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   final ScrolledFromTop _scrolled = ScrolledFromTop();
   final ScrollController _scroll = ScrollController();
   final FocusNode _focus = FocusNode();
+  final GlobalKey _pageKey = GlobalKey();
 
   Autosave? _autosave;
   // Asks the server what a landed save earned; the server decides, this
@@ -175,7 +182,14 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
     // The read is done with: nothing re-reads the document under the typing.
     _docSub?.close();
     _docSub = null;
+    final land = switch (widget.landAt) {
+      final at? => locatePassage(doc.content, at),
+      _ => null,
+    };
     _editor.setText(doc.content);
+    if (land != null) {
+      _editor.textController.selection = TextSelection(baseOffset: land.from, extentOffset: land.to);
+    }
     _autosave = Autosave(
       projectId: widget.projectId,
       documentId: widget.documentId,
@@ -197,7 +211,29 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
     // this build, so focus is asked for once it is in the tree. Read-only, so
     // no keyboard comes with it — and no scroll either, since Flutter only
     // chases the caret for a field that can be typed into.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _keepCaret());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _keepCaret();
+      if (land != null) _reveal(land.from);
+    });
+  }
+
+  /// Scroll the page so [offset] sits a third of the way down. Flutter only
+  /// chases the caret of a field that can be typed into, and this one is
+  /// read-only until tapped, so the page is moved by hand.
+  void _reveal(int offset) {
+    final page = _pageKey.currentContext?.findRenderObject();
+    final editable = page == null ? null : _findEditable(page);
+    if (!mounted || editable == null || !_scroll.hasClients) return;
+    final caret = editable.getLocalRectForCaret(TextPosition(offset: offset));
+    final target = RenderAbstractViewport.of(editable).getOffsetToReveal(editable, 0.3, rect: caret).offset;
+    _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
+  }
+
+  static RenderEditable? _findEditable(RenderObject node) {
+    if (node is RenderEditable) return node;
+    RenderEditable? found;
+    node.visitChildren((child) => found ??= _findEditable(child));
+    return found;
   }
 
   // Absent rather than padlocked when the plan has no sweep: an upsell parked
@@ -516,6 +552,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
                   ValueListenableBuilder<double>(
                     valueListenable: dictationDockHeight,
                     builder: (context, dock, _) => _Page(
+                      key: _pageKey,
                       editor: _editor,
                       focus: _focus,
                       scroll: _scroll,
@@ -617,6 +654,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
 /// the keyboard arrives at the place the tap just chose.
 class _Page extends StatelessWidget {
   const _Page({
+    super.key,
     required this.editor,
     required this.focus,
     required this.scroll,

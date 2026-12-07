@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/text_search.dart';
 import '../../ds/tokens.dart';
 import '../../editor/capture_launchers.dart';
 import '../../rewards/providers.dart';
@@ -11,25 +12,31 @@ import '../../server/providers.dart';
 import '../../store/active_project.dart';
 import '../media/series_note_screen.dart';
 import '../project/project_root.dart';
+import '../../search/book_search.dart';
 import '../project/room_entering.dart';
 import 'chapter_screen.dart';
 import 'document_resolve.dart';
-import 'home/apparition_home.dart';
 import 'nav/chapter_nav.dart';
 import 'nav/chapter_nav_state.dart';
+import 'search/search_tab.dart';
+import 'tabs/apparition_tab.dart';
+import 'tabs/apparition_tab_bar.dart';
+import 'tabs/streaks_tab.dart';
 
-/// The writing room: its home (where you left off, the words, the manuscript,
-/// the latest cat — `ApparitionHome`) over the book's chapters and notes as
-/// one page, and each document opening as a page pushed on top (Cleo, 2026-09-24 — the list used
-/// to be a panel unfolded from the open chapter's title). `activeChapter`
+/// The writing room: three pages under a bottom bar (Cleo, 2026-12-07) —
+/// Streaks (where you left off, the words, the latest cat: `ApparitionHome`),
+/// Chapters (the book's chapters and notes) and Search (the whole book, by
+/// its words or by meaning) — and each document opening as a page pushed on
+/// top. Until then the home sat above the chapter list as one page. `activeChapter`
 /// belongs here and nowhere else: it is the document that is open, or was last
 /// open, which the list marks and scrolls to.
 ///
 /// The room is built AFTER the push lands, not during it (`Entered`).
 ///
-/// What the list remembers while the room is up (its query, its folded
-/// folders, an order that has not landed) lives here, so a chapter opened and
-/// closed comes back to the list as it was left.
+/// What the pages remember while the room is up (the list's query, its folded
+/// folders, an order that has not landed; the search and its answer; which
+/// page is showing) lives here, so a chapter opened and closed comes back to
+/// the page as it was left.
 class ApparitionScreen extends ConsumerStatefulWidget {
   const ApparitionScreen({super.key, this.open});
   static const route = '/apparition';
@@ -45,7 +52,9 @@ class ApparitionScreen extends ConsumerStatefulWidget {
 
 class _ApparitionScreenState extends ConsumerState<ApparitionScreen> {
   ChapterNavState? _nav;
+  BookSearch? _search;
   final RecentRename _rename = RecentRename();
+  ApparitionTab _tab = ApparitionTab.streaks;
 
   @override
   void initState() {
@@ -58,6 +67,7 @@ class _ApparitionScreenState extends ConsumerState<ApparitionScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final projectId = ProjectScope.of(context);
+    _search ??= BookSearch(projectId: projectId);
     _nav ??= ChapterNavState(
       projectId: projectId,
       refreshProject: () => ref.invalidate(projectProvider(projectId)),
@@ -73,10 +83,11 @@ class _ApparitionScreenState extends ConsumerState<ApparitionScreen> {
   @override
   void dispose() {
     _nav?.dispose();
+    _search?.dispose();
     super.dispose();
   }
 
-  Future<void> _open(String filename) async {
+  Future<void> _open(String filename, {PassageTarget? landAt}) async {
     if (!mounted) return;
     ref.read(activeProjectProvider.notifier).setActiveChapter(filename);
     await Navigator.of(context).push(
@@ -84,6 +95,7 @@ class _ApparitionScreenState extends ConsumerState<ApparitionScreen> {
         builder: (_) => ChapterScreen(
           nav: _nav!,
           rename: _rename,
+          landAt: landAt,
           onDictate: CaptureLaunchers.dictate,
           onScan: CaptureLaunchers.scan,
         ),
@@ -107,19 +119,33 @@ class _ApparitionScreenState extends ConsumerState<ApparitionScreen> {
   @override
   Widget build(BuildContext context) => Entered(
     room: roomFor(RoomKey.apparition),
-    builder: (context) => Scaffold(
-      backgroundColor: Ds.void_,
-      body: SafeArea(
-        bottom: false,
-        child: ChapterNav(
-          state: _nav!,
-          rename: _rename,
-          onBack: () => Navigator.of(context).pop(),
-          onOpen: _open,
-          onOpenSeriesNote: _openSeriesNote,
-          head: ApparitionHome(onOpen: _open),
+    builder: (context) {
+      void back() => Navigator.of(context).pop();
+      return Scaffold(
+        backgroundColor: Ds.void_,
+        body: SafeArea(
+          bottom: false,
+          child: IndexedStack(
+            index: _tab.index,
+            children: [
+              StreaksTab(onBack: back, onOpen: _open),
+              ChapterNav(state: _nav!, rename: _rename, onBack: back, onOpen: _open, onOpenSeriesNote: _openSeriesNote),
+              SearchTab(
+                search: _search!,
+                onBack: back,
+                onOpen: (filename, at) => _open(filename, landAt: at),
+              ),
+            ],
+          ),
         ),
-      ),
-    ),
+        bottomNavigationBar: ApparitionTabBar(
+          current: _tab,
+          onSelect: (tab) {
+            FocusManager.instance.primaryFocus?.unfocus();
+            setState(() => _tab = tab);
+          },
+        ),
+      );
+    },
   );
 }
