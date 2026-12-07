@@ -27,7 +27,10 @@ class PassStatus extends ConsumerWidget {
         : (row.errorDetail ?? 'The line edit did not finish.');
 
     return DecoratedBox(
-      decoration: BoxDecoration(color: Ds.panel, border: Border(top: BorderSide(color: Ds.edge))),
+      decoration: BoxDecoration(
+        color: Ds.panel,
+        border: Border(top: BorderSide(color: Ds.edge)),
+      ),
       child: SafeArea(
         top: false,
         child: Padding(

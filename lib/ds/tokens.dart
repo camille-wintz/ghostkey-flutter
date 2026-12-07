@@ -65,12 +65,10 @@ abstract final class Ds {
 
   /// The accent blended with the window behind it — the system's
   /// `color-mix(in srgb, var(--accent) N%, transparent)`.
-  static Color accentMix(int percent) =>
-      Color.fromRGBO(122, 162, 255, percent / 100);
+  static Color accentMix(int percent) => Color.fromRGBO(122, 162, 255, percent / 100);
 
   /// `accentMix` for the attention hue — the amber wash a notice sits in.
-  static Color attentionMix(int percent) =>
-      Color.fromRGBO(217, 164, 65, percent / 100);
+  static Color attentionMix(int percent) => Color.fromRGBO(217, 164, 65, percent / 100);
 }
 
 /// ── Type ─────────────────────────────────────────────────────────────────
@@ -135,28 +133,24 @@ abstract final class DsMotion {
 /// rather than spelling a size; a size typed at a call site is the tell that
 /// something has left the system.
 abstract final class DsStyle {
-  static TextStyle ui(DsStep step,
-          {Color? color, FontWeight weight = FontWeight.w400, double? tracking}) =>
-      TextStyle(
-        fontFamily: DsFonts.ui,
-        fontSize: step.size,
-        height: step.height,
-        fontWeight: weight,
-        color: color ?? Ds.soft,
-        letterSpacing: tracking,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
+  static TextStyle ui(DsStep step, {Color? color, FontWeight weight = FontWeight.w400, double? tracking}) => TextStyle(
+    fontFamily: DsFonts.ui,
+    fontSize: step.size,
+    height: step.height,
+    fontWeight: weight,
+    color: color ?? Ds.soft,
+    letterSpacing: tracking,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
-  static TextStyle prose(DsStep step,
-          {Color? color, FontWeight weight = FontWeight.w400}) =>
-      TextStyle(
-        fontFamily: DsFonts.prose,
-        fontSize: step.size,
-        height: step.height,
-        fontWeight: weight,
-        color: color ?? Ds.hi,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
+  static TextStyle prose(DsStep step, {Color? color, FontWeight weight = FontWeight.w400}) => TextStyle(
+    fontFamily: DsFonts.prose,
+    fontSize: step.size,
+    height: step.height,
+    fontWeight: weight,
+    color: color ?? Ds.hi,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// The uppercase eyebrow, in the system's tracking.
   static TextStyle eyebrow({Color? color, FontWeight weight = FontWeight.w400}) =>

@@ -103,13 +103,9 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
       unawaited(close());
       if (reportQuotaRefusal(e)) return;
       if (context.mounted) {
-        unawaited(showNoticeModal(
-          context,
-          eyebrow: 'Dictation',
-          title: messageFor(e),
-          action: 'OK',
-          children: const [],
-        ));
+        unawaited(
+          showNoticeModal(context, eyebrow: 'Dictation', title: messageFor(e), action: 'OK', children: const []),
+        );
       }
     },
   );
@@ -117,7 +113,9 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
   session.meterQuota(remaining);
 
   entry = OverlayEntry(
-    builder: (context) => _DockHost(child: RecordDock(session: session, onDone: () => unawaited(close()))),
+    builder: (context) => _DockHost(
+      child: RecordDock(session: session, onDone: () => unawaited(close())),
+    ),
   );
   overlay.insert(entry);
 
@@ -126,11 +124,13 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
 
   // The last paragraph's finished pass is asked for as the session settles,
   // so it is still in flight here: the anchor maps its edit like any other.
-  unawaited(session.drained.then((_) => paragraphs.idle).whenComplete(() {
-    paragraphs.dispose();
-    anchor.dispose();
-    session.dispose();
-  }));
+  unawaited(
+    session.drained.then((_) => paragraphs.idle).whenComplete(() {
+      paragraphs.dispose();
+      anchor.dispose();
+      session.dispose();
+    }),
+  );
 }
 
 const _feature = 'dictation';

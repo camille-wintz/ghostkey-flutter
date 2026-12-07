@@ -30,13 +30,13 @@ class CardPage extends ConsumerWidget {
       title: card?.isLabel ?? false ? 'Label' : 'Card',
       child: switch (card) {
         final card? => CardPageFields(
-            // Read once, as the page opens: the fields are the author's from
-            // then on, and a re-read never lands under their typing.
-            key: ValueKey(card.id),
-            board: board,
-            card: card,
-            hint: hint,
-          ),
+          // Read once, as the page opens: the fields are the author's from
+          // then on, and a re-read never lands under their typing.
+          key: ValueKey(card.id),
+          board: board,
+          card: card,
+          hint: hint,
+        ),
         null when maps.isLoading => const StateScreen(spinner: true, message: 'Opening the card…'),
         null => const StateScreen(message: 'This card is gone'),
       },

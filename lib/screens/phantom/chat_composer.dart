@@ -44,71 +44,76 @@ class ChatComposerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: Ds.panel,
-          border: Border(top: BorderSide(color: Ds.edge)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 10, right: 10, top: 8, bottom: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                _RoundButton(onPressed: onAttach, label: 'Attach a chapter', icon: LucideIcons.paperclip, tone: _Tone.quiet),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    inputFormatters: [pasteInterceptor],
-                    minLines: 1,
-                    maxLines: 5,
-                    keyboardType: TextInputType.multiline,
-                    textInputAction: TextInputAction.newline,
-                    textCapitalization: TextCapitalization.sentences,
-                    autocorrect: true,
-                    cursorColor: Ds.accent,
-                    style: DsStyle.ui(DsText.body, color: Ds.hi),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: true,
-                      fillColor: Ds.void_,
-                      hintText: 'Ask about your book…',
-                      hintStyle: DsStyle.ui(DsText.body, color: Ds.faint),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      enabledBorder: _border(Ds.edge),
-                      focusedBorder: _border(Ds.edgeHi),
-                      border: _border(Ds.edge),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                if (answering)
-                  _RoundButton(
-                    onPressed: onStop,
-                    label: stopping ? 'Stopping' : 'Stop',
-                    icon: LucideIcons.square,
-                    tone: _Tone.destructive,
-                    disabled: stopping,
-                  )
-                else
-                  _RoundButton(
-                    onPressed: onSend,
-                    label: 'Send',
-                    icon: LucideIcons.arrowUp,
-                    tone: _Tone.accent,
-                    disabled: posting || !canSend,
-                  ),
-              ],
+    decoration: BoxDecoration(
+      color: Ds.panel,
+      border: Border(top: BorderSide(color: Ds.edge)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 10, right: 10, top: 8, bottom: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            _RoundButton(
+              onPressed: onAttach,
+              label: 'Attach a chapter',
+              icon: LucideIcons.paperclip,
+              tone: _Tone.quiet,
             ),
-          ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                inputFormatters: [pasteInterceptor],
+                minLines: 1,
+                maxLines: 5,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                textCapitalization: TextCapitalization.sentences,
+                autocorrect: true,
+                cursorColor: Ds.accent,
+                style: DsStyle.ui(DsText.body, color: Ds.hi),
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: true,
+                  fillColor: Ds.void_,
+                  hintText: 'Ask about your book…',
+                  hintStyle: DsStyle.ui(DsText.body, color: Ds.faint),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  enabledBorder: _border(Ds.edge),
+                  focusedBorder: _border(Ds.edgeHi),
+                  border: _border(Ds.edge),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            if (answering)
+              _RoundButton(
+                onPressed: onStop,
+                label: stopping ? 'Stopping' : 'Stop',
+                icon: LucideIcons.square,
+                tone: _Tone.destructive,
+                disabled: stopping,
+              )
+            else
+              _RoundButton(
+                onPressed: onSend,
+                label: 'Send',
+                icon: LucideIcons.arrowUp,
+                tone: _Tone.accent,
+                disabled: posting || !canSend,
+              ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 
   static OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-        borderSide: BorderSide(color: color),
-      );
+    borderRadius: BorderRadius.circular(DsGeom.radius),
+    borderSide: BorderSide(color: color),
+  );
 }
 
 enum _Tone { accent, destructive, quiet }

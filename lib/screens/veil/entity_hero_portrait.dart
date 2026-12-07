@@ -37,11 +37,7 @@ class EntityHeroPortrait extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (url != null)
-              Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (context, _, _) => const SizedBox.shrink(),
-              )
+              Image.network(url, fit: BoxFit.cover, errorBuilder: (context, _, _) => const SizedBox.shrink())
             else
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -89,11 +85,8 @@ class EntityHeroPortrait extends StatelessWidget {
             : Press(
                 onPressed: busy ? null : onEdit,
                 semanticLabel: url == null ? 'Add a portrait' : 'Change the portrait',
-                builder: (context, pressed) => AnimatedOpacity(
-                  duration: DsMotion.duration,
-                  opacity: pressed ? 0.8 : 1,
-                  child: frame,
-                ),
+                builder: (context, pressed) =>
+                    AnimatedOpacity(duration: DsMotion.duration, opacity: pressed ? 0.8 : 1, child: frame),
               ),
       ),
     );

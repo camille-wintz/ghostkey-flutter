@@ -111,7 +111,12 @@ class _ReviewTextState extends State<ReviewText> {
     var at = 0;
     for (final m in _markers.allMatches(segment)) {
       if (m.start > at) spans.add(TextSpan(text: segment.substring(at, m.start), style: lit ? litStyle : null));
-      spans.add(TextSpan(text: m.group(0), style: lit ? litStyle.copyWith(color: Ds.low) : TextStyle(color: Ds.faint)));
+      spans.add(
+        TextSpan(
+          text: m.group(0),
+          style: lit ? litStyle.copyWith(color: Ds.low) : TextStyle(color: Ds.faint),
+        ),
+      );
       at = m.end;
     }
     if (at < segment.length) spans.add(TextSpan(text: segment.substring(at), style: lit ? litStyle : null));

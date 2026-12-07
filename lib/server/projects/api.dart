@@ -10,9 +10,7 @@ import '../dto/projects.dart';
 // mirror keeps: served from the phone when the server can't be reached.
 
 Future<List<ProjectMeta>> listProjects(String? folderId) async {
-  final path = folderId == null
-      ? '/api/projects'
-      : '/api/projects?folder_id=${Uri.encodeQueryComponent(folderId)}';
+  final path = folderId == null ? '/api/projects' : '/api/projects?folder_id=${Uri.encodeQueryComponent(folderId)}';
   final json = await mirror.readThrough(
     'projects:${folderId ?? 'root'}',
     () async => (await apiFetch(path, timeout: mirroredReadTimeout)).jsonObject(),
@@ -36,12 +34,11 @@ Future<ProjectMeta> createProject({
   String? folderId,
   bool starterChapter = false,
 }) async {
-  final res = await apiFetch('/api/projects', method: 'POST', body: {
-    'name': name,
-    'title': ?title,
-    'folder_id': ?folderId,
-    if (starterChapter) 'starter_chapter': true,
-  });
+  final res = await apiFetch(
+    '/api/projects',
+    method: 'POST',
+    body: {'name': name, 'title': ?title, 'folder_id': ?folderId, if (starterChapter) 'starter_chapter': true},
+  );
   return ProjectMeta.fromJson(asJson(res.jsonObject()['project']));
 }
 
@@ -58,15 +55,19 @@ Future<ProjectMeta> patchProject(
   TypographyMode? typography,
   List<DocumentSummary>? notes,
 }) async {
-  final res = await apiFetch('/api/projects/$id', method: 'PATCH', body: {
-    'name': ?name,
-    'title': ?title,
-    'description': ?description,
-    'author': ?author,
-    'cover_filename': ?coverFilename,
-    'typography': ?typography?.name,
-    'notes': ?notes?.map((n) => n.toJson()).toList(),
-  });
+  final res = await apiFetch(
+    '/api/projects/$id',
+    method: 'PATCH',
+    body: {
+      'name': ?name,
+      'title': ?title,
+      'description': ?description,
+      'author': ?author,
+      'cover_filename': ?coverFilename,
+      'typography': ?typography?.name,
+      'notes': ?notes?.map((n) => n.toJson()).toList(),
+    },
+  );
   return ProjectMeta.fromJson(asJson(res.jsonObject()['project']));
 }
 
@@ -74,11 +75,15 @@ Future<ProjectMeta> patchProject(
 /// clears the brief rather than storing an empty one.
 Future<ProjectMeta> saveAuthorBrief(String id, String context) async {
   final trimmed = context.trim();
-  final res = await apiFetch('/api/projects/$id', method: 'PATCH', body: {
-    'author_brief': trimmed.isEmpty
-        ? null
-        : {'context': trimmed, 'updated_at': DateTime.now().toUtc().toIso8601String()},
-  });
+  final res = await apiFetch(
+    '/api/projects/$id',
+    method: 'PATCH',
+    body: {
+      'author_brief': trimmed.isEmpty
+          ? null
+          : {'context': trimmed, 'updated_at': DateTime.now().toUtc().toIso8601String()},
+    },
+  );
   return ProjectMeta.fromJson(asJson(res.jsonObject()['project']));
 }
 
@@ -92,10 +97,11 @@ Future<DraftSummary> patchDraftChapters(
   List<ChaptersListEntry> chapters, {
   int? baseVersion,
 }) async {
-  final res = await apiFetch('/api/projects/$projectId/drafts/$draftId', method: 'PATCH', body: {
-    'chapters': chapters.map((c) => c.toJson()).toList(),
-    'base_version': ?baseVersion,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/drafts/$draftId',
+    method: 'PATCH',
+    body: {'chapters': chapters.map((c) => c.toJson()).toList(), 'base_version': ?baseVersion},
+  );
   return DraftSummary.fromJson(asJson(res.jsonObject()['draft']));
 }
 
@@ -115,11 +121,11 @@ Future<DocumentDto> createDocument(
   required String filename,
   String content = '',
 }) async {
-  final res = await apiFetch('/api/projects/$projectId/documents', method: 'POST', body: {
-    'kind': kind.name,
-    'filename': filename,
-    'content': content,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/documents',
+    method: 'POST',
+    body: {'kind': kind.name, 'filename': filename, 'content': content},
+  );
   return _rememberDocument(projectId, asJson(res.jsonObject()['document']));
 }
 
@@ -127,8 +133,10 @@ Future<DocumentDto> getDocument(String projectId, String documentId) async {
   final json = await mirror.readThrough(
     _documentKey(projectId, documentId),
     () async => asJson(
-      (await apiFetch('/api/projects/$projectId/documents/$documentId', timeout: mirroredReadTimeout))
-          .jsonObject()['document'],
+      (await apiFetch(
+        '/api/projects/$projectId/documents/$documentId',
+        timeout: mirroredReadTimeout,
+      )).jsonObject()['document'],
     ),
     version: (json) => asInt(json['version']),
   );

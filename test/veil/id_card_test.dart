@@ -41,20 +41,20 @@ void main() {
     late List<IdCardFace> draws;
 
     IdCard make({Future<Uint8List?> Function()? portrait}) => IdCard(
-          name: 'Mara',
-          ask: (avoid) {
-            avoids.add(avoid);
-            final c = Completer<String>();
-            asks.add(c);
-            return c.future;
-          },
-          portrait: portrait ?? () async => null,
-          draw: (face, _) async {
-            draws.add(face);
-            return Uint8List.fromList([draws.length]);
-          },
-          redrawDelay: Duration.zero,
-        );
+      name: 'Mara',
+      ask: (avoid) {
+        avoids.add(avoid);
+        final c = Completer<String>();
+        asks.add(c);
+        return c.future;
+      },
+      portrait: portrait ?? () async => null,
+      draw: (face, _) async {
+        draws.add(face);
+        return Uint8List.fromList([draws.length]);
+      },
+      redrawDelay: Duration.zero,
+    );
 
     setUp(() {
       asks = [];
@@ -132,14 +132,20 @@ void main() {
       img.fill(tall, color: img.ColorRgb8(200, 80, 80));
       final portrait = Uint8List.fromList(img.encodePng(tall));
 
-      for (final bytes in [portrait, null, Uint8List.fromList([1, 2, 3])]) {
-        final png = await tester.runAsync(() => renderIdCard(
-              const IdCardFace(
-                name: 'Mara Velloso de la Cruz Fitzgerald-Ashworth',
-                tagline: 'Would rather fight the sea than apologise to it, and has.',
-              ),
-              bytes,
-            ));
+      for (final bytes in [
+        portrait,
+        null,
+        Uint8List.fromList([1, 2, 3]),
+      ]) {
+        final png = await tester.runAsync(
+          () => renderIdCard(
+            const IdCardFace(
+              name: 'Mara Velloso de la Cruz Fitzgerald-Ashworth',
+              tagline: 'Would rather fight the sea than apologise to it, and has.',
+            ),
+            bytes,
+          ),
+        );
         final decoded = img.decodePng(png!)!;
         expect(decoded.width, 1600);
         expect(decoded.height, 800);

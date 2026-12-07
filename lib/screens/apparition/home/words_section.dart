@@ -35,9 +35,7 @@ class _WordsSectionState extends ConsumerState<WordsSection> {
   Widget build(BuildContext context) {
     final ledger = ref.watch(rewardsProvider(ledgerDays));
     final shown = _range == WordRange.year ? ref.watch(rewardsProvider(yearDays)) : ledger;
-    final columns = shown.value == null
-        ? null
-        : wordColumns(shown.value!.days, _range, shown.value!.metDays.toSet());
+    final columns = shown.value == null ? null : wordColumns(shown.value!.days, _range, shown.value!.metDays.toSet());
 
     return HomeSection(
       eyebrow: 'Words',

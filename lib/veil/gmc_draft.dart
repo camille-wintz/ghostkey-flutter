@@ -9,8 +9,8 @@ import '../server/dto/bible.dart';
 /// author's answer.
 class GmcDraft {
   GmcDraft({required Map<String, String> authored, required List<DossierGlanceItem> glance})
-      : _initial = {for (final label in labels) label: (authored[label] ?? '').trim()},
-        _suggested = {for (final cell in glance) cell.label: cell.value.trim()} {
+    : _initial = {for (final label in labels) label: (authored[label] ?? '').trim()},
+      _suggested = {for (final cell in glance) cell.label: cell.value.trim()} {
     for (final label in labels) {
       _fields[label] = TextEditingController(text: _initial[label]);
     }
@@ -36,14 +36,16 @@ class GmcDraft {
 
   /// The cells that differ from what the screen opened with, trimmed.
   Map<String, String> get changed => {
-        for (final label in labels)
-          if (_fields[label]!.text.trim() case final value when value != _initial[label]) label: value,
-      };
+    for (final label in labels)
+      if (_fields[label]!.text.trim() case final value when value != _initial[label]) label: value,
+  };
 
   bool get dirty => changed.isNotEmpty;
 
-  List<String> get _fillable =>
-      [for (final label in labels) if (_fields[label]!.text.trim().isEmpty && suggestion(label).isNotEmpty) label];
+  List<String> get _fillable => [
+    for (final label in labels)
+      if (_fields[label]!.text.trim().isEmpty && suggestion(label).isNotEmpty) label,
+  ];
 
   /// Some empty cell has a dossier answer to copy in.
   bool get canFill => _fillable.isNotEmpty;

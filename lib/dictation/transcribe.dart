@@ -61,14 +61,7 @@ Future<Transcript> transcribeAudioChunk(
       '/api/transcribe',
       method: 'POST',
       fields: fields,
-      files: [
-        ApiFilePart(
-          field: 'file',
-          filename: audio.filename,
-          bytes: audio.bytes,
-          contentType: audio.contentType,
-        ),
-      ],
+      files: [ApiFilePart(field: 'file', filename: audio.filename, bytes: audio.bytes, contentType: audio.contentType)],
     ).timeout(const Duration(milliseconds: DictationPolicy.uploadTimeoutMs));
   } on TimeoutException {
     // Named, and kept network-shaped so the recorder's retry treats it as one.
@@ -87,7 +80,12 @@ Future<Transcript> transcribeAudioChunk(
   // insert. `verbatim` is context only, so it keeps its trim.
   final raw = data.text;
   final text = raw.trim().isEmpty && !raw.contains('\n') ? '' : raw;
-  return Transcript(text: text, verbatim: (data.verbatim ?? text).trim(), quotaRemaining: data.quotaRemaining, quotaRead: data.quotaRead);
+  return Transcript(
+    text: text,
+    verbatim: (data.verbatim ?? text).trim(),
+    quotaRemaining: data.quotaRemaining,
+    quotaRead: data.quotaRead,
+  );
 }
 
 /// The `turns` field: a JSON array of `{verbatim, cleaned}`, oldest first.

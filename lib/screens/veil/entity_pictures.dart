@@ -22,13 +22,15 @@ import 'portrait_sheet.dart';
 
 void _unsaved(BuildContext context, Object e) {
   if (!context.mounted) return;
-  unawaited(showNoticeModal(
-    context,
-    eyebrow: 'Veil',
-    title: 'That did not save',
-    action: 'Got it',
-    children: [NoticeText(e is PhotoUnreadable ? PhotoUnreadable.message : messageFor(e))],
-  ));
+  unawaited(
+    showNoticeModal(
+      context,
+      eyebrow: 'Veil',
+      title: 'That did not save',
+      action: 'Got it',
+      children: [NoticeText(e is PhotoUnreadable ? PhotoUnreadable.message : messageFor(e))],
+    ),
+  );
 }
 
 /// The portrait's sheet, and whatever was chosen from it. [prompt] is the
@@ -111,13 +113,15 @@ Future<void> addToGallery(
     final refused = await editPictures(ref, projectId, entity.id, addImages: ids);
     if (!context.mounted) return;
     if (refused.any((r) => r.reason == RefusedImageReason.galleryFull)) {
-      unawaited(showNoticeModal(
-        context,
-        eyebrow: 'Gallery',
-        title: 'The gallery is full',
-        action: 'Got it',
-        children: [NoticeText(galleryFullMessage(ids.length - refused.length))],
-      ));
+      unawaited(
+        showNoticeModal(
+          context,
+          eyebrow: 'Gallery',
+          title: 'The gallery is full',
+          action: 'Got it',
+          children: [NoticeText(galleryFullMessage(ids.length - refused.length))],
+        ),
+      );
     }
   } catch (e) {
     if (context.mounted) _unsaved(context, e);

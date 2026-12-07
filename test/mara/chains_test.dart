@@ -67,7 +67,13 @@ void main() {
       name: null,
       source: 'authored',
       nodes: [
-        card('a', cards: [card('a1'), card('a2', cards: [card('a2x')])]),
+        card(
+          'a',
+          cards: [
+            card('a1'),
+            card('a2', cards: [card('a2x')]),
+          ],
+        ),
         card('b'),
       ],
     );

@@ -58,9 +58,7 @@ class RoomRow extends StatelessWidget {
                     stops: const [0, 0.7],
                   )
                 : null,
-            border: Border.all(
-              color: primary ? Ds.accentMix(pressed ? 70 : 40) : (pressed ? Ds.edgeHi : Ds.edge),
-            ),
+            border: Border.all(color: primary ? Ds.accentMix(pressed ? 70 : 40) : (pressed ? Ds.edgeHi : Ds.edge)),
             borderRadius: BorderRadius.circular(DsGeom.radius),
           ),
           child: Row(

@@ -39,9 +39,17 @@ Future<bool> _confirmDelete(BuildContext context, {required String heading, requ
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                GkButton(label: 'Cancel', variant: ButtonVariant.outline, onPressed: () => Navigator.of(context).pop(false)),
+                GkButton(
+                  label: 'Cancel',
+                  variant: ButtonVariant.outline,
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
                 const SizedBox(width: 8),
-                GkButton(label: 'Delete', variant: ButtonVariant.destructive, onPressed: () => Navigator.of(context).pop(true)),
+                GkButton(
+                  label: 'Delete',
+                  variant: ButtonVariant.destructive,
+                  onPressed: () => Navigator.of(context).pop(true),
+                ),
               ],
             ),
           ],

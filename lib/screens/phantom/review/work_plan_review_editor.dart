@@ -22,8 +22,11 @@ class WorkPlanReviewEditor extends ConsumerStatefulWidget {
 }
 
 class _WorkPlanReviewEditorState extends ConsumerState<WorkPlanReviewEditor> {
-  late final WorkPlanDraft _draft =
-      WorkPlanDraft(ProviderScope.containerOf(context, listen: false), widget.projectId, widget.plan);
+  late final WorkPlanDraft _draft = WorkPlanDraft(
+    ProviderScope.containerOf(context, listen: false),
+    widget.projectId,
+    widget.plan,
+  );
 
   @override
   void dispose() {

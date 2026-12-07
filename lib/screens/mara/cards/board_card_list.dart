@@ -36,10 +36,10 @@ class BoardCardList extends ConsumerWidget {
     final cards = board.cards;
 
     void open(StoryCard card) => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => CardPage(board: key, cardId: card.id, hint: card.key == null ? null : hints[card.key]),
-          ),
-        );
+      MaterialPageRoute<void>(
+        builder: (_) => CardPage(board: key, cardId: card.id, hint: card.key == null ? null : hints[card.key]),
+      ),
+    );
 
     void menu(StoryCard card) {
       final chained = chainCards(cards, board.roots).where((c) => c.card.id == card.id).firstOrNull;

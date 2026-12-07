@@ -9,22 +9,22 @@ enum BibleEntityType {
   term;
 
   static BibleEntityType fromWire(String? value) => switch (value) {
-        'place' => BibleEntityType.place,
-        'term' => BibleEntityType.term,
-        _ => BibleEntityType.character,
-      };
+    'place' => BibleEntityType.place,
+    'term' => BibleEntityType.term,
+    _ => BibleEntityType.character,
+  };
 
   String get label => switch (this) {
-        BibleEntityType.character => 'Character',
-        BibleEntityType.place => 'Place',
-        BibleEntityType.term => 'Term',
-      };
+    BibleEntityType.character => 'Character',
+    BibleEntityType.place => 'Place',
+    BibleEntityType.term => 'Term',
+  };
 
   String get plural => switch (this) {
-        BibleEntityType.character => 'Characters',
-        BibleEntityType.place => 'Places',
-        BibleEntityType.term => 'Terms',
-      };
+    BibleEntityType.character => 'Characters',
+    BibleEntityType.place => 'Places',
+    BibleEntityType.term => 'Terms',
+  };
 }
 
 /// Who put an entity in the bible: some book's model run, or the author by
@@ -47,10 +47,10 @@ class NameCandidate {
   final String note;
 
   static NameCandidate fromJson(Json json) => NameCandidate(
-        name: asString(json['name']),
-        type: BibleEntityType.fromWire(json['type'] as String?),
-        note: asString(json['note']),
-      );
+    name: asString(json['name']),
+    type: BibleEntityType.fromWire(json['type'] as String?),
+    note: asString(json['note']),
+  );
 }
 
 class NameScanResponse {
@@ -59,9 +59,9 @@ class NameScanResponse {
   final int scannedVersion;
 
   static NameScanResponse fromJson(Json json) => NameScanResponse(
-        candidates: asJsonList(json['candidates']).map(NameCandidate.fromJson).toList(),
-        scannedVersion: asInt(json['scanned_version']),
-      );
+    candidates: asJsonList(json['candidates']).map(NameCandidate.fromJson).toList(),
+    scannedVersion: asInt(json['scanned_version']),
+  );
 }
 
 /// One book of a series-wide entity: whether it appears there and how.
@@ -92,13 +92,13 @@ class BibleEntityBook {
   final String? firstAppearance;
 
   static BibleEntityBook fromJson(Json json) => BibleEntityBook(
-        projectId: asString(json['project_id']),
-        title: asString(json['project_name'] ?? json['title']),
-        mentionCount: asInt(json['mention_count']),
-        chapters: asStringList(json['chapters']),
-        notedChapters: asStringList(json['noted_chapters']),
-        firstAppearance: _nonEmpty(json['first_appearance']),
-      );
+    projectId: asString(json['project_id']),
+    title: asString(json['project_name'] ?? json['title']),
+    mentionCount: asInt(json['mention_count']),
+    chapters: asStringList(json['chapters']),
+    notedChapters: asStringList(json['noted_chapters']),
+    firstAppearance: _nonEmpty(json['first_appearance']),
+  );
 }
 
 /// The wire sends an empty string for "none"; null is the honest reading.
@@ -133,20 +133,20 @@ class EntityImage {
 
   /// Width over height, or null when the server does not know the size.
   double? get aspectRatio => switch ((width, height)) {
-        (final w?, final h?) when w > 0 && h > 0 => w / h,
-        _ => null,
-      };
+    (final w?, final h?) when w > 0 && h > 0 => w / h,
+    _ => null,
+  };
 
   static EntityImage fromJson(Json json) => EntityImage(
-        id: asString(json['id']),
-        itemId: asString(json['item_id']),
-        assetId: asString(json['asset_id']),
-        previewAssetId: _nonEmpty(json['preview_asset_id']),
-        width: json['width'] is num ? (json['width'] as num).toInt() : null,
-        height: json['height'] is num ? (json['height'] as num).toInt() : null,
-        title: asString(json['title']),
-        caption: asString(json['caption']),
-      );
+    id: asString(json['id']),
+    itemId: asString(json['item_id']),
+    assetId: asString(json['asset_id']),
+    previewAssetId: _nonEmpty(json['preview_asset_id']),
+    width: json['width'] is num ? (json['width'] as num).toInt() : null,
+    height: json['height'] is num ? (json['height'] as num).toInt() : null,
+    title: asString(json['title']),
+    caption: asString(json['caption']),
+  );
 }
 
 /// One card of the roster. The extraction and author layers are merged
@@ -203,6 +203,7 @@ class BibleEntity {
   /// ("External goal" … "Internal arc") — only the cells they filled. The
   /// dossier's own GMC is a separate suggestion and never lands here.
   final Map<String, String> gmc;
+
   /// Chapter DOCUMENT IDS the author plans this entity for, in this book.
   final List<String> plannedChapters;
   final List<BibleEntityBook> books;
@@ -242,30 +243,30 @@ class BibleEntity {
   }
 
   static BibleEntity fromJson(Json json) => BibleEntity(
-        id: asString(json['id']),
-        key: asString(json['key']),
-        type: BibleEntityType.fromWire(json['type'] as String?),
-        name: asString(json['name']),
-        hidden: asBool(json['hidden']),
-        chapters: asStringList(json['chapters']),
-        mentionCount: asInt(json['mention_count']),
-        firstAppearance: _nonEmpty(json['first_appearance']),
-        aliases: asStringList(json['aliases']),
-        facts: asStringList(json['facts']),
-        notes: asString(json['notes'] ?? json['author_notes']),
-        description: asString(json['description'] ?? json['physical_description']),
-        gmc: asStringMap(json['gmc']),
-        plannedChapters: asStringList(json['planned_chapters']),
-        books: asJsonList(json['books']).map(BibleEntityBook.fromJson).toList(),
-        raw: json,
-        extractedName: asString(json['extracted_name']),
-        notedChapters: asStringList(json['noted_chapters']),
-        origin: BibleEntityOrigin.fromWire(json['origin'] as String?),
-        imageAssetId: _nonEmpty(json['image_asset_id']),
-        imageItemId: _nonEmpty(json['image_item_id']),
-        images: asJsonList(json['images']).map(EntityImage.fromJson).where((i) => i.assetId.isNotEmpty).toList(),
-        ties: json['ties'] is List ? asJsonList(json['ties']).map(BibleEntityTie.fromJson).toList() : null,
-      );
+    id: asString(json['id']),
+    key: asString(json['key']),
+    type: BibleEntityType.fromWire(json['type'] as String?),
+    name: asString(json['name']),
+    hidden: asBool(json['hidden']),
+    chapters: asStringList(json['chapters']),
+    mentionCount: asInt(json['mention_count']),
+    firstAppearance: _nonEmpty(json['first_appearance']),
+    aliases: asStringList(json['aliases']),
+    facts: asStringList(json['facts']),
+    notes: asString(json['notes'] ?? json['author_notes']),
+    description: asString(json['description'] ?? json['physical_description']),
+    gmc: asStringMap(json['gmc']),
+    plannedChapters: asStringList(json['planned_chapters']),
+    books: asJsonList(json['books']).map(BibleEntityBook.fromJson).toList(),
+    raw: json,
+    extractedName: asString(json['extracted_name']),
+    notedChapters: asStringList(json['noted_chapters']),
+    origin: BibleEntityOrigin.fromWire(json['origin'] as String?),
+    imageAssetId: _nonEmpty(json['image_asset_id']),
+    imageItemId: _nonEmpty(json['image_item_id']),
+    images: asJsonList(json['images']).map(EntityImage.fromJson).where((i) => i.assetId.isNotEmpty).toList(),
+    ties: json['ties'] is List ? asJsonList(json['ties']).map(BibleEntityTie.fromJson).toList() : null,
+  );
 }
 
 /// One tie the author set on a card: the tied card, and what it is to this
@@ -339,11 +340,11 @@ class BibleEntityWriteResponse {
   final List<RefusedImage> refusedImages;
 
   static BibleEntityWriteResponse fromJson(Json json) => BibleEntityWriteResponse(
-        id: asString(json['id']),
-        bible: BibleResponse.fromJson(json),
-        rejected: asStringList(json['rejected']),
-        refusedImages: asJsonList(json['refused_images']).map(RefusedImage.fromJson).toList(),
-      );
+    id: asString(json['id']),
+    bible: BibleResponse.fromJson(json),
+    rejected: asStringList(json['rejected']),
+    refusedImages: asJsonList(json['refused_images']).map(RefusedImage.fromJson).toList(),
+  );
 }
 
 /// Why a picture did not go on a card.
@@ -356,11 +357,11 @@ enum RefusedImageReason {
   other;
 
   static RefusedImageReason fromWire(String wire) => switch (wire) {
-        'item_not_found' => itemNotFound,
-        'not_an_image' => notAnImage,
-        'gallery_full' => galleryFull,
-        _ => other,
-      };
+    'item_not_found' => itemNotFound,
+    'not_an_image' => notAnImage,
+    'gallery_full' => galleryFull,
+    _ => other,
+  };
 }
 
 class RefusedImage {
@@ -422,7 +423,10 @@ typedef GmcRow = ({String question, String meaning, String external, String inte
 /// labels rather than the entity type: the cells are all these widgets are
 /// handed, and a character with none of them correctly reads as not-GMC.
 List<GmcRow>? gmcRows(List<DossierGlanceItem> glance) {
-  final known = {for (final q in glanceGmcQuestions) for (final s in glanceGmcSides) gmcLabel(s, q)};
+  final known = {
+    for (final q in glanceGmcQuestions)
+      for (final s in glanceGmcSides) gmcLabel(s, q),
+  };
   if (glance.isEmpty || !glance.every((c) => known.contains(c.label))) return null;
   final byLabel = {for (final c in glance) c.label: c.value};
   return [
@@ -442,11 +446,8 @@ class DossierTie {
   final String name;
   final String relation;
 
-  static DossierTie fromJson(Json json) => DossierTie(
-        key: asString(json['key']),
-        name: asString(json['name']),
-        relation: asString(json['relation']),
-      );
+  static DossierTie fromJson(Json json) =>
+      DossierTie(key: asString(json['key']), name: asString(json['name']), relation: asString(json['relation']));
 }
 
 /// The server's cap on [BibleEntity.notes], the dossier text.
@@ -483,18 +484,18 @@ class Dossier {
   final bool stale;
 
   static Dossier fromJson(Json json) => Dossier(
-        key: asString(json['key']),
-        name: asString(json['name']),
-        type: BibleEntityType.fromWire(json['type'] as String?),
-        generatedAt: asString(json['generated_at']),
-        chaptersUsed: asStringList(json['chapters_used']),
-        truncated: asBool(json['truncated']),
-        appearance: asString(json['appearance']),
-        glance: asJsonList(json['glance']).map(DossierGlanceItem.fromJson).toList(),
-        timeline: asJsonList(json['timeline']).map(DossierTimelineEntry.fromJson).toList(),
-        ties: asJsonList(json['ties']).map(DossierTie.fromJson).toList(),
-        stale: asBool(json['stale']),
-      );
+    key: asString(json['key']),
+    name: asString(json['name']),
+    type: BibleEntityType.fromWire(json['type'] as String?),
+    generatedAt: asString(json['generated_at']),
+    chaptersUsed: asStringList(json['chapters_used']),
+    truncated: asBool(json['truncated']),
+    appearance: asString(json['appearance']),
+    glance: asJsonList(json['glance']).map(DossierGlanceItem.fromJson).toList(),
+    timeline: asJsonList(json['timeline']).map(DossierTimelineEntry.fromJson).toList(),
+    ties: asJsonList(json['ties']).map(DossierTie.fromJson).toList(),
+    stale: asBool(json['stale']),
+  );
 }
 
 /// One question of the dossier interview (`POST …/interview`). [label] names
@@ -511,9 +512,9 @@ class InterviewQuestion {
   final String target;
 
   static InterviewQuestion fromJson(Json json) => InterviewQuestion(
-        question: asString(json['question']),
-        label: asString(json['label']),
-        heading: asString(json['heading']),
-        target: asString(json['target']),
-      );
+    question: asString(json['question']),
+    label: asString(json['label']),
+    heading: asString(json['heading']),
+    target: asString(json['target']),
+  );
 }

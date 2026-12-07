@@ -68,8 +68,10 @@ class _ProposalListState extends ConsumerState<ProposalList> {
   }
 
   void _open(String chapterId) => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ProposalChapterPage(projectId: widget.projectId, chapterId: chapterId)),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => ProposalChapterPage(projectId: widget.projectId, chapterId: chapterId),
+    ),
+  );
 
   Future<void> _partMenu(ProposalPart part) async {
     final action = await showMenuSheet<_PartAction>(
@@ -77,7 +79,12 @@ class _ProposalListState extends ConsumerState<ProposalList> {
       title: part.name,
       entries: const [
         MenuEntry(icon: LucideIcons.pencil, label: 'Rename', value: _PartAction.rename),
-        MenuEntry(icon: LucideIcons.folderMinus, label: 'Remove the part', value: _PartAction.remove, destructive: true),
+        MenuEntry(
+          icon: LucideIcons.folderMinus,
+          label: 'Remove the part',
+          value: _PartAction.remove,
+          destructive: true,
+        ),
       ],
     );
     if (action == null || !mounted) return;
@@ -135,31 +142,31 @@ class _ProposalListState extends ConsumerState<ProposalList> {
     final canReorder = filter == null && !writes.saving;
 
     Widget item(int i) => switch (rows[i]) {
-          ProposalPartRow(:final part, :final collapsed) => PartHeading(
-              key: ValueKey('p-${part.id}'),
-              name: part.name,
-              collapsed: collapsed,
-              onToggle: () => setState(() => collapsed ? _collapsed.remove(part.id) : _collapsed.add(part.id)),
-              onMenu: () => _partMenu(part),
-            ),
-          ProposalChapterRow(:final chapter, :final number, :final nested) => HoldToDrag(
-              key: ValueKey('c-${chapter.id}'),
-              index: i,
-              enabled: canReorder,
-              child: ChapterRowTile(
-                number: number,
-                title: chapter.title,
-                dot: statusColor(chapterStatus(chapter)),
-                nested: nested,
-                measure: switch ((chapter.match, chapter.words)) {
-                  (final match?, _) => wordLabel(match.words),
-                  (null, final words?) => '~${wordLabel(words)}',
-                  _ => null,
-                },
-                onTap: () => _open(chapter.id),
-              ),
-            ),
-        };
+      ProposalPartRow(:final part, :final collapsed) => PartHeading(
+        key: ValueKey('p-${part.id}'),
+        name: part.name,
+        collapsed: collapsed,
+        onToggle: () => setState(() => collapsed ? _collapsed.remove(part.id) : _collapsed.add(part.id)),
+        onMenu: () => _partMenu(part),
+      ),
+      ProposalChapterRow(:final chapter, :final number, :final nested) => HoldToDrag(
+        key: ValueKey('c-${chapter.id}'),
+        index: i,
+        enabled: canReorder,
+        child: ChapterRowTile(
+          number: number,
+          title: chapter.title,
+          dot: statusColor(chapterStatus(chapter)),
+          nested: nested,
+          measure: switch ((chapter.match, chapter.words)) {
+            (final match?, _) => wordLabel(match.words),
+            (null, final words?) => '~${wordLabel(words)}',
+            _ => null,
+          },
+          onTap: () => _open(chapter.id),
+        ),
+      ),
+    };
 
     return ReorderableListView.builder(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 32),
@@ -185,9 +192,7 @@ class _ProposalListState extends ConsumerState<ProposalList> {
       footer: AddToProposalRow(
         enabled: !writes.saving,
         onAddChapter: () => _addChapter(entries),
-        onAddPart: () => _writes.edit(
-          (e) => appendPart(e, ProposalPart.fresh(id: newId(), name: newPartName(e))),
-        ),
+        onAddPart: () => _writes.edit((e) => appendPart(e, ProposalPart.fresh(id: newId(), name: newPartName(e)))),
       ),
       itemBuilder: (context, i) => item(i),
     );

@@ -41,11 +41,11 @@ class ActiveProjectNotifier extends Notifier<ActiveProject> {
   void close() => state = const ActiveProject();
 
   void setActiveChapter(String? filename) => state = ActiveProject(
-        projectId: state.projectId,
-        preview: state.preview,
-        activeChapter: filename,
-        chatLanding: state.chatLanding,
-      );
+    projectId: state.projectId,
+    preview: state.preview,
+    activeChapter: filename,
+    chatLanding: state.chatLanding,
+  );
 
   /// The pending landing, once: it is cleared as it is read.
   ChatLanding? takeChatLanding() {
@@ -56,5 +56,4 @@ class ActiveProjectNotifier extends Notifier<ActiveProject> {
   }
 }
 
-final activeProjectProvider =
-    NotifierProvider<ActiveProjectNotifier, ActiveProject>(ActiveProjectNotifier.new);
+final activeProjectProvider = NotifierProvider<ActiveProjectNotifier, ActiveProject>(ActiveProjectNotifier.new);

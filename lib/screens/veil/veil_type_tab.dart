@@ -13,23 +13,20 @@ class VeilTypeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onTap,
-        semanticLabel: label,
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          height: 30,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: active ? Ds.accentMix(12) : (pressed ? Ds.veil : const Color(0x00000000)),
-            borderRadius: BorderRadius.circular(DsGeom.radius - 2),
-          ),
-          child: Text(
-            label.toUpperCase(),
-            style: DsStyle.eyebrow(
-              color: active ? Ds.accent200 : (empty ? Ds.faint : Ds.low),
-              weight: FontWeight.w600,
-            ),
-          ),
-        ),
-      );
+    onPressed: onTap,
+    semanticLabel: label,
+    builder: (context, pressed) => AnimatedContainer(
+      duration: DsMotion.duration,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: active ? Ds.accentMix(12) : (pressed ? Ds.veil : const Color(0x00000000)),
+        borderRadius: BorderRadius.circular(DsGeom.radius - 2),
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: DsStyle.eyebrow(color: active ? Ds.accent200 : (empty ? Ds.faint : Ds.low), weight: FontWeight.w600),
+      ),
+    ),
+  );
 }

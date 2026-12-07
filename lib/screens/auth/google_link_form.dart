@@ -11,13 +11,7 @@ import '../../ui/text.dart';
 /// on who owns the inbox does not yet say whose account it is. Its password
 /// does. The screen holds the Google token; this adds the password.
 class GoogleLinkForm extends StatefulWidget {
-  const GoogleLinkForm({
-    super.key,
-    required this.onSubmit,
-    required this.onBack,
-    required this.pending,
-    this.error,
-  });
+  const GoogleLinkForm({super.key, required this.onSubmit, required this.onBack, required this.pending, this.error});
 
   final ValueChanged<String> onSubmit;
   final VoidCallback onBack;
@@ -49,45 +43,45 @@ class _GoogleLinkFormState extends State<GoogleLinkForm> {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          UiText(
-            'You already have a Ghostkey account with this address, made with a password. '
-            'Enter that password once and Google will open the same account from now on.',
-            color: Ds.mid,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      UiText(
+        'You already have a Ghostkey account with this address, made with a password. '
+        'Enter that password once and Google will open the same account from now on.',
+        color: Ds.mid,
+      ),
+      const SizedBox(height: 16),
+      GkField(
+        controller: _password,
+        placeholder: 'Your Ghostkey password',
+        obscure: true,
+        autocorrect: false,
+        textInputAction: TextInputAction.go,
+        onSubmitted: (_) => _submit(),
+        autofillHints: const [AutofillHints.password],
+      ),
+      const SizedBox(height: 16),
+      if (widget.error != null) ...[
+        UiText(widget.error!, step: DsText.ui, color: Ds.destructive),
+        const SizedBox(height: 12),
+      ],
+      GkButton(
+        label: 'Connect Google',
+        wide: true,
+        busy: widget.pending,
+        disabled: _password.text.isEmpty && !widget.pending,
+        onPressed: _submit,
+      ),
+      Press(
+        onPressed: widget.onBack,
+        builder: (context, pressed) => Opacity(
+          opacity: pressed ? 0.6 : 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: UiText('Back to sign in', step: DsText.ui, color: Ds.low, align: TextAlign.center),
           ),
-          const SizedBox(height: 16),
-          GkField(
-            controller: _password,
-            placeholder: 'Your Ghostkey password',
-            obscure: true,
-            autocorrect: false,
-            textInputAction: TextInputAction.go,
-            onSubmitted: (_) => _submit(),
-            autofillHints: const [AutofillHints.password],
-          ),
-          const SizedBox(height: 16),
-          if (widget.error != null) ...[
-            UiText(widget.error!, step: DsText.ui, color: Ds.destructive),
-            const SizedBox(height: 12),
-          ],
-          GkButton(
-            label: 'Connect Google',
-            wide: true,
-            busy: widget.pending,
-            disabled: _password.text.isEmpty && !widget.pending,
-            onPressed: _submit,
-          ),
-          Press(
-            onPressed: widget.onBack,
-            builder: (context, pressed) => Opacity(
-              opacity: pressed ? 0.6 : 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: UiText('Back to sign in', step: DsText.ui, color: Ds.low, align: TextAlign.center),
-              ),
-            ),
-          ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }

@@ -12,14 +12,14 @@ class AddToProposalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-        child: Wrap(
-          spacing: 22,
-          runSpacing: 12,
-          children: [
-            AddLink(icon: LucideIcons.plus, label: 'Add a chapter', onPressed: enabled ? onAddChapter : null),
-            AddLink(icon: LucideIcons.folderPlus, label: 'Add a part', onPressed: enabled ? onAddPart : null),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+    child: Wrap(
+      spacing: 22,
+      runSpacing: 12,
+      children: [
+        AddLink(icon: LucideIcons.plus, label: 'Add a chapter', onPressed: enabled ? onAddChapter : null),
+        AddLink(icon: LucideIcons.folderPlus, label: 'Add a part', onPressed: enabled ? onAddPart : null),
+      ],
+    ),
+  );
 }

@@ -85,13 +85,14 @@ class _Root extends ConsumerWidget {
     final Widget child = switch (status) {
       AuthStatus.hydrating => Container(key: const ValueKey('hydrating'), color: Ds.void_),
       AuthStatus.signedOut => const AuthScreen(key: ValueKey('auth')),
-      AuthStatus.signedIn => projectId == null
-          ? const ShelfRoot(key: ValueKey('shelf'))
-          : ProjectRoot(
-              key: ValueKey('project-$projectId'),
-              projectId: projectId,
-              preview: ref.read(activeProjectProvider).preview,
-            ),
+      AuthStatus.signedIn =>
+        projectId == null
+            ? const ShelfRoot(key: ValueKey('shelf'))
+            : ProjectRoot(
+                key: ValueKey('project-$projectId'),
+                projectId: projectId,
+                preview: ref.read(activeProjectProvider).preview,
+              ),
     };
 
     return AnimatedSwitcher(
@@ -105,10 +106,7 @@ class _Root extends ConsumerWidget {
           child: child,
         ),
       ),
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.expand,
-        children: [...previous, ?current],
-      ),
+      layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
       child: child,
     );
   }
@@ -134,10 +132,7 @@ ThemeData buildTheme() {
       selectionHandleColor: Ds.accent,
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: _SlideInTransitions(),
-        TargetPlatform.iOS: _SlideInTransitions(),
-      },
+      builders: {TargetPlatform.android: _SlideInTransitions(), TargetPlatform.iOS: _SlideInTransitions()},
     ),
     appBarTheme: AppBarTheme(backgroundColor: Ds.void_, foregroundColor: Ds.hi, elevation: 0),
     dividerColor: Ds.edge,
@@ -172,12 +167,12 @@ class HardwareBack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) onBack();
-        },
-        child: child,
-      );
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) onBack();
+    },
+    child: child,
+  );
 }
 
 /// Leave the app from a root that has nowhere further back to go.

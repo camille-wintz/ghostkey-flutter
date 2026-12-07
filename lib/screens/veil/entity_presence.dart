@@ -42,8 +42,8 @@ class EntityPresence extends StatelessWidget {
                     color: appears.contains(chapter.filename)
                         ? lit
                         : (planned.contains(chapter.id) || noted.contains(chapter.filename))
-                            ? Ds.accentMix(25)
-                            : Ds.veilHi,
+                        ? Ds.accentMix(25)
+                        : Ds.veilHi,
                     borderRadius: BorderRadius.circular(1),
                   ),
                 ),

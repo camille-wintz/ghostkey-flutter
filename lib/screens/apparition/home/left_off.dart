@@ -44,7 +44,9 @@ class LeftOff extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: _Card(chapter: chapter, position: position, onOpen: () => onOpen(chapter.filename))),
+            Expanded(
+              child: _Card(chapter: chapter, position: position, onOpen: () => onOpen(chapter.filename)),
+            ),
             const SizedBox(width: 10),
             const CatTile(),
           ],
@@ -62,8 +64,11 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metaStyle = DsStyle.ui(DsText.eyebrow, color: Ds.low, tracking: 11 * 0.10)
-        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final metaStyle = DsStyle.ui(
+      DsText.eyebrow,
+      color: Ds.low,
+      tracking: 11 * 0.10,
+    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     return Press(
       onPressed: onOpen,
       semanticLabel: 'Open ${chapter.label}',

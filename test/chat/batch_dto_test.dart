@@ -4,7 +4,14 @@ import 'package:ghostkey/server/dto/batch.dart';
 void main() {
   test('a batch reads its standing and what each item left', () {
     final page = BatchPage.fromJson({
-      'batch': {'id': 'b', 'label': 'Line edit', 'applies': true, 'status': 'paused', 'pause_reason': 'credits', 'job_id': 'j'},
+      'batch': {
+        'id': 'b',
+        'label': 'Line edit',
+        'applies': true,
+        'status': 'paused',
+        'pause_reason': 'credits',
+        'job_id': 'j',
+      },
       'counts': {'total': 3, 'done': 1, 'skipped': 0, 'failed': 1, 'pending': 1},
       'items': [
         {
@@ -15,10 +22,10 @@ void main() {
           'outcome': {
             'summary': '2 changes.',
             'open': [
-              {'quote': 'q', 'note': 'n'}
+              {'quote': 'q', 'note': 'n'},
             ],
-            'undo': {'documentId': 'c1', 'versionId': 'v'}
-          }
+            'undo': {'documentId': 'c1', 'versionId': 'v'},
+          },
         },
         {'seq': 1, 'subject': 'c2', 'label': 'Two', 'status': 'failed', 'outcome': null, 'error': 'upstream_error'},
         {'seq': 2, 'subject': 'c3', 'label': 'Three', 'status': 'pending', 'outcome': null},
@@ -44,7 +51,11 @@ void main() {
       'subject': 'c',
       'label': 'L',
       'status': 'done',
-      'outcome': {'summary': 's', 'undo': {'documentId': 'c', 'versionId': 'v'}, 'undone': true},
+      'outcome': {
+        'summary': 's',
+        'undo': {'documentId': 'c', 'versionId': 'v'},
+        'undone': true,
+      },
     });
     expect(item.canUndo, isFalse);
     expect(item.undone, isTrue);

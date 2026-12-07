@@ -21,13 +21,7 @@ class TileGradient {
 }
 
 class Room {
-  const Room({
-    required this.key,
-    required this.title,
-    required this.subtitle,
-    required this.mark,
-    required this.tile,
-  });
+  const Room({required this.key, required this.title, required this.subtitle, required this.mark, required this.tile});
 
   final RoomKey key;
   final String title;

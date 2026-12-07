@@ -31,7 +31,12 @@ class SavedNoteReceipt extends StatelessWidget {
                     child: Text.rich(
                       TextSpan(
                         text: 'Saved to your notes as ',
-                        children: [TextSpan(text: stripMd(notes[i].filename), style: TextStyle(color: Ds.hi))],
+                        children: [
+                          TextSpan(
+                            text: stripMd(notes[i].filename),
+                            style: TextStyle(color: Ds.hi),
+                          ),
+                        ],
                       ),
                       style: DsStyle.ui(DsText.ui, color: Ds.mid),
                     ),

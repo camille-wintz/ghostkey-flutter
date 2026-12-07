@@ -7,6 +7,7 @@ import '../server/dto/wisp.dart';
 
 const String analysisCapability = 'wisp.book_analysis';
 const String outlineCapability = 'phantom.reverse_outline';
+
 /// One chapter checked against everything before it (Basic).
 const String continuityCapability = 'phantom.continuity';
 
@@ -34,8 +35,9 @@ String continuityCostLine(ContinuityEstimate? estimate) {
   final cached = estimate.chaptersCached;
   final read = estimate.chaptersRead;
   if (cached == 0) return '$credits.';
-  final already =
-      cached == read ? 'every chapter it needs was read before' : '$cached of $read chapters were read before';
+  final already = cached == read
+      ? 'every chapter it needs was read before'
+      : '$cached of $read chapters were read before';
   return '$credits: $already, so this run costs less.';
 }
 
@@ -48,6 +50,7 @@ String continuityStaleLine(int changedChapters) {
   final chapters = changedChapters == 1 ? '1 chapter has' : '$changedChapters chapters have';
   return 'This check was read before your latest edits: $chapters changed since. $again';
 }
+
 const String lineEditQuotaFeature = 'edit_pass';
 
 /// The counter an analysis spends, each on its own, paid at what it spends.

@@ -8,15 +8,12 @@ class PendingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Ds.surf,
-          border: Border.all(color: Ds.edge),
-          borderRadius: BorderRadius.circular(DsGeom.radius - 6),
-        ),
-        child: SizedBox.square(
-          dimension: 20,
-          child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent),
-        ),
-      );
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Ds.surf,
+      border: Border.all(color: Ds.edge),
+      borderRadius: BorderRadius.circular(DsGeom.radius - 6),
+    ),
+    child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
+  );
 }

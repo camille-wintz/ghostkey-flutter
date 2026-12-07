@@ -98,9 +98,8 @@ class _JobQuestionCardState extends State<JobQuestionCard> {
                     label: option.label,
                     variant: ButtonVariant.outline,
                     disabled: _busy,
-                    onPressed: () => option.inputPlaceholder != null
-                        ? setState(() => _inputFor = option)
-                        : _submit(option),
+                    onPressed: () =>
+                        option.inputPlaceholder != null ? setState(() => _inputFor = option) : _submit(option),
                   ),
               ],
             )
@@ -124,7 +123,11 @@ class _JobQuestionCardState extends State<JobQuestionCard> {
                   onPressed: () => setState(() => _inputFor = null),
                 ),
                 const SizedBox(width: 8),
-                GkButton(label: input.label, busy: _busy, onPressed: () => _submit(input, text: _text.text)),
+                GkButton(
+                  label: input.label,
+                  busy: _busy,
+                  onPressed: () => _submit(input, text: _text.text),
+                ),
               ],
             ),
           ],

@@ -131,24 +131,20 @@ class _StoryCardListState extends State<StoryCardList> {
         setState(() => _dropped = ids..insert(to, ids.removeAt(from)));
         onMove(cards[from].id, afterId);
       },
-      itemBuilder: (context, i) => HoldToDrag(
-        key: ValueKey(chained[i].card.id),
-        index: i,
-        enabled: !widget.busy,
-        child: tile(i),
-      ),
+      itemBuilder: (context, i) =>
+          HoldToDrag(key: ValueKey(chained[i].card.id), index: i, enabled: !widget.busy, child: tile(i)),
     );
   }
 
   /// The carried card: raised a surface step, as the chapter list's row is.
   static Widget _carried(Widget child, int index, Animation<double> animation) => AnimatedBuilder(
-        animation: animation,
-        builder: (context, _) => DecoratedBox(
-          decoration: BoxDecoration(
-            color: Color.lerp(Ds.void_, Ds.raise, Curves.easeOutQuart.transform(animation.value)),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: child,
-        ),
-      );
+    animation: animation,
+    builder: (context, _) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: Color.lerp(Ds.void_, Ds.raise, Curves.easeOutQuart.transform(animation.value)),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: child,
+    ),
+  );
 }

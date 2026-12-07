@@ -13,18 +13,18 @@ class CondensedOutlineView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ReportCard(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${formatWords(outline.wordCount)} words', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-            const SizedBox(height: 14),
-            for (final para in outline.text.split(RegExp(r'\n{2,}')).map((p) => p.trim()).where((p) => p.isNotEmpty))
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(para, style: DsStyle.prose(DsText.body, color: Ds.soft)),
-              ),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(18, 16, 18, 22),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('${formatWords(outline.wordCount)} words', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
+        const SizedBox(height: 14),
+        for (final para in outline.text.split(RegExp(r'\n{2,}')).map((p) => p.trim()).where((p) => p.isNotEmpty))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(para, style: DsStyle.prose(DsText.body, color: Ds.soft)),
+          ),
+      ],
+    ),
+  );
 }

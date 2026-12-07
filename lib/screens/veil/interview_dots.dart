@@ -36,12 +36,12 @@ class _Dot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          boxShadow: glow ? [BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 8)] : null,
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      boxShadow: glow ? [BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 8)] : null,
+    ),
+  );
 }

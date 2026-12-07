@@ -12,35 +12,32 @@ sealed class RecorderEvent {
   const RecorderEvent();
 
   static RecorderEvent? fromMap(Map<Object?, Object?> map) => switch (map['event']) {
-        'started' => RecorderStarted(
-            sessionId: map['sessionId'] as String? ?? '',
-            sampleRate: (map['sampleRate'] as num?)?.toInt() ?? DictationPolicy.sampleRate,
-            backgroundCapable: map['backgroundCapable'] as bool? ?? false,
-          ),
-        'level' => RecorderLevel(
-            db: (map['db'] as num?)?.toDouble() ?? -160,
-            elapsedMs: (map['elapsedMs'] as num?)?.toInt() ?? 0,
-          ),
-        'chunk' => RecorderChunk(
-            index: (map['index'] as num?)?.toInt() ?? 0,
-            path: map['path'] as String? ?? '',
-            startFrame: (map['startFrame'] as num?)?.toInt() ?? 0,
-            endFrame: (map['endFrame'] as num?)?.toInt() ?? 0,
-            durationMs: (map['durationMs'] as num?)?.toInt() ?? 0,
-            heardSpeech: map['heardSpeech'] as bool? ?? false,
-            voicedMs: (map['voicedMs'] as num?)?.toInt() ?? 0,
-          ),
-        'stopped' => RecorderStopped(
-            reason: NativeStopReason.parse(map['reason'] as String?),
-            samplesIn: (map['samplesIn'] as num?)?.toInt() ?? 0,
-            framesOut: (map['framesOut'] as num?)?.toInt() ?? 0,
-          ),
-        'error' => RecorderError(
-            code: map['code'] as String? ?? 'unknown',
-            message: map['message'] as String? ?? '',
-          ),
-        _ => null,
-      };
+    'started' => RecorderStarted(
+      sessionId: map['sessionId'] as String? ?? '',
+      sampleRate: (map['sampleRate'] as num?)?.toInt() ?? DictationPolicy.sampleRate,
+      backgroundCapable: map['backgroundCapable'] as bool? ?? false,
+    ),
+    'level' => RecorderLevel(
+      db: (map['db'] as num?)?.toDouble() ?? -160,
+      elapsedMs: (map['elapsedMs'] as num?)?.toInt() ?? 0,
+    ),
+    'chunk' => RecorderChunk(
+      index: (map['index'] as num?)?.toInt() ?? 0,
+      path: map['path'] as String? ?? '',
+      startFrame: (map['startFrame'] as num?)?.toInt() ?? 0,
+      endFrame: (map['endFrame'] as num?)?.toInt() ?? 0,
+      durationMs: (map['durationMs'] as num?)?.toInt() ?? 0,
+      heardSpeech: map['heardSpeech'] as bool? ?? false,
+      voicedMs: (map['voicedMs'] as num?)?.toInt() ?? 0,
+    ),
+    'stopped' => RecorderStopped(
+      reason: NativeStopReason.parse(map['reason'] as String?),
+      samplesIn: (map['samplesIn'] as num?)?.toInt() ?? 0,
+      framesOut: (map['framesOut'] as num?)?.toInt() ?? 0,
+    ),
+    'error' => RecorderError(code: map['code'] as String? ?? 'unknown', message: map['message'] as String? ?? ''),
+    _ => null,
+  };
 }
 
 class RecorderStarted extends RecorderEvent {
@@ -99,13 +96,13 @@ enum NativeStopReason {
   destroyed;
 
   static NativeStopReason parse(String? s) => switch (s) {
-        'client' => client,
-        'notification' => notification,
-        'task_removed' => taskRemoved,
-        'error' => error,
-        'restarted' => restarted,
-        _ => destroyed,
-      };
+    'client' => client,
+    'notification' => notification,
+    'task_removed' => taskRemoved,
+    'error' => error,
+    'restarted' => restarted,
+    _ => destroyed,
+  };
 }
 
 class RecorderStopped extends RecorderEvent {
@@ -163,20 +160,20 @@ class RecorderOptions {
   final String text;
 
   Map<String, Object?> toMap() => {
-        'sessionId': sessionId,
-        'sampleRate': sampleRate,
-        'bitRate': bitRate,
-        'silenceDb': silenceDb,
-        'minVoicedMs': minVoicedMs,
-        'wakeLockMs': wakeLockMs,
-        'audioSource': switch (audioSource) {
-          AudioSource.mic => 'mic',
-          AudioSource.voiceRecognition => 'voice_recognition',
-          AudioSource.voiceCommunication => 'voice_communication',
-        },
-        'title': title,
-        'text': text,
-      };
+    'sessionId': sessionId,
+    'sampleRate': sampleRate,
+    'bitRate': bitRate,
+    'silenceDb': silenceDb,
+    'minVoicedMs': minVoicedMs,
+    'wakeLockMs': wakeLockMs,
+    'audioSource': switch (audioSource) {
+      AudioSource.mic => 'mic',
+      AudioSource.voiceRecognition => 'voice_recognition',
+      AudioSource.voiceCommunication => 'voice_communication',
+    },
+    'title': title,
+    'text': text,
+  };
 }
 
 /// Thrown when the native side refuses to start (no microphone permission,
@@ -215,8 +212,7 @@ class NativeRecorder {
 
   Future<bool> requestMicrophone() async => await _methods.invokeMethod<bool>('requestMicrophone') ?? false;
 
-  Future<bool> requestNotifications() async =>
-      await _methods.invokeMethod<bool>('requestNotifications') ?? false;
+  Future<bool> requestNotifications() async => await _methods.invokeMethod<bool>('requestNotifications') ?? false;
 
   Future<String> chunkDirectory() async => await _methods.invokeMethod<String>('chunkDirectory') ?? '';
 

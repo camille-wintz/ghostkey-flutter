@@ -72,15 +72,17 @@ class NoticeBullet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 5,
-            height: 5,
-            margin: const EdgeInsets.only(top: 8, right: 10),
-            decoration: BoxDecoration(color: Ds.accent, shape: BoxShape.circle),
-          ),
-          Expanded(child: Text(text, style: DsStyle.ui(DsText.ui, color: Ds.mid))),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Container(
+        width: 5,
+        height: 5,
+        margin: const EdgeInsets.only(top: 8, right: 10),
+        decoration: BoxDecoration(color: Ds.accent, shape: BoxShape.circle),
+      ),
+      Expanded(
+        child: Text(text, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+      ),
+    ],
+  );
 }

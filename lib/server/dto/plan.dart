@@ -35,14 +35,14 @@ class StoryCard {
   final List<StoryCard> cards;
 
   static StoryCard fromJson(Json json) => StoryCard(
-        id: asString(json['id']),
-        key: json['key'] as String?,
-        title: asString(json['title']),
-        description: asString(json['description']),
-        isLabel: json['kind'] == 'label',
-        chapters: asStringList(json['chapters']),
-        cards: asJsonList(json['cards']).map(StoryCard.fromJson).toList(),
-      );
+    id: asString(json['id']),
+    key: json['key'] as String?,
+    title: asString(json['title']),
+    description: asString(json['description']),
+    isLabel: json['kind'] == 'label',
+    chapters: asStringList(json['chapters']),
+    cards: asJsonList(json['cards']).map(StoryCard.fromJson).toList(),
+  );
 }
 
 class StoryMap {
@@ -85,13 +85,13 @@ class StoryMap {
   }
 
   static StoryMap fromJson(Json json) => StoryMap(
-        id: asString(json['id']),
-        templateId: json['template_id'] as String?,
-        name: json['name'] as String?,
-        source: asString(json['source']),
-        nodes: asJsonList(json['nodes']).map(StoryCard.fromJson).toList(),
-        roots: json['layout'] is Map ? asStringList(asJson(json['layout'])['roots']) : const [],
-      );
+    id: asString(json['id']),
+    templateId: json['template_id'] as String?,
+    name: json['name'] as String?,
+    source: asString(json['source']),
+    nodes: asJsonList(json['nodes']).map(StoryCard.fromJson).toList(),
+    roots: json['layout'] is Map ? asStringList(asJson(json['layout'])['roots']) : const [],
+  );
 }
 
 /// What a board is called: its own name, else its structure's, else the
@@ -110,11 +110,8 @@ class TemplateBeat {
   /// The question the beat answers — an unfilled card's placeholder.
   final String hint;
 
-  static TemplateBeat fromJson(Json json) => TemplateBeat(
-        key: asString(json['key']),
-        label: asString(json['label']),
-        hint: asString(json['hint']),
-      );
+  static TemplateBeat fromJson(Json json) =>
+      TemplateBeat(key: asString(json['key']), label: asString(json['label']), hint: asString(json['hint']));
 }
 
 class TemplateNode {
@@ -124,10 +121,10 @@ class TemplateNode {
   final List<TemplateBeat> beats;
 
   static TemplateNode fromJson(Json json) => TemplateNode(
-        key: asString(json['key']),
-        title: asString(json['title']),
-        beats: asJsonList(json['beats']).map(TemplateBeat.fromJson).toList(),
-      );
+    key: asString(json['key']),
+    title: asString(json['title']),
+    beats: asJsonList(json['beats']).map(TemplateBeat.fromJson).toList(),
+  );
 }
 
 /// A story structure a board can be started on. Clients draw its name and
@@ -148,17 +145,17 @@ class StoryTemplate {
 
   /// Beat key → hint, for the cards that answer this structure's beats.
   Map<String, String> get hints => {
-        for (final node in nodes)
-          for (final beat in node.beats) beat.key: beat.hint,
-      };
+    for (final node in nodes)
+      for (final beat in node.beats) beat.key: beat.hint,
+  };
 
   static StoryTemplate fromJson(Json json) => StoryTemplate(
-        id: asString(json['id']),
-        name: asString(json['name']),
-        tradition: asString(json['tradition']),
-        description: asString(json['description']),
-        nodes: asJsonList(json['nodes']).map(TemplateNode.fromJson).toList(),
-      );
+    id: asString(json['id']),
+    name: asString(json['name']),
+    tradition: asString(json['tradition']),
+    description: asString(json['description']),
+    nodes: asJsonList(json['nodes']).map(TemplateNode.fromJson).toList(),
+  );
 }
 
 /// Which plan a proposal was read from: the prose outline, or one board.
@@ -173,7 +170,9 @@ class PlanRef {
   bool get isProse => mapId == null;
 
   static PlanRef fromJson(Object? json) {
-    if (json is Map && json['kind'] == 'map' && json['map_id'] is String) return PlanRef.board(json['map_id'] as String);
+    if (json is Map && json['kind'] == 'map' && json['map_id'] is String) {
+      return PlanRef.board(json['map_id'] as String);
+    }
     return const PlanRef.prose();
   }
 }
@@ -199,20 +198,20 @@ class ProposalMatch {
   final String reason;
 
   static ProposalMatch fromJson(Json json) => ProposalMatch(
-        documentId: asString(json['document_id']),
-        filename: asString(json['filename']),
-        words: asInt(json['words']),
-        confidence: asString(json['confidence'], 'possible'),
-        reason: asString(json['reason']),
-      );
+    documentId: asString(json['document_id']),
+    filename: asString(json['filename']),
+    words: asInt(json['words']),
+    confidence: asString(json['confidence'], 'possible'),
+    reason: asString(json['reason']),
+  );
 
   Json toJson() => {
-        'document_id': documentId,
-        'filename': filename,
-        'words': words,
-        'confidence': confidence,
-        'reason': reason,
-      };
+    'document_id': documentId,
+    'filename': filename,
+    'words': words,
+    'confidence': confidence,
+    'reason': reason,
+  };
 }
 
 /// Where a proposed chapter came from: the outline asked for it (`outline`),
@@ -224,10 +223,10 @@ enum ProposalOrigin {
   both;
 
   static ProposalOrigin fromWire(String? value) => switch (value) {
-        'existing' => ProposalOrigin.existing,
-        'both' => ProposalOrigin.both,
-        _ => ProposalOrigin.outline,
-      };
+    'existing' => ProposalOrigin.existing,
+    'both' => ProposalOrigin.both,
+    _ => ProposalOrigin.outline,
+  };
 }
 
 /// One entry of a chapter proposal: a chapter, or a part holding chapters.
@@ -267,16 +266,16 @@ class ProposalChapter implements ProposalEntry {
   final Json raw;
 
   static ProposalChapter fromJson(Json json) => ProposalChapter(
-        id: asString(json['id']),
-        title: asString(json['title']),
-        notes: asString(json['notes']),
-        words: json['words'] is num ? asInt(json['words']) : null,
-        origin: ProposalOrigin.fromWire(json['origin'] as String?),
-        match: json['match'] is Map ? ProposalMatch.fromJson(asJson(json['match'])) : null,
-        useAsReference: asBool(json['use_as_reference']),
-        copyProse: asBool(json['copy_prose']),
-        raw: json,
-      );
+    id: asString(json['id']),
+    title: asString(json['title']),
+    notes: asString(json['notes']),
+    words: json['words'] is num ? asInt(json['words']) : null,
+    origin: ProposalOrigin.fromWire(json['origin'] as String?),
+    match: json['match'] is Map ? ProposalMatch.fromJson(asJson(json['match'])) : null,
+    useAsReference: asBool(json['use_as_reference']),
+    copyProse: asBool(json['copy_prose']),
+    raw: json,
+  );
 
   /// A chapter the author adds by hand: blank, or put back from the
   /// manuscript as a reference.
@@ -285,16 +284,15 @@ class ProposalChapter implements ProposalEntry {
     String title = '',
     ProposalMatch? match,
     bool copyProse = false,
-  }) =>
-      ProposalChapter.fromJson({
-        'id': id,
-        'title': title,
-        'notes': '',
-        'origin': match == null ? 'outline' : 'existing',
-        'match': match?.toJson(),
-        'use_as_reference': match != null,
-        'copy_prose': match != null && copyProse,
-      });
+  }) => ProposalChapter.fromJson({
+    'id': id,
+    'title': title,
+    'notes': '',
+    'origin': match == null ? 'outline' : 'existing',
+    'match': match?.toJson(),
+    'use_as_reference': match != null,
+    'copy_prose': match != null && copyProse,
+  });
 
   ProposalChapter copyWith({String? title, String? notes, bool? useAsReference, bool? copyProse}) {
     final next = Map<String, dynamic>.from(raw);
@@ -321,21 +319,17 @@ class ProposalPart implements ProposalEntry {
   final Json raw;
 
   static ProposalPart fromJson(Json json) => ProposalPart(
-        id: asString(json['id']),
-        name: asString(json['name']),
-        chapters: asJsonList(json['chapters']).map(ProposalChapter.fromJson).toList(),
-        raw: json,
-      );
+    id: asString(json['id']),
+    name: asString(json['name']),
+    chapters: asJsonList(json['chapters']).map(ProposalChapter.fromJson).toList(),
+    raw: json,
+  );
 
   factory ProposalPart.fresh({required String id, required String name}) =>
       ProposalPart(id: id, name: name, chapters: const [], raw: {'id': id, 'name': name, 'chapters': const <Json>[]});
 
-  ProposalPart copyWith({String? name, List<ProposalChapter>? chapters}) => ProposalPart(
-        id: id,
-        name: name ?? this.name,
-        chapters: chapters ?? this.chapters,
-        raw: raw,
-      );
+  ProposalPart copyWith({String? name, List<ProposalChapter>? chapters}) =>
+      ProposalPart(id: id, name: name ?? this.name, chapters: chapters ?? this.chapters, raw: raw);
 
   @override
   Json toJson() => {...raw, 'id': id, 'name': name, 'chapters': chapters.map((c) => c.toJson()).toList()};
@@ -343,12 +337,12 @@ class ProposalPart implements ProposalEntry {
 
 /// Every proposed chapter, parts flattened, in reading order.
 List<ProposalChapter> proposalChapters(List<ProposalEntry> entries) => [
-      for (final entry in entries)
-        ...switch (entry) {
-          ProposalChapter() => [entry],
-          ProposalPart() => entry.chapters,
-        },
-    ];
+  for (final entry in entries)
+    ...switch (entry) {
+      ProposalChapter() => [entry],
+      ProposalPart() => entry.chapters,
+    },
+];
 
 /// One existing chapter an op points at.
 class ChangesetChapterRef {
@@ -358,10 +352,10 @@ class ChangesetChapterRef {
   final int? words;
 
   static ChangesetChapterRef fromJson(Json json) => ChangesetChapterRef(
-        documentId: asString(json['document_id']),
-        filename: asString(json['filename']),
-        words: json['words'] is num ? asInt(json['words']) : null,
-      );
+    documentId: asString(json['document_id']),
+    filename: asString(json['filename']),
+    words: json['words'] is num ? asInt(json['words']) : null,
+  );
 }
 
 /// One chapter an op writes. `from` is the existing chapter it retells.
@@ -374,16 +368,16 @@ class ChangesetNewChapter {
 
   /// Who and what it is about, by name — read-only here.
   List<String> get cast => [
-        for (final e in asJsonList(raw['entities']))
-          if (asString(e['name']).isNotEmpty) asString(e['name']),
-      ];
+    for (final e in asJsonList(raw['entities']))
+      if (asString(e['name']).isNotEmpty) asString(e['name']),
+  ];
 
   static ChangesetNewChapter fromJson(Json json) => ChangesetNewChapter(
-        title: asString(json['title']),
-        notes: asString(json['notes']),
-        from: json['from'] is Map ? ChangesetChapterRef.fromJson(asJson(json['from'])) : null,
-        raw: json,
-      );
+    title: asString(json['title']),
+    notes: asString(json['notes']),
+    from: json['from'] is Map ? ChangesetChapterRef.fromJson(asJson(json['from'])) : null,
+    raw: json,
+  );
 
   ChangesetNewChapter withText({String? title, String? notes}) =>
       ChangesetNewChapter.fromJson({...raw, 'title': ?title, 'notes': ?notes});
@@ -404,11 +398,11 @@ sealed class ChangesetOp {
   /// Null for an op this build does not know — it is left out of the review
   /// rather than drawn wrong.
   static ChangesetOp? fromJson(Json json) => switch (json['op']) {
-        'remove' => ChangesetRemove.fromJson(json),
-        'add' => ChangesetAdd.fromJson(json),
-        'rewrite' => ChangesetRewrite.fromJson(json),
-        _ => null,
-      };
+    'remove' => ChangesetRemove.fromJson(json),
+    'add' => ChangesetAdd.fromJson(json),
+    'rewrite' => ChangesetRewrite.fromJson(json),
+    _ => null,
+  };
 
   Json toJson() => raw;
 }
@@ -418,11 +412,11 @@ class ChangesetRemove extends ChangesetOp {
   final List<ChangesetChapterRef> chapters;
 
   static ChangesetRemove fromJson(Json json) => ChangesetRemove(
-        id: asString(json['id']),
-        reason: asString(json['reason']),
-        raw: json,
-        chapters: asJsonList(json['chapters']).map(ChangesetChapterRef.fromJson).toList(),
-      );
+    id: asString(json['id']),
+    reason: asString(json['reason']),
+    raw: json,
+    chapters: asJsonList(json['chapters']).map(ChangesetChapterRef.fromJson).toList(),
+  );
 }
 
 /// An op that writes chapters: an add or a rewrite.
@@ -454,13 +448,13 @@ class ChangesetAdd extends ChangesetWrite {
   final String? folder;
 
   static ChangesetAdd fromJson(Json json) => ChangesetAdd(
-        id: asString(json['id']),
-        reason: asString(json['reason']),
-        raw: json,
-        written: asJsonList(json['with']).map(ChangesetNewChapter.fromJson).toList(),
-        after: json['after'] is Map ? ChangesetChapterRef.fromJson(asJson(json['after'])) : null,
-        folder: json['folder'] as String?,
-      );
+    id: asString(json['id']),
+    reason: asString(json['reason']),
+    raw: json,
+    written: asJsonList(json['with']).map(ChangesetNewChapter.fromJson).toList(),
+    after: json['after'] is Map ? ChangesetChapterRef.fromJson(asJson(json['after'])) : null,
+    folder: json['folder'] as String?,
+  );
 
   @override
   ChangesetAdd withWritten(List<ChangesetNewChapter> next) =>
@@ -480,12 +474,12 @@ class ChangesetRewrite extends ChangesetWrite {
   final List<ChangesetChapterRef> chapters;
 
   static ChangesetRewrite fromJson(Json json) => ChangesetRewrite(
-        id: asString(json['id']),
-        reason: asString(json['reason']),
-        raw: json,
-        written: asJsonList(json['with']).map(ChangesetNewChapter.fromJson).toList(),
-        chapters: asJsonList(json['chapters']).map(ChangesetChapterRef.fromJson).toList(),
-      );
+    id: asString(json['id']),
+    reason: asString(json['reason']),
+    raw: json,
+    written: asJsonList(json['with']).map(ChangesetNewChapter.fromJson).toList(),
+    chapters: asJsonList(json['chapters']).map(ChangesetChapterRef.fromJson).toList(),
+  );
 
   @override
   ChangesetRewrite withWritten(List<ChangesetNewChapter> next) =>
@@ -516,15 +510,15 @@ class ChangesetLedger {
   final List<String> charactersLeaving;
 
   static ChangesetLedger fromJson(Json json) => ChangesetLedger(
-        chaptersBefore: asInt(json['chapters_before']),
-        chaptersAfter: asInt(json['chapters_after']),
-        wordsBefore: asInt(json['words_before']),
-        wordsAfter: asInt(json['words_after']),
-        removedChapters: asInt(json['removed_chapters']),
-        rewrittenChapters: asInt(json['rewritten_chapters']),
-        writtenChapters: asInt(json['written_chapters']),
-        charactersLeaving: asStringList(json['characters_leaving']),
-      );
+    chaptersBefore: asInt(json['chapters_before']),
+    chaptersAfter: asInt(json['chapters_after']),
+    wordsBefore: asInt(json['words_before']),
+    wordsAfter: asInt(json['words_after']),
+    removedChapters: asInt(json['removed_chapters']),
+    rewrittenChapters: asInt(json['rewritten_chapters']),
+    writtenChapters: asInt(json['written_chapters']),
+    charactersLeaving: asStringList(json['characters_leaving']),
+  );
 }
 
 /// What the read-back said about the changeset that shipped.
@@ -539,13 +533,7 @@ class ChangesetVerdict {
 
 /// How the author's request changes the book in hand, awaiting review.
 class Changeset {
-  const Changeset({
-    required this.summary,
-    required this.questions,
-    required this.ops,
-    this.ledger,
-    this.verdict,
-  });
+  const Changeset({required this.summary, required this.questions, required this.ops, this.ledger, this.verdict});
   final String summary;
   final List<String> questions;
   final List<ChangesetOp> ops;
@@ -553,12 +541,12 @@ class Changeset {
   final ChangesetVerdict? verdict;
 
   static Changeset fromJson(Json json) => Changeset(
-        summary: asString(json['summary']),
-        questions: asStringList(json['questions']),
-        ops: asJsonList(json['ops']).map(ChangesetOp.fromJson).nonNulls.toList(),
-        ledger: json['ledger'] is Map ? ChangesetLedger.fromJson(asJson(json['ledger'])) : null,
-        verdict: json['verdict'] is Map ? ChangesetVerdict.fromJson(asJson(json['verdict'])) : null,
-      );
+    summary: asString(json['summary']),
+    questions: asStringList(json['questions']),
+    ops: asJsonList(json['ops']).map(ChangesetOp.fromJson).nonNulls.toList(),
+    ledger: json['ledger'] is Map ? ChangesetLedger.fromJson(asJson(json['ledger'])) : null,
+    verdict: json['verdict'] is Map ? ChangesetVerdict.fromJson(asJson(json['verdict'])) : null,
+  );
 }
 
 /// The Outline row: the author's prose, and whatever the chat proposed from
@@ -602,15 +590,15 @@ class AuthoredOutline {
   bool get pending => chapters.isNotEmpty || changeset != null;
 
   static AuthoredOutline fromJson(Json json) => AuthoredOutline(
-        text: asString(json['text']),
-        chapters: asJsonList(json['chapters']).map(proposalEntryFromJson).toList(),
-        matchedDraftId: json['matched_draft_id'] as String?,
-        brokenFrom: PlanRef.fromJson(json['broken_from']),
-        committedDraftId: json['committed_draft_id'] as String?,
-        changeset: json['changeset'] is Map ? Changeset.fromJson(asJson(json['changeset'])) : null,
-        changesetDraftId: json['changeset_draft_id'] as String?,
-        intent: asString(json['intent']),
-      );
+    text: asString(json['text']),
+    chapters: asJsonList(json['chapters']).map(proposalEntryFromJson).toList(),
+    matchedDraftId: json['matched_draft_id'] as String?,
+    brokenFrom: PlanRef.fromJson(json['broken_from']),
+    committedDraftId: json['committed_draft_id'] as String?,
+    changeset: json['changeset'] is Map ? Changeset.fromJson(asJson(json['changeset'])) : null,
+    changesetDraftId: json['changeset_draft_id'] as String?,
+    intent: asString(json['intent']),
+  );
 }
 
 /// A chapter a commit created, with what the plan row it owes carries.
@@ -624,11 +612,11 @@ class CommittedChapter {
   final int? words;
 
   static CommittedChapter fromJson(Json json) => CommittedChapter(
-        documentId: asString(json['document_id']),
-        filename: asString(json['filename']),
-        notes: asString(json['notes']),
-        words: json['words'] is num ? asInt(json['words']) : null,
-      );
+    documentId: asString(json['document_id']),
+    filename: asString(json['filename']),
+    notes: asString(json['notes']),
+    words: json['words'] is num ? asInt(json['words']) : null,
+  );
 }
 
 /// POST /authored-outline/commit: the new draft and the chapters made in it,
@@ -639,7 +627,7 @@ class CommitResult {
   final List<CommittedChapter> chapters;
 
   static CommitResult fromJson(Json json) => CommitResult(
-        draftName: asString(asJson(json['draft'])['name']),
-        chapters: asJsonList(json['chapters']).map(CommittedChapter.fromJson).toList(),
-      );
+    draftName: asString(asJson(json['draft'])['name']),
+    chapters: asJsonList(json['chapters']).map(CommittedChapter.fromJson).toList(),
+  );
 }

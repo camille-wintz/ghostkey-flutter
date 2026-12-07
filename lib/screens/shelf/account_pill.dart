@@ -22,8 +22,8 @@ class AccountPill extends ConsumerWidget {
     final badge = !user.emailVerified
         ? ('Unverified', Ds.attention)
         : access != null
-            ? (access.plan.displayName, Ds.low)
-            : null;
+        ? (access.plan.displayName, Ds.low)
+        : null;
 
     return Press(
       onPressed: onPressed,
@@ -53,7 +53,12 @@ class AccountPill extends ConsumerWidget {
               const SizedBox(width: 8),
               Text(
                 badge.$1.toUpperCase(),
-                style: DsStyle.ui(const DsStep(9, 12), color: badge.$2, weight: FontWeight.w600, tracking: DsTracking.pill),
+                style: DsStyle.ui(
+                  const DsStep(9, 12),
+                  color: badge.$2,
+                  weight: FontWeight.w600,
+                  tracking: DsTracking.pill,
+                ),
               ),
             ],
           ],

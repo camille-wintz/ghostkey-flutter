@@ -60,9 +60,7 @@ class _ContinuityPageState extends ConsumerState<ContinuityPage> {
     final tooShort = tooShortForWholeBook(project);
     final bookGate = ref.watch(capabilityProvider(continuityBookCapability));
     final picked = chapters.where((c) => c.id == _pickedChapter).firstOrNull;
-    final chapter = _pickedBook
-        ? null
-        : picked ?? (bookGate.granted ? null : chapters.firstOrNull);
+    final chapter = _pickedBook ? null : picked ?? (bookGate.granted ? null : chapters.firstOrNull);
     final key = (projectId: projectId, chapter: chapter?.id);
     final read = ref.watch(continuityProvider(key));
     final estimate = hasChapters ? ref.watch(continuityEstimateProvider(key)).value : null;
@@ -121,7 +119,10 @@ class _ContinuityPageState extends ConsumerState<ContinuityPage> {
             for (final f in read.value?.report?.hardErrors ?? const <ContinuityFinding>[])
               if (f.question case final q? when f.resolution == null) q.id,
           };
-    final questions = [for (final open in feed) if (!onReport.contains(open.question.id)) open];
+    final questions = [
+      for (final open in feed)
+        if (!onReport.contains(open.question.id)) open,
+    ];
 
     final Widget body;
     if (project != null && !hasChapters) {

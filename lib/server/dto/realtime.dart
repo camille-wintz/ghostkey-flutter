@@ -27,9 +27,9 @@ class ProjectChangeEvent {
 
   /// On `entity: "job"`: the job's status, when the event carried the job.
   JobStatus? get jobStatus => switch (raw['job']) {
-        {'status': final String status} => JobStatus.fromWire(status),
-        _ => null,
-      };
+    {'status': final String status} => JobStatus.fromWire(status),
+    _ => null,
+  };
 
   /// Null for any frame that is not a project change (ping, subscribe acks).
   static ProjectChangeEvent? fromJson(Object? json) {

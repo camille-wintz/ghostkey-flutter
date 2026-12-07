@@ -198,9 +198,7 @@ Erasure eraseSilence(Int16List samples, int sampleRate, {double? sessionFloor}) 
   // height, because height is what the chunk gate already tested and what a
   // loud room defeats. Nothing stationary is speech, at any volume.
   final mean = levels.reduce((a, b) => a + b) / levels.length;
-  final spread = math.sqrt(
-    levels.map((l) => (l - mean) * (l - mean)).reduce((a, b) => a + b) / levels.length,
-  );
+  final spread = math.sqrt(levels.map((l) => (l - mean) * (l - mean)).reduce((a, b) => a + b) / levels.length);
   final sorted = [...levels]..sort();
   final floor = _percentile(sorted, 0.1);
   if (mean <= 0 || spread / mean < modulationMin) {

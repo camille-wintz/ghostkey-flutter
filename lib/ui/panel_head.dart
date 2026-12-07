@@ -20,23 +20,28 @@ class PanelHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Ds.edge))),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: DsStyle.prose(const DsStep(20, 26), weight: FontWeight.w600),
-            ),
-            if (meta != null) ...[
-              const SizedBox(height: 4),
-              Text(meta!, style: DsStyle.ui(DsText.eyebrow, color: Ds.low, tracking: DsTracking.pill)),
-            ],
-          ],
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: Ds.edge)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: DsStyle.prose(const DsStep(20, 26), weight: FontWeight.w600),
         ),
-      );
+        if (meta != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            meta!,
+            style: DsStyle.ui(DsText.eyebrow, color: Ds.low, tracking: DsTracking.pill),
+          ),
+        ],
+      ],
+    ),
+  );
 }

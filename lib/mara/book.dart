@@ -62,6 +62,6 @@ BookFigure bookFigure(List<BookRow> rows) {
 /// The soft words beside the figure's number: "chapters in 3 parts, 64,000
 /// words planned".
 String bookFigureLine(BookFigure f) => [
-      [f.chapters == 1 ? 'chapter' : 'chapters', if (f.parts > 1) 'in ${f.parts} parts'].join(' '),
-      if (f.plannedWords > 0) '${formatWords(f.plannedWords)} words planned',
-    ].join(', ');
+  [f.chapters == 1 ? 'chapter' : 'chapters', if (f.parts > 1) 'in ${f.parts} parts'].join(' '),
+  if (f.plannedWords > 0) '${formatWords(f.plannedWords)} words planned',
+].join(', ');

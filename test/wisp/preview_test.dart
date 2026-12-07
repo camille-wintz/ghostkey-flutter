@@ -36,18 +36,20 @@ void main() {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        accessProvider.overrideWith((ref) async => const AccessSnapshot(plan: Plan.free, capabilities: [])),
-      ],
-      child: const MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: ReportPreview(cut: PreviewCut(hiddenWords: 2, hiddenUnits: 1), subject: 'extended outline'),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          accessProvider.overrideWith((ref) async => const AccessSnapshot(plan: Plan.free, capabilities: [])),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ReportPreview(cut: PreviewCut(hiddenWords: 2, hiddenUnits: 1), subject: 'extended outline'),
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('SEE THE WHOLE EXTENDED OUTLINE'), findsOneWidget);

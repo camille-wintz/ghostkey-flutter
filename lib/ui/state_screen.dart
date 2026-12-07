@@ -95,10 +95,7 @@ class StateScreen extends StatelessWidget {
                   opacity: pressed ? 0.7 : 1,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                    child: Text(
-                      secondaryActionLabel!,
-                      style: DsStyle.ui(DsText.ui, color: Ds.mid),
-                    ),
+                    child: Text(secondaryActionLabel!, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
                   ),
                 ),
               ),

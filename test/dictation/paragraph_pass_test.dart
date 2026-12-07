@@ -15,7 +15,7 @@ class _Call {
 /// watches them, and the server is a function the test controls.
 class _Rig {
   _Rig(String text, {String Function(String paragraph, bool finished)? answer})
-      : editor = EditorController(typography: TypographyMode.none, text: text) {
+    : editor = EditorController(typography: TypographyMode.none, text: text) {
     anchor = DictationAnchor(editor)..open();
     pass = ParagraphPass(editor, (paragraph, {required finished}) async {
       calls.add(_Call(paragraph, finished));

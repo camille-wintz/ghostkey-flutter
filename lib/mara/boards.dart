@@ -31,9 +31,9 @@ class Boards extends Notifier<BoardsState> {
   Future<void> rename(String mapId, String? name) => _write(() => renameStoryMap(projectId, mapId, name));
 
   Future<void> delete(String mapId) => _write(() async {
-        await deleteStoryMap(projectId, mapId);
-        ref.invalidate(authoredOutlineProvider(projectId));
-      });
+    await deleteStoryMap(projectId, mapId);
+    ref.invalidate(authoredOutlineProvider(projectId));
+  });
 
   void dismissError() {
     if (!state.busy) state = const BoardsState();

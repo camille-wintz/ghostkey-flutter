@@ -13,17 +13,17 @@ class RoomBarAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: semanticLabel,
-        builder: (context, pressed) => Container(
-          width: DsGeom.row,
-          height: DsGeom.row,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veil : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Icon(icon, size: 18, color: Ds.mid),
-        ),
-      );
+    onPressed: onPressed,
+    semanticLabel: semanticLabel,
+    builder: (context, pressed) => Container(
+      width: DsGeom.row,
+      height: DsGeom.row,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: pressed ? Ds.veil : const Color(0x00000000),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Icon(icon, size: 18, color: Ds.mid),
+    ),
+  );
 }

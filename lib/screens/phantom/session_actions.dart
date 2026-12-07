@@ -37,7 +37,11 @@ Future<void> showSessionActions(
     builder: (context) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ActionRow(icon: LucideIcons.pencil, label: 'Rename', onPressed: () => Navigator.of(context).pop(_Action.rename)),
+        _ActionRow(
+          icon: LucideIcons.pencil,
+          label: 'Rename',
+          onPressed: () => Navigator.of(context).pop(_Action.rename),
+        ),
         _ActionRow(
           icon: LucideIcons.trash2,
           label: 'Delete',
@@ -103,8 +107,16 @@ Future<void> showPlanActions(
     builder: (context) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ActionRow(icon: LucideIcons.listChecks, label: 'Open plan', onPressed: () => Navigator.of(context).pop(_PlanAction.open)),
-        _ActionRow(icon: LucideIcons.pencil, label: 'Rename', onPressed: () => Navigator.of(context).pop(_PlanAction.rename)),
+        _ActionRow(
+          icon: LucideIcons.listChecks,
+          label: 'Open plan',
+          onPressed: () => Navigator.of(context).pop(_PlanAction.open),
+        ),
+        _ActionRow(
+          icon: LucideIcons.pencil,
+          label: 'Rename',
+          onPressed: () => Navigator.of(context).pop(_PlanAction.rename),
+        ),
         _ActionRow(
           icon: LucideIcons.trash2,
           label: 'Delete',
@@ -118,12 +130,14 @@ Future<void> showPlanActions(
   if (action == null || !context.mounted) return;
   switch (action) {
     case _PlanAction.open:
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => ReviewScreen(
-          projectId: projectId,
-          view: ChatView(kind: ChatViewKind.workPlan, id: plan.id, title: plan.name),
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ReviewScreen(
+            projectId: projectId,
+            view: ChatView(kind: ChatViewKind.workPlan, id: plan.id, title: plan.name),
+          ),
         ),
-      ));
+      );
     case _PlanAction.rename:
       await _renamePlan(context, ref, projectId: projectId, plan: plan);
     case _PlanAction.delete:
@@ -165,12 +179,12 @@ Future<void> _deletePlan(
 }
 
 Future<void> _failed(BuildContext context, String title, Object error) => showNoticeModal(
-      context,
-      eyebrow: 'Something went wrong',
-      title: title,
-      action: 'OK',
-      children: [NoticeText(messageFor(error))],
-    );
+  context,
+  eyebrow: 'Something went wrong',
+  title: title,
+  action: 'OK',
+  children: [NoticeText(messageFor(error))],
+);
 
 class _ActionRow extends StatelessWidget {
   const _ActionRow({required this.icon, required this.label, required this.onPressed, this.destructive = false});

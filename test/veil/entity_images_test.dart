@@ -20,7 +20,16 @@ void main() {
           'title': 'The mill',
           'caption': 'At dusk.',
         },
-        {'id': 'g2', 'item_id': 'item-2', 'asset_id': 'asset-2', 'preview_asset_id': null, 'width': null, 'height': null, 'title': '', 'caption': ''},
+        {
+          'id': 'g2',
+          'item_id': 'item-2',
+          'asset_id': 'asset-2',
+          'preview_asset_id': null,
+          'width': null,
+          'height': null,
+          'title': '',
+          'caption': '',
+        },
       ],
     });
     expect(entity.imageItemId, 'item-0');

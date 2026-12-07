@@ -41,10 +41,9 @@ class BoardPicker extends ConsumerWidget {
     Future<void> start({StoryTemplate? template}) async {
       if (writes.busy) return;
       if (!gate.granted) return explainLock(context, gate, 'Cards');
-      final started = await ref.read(boardsProvider(projectId).notifier).start(
-            template: template,
-            name: template == null ? nextBlankBoardName(list.map((b) => b.board.name)) : null,
-          );
+      final started = await ref
+          .read(boardsProvider(projectId).notifier)
+          .start(template: template, name: template == null ? nextBlankBoardName(list.map((b) => b.board.name)) : null);
       if (started != null) open(started.id);
     }
 
@@ -90,30 +89,30 @@ class BoardPicker extends ConsumerWidget {
             ),
             ...switch (templates) {
               AsyncData(:final value) => [
-                  for (final template in value)
-                    PageRow(
-                      icon: LucideIcons.layoutDashboard,
-                      label: template.name,
-                      description: template.description,
-                      trailingLabel: _startedOn(list, template) == null ? null : 'Open',
-                      onOpen: () => switch (_startedOn(list, template)) {
-                        final started? => open(started.id),
-                        null => start(template: template),
-                      },
-                    ),
-                ],
+                for (final template in value)
+                  PageRow(
+                    icon: LucideIcons.layoutDashboard,
+                    label: template.name,
+                    description: template.description,
+                    trailingLabel: _startedOn(list, template) == null ? null : 'Open',
+                    onOpen: () => switch (_startedOn(list, template)) {
+                      final started? => open(started.id),
+                      null => start(template: template),
+                    },
+                  ),
+              ],
               AsyncError(:final error) => [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: PageNotice("The story structures wouldn't load: ${messageFor(error)}", error: true),
-                  ),
-                ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: PageNotice("The story structures wouldn't load: ${messageFor(error)}", error: true),
+                ),
+              ],
               _ => [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: UiText('Loading the story structures…', step: DsText.ui, color: Ds.low),
-                  ),
-                ],
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: UiText('Loading the story structures…', step: DsText.ui, color: Ds.low),
+                ),
+              ],
             },
           ],
         ),
@@ -130,8 +129,5 @@ class _Heading extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-        child: Eyebrow(text),
-      );
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(12, 6, 12, 6), child: Eyebrow(text));
 }

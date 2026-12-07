@@ -82,10 +82,8 @@ class FormatBar extends StatelessWidget {
             const Spacer(),
             ValueListenableBuilder<int>(
               valueListenable: words,
-              builder: (context, count, _) => Text(
-                '${formatWords(count)} words',
-                style: DsStyle.ui(DsText.ui, color: Ds.mid),
-              ),
+              builder: (context, count, _) =>
+                  Text('${formatWords(count)} words', style: DsStyle.ui(DsText.ui, color: Ds.mid)),
             ),
           ],
         ),
@@ -103,24 +101,24 @@ class _Tool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: label,
-        builder: (context, pressed) => Opacity(
-          opacity: onPressed == null ? 0.35 : 1,
-          child: Container(
-            width: 38,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(DsGeom.radius),
-              color: on
-                  ? Ds.accentMix(12)
-                  : pressed
-                      ? Ds.veil
-                      : const Color(0x00000000),
-            ),
-            child: child,
-          ),
+    onPressed: onPressed,
+    semanticLabel: label,
+    builder: (context, pressed) => Opacity(
+      opacity: onPressed == null ? 0.35 : 1,
+      child: Container(
+        width: 38,
+        height: 32,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(DsGeom.radius),
+          color: on
+              ? Ds.accentMix(12)
+              : pressed
+              ? Ds.veil
+              : const Color(0x00000000),
         ),
-      );
+        child: child,
+      ),
+    ),
+  );
 }

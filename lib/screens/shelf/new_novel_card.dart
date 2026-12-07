@@ -13,34 +13,31 @@ class NewNovelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: 'New novel',
-        builder: (context, pressed) => Column(
-          children: [
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: CustomPaint(
-                painter: _DashedFrame(color: pressed ? Ds.accentMix(55) : Ds.edgeHi),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Ds.veil,
-                    borderRadius: BorderRadius.circular(DsGeom.radius),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(LucideIcons.plus, size: 32, color: pressed ? Ds.accent : Ds.low),
-                ),
-              ),
+    onPressed: onPressed,
+    semanticLabel: 'New novel',
+    builder: (context, pressed) => Column(
+      children: [
+        AspectRatio(
+          aspectRatio: 2 / 3,
+          child: CustomPaint(
+            painter: _DashedFrame(color: pressed ? Ds.accentMix(55) : Ds.edgeHi),
+            child: Container(
+              decoration: BoxDecoration(color: Ds.veil, borderRadius: BorderRadius.circular(DsGeom.radius)),
+              alignment: Alignment.center,
+              child: Icon(LucideIcons.plus, size: 32, color: pressed ? Ds.accent : Ds.low),
             ),
-            const SizedBox(height: 10),
-            Text(
-              'New novel',
-              maxLines: 1,
-              textAlign: TextAlign.center,
-              style: DsStyle.ui(const DsStep(15, 20), color: Ds.hi, weight: FontWeight.w600),
-            ),
-          ],
+          ),
         ),
-      );
+        const SizedBox(height: 10),
+        Text(
+          'New novel',
+          maxLines: 1,
+          textAlign: TextAlign.center,
+          style: DsStyle.ui(const DsStep(15, 20), color: Ds.hi, weight: FontWeight.w600),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The desk's `border-dashed` — Flutter's borders are solid only.
@@ -58,10 +55,7 @@ class _DashedFrame extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     final outline = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        (Offset.zero & size).deflate(0.5),
-        const Radius.circular(DsGeom.radius),
-      ));
+      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(0.5), const Radius.circular(DsGeom.radius)));
     for (final metric in outline.computeMetrics()) {
       for (double d = 0; d < metric.length; d += _dash + _gap) {
         canvas.drawPath(metric.extractPath(d, d + _dash), paint);

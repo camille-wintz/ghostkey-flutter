@@ -42,7 +42,9 @@ class LineEditChapterScreen extends ConsumerWidget {
                       onPressed: () => showLineEditSheet(context, projectId: projectId, chapter: chapter),
                     ),
             ),
-            Expanded(child: ChapterReview(projectId: projectId, documentId: chapter.id)),
+            Expanded(
+              child: ChapterReview(projectId: projectId, documentId: chapter.id),
+            ),
           ],
         ),
       ),

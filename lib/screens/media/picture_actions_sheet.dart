@@ -47,7 +47,10 @@ Future<PictureAction?> showPictureActions(BuildContext context, {required MediaI
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title.isNotEmpty)
-                    Text(title, style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600)),
+                    Text(
+                      title,
+                      style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
+                    ),
                   if (title.isNotEmpty && caption.isNotEmpty) const SizedBox(height: 4),
                   if (caption.isNotEmpty)
                     Text(

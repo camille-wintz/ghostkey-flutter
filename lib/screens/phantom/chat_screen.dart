@@ -113,13 +113,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// bar doesn't.
   void _approve(ChatMessage answer) {
     _scrollToEnd();
-    unawaited(ref.read(conversationProvider(_projectId).notifier).send(
-          answer.approvalLabel ?? '',
-          const [],
-          _model,
-          manuscript: _manuscriptWrites ? 'write' : 'read_only',
-          approves: answer.id,
-        ));
+    unawaited(
+      ref
+          .read(conversationProvider(_projectId).notifier)
+          .send(
+            answer.approvalLabel ?? '',
+            const [],
+            _model,
+            manuscript: _manuscriptWrites ? 'write' : 'read_only',
+            approves: answer.id,
+          ),
+    );
   }
 
   Future<void> _send([String? override]) async {
@@ -140,11 +144,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     switch (refusal) {
       case QuotaRefusal(:final feature, :final refused):
-        await showQuotaNotice(
-          context,
-          snapshot: ref.read(quotaProvider).value?.lineFor(feature),
-          refused: refused,
-        );
+        await showQuotaNotice(context, snapshot: ref.read(quotaProvider).value?.lineFor(feature), refused: refused);
       case PlanDenied():
         await showPlanNotice(context, refusal);
     }
@@ -160,17 +160,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _openSettings() => showChatSettingsSheet(
-        context,
-        projectId: _projectId,
-        model: _model,
-        manuscriptWrites: _manuscriptWrites,
-        onModel: (model) => setState(() => _model = model),
-        onManuscriptWrites: (writes) => setState(() => _manuscriptWrites = writes),
-      );
+    context,
+    projectId: _projectId,
+    model: _model,
+    manuscriptWrites: _manuscriptWrites,
+    onModel: (model) => setState(() => _model = model),
+    onManuscriptWrites: (writes) => setState(() => _manuscriptWrites = writes),
+  );
 
   void _openReview(ChatView view) => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ReviewScreen(projectId: _projectId, view: view)),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => ReviewScreen(projectId: _projectId, view: view),
+    ),
+  );
 
   Future<void> _attach() async {
     final choice = await showAttachMenuSheet(context);
@@ -210,19 +212,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final name = file.name;
     try {
       final bytes = await file.readAsBytes();
-      await _composer.attachFile(
-        () => uploadMedia(_projectId, bytes, filename: name, origin: 'chat'),
-      );
+      await _composer.attachFile(() => uploadMedia(_projectId, bytes, filename: name, origin: 'chat'));
       if (mounted) setState(() => _attachError = null);
     } catch (e) {
       final code = e is ServerError ? e.code : '';
       if (mounted) {
-        setState(() => _attachError = switch (code) {
-              'unreadable' => 'That file has no text in it — a scanned PDF needs the handwriting scan.',
-              'content_too_large' => 'That file is too large to attach.',
-              'unsupported_type' => 'Only .docx, .pdf, text and chat-export .json files can be attached.',
-              _ => 'The file could not be attached. ${messageFor(e)}',
-            });
+        setState(
+          () => _attachError = switch (code) {
+            'unreadable' => 'That file has no text in it — a scanned PDF needs the handwriting scan.',
+            'content_too_large' => 'That file is too large to attach.',
+            'unsupported_type' => 'Only .docx, .pdf, text and chat-export .json files can be attached.',
+            _ => 'The file could not be attached. ${messageFor(e)}',
+          },
+        );
       }
     }
   }
@@ -243,7 +245,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     // A message landing or a conversation opening is the one time the
     // thread must show its end regardless of where the author had scrolled.
-    ref.listen(conversationProvider(_projectId).select((s) => (s.messages.length, s.sessionId)), (_, _) => _scrollToEnd());
+    ref.listen(
+      conversationProvider(_projectId).select((s) => (s.messages.length, s.sessionId)),
+      (_, _) => _scrollToEnd(),
+    );
 
     return ColoredBox(
       color: Ds.void_,
@@ -259,10 +264,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               trailing: RoomBarAction(
                 icon: LucideIcons.settings,
                 onPressed: _openSettings,
-                semanticLabel: 'Chat settings: ${[
-                  ?modelLabel,
-                  _manuscriptWrites ? 'writing in the manuscript' : 'read only',
-                ].join(', ')}',
+                semanticLabel:
+                    'Chat settings: ${[?modelLabel, _manuscriptWrites ? 'writing in the manuscript' : 'read only'].join(', ')}',
               ),
             ),
             Expanded(
@@ -279,7 +282,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ),
             ),
             if (chat.error case final error?) ErrorBar(message: error, onDismiss: conversation.clearError),
-            if (_attachError case final error?) ErrorBar(message: error, onDismiss: () => setState(() => _attachError = null)),
+            if (_attachError case final error?)
+              ErrorBar(message: error, onDismiss: () => setState(() => _attachError = null)),
             if (chat.messages.length > longThread) const LongThreadNote(),
             ListenableBuilder(
               listenable: _composer,

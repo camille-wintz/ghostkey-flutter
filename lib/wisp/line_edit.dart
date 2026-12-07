@@ -13,10 +13,7 @@ const String lineEditCapability = 'apparition.line_edit';
 /// with the desk's on 2026-10-06 (crutches on the style sheet took its place
 /// there). Throws what the server refused with.
 Future<void> startLineEdit(WidgetRef ref, String projectId, String documentId) async {
-  await startJob(projectId, 'edit_pass', params: {
-    'subject': documentId,
-    'depth': 'line_edit',
-  });
+  await startJob(projectId, 'edit_pass', params: {'subject': documentId, 'depth': 'line_edit'});
   ref.invalidate(wispJobsProvider(projectId));
   ref.invalidate(editPassJobProvider((projectId: projectId, subject: documentId)));
 }

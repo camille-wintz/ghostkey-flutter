@@ -58,7 +58,8 @@ Future<void> showVeilActions(
             VeilActionRow(
               icon: LucideIcons.play,
               title: 'Generate from the story outline',
-              subtitle: hint ??
+              subtitle:
+                  hint ??
                   'Reads your story outline for the characters, places and terms the manuscript has committed to.',
               enabled: hasChapters,
               locked: locked,
@@ -76,8 +77,7 @@ Future<void> showVeilActions(
             VeilActionRow(
               icon: LucideIcons.rotateCcw,
               title: 'Rebuild from scratch',
-              subtitle: hint ??
-                  'Discard the cache and re-extract from the current outline. Renames, notes and hidden entities are kept.',
+              subtitle: hint ?? 'Discard the cache and re-extract from the current outline. Renames, notes and hidden entities are kept.',
               enabled: hasChapters,
               locked: locked,
               onTap: () => pick(true),

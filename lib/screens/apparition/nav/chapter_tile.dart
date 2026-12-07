@@ -59,8 +59,8 @@ class ChapterTile extends StatelessWidget {
             color: active
                 ? Ds.accentMix(10)
                 : pressed
-                    ? Ds.veil
-                    : const Color(0x00000000),
+                ? Ds.veil
+                : const Color(0x00000000),
           ),
           child: Row(
             children: [
@@ -82,7 +82,11 @@ class ChapterTile extends StatelessWidget {
               ],
               if (dot != null) ...[
                 const SizedBox(width: 10),
-                Container(width: 6, height: 6, decoration: BoxDecoration(color: dot.color, shape: BoxShape.circle)),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(color: dot.color, shape: BoxShape.circle),
+                ),
               ],
             ],
           ),

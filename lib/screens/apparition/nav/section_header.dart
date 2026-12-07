@@ -14,23 +14,20 @@ class SectionHeader extends StatelessWidget {
   @override
   // Opaque: the list pins it, and the rows scroll under it.
   Widget build(BuildContext context) => Container(
-        height: DsGeom.row,
-        decoration: BoxDecoration(
-          color: Ds.sunk,
-          border: Border(bottom: BorderSide(color: Ds.accentMix(12))),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 20, right: 13),
-          child: Row(
-            children: [
-              Expanded(child: Text(label.toUpperCase(), style: DsStyle.eyebrow())),
-              if (onAdd != null)
-                AddButton(
-                  semanticLabel: 'New ${label.toLowerCase().replaceAll(RegExp(r's$'), '')}',
-                  onPressed: onAdd!,
-                ),
-            ],
-          ),
-        ),
-      );
+    height: DsGeom.row,
+    decoration: BoxDecoration(
+      color: Ds.sunk,
+      border: Border(bottom: BorderSide(color: Ds.accentMix(12))),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.only(left: 20, right: 13),
+      child: Row(
+        children: [
+          Expanded(child: Text(label.toUpperCase(), style: DsStyle.eyebrow())),
+          if (onAdd != null)
+            AddButton(semanticLabel: 'New ${label.toLowerCase().replaceAll(RegExp(r's$'), '')}', onPressed: onAdd!),
+        ],
+      ),
+    ),
+  );
 }

@@ -129,13 +129,13 @@ class MediaFolder {
   final String updatedAt;
 
   static MediaFolder fromJson(Json json) => MediaFolder(
-        id: asString(json['id']),
-        name: asString(json['name']),
-        seriesId: asString(json['series_id']),
-        sortIndex: asInt(json['sort_index']),
-        createdAt: asString(json['created_at']),
-        updatedAt: asString(json['updated_at']),
-      );
+    id: asString(json['id']),
+    name: asString(json['name']),
+    seriesId: asString(json['series_id']),
+    sortIndex: asInt(json['sort_index']),
+    createdAt: asString(json['created_at']),
+    updatedAt: asString(json['updated_at']),
+  );
 }
 
 /// `GET /media`: every live item, newest first, and the folders.
@@ -145,9 +145,9 @@ class MediaLibrary {
   final List<MediaFolder> folders;
 
   static MediaLibrary fromJson(Json json) => MediaLibrary(
-        items: asJsonList(json['items']).map(MediaItem.fromJson).toList(),
-        folders: asJsonList(json['folders']).map(MediaFolder.fromJson).toList(),
-      );
+    items: asJsonList(json['items']).map(MediaItem.fromJson).toList(),
+    folders: asJsonList(json['folders']).map(MediaFolder.fromJson).toList(),
+  );
 }
 
 /// One search answer. [score] is null for a keyword hit, the only kind the
@@ -159,10 +159,10 @@ class MediaSearchHit {
   final String? snippet;
 
   static MediaSearchHit fromJson(Json json) => MediaSearchHit(
-        item: MediaItem.fromJson(asJson(json['item'])),
-        score: json['score'] is num ? (json['score'] as num).toDouble() : null,
-        snippet: _nonEmpty(json['snippet']),
-      );
+    item: MediaItem.fromJson(asJson(json['item'])),
+    score: json['score'] is num ? (json['score'] as num).toDouble() : null,
+    snippet: _nonEmpty(json['snippet']),
+  );
 }
 
 /// The single-item read: the whole item, and how many world-bible cards

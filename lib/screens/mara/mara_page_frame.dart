@@ -25,22 +25,22 @@ class MaraPageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Ds.void_,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              RoomTitleBar(
-                title: title,
-                subtitle: subtitle,
-                onTitle: onTitle,
-                titleLabel: titleLabel,
-                trailing: trailing,
-                onBack: () => Navigator.of(context).maybePop(),
-              ),
-              Expanded(child: child),
-            ],
+    backgroundColor: Ds.void_,
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          RoomTitleBar(
+            title: title,
+            subtitle: subtitle,
+            onTitle: onTitle,
+            titleLabel: titleLabel,
+            trailing: trailing,
+            onBack: () => Navigator.of(context).maybePop(),
           ),
-        ),
-      );
+          Expanded(child: child),
+        ],
+      ),
+    ),
+  );
 }

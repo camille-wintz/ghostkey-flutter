@@ -17,11 +17,11 @@ enum ChatRole {
   unknown;
 
   static ChatRole fromWire(Object? value) => switch (value) {
-        'user' => ChatRole.user,
-        'assistant' => ChatRole.assistant,
-        'task' => ChatRole.task,
-        _ => ChatRole.unknown,
-      };
+    'user' => ChatRole.user,
+    'assistant' => ChatRole.assistant,
+    'task' => ChatRole.task,
+    _ => ChatRole.unknown,
+  };
 }
 
 /// One status across the three roles. user: queued | answered. assistant:
@@ -113,25 +113,25 @@ class ChatMessage {
   bool get isRunningAnswer => role == ChatRole.assistant && status == ChatMessageStatus.running;
 
   static ChatMessage fromJson(Json json) => ChatMessage(
-        id: asString(json['id']),
-        sessionId: asString(json['session_id']),
-        seq: asInt(json['seq']),
-        role: ChatRole.fromWire(json['role']),
-        status: ChatMessageStatus.fromWire(json['status']),
-        text: asString(json['text']),
-        replyTo: nonEmptyString(json['reply_to']),
-        jobId: nonEmptyString(json['job_id']),
-        attachments: _maps(json['attachments']).map(ChatAttachment.fromJson).toList(),
-        questions: ChatQuestion.listFromJson(json['questions']),
-        steps: _maps(json['steps']).map(ChatToolStep.fromJson).toList(),
-        result: ChatAnswerResult.fromJson(json['result']),
-        label: nonEmptyString(json['label']),
-        summary: nonEmptyString(json['summary']),
-        error: nonEmptyString(json['error']),
-        approvalLabel: json['approval'] is Map ? nonEmptyString((json['approval'] as Map)['label']) : null,
-        automatic: json['automatic'] == true,
-        wallRequiredPlan: json['wall'] is Map ? nonEmptyString((json['wall'] as Map)['required_plan']) : null,
-      );
+    id: asString(json['id']),
+    sessionId: asString(json['session_id']),
+    seq: asInt(json['seq']),
+    role: ChatRole.fromWire(json['role']),
+    status: ChatMessageStatus.fromWire(json['status']),
+    text: asString(json['text']),
+    replyTo: nonEmptyString(json['reply_to']),
+    jobId: nonEmptyString(json['job_id']),
+    attachments: _maps(json['attachments']).map(ChatAttachment.fromJson).toList(),
+    questions: ChatQuestion.listFromJson(json['questions']),
+    steps: _maps(json['steps']).map(ChatToolStep.fromJson).toList(),
+    result: ChatAnswerResult.fromJson(json['result']),
+    label: nonEmptyString(json['label']),
+    summary: nonEmptyString(json['summary']),
+    error: nonEmptyString(json['error']),
+    approvalLabel: json['approval'] is Map ? nonEmptyString((json['approval'] as Map)['label']) : null,
+    automatic: json['automatic'] == true,
+    wallRequiredPlan: json['wall'] is Map ? nonEmptyString((json['wall'] as Map)['required_plan']) : null,
+  );
 }
 
 /// GET /chat/sessions/{sid}/messages — the conversation as it stands.
@@ -142,10 +142,10 @@ class ChatConversation {
   final List<ChatMessage> messages;
 
   static ChatConversation fromJson(Json json) => ChatConversation(
-        session: ChatSession.fromJson(asJson(json['session'])),
-        status: ConversationStatus.fromWire(json['status']),
-        messages: _maps(json['messages']).map(ChatMessage.fromJson).toList(),
-      );
+    session: ChatSession.fromJson(asJson(json['session'])),
+    status: ConversationStatus.fromWire(json['status']),
+    messages: _maps(json['messages']).map(ChatMessage.fromJson).toList(),
+  );
 }
 
 enum ChatSendStatus {
@@ -171,10 +171,10 @@ class ChatSendResult {
   final ChatSession? session;
 
   static ChatSendResult fromJson(Json json) => ChatSendResult(
-        status: ChatSendStatus.fromWire(json['status']),
-        message: ChatMessage.fromJson(asJson(json['message'])),
-        session: json['session'] is Map ? ChatSession.fromJson(asJson(json['session'])) : null,
-      );
+    status: ChatSendStatus.fromWire(json['status']),
+    message: ChatMessage.fromJson(asJson(json['message'])),
+    session: json['session'] is Map ? ChatSession.fromJson(asJson(json['session'])) : null,
+  );
 }
 
 /// `entity: "chat_message"` — a message was added to [sessionId], or its
@@ -187,11 +187,11 @@ class ChatMessageEvent {
   final ChatMessageStatus status;
 
   static ChatMessageEvent fromJson(Json json) => ChatMessageEvent(
-        sessionId: asString(json['session_id']),
-        id: asString(json['id']),
-        role: ChatRole.fromWire(json['role']),
-        status: ChatMessageStatus.fromWire(json['status']),
-      );
+    sessionId: asString(json['session_id']),
+    id: asString(json['id']),
+    role: ChatRole.fromWire(json['role']),
+    status: ChatMessageStatus.fromWire(json['status']),
+  );
 }
 
 enum AnswerPhase {
@@ -217,11 +217,21 @@ sealed class ChatStreamFrame {
     final id = asString(json['id']);
     final n = asInt(json['n']);
     if (json['text'] is String) {
-      return StreamText(sessionId: sessionId, id: id, n: n, text: json['text'] as String, at: json['at'] is num ? asInt(json['at']) : null);
+      return StreamText(
+        sessionId: sessionId,
+        id: id,
+        n: n,
+        text: json['text'] as String,
+        at: json['at'] is num ? asInt(json['at']) : null,
+      );
     }
     if (json['discard'] == true) return StreamDiscard(sessionId: sessionId, id: id, n: n);
-    if (json['step'] is Map) return StreamStep(sessionId: sessionId, id: id, n: n, step: ChatToolStep.fromJson(asJson(json['step'])));
-    if (json.containsKey('view')) return StreamView(sessionId: sessionId, id: id, n: n, view: ChatView.fromJson(json['view']));
+    if (json['step'] is Map) {
+      return StreamStep(sessionId: sessionId, id: id, n: n, step: ChatToolStep.fromJson(asJson(json['step'])));
+    }
+    if (json.containsKey('view')) {
+      return StreamView(sessionId: sessionId, id: id, n: n, view: ChatView.fromJson(json['view']));
+    }
     if (json['phase'] != null) {
       return StreamBeat(
         sessionId: sessionId,
@@ -285,4 +295,7 @@ class StreamOther extends ChatStreamFrame {
   const StreamOther({required super.sessionId, required super.id, required super.n});
 }
 
-List<Json> _maps(Object? value) => [for (final v in value is List ? value : const []) if (v is Map) v.cast<String, dynamic>()];
+List<Json> _maps(Object? value) => [
+  for (final v in value is List ? value : const [])
+    if (v is Map) v.cast<String, dynamic>(),
+];

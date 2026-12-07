@@ -38,7 +38,10 @@ Future<T?> showAnchoredPanel<T>(
     barrierLabel: label,
     barrierColor: const Color(0x8C000000),
     transitionDuration: DsMotion.screenIn,
-    pageBuilder: (context, _, _) => _Panel(anchor: anchor, child: Builder(builder: builder)),
+    pageBuilder: (context, _, _) => _Panel(
+      anchor: anchor,
+      child: Builder(builder: builder),
+    ),
     transitionBuilder: (context, animation, _, child) {
       final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
       return FadeTransition(

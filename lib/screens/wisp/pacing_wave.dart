@@ -14,40 +14,40 @@ class PacingWave extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ReportCard(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-        child: Column(
+    padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+    child: Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Pulled forward', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-                Text('${beats.length} chapters', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Semantics(
-              label: 'Pacing wave, one point per chapter',
-              child: SizedBox(
-                height: 170,
-                width: double.infinity,
-                child: CustomPaint(
-                  painter: _WavePainter(
-                    values: [for (final b in beats) b.intensity],
-                    line: Ds.accent,
-                    base: Ds.edgeHi,
-                    mid: Ds.edge,
-                    label: Ds.low,
-                  ),
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Slack at the baseline', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-            ),
+            Text('Pulled forward', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
+            Text('${beats.length} chapters', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
           ],
         ),
-      );
+        const SizedBox(height: 4),
+        Semantics(
+          label: 'Pacing wave, one point per chapter',
+          child: SizedBox(
+            height: 170,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _WavePainter(
+                values: [for (final b in beats) b.intensity],
+                line: Ds.accent,
+                base: Ds.edgeHi,
+                mid: Ds.edge,
+                label: Ds.low,
+              ),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Slack at the baseline', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
+        ),
+      ],
+    ),
+  );
 }
 
 class _WavePainter extends CustomPainter {
@@ -90,7 +90,10 @@ class _WavePainter extends CustomPainter {
       canvas.drawCircle(p, values.length > 30 ? 2.2 : 3, dot);
       if (i % every != 0) continue;
       final text = TextPainter(
-        text: TextSpan(text: '${i + 1}', style: DsStyle.ui(const DsStep(10, 12), color: label)),
+        text: TextSpan(
+          text: '${i + 1}',
+          style: DsStyle.ui(const DsStep(10, 12), color: label),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       text.paint(canvas, Offset(p.dx - text.width / 2, size.height - text.height));

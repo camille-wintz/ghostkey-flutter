@@ -5,7 +5,13 @@ import 'package:ghostkey/wisp/access.dart';
 
 void main() {
   test('an outline with no cache row reads as empty at every length', () {
-    final r = OutlineResult.fromJson({'outline': null, 'central_relationship': null, 'format_version': null, 'synopsis': null, 'extended': null});
+    final r = OutlineResult.fromJson({
+      'outline': null,
+      'central_relationship': null,
+      'format_version': null,
+      'synopsis': null,
+      'extended': null,
+    });
     expect(r.chapters, isEmpty);
     expect(r.condensed(OutlineLength.synopsis), isNull);
   });
@@ -15,10 +21,7 @@ void main() {
       'outline': [
         {'chapter': '01.md', 'summary': 'A', 'word_count': 1200},
       ],
-      'synopsis': {
-        'word_count': 900,
-        'text': 'x\n\ny',
-      },
+      'synopsis': {'word_count': 900, 'text': 'x\n\ny'},
       'extended': null,
     });
     expect(r.chapters.single.wordCount, 1200);
@@ -29,7 +32,13 @@ void main() {
     final report = ContinuityReport.fromJson({
       'chapters_analyzed': 12,
       'hard_errors': [
-        {'chapter': '03.md', 'kind': 'hard_error', 'category': 'timeline', 'why_not_development': 'because', 'entity': ''},
+        {
+          'chapter': '03.md',
+          'kind': 'hard_error',
+          'category': 'timeline',
+          'why_not_development': 'because',
+          'entity': '',
+        },
       ],
       'arc_drift': <Object>[],
     });
@@ -99,7 +108,11 @@ void main() {
           'question': 'Which is the story?',
           'options': [
             {'id': 'prior', 'label': 'Earlier'},
-            {'id': 'intentional', 'label': 'Intentional', 'input': {'placeholder': 'Why?'}},
+            {
+              'id': 'intentional',
+              'label': 'Intentional',
+              'input': {'placeholder': 'Why?'},
+            },
           ],
         },
       ],

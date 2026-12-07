@@ -15,10 +15,10 @@ import '../../ui/text.dart';
 /// assembled by the server and saved where the author picks. DOCX, EPUB and
 /// plain text — the desk's PDF needs a renderer this app does not carry.
 Future<void> showProjectExport(BuildContext context, ProjectMeta project) => showGkSheet<void>(
-      context,
-      header: SheetHeader(eyebrow: 'Export', onClose: () => Navigator.of(context).pop()),
-      builder: (_) => ProjectExportSheet(project: project),
-    );
+  context,
+  header: SheetHeader(eyebrow: 'Export', onClose: () => Navigator.of(context).pop()),
+  builder: (_) => ProjectExportSheet(project: project),
+);
 
 const Map<ExportFormat, (String, String)> _formatLabels = {
   ExportFormat.docx: ('Word document', '.docx — opens in Word, Pages and Google Docs'),
@@ -112,10 +112,7 @@ class _ProjectExportSheetState extends State<ProjectExportSheet> {
           ),
           const SizedBox(height: 14),
           GkButton(label: 'Export', wide: true, busy: _busy, onPressed: _export),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            UiText(_error!, step: DsText.ui, color: Ds.destructive),
-          ],
+          if (_error != null) ...[const SizedBox(height: 8), UiText(_error!, step: DsText.ui, color: Ds.destructive)],
         ],
       ),
     );
@@ -131,32 +128,32 @@ class _FormatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: title,
-        builder: (context, pressed) => Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veilHi : (selected ? Ds.veil : const Color(0x00000000)),
-            border: Border.all(color: selected ? Ds.accentMix(55) : Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
+    onPressed: onPressed,
+    semanticLabel: title,
+    builder: (context, pressed) => Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: pressed ? Ds.veilHi : (selected ? Ds.veil : const Color(0x00000000)),
+        border: Border.all(color: selected ? Ds.accentMix(55) : Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UiText(title, color: selected ? Ds.hi : Ds.soft),
+                UiText(detail, step: DsText.ui, color: Ds.low),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    UiText(title, color: selected ? Ds.hi : Ds.soft),
-                    UiText(detail, step: DsText.ui, color: Ds.low),
-                  ],
-                ),
-              ),
-              if (selected) Icon(LucideIcons.check, size: 17, color: Ds.accent),
-            ],
-          ),
-        ),
-      );
+          if (selected) Icon(LucideIcons.check, size: 17, color: Ds.accent),
+        ],
+      ),
+    ),
+  );
 }

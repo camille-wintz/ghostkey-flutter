@@ -87,9 +87,9 @@ class EntityInterview extends ChangeNotifier {
 }
 
 String _describe(Object e) => switch (e) {
-      ServerError(code: 'dossier_full') => 'The dossier is full — trim it before adding more.',
-      ServerError(code: 'rate_limited') => 'Too many at once. Give it a minute.',
-      ServerError(code: 'network_error') => "You're offline.",
-      ServerError(code: 'plan_insufficient') => messageFor(e),
-      _ => 'No question came back. Try again.',
-    };
+  ServerError(code: 'dossier_full') => 'The dossier is full — trim it before adding more.',
+  ServerError(code: 'rate_limited') => 'Too many at once. Give it a minute.',
+  ServerError(code: 'network_error') => "You're offline.",
+  ServerError(code: 'plan_insufficient') => messageFor(e),
+  _ => 'No question came back. Try again.',
+};

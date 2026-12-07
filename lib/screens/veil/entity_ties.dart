@@ -49,8 +49,7 @@ class EntityTies extends ConsumerStatefulWidget {
     List<DossierTie> dossierTies,
     List<BibleEntity> entities, {
     required bool editing,
-  }) =>
-      editing || resolveTies(entity, dossierTies, entities).isNotEmpty;
+  }) => editing || resolveTies(entity, dossierTies, entities).isNotEmpty;
 
   @override
   ConsumerState<EntityTies> createState() => _EntityTiesState();
@@ -96,14 +95,14 @@ class _EntityTiesState extends ConsumerState<EntityTies> {
                 entity: tie.entity,
                 relation: tie.relation,
                 seriesId: widget.seriesId,
-                onOpen: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => EntityScreen(entityKey: tie.entity.key)),
-                ),
+                onOpen: () =>
+                    Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => EntityScreen(entityKey: tie.entity.key))),
                 onRemove: editing
                     ? () => _write([
-                          for (final t in tiesToWrite(ties))
-                            if (t.entityId != tie.entity.id) t,
-                        ])
+                        for (final t in tiesToWrite(ties))
+                          if (t.entityId != tie.entity.id) t,
+                      ])
                     : null,
                 disabled: _saving,
               ),
@@ -128,10 +127,8 @@ class _EntityTiesState extends ConsumerState<EntityTies> {
                       name: titleCase(widget.entity.name),
                       candidates: candidates,
                       seriesId: widget.seriesId,
-                      onAdd: (entityId, relation) => _write([
-                        ...tiesToWrite(ties),
-                        BibleEntityTie(entityId: entityId, relation: relation.trim()),
-                      ]),
+                      onAdd: (entityId, relation) =>
+                          _write([...tiesToWrite(ties), BibleEntityTie(entityId: entityId, relation: relation.trim())]),
                     ),
                   ),
                 ],

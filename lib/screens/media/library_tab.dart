@@ -73,37 +73,31 @@ class LibraryTabView extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget body = switch (pictures) {
       AsyncValue(:final value?) when value.isNotEmpty || pending > 0 => LibraryGrid(
-          items: value,
-          selection: selection,
-          pending: pending,
-          onTap: onTap,
-          onHold: onHold,
-        ),
+        items: value,
+        selection: selection,
+        pending: pending,
+        onTap: onTap,
+        onHold: onHold,
+      ),
       AsyncValue(hasValue: true) when searching => const StateScreen(message: 'Nothing matches.'),
       AsyncValue(hasValue: true) when libraryEmpty => LibraryEmpty(onPhoto: onPhoto, onDraw: onDraw),
       AsyncValue(hasValue: true) => StateScreen(
-          message: folder is UnfiledPictures ? 'Every picture is in a folder.' : 'Nothing in this folder yet.',
-          detail: 'Add a picture here, or move one in from All.',
-        ),
+        message: folder is UnfiledPictures ? 'Every picture is in a folder.' : 'Nothing in this folder yet.',
+        detail: 'Add a picture here, or move one in from All.',
+      ),
       AsyncValue(:final error?) => StateScreen(
-          message: "The library wouldn't load.",
-          detail: messageFor(error),
-          actionLabel: 'Try again',
-          onAction: onRetry,
-        ),
+        message: "The library wouldn't load.",
+        detail: messageFor(error),
+        actionLabel: 'Try again',
+        onAction: onRetry,
+      ),
       _ => const StateScreen(spinner: true, message: 'Opening the library…'),
     };
 
     return Column(
       children: [
         LibrarySearch(controller: search, onChanged: onQuery),
-        FolderChips(
-          folders: folders,
-          current: folder,
-          onPick: onFolder,
-          onHold: onFolderHold,
-          onNew: onNewFolder,
-        ),
+        FolderChips(folders: folders, current: folder, onPick: onFolder, onHold: onFolderHold, onNew: onNewFolder),
         if (notice case final notice?)
           Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 8), child: PageNotice(notice, error: true)),
         Expanded(child: body),

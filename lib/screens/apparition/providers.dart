@@ -20,9 +20,7 @@ final documentProvider = FutureProvider.autoDispose.family<DocumentDto, Document
 );
 
 /// The series' world bible as this book sees it: the chapter's cast reads it.
-final bibleProvider = FutureProvider.autoDispose.family<BibleResponse, String>(
-  (ref, projectId) => getBible(projectId),
-);
+final bibleProvider = FutureProvider.autoDispose.family<BibleResponse, String>((ref, projectId) => getBible(projectId));
 
 /// Every cached dossier for the project, keyed by entity key. A key that is
 /// absent has never been built — the read never generates anything.

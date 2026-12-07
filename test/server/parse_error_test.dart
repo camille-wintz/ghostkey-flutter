@@ -6,10 +6,10 @@ import 'package:ghostkey/server/errors.dart';
 import 'package:http/http.dart' as http;
 
 Future<ServerError> _parse(int status, Object body) => parseServerError(
-      http.StreamedResponse(Stream.value(utf8.encode(jsonEncode(body))), status),
-      Uri.parse('https://example.test/api/projects/p1/import-manuscript'),
-      'rid',
-    );
+  http.StreamedResponse(Stream.value(utf8.encode(jsonEncode(body))), status),
+  Uri.parse('https://example.test/api/projects/p1/import-manuscript'),
+  'rid',
+);
 
 void main() {
   test('a failed import carries where its file went', () async {

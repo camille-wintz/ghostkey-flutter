@@ -75,25 +75,13 @@ class _HomeBackdropState extends State<HomeBackdrop> with SingleTickerProviderSt
               },
               // The moon's own three-stop fall: a bright core in a wide faint
               // halo, rather than a solid disc fading linearly to its edge.
-              child: Glow(
-                size: near,
-                color: Ds.accent,
-                opacity: 0.22,
-                mid: (Ds.accent, 0.06, 0.44),
-                falloff: 0.66,
-              ),
+              child: Glow(size: near, color: Ds.accent, opacity: 0.22, mid: (Ds.accent, 0.06, 0.44), falloff: 0.66),
             ),
           ),
           Positioned(
             right: -far * 0.42,
             top: 420,
-            child: Glow(
-              size: far,
-              color: Ds.accent,
-              opacity: 0.12,
-              mid: (Ds.accent, 0.03, 0.44),
-              falloff: 0.66,
-            ),
+            child: Glow(size: far, color: Ds.accent, opacity: 0.12, mid: (Ds.accent, 0.03, 0.44), falloff: 0.66),
           ),
           Motes(moving: moving),
         ],

@@ -29,52 +29,52 @@ class ContinuityScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              height: DsGeom.ctl,
-              padding: const EdgeInsets.all(2),
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: DsGeom.ctl,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: Ds.surf,
+            border: Border.all(color: Ds.edge),
+            borderRadius: BorderRadius.circular(DsGeom.radius),
+          ),
+          child: Row(
+            children: [
+              _Segment(label: 'One chapter', on: onOne, onPressed: onOne ? null : onPickChapter),
+              _Segment(label: 'Check whole book', on: !onOne, locked: bookLocked, onPressed: onOne ? onBook : null),
+            ],
+          ),
+        ),
+        if (onOne) ...[
+          const SizedBox(height: 8),
+          Press(
+            onPressed: onPickChapter,
+            semanticLabel: 'Pick the chapter',
+            builder: (context, pressed) => Container(
+              height: DsGeom.row,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: Ds.surf,
+                color: pressed ? Ds.veil : Ds.panel,
                 border: Border.all(color: Ds.edge),
                 borderRadius: BorderRadius.circular(DsGeom.radius),
               ),
               child: Row(
                 children: [
-                  _Segment(label: 'One chapter', on: onOne, onPressed: onOne ? null : onPickChapter),
-                  _Segment(label: 'Check whole book', on: !onOne, locked: bookLocked, onPressed: onOne ? onBook : null),
+                  Expanded(
+                    child: UiText(chapterName ?? 'Pick a chapter', step: DsText.ui, color: Ds.ink, maxLines: 1),
+                  ),
+                  Icon(LucideIcons.chevronRight, size: 16, color: Ds.mid),
                 ],
               ),
             ),
-            if (onOne) ...[
-              const SizedBox(height: 8),
-              Press(
-                onPressed: onPickChapter,
-                semanticLabel: 'Pick the chapter',
-                builder: (context, pressed) => Container(
-                  height: DsGeom.row,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: pressed ? Ds.veil : Ds.panel,
-                    border: Border.all(color: Ds.edge),
-                    borderRadius: BorderRadius.circular(DsGeom.radius),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: UiText(chapterName ?? 'Pick a chapter', step: DsText.ui, color: Ds.ink, maxLines: 1),
-                      ),
-                      Icon(LucideIcons.chevronRight, size: 16, color: Ds.mid),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      );
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 class _Segment extends StatelessWidget {
@@ -86,33 +86,30 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Press(
-          onPressed: onPressed ?? () {},
-          semanticLabel: label,
-          builder: (context, pressed) => AnimatedContainer(
-            duration: DsMotion.duration,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? Ds.accentMix(12) : (pressed ? Ds.veil : const Color(0x00000000)),
-              borderRadius: BorderRadius.circular(DsGeom.radius - 2),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (locked) ...[
-                  Icon(LucideIcons.lock, size: 12, color: Ds.mid),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: DsStyle.ui(DsText.eyebrow, color: on ? Ds.accent200 : Ds.mid, weight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-          ),
+    child: Press(
+      onPressed: onPressed ?? () {},
+      semanticLabel: label,
+      builder: (context, pressed) => AnimatedContainer(
+        duration: DsMotion.duration,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: on ? Ds.accentMix(12) : (pressed ? Ds.veil : const Color(0x00000000)),
+          borderRadius: BorderRadius.circular(DsGeom.radius - 2),
         ),
-      );
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (locked) ...[Icon(LucideIcons.lock, size: 12, color: Ds.mid), const SizedBox(width: 6)],
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: DsStyle.ui(DsText.eyebrow, color: on ? Ds.accent200 : Ds.mid, weight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

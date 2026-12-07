@@ -56,7 +56,8 @@ class MaraRoom extends ConsumerWidget {
                         description: page.description,
                         status: switch (page) {
                           MaraPage.chapters when outline?.changeset != null => 'Changes proposed — review them',
-                          MaraPage.chapters when outline?.chapters.isNotEmpty ?? false => 'Chapters proposed — review them',
+                          MaraPage.chapters when outline?.chapters.isNotEmpty ?? false =>
+                            'Chapters proposed — review them',
                           _ => null,
                         },
                         onOpen: () => openMaraPage(context, page),

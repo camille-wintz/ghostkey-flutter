@@ -13,13 +13,13 @@ enum RowAction { rename, delete }
 
 /// What can be done to a row: rename it, or delete it.
 Future<RowAction?> showRowMenu(BuildContext context, {required String label}) => showMenuSheet<RowAction>(
-      context,
-      title: label,
-      entries: const [
-        MenuEntry(icon: LucideIcons.pencil, label: 'Rename', value: RowAction.rename),
-        MenuEntry(icon: LucideIcons.trash2, label: 'Delete', value: RowAction.delete, destructive: true),
-      ],
-    );
+  context,
+  title: label,
+  entries: const [
+    MenuEntry(icon: LucideIcons.pencil, label: 'Rename', value: RowAction.rename),
+    MenuEntry(icon: LucideIcons.trash2, label: 'Delete', value: RowAction.delete, destructive: true),
+  ],
+);
 
 /// A new title for the row, or null — also when it is unchanged.
 Future<String?> showRenameSheet(BuildContext context, {required String current}) async {
@@ -30,11 +30,11 @@ Future<String?> showRenameSheet(BuildContext context, {required String current})
 /// Whether to go through with a delete. Deleting is not undoable from here,
 /// so it asks once.
 Future<bool> confirmDelete(BuildContext context, {required String label}) => showConfirmSheet(
-      context,
-      eyebrow: 'Delete',
-      title: 'Delete "$label"?',
-      message: 'Its text goes with it.',
-      confirmLabel: 'Delete',
-      cancelLabel: 'Keep',
-      destructive: true,
-    );
+  context,
+  eyebrow: 'Delete',
+  title: 'Delete "$label"?',
+  message: 'Its text goes with it.',
+  confirmLabel: 'Delete',
+  cancelLabel: 'Keep',
+  destructive: true,
+);

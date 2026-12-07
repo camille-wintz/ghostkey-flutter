@@ -133,14 +133,14 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
           busy: _portraitBusy,
           onEdit: editing
               ? () => editPortrait(
-                    context,
-                    ref,
-                    projectId: projectId,
-                    entity: entity,
-                    name: titleCase(entity.name),
-                    prompt: entity.description.trim().isNotEmpty ? entity.description : (dossier?.appearance ?? ''),
-                    onBusy: (busy) => mounted ? setState(() => _portraitBusy = busy) : null,
-                  )
+                  context,
+                  ref,
+                  projectId: projectId,
+                  entity: entity,
+                  name: titleCase(entity.name),
+                  prompt: entity.description.trim().isNotEmpty ? entity.description : (dossier?.appearance ?? ''),
+                  onBusy: (busy) => mounted ? setState(() => _portraitBusy = busy) : null,
+                )
               : null,
         ),
       if (!editing && EntityAppearanceLede.hasContent(entity)) EntityAppearanceLede(entity: entity),
@@ -181,12 +181,12 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
           adding: _galleryBusy,
           onAdd: editing
               ? () => addToGallery(
-                    context,
-                    ref,
-                    projectId: projectId,
-                    entity: entity,
-                    onBusy: (busy) => mounted ? setState(() => _galleryBusy = busy) : null,
-                  )
+                  context,
+                  ref,
+                  projectId: projectId,
+                  entity: entity,
+                  onBusy: (busy) => mounted ? setState(() => _galleryBusy = busy) : null,
+                )
               : null,
           onReorder: editing
               ? (ids) => orderGallery(context, ref, projectId: projectId, entityId: entity.id, itemIds: ids)
@@ -280,23 +280,20 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
 
   /// A one-tap write (Keep, Hide). A failure is said in a notice, since there
   /// is no sheet up to hold it; a hidden card leaves the page on its own.
-  Future<void> _write(
-    String projectId,
-    BibleEntity entity, {
-    String? description,
-    bool? hidden,
-  }) async {
+  Future<void> _write(String projectId, BibleEntity entity, {String? description, bool? hidden}) async {
     try {
       await editEntity(ref, projectId, entity.id, description: description, hidden: hidden);
     } catch (e) {
       if (!mounted) return;
-      unawaited(showNoticeModal(
-        context,
-        eyebrow: 'Veil',
-        title: 'That did not save',
-        action: 'Got it',
-        children: [NoticeText(messageFor(e))],
-      ));
+      unawaited(
+        showNoticeModal(
+          context,
+          eyebrow: 'Veil',
+          title: 'That did not save',
+          action: 'Got it',
+          children: [NoticeText(messageFor(e))],
+        ),
+      );
     }
   }
 
@@ -330,58 +327,60 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
       if (mounted) setState(() => _describing = false);
     }
     if (failure != null && mounted) {
-      unawaited(showNoticeModal(
-        context,
-        eyebrow: 'Veil',
-        title: 'No description',
-        action: 'Got it',
-        children: [NoticeText(failure)],
-      ));
+      unawaited(
+        showNoticeModal(
+          context,
+          eyebrow: 'Veil',
+          title: 'No description',
+          action: 'Got it',
+          children: [NoticeText(failure)],
+        ),
+      );
     }
   }
 
   void _rename(String projectId, BibleEntity entity) => showEntityTextSheet(
-        context,
-        eyebrow: 'Rename',
-        initial: entity.name,
-        placeholder: 'Name',
-        multiline: false,
-        allowEmpty: false,
-        onSave: (value) => editEntity(ref, projectId, entity.id, name: value),
-      );
+    context,
+    eyebrow: 'Rename',
+    initial: entity.name,
+    placeholder: 'Name',
+    multiline: false,
+    allowEmpty: false,
+    onSave: (value) => editEntity(ref, projectId, entity.id, name: value),
+  );
 
   /// The dossier text is the card's `notes`: markdown, `## ` for sections,
   /// the same field the dossier job files its prose into. Written on its own
   /// screen, over this page.
   void _editDossier(String projectId, BibleEntity entity) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => DossierEditorScreen(
-            name: titleCase(entity.name),
-            initial: entity.notes,
-            onSave: (value) => editEntity(ref, projectId, entity.id, notes: value),
-          ),
-        ),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => DossierEditorScreen(
+        name: titleCase(entity.name),
+        initial: entity.notes,
+        onSave: (value) => editEntity(ref, projectId, entity.id, notes: value),
+      ),
+    ),
+  );
 
   void _editAppearance(String projectId, BibleEntity entity, Dossier? dossier) => showEntityTextSheet(
-        context,
-        eyebrow: 'Physical description',
-        trailing: titleCase(entity.name),
-        initial: entity.description.trim().isNotEmpty ? entity.description : (dossier?.appearance ?? ''),
-        placeholder: 'How they look, in your words.',
-        onSave: (value) => editEntity(ref, projectId, entity.id, description: value),
-      );
+    context,
+    eyebrow: 'Physical description',
+    trailing: titleCase(entity.name),
+    initial: entity.description.trim().isNotEmpty ? entity.description : (dossier?.appearance ?? ''),
+    placeholder: 'How they look, in your words.',
+    onSave: (value) => editEntity(ref, projectId, entity.id, description: value),
+  );
 
   /// Only the cells that changed are written, so an answer edited on the
   /// desk meanwhile is not undone.
   void _editGmc(String projectId, BibleEntity entity, List<DossierGlanceItem> glance) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => GmcEditorScreen(
-            name: titleCase(entity.name),
-            authored: entity.gmc,
-            glance: glance,
-            onSave: (cells) => editEntity(ref, projectId, entity.id, gmc: cells),
-          ),
-        ),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => GmcEditorScreen(
+        name: titleCase(entity.name),
+        authored: entity.gmc,
+        glance: glance,
+        onSave: (cells) => editEntity(ref, projectId, entity.id, gmc: cells),
+      ),
+    ),
+  );
 }

@@ -30,10 +30,7 @@ class ChangesetHeader extends StatelessWidget {
           ),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Ds.veil,
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
+          decoration: BoxDecoration(color: Ds.veil, borderRadius: BorderRadius.circular(DsGeom.radius)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -90,23 +87,20 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Eyebrow(title, color: color),
-            const SizedBox(height: 8),
-            for (final line in lines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(line, style: DsStyle.prose(DsText.body, color: Ds.hi)),
-              ),
-            if (footnote case final footnote?) UiText(footnote, step: DsText.ui, color: Ds.low),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(DsGeom.radius)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Eyebrow(title, color: color),
+        const SizedBox(height: 8),
+        for (final line in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(line, style: DsStyle.prose(DsText.body, color: Ds.hi)),
+          ),
+        if (footnote case final footnote?) UiText(footnote, step: DsText.ui, color: Ds.low),
+      ],
+    ),
+  );
 }

@@ -47,7 +47,10 @@ class _DossierEditorScreenState extends State<DossierEditorScreen> {
   void _addTitle() {
     final at = _text.selection.isValid ? _text.selection.start : _text.text.length;
     final next = insertDossierTitle(_text.text, at);
-    _text.value = TextEditingValue(text: next.text, selection: TextSelection.collapsed(offset: next.caret));
+    _text.value = TextEditingValue(
+      text: next.text,
+      selection: TextSelection.collapsed(offset: next.caret),
+    );
     _focus.requestFocus();
   }
 
@@ -73,61 +76,61 @@ class _DossierEditorScreenState extends State<DossierEditorScreen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: _text,
-        builder: (context, _) => EditorLeaveGuard(
-          dirty: _dirty,
-          saving: _saving,
-          eyebrow: 'Dossier',
-          message: 'What you wrote here since opening the dossier will be lost.',
-          child: Scaffold(
-            backgroundColor: Ds.void_,
-            body: SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  EditorScreenHeader(
-                    eyebrow: 'Dossier',
-                    name: widget.name,
-                    onBack: () => Navigator.of(context).maybePop(),
-                    onSave: _save,
-                    saving: _saving,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                    child: Row(
-                      children: [
-                        GkButton(
-                          label: 'Add title',
-                          variant: ButtonVariant.outline,
-                          leading: Icon(LucideIcons.heading, size: 16, color: Ds.soft),
-                          disabled: _saving,
-                          onPressed: _addTitle,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_error case final error?)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                      child: UiText(error, step: DsText.ui, color: Ds.destructive),
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                      child: GkField(
-                        controller: _text,
-                        focusNode: _focus,
-                        expands: true,
-                        enabled: !_saving,
-                        maxLength: maxEntityNotes,
-                        placeholder: 'Who they are, where they come from, what they want.',
-                      ),
-                    ),
-                  ),
-                ],
+    listenable: _text,
+    builder: (context, _) => EditorLeaveGuard(
+      dirty: _dirty,
+      saving: _saving,
+      eyebrow: 'Dossier',
+      message: 'What you wrote here since opening the dossier will be lost.',
+      child: Scaffold(
+        backgroundColor: Ds.void_,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              EditorScreenHeader(
+                eyebrow: 'Dossier',
+                name: widget.name,
+                onBack: () => Navigator.of(context).maybePop(),
+                onSave: _save,
+                saving: _saving,
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: Row(
+                  children: [
+                    GkButton(
+                      label: 'Add title',
+                      variant: ButtonVariant.outline,
+                      leading: Icon(LucideIcons.heading, size: 16, color: Ds.soft),
+                      disabled: _saving,
+                      onPressed: _addTitle,
+                    ),
+                  ],
+                ),
+              ),
+              if (_error case final error?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: UiText(error, step: DsText.ui, color: Ds.destructive),
+                ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  child: GkField(
+                    controller: _text,
+                    focusNode: _focus,
+                    expands: true,
+                    enabled: !_saving,
+                    maxLength: maxEntityNotes,
+                    placeholder: 'Who they are, where they come from, what they want.',
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

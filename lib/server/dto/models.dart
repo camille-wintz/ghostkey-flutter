@@ -44,11 +44,11 @@ class ModelSurface {
   final List<CatalogModel> models;
 
   static ModelSurface fromJson(Json json) => ModelSurface(
-        id: asString(json['id']),
-        defaultId: asString(json['default']),
-        // A row with no id could never be sent; drop it rather than draw it.
-        models: asJsonList(json['models']).map(CatalogModel.fromJson).where((m) => m.id.isNotEmpty).toList(),
-      );
+    id: asString(json['id']),
+    defaultId: asString(json['default']),
+    // A row with no id could never be sent; drop it rather than draw it.
+    models: asJsonList(json['models']).map(CatalogModel.fromJson).where((m) => m.id.isNotEmpty).toList(),
+  );
 
   CatalogModel? model(String id) => models.where((m) => m.id == id).firstOrNull;
 

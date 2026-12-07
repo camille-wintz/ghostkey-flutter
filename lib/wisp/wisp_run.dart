@@ -25,10 +25,10 @@ class WispRun extends JobRun {
 
   @override
   Duration get patience => switch (key.kind) {
-        'continuity' => const Duration(hours: 3),
-        'book_analysis' => const Duration(minutes: 90),
-        _ => const Duration(hours: 1),
-      };
+    'continuity' => const Duration(hours: 3),
+    'book_analysis' => const Duration(minutes: 90),
+    _ => const Duration(hours: 1),
+  };
 
   @override
   void onLanded() {

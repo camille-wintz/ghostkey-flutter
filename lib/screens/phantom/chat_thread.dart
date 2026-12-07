@@ -91,12 +91,12 @@ class ChatThread extends StatelessWidget {
           _ when message.automatic => SizedBox.shrink(key: key),
           _ when live != null && live.id == message.id => PendingTurnView(key: key, live: live),
           _ => ChatMessageView(
-              key: key,
-              projectId: projectId,
-              message: message,
-              onAnswer: index == answerable ? onAnswer : null,
-              onApprove: index == pressable ? () => onApprove(message) : null,
-            ),
+            key: key,
+            projectId: projectId,
+            message: message,
+            onAnswer: index == answerable ? onAnswer : null,
+            onApprove: index == pressable ? () => onApprove(message) : null,
+          ),
         };
       },
     );

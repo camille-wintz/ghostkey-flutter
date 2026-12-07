@@ -21,12 +21,12 @@ ProposalPart part(String id, List<ProposalChapter> chapters) =>
     ProposalPart(id: id, name: id, chapters: chapters, raw: {'id': id, 'name': id, 'chapters': const <Object>[]});
 
 List<String> shape(List<ProposalEntry> entries) => [
-      for (final e in entries)
-        switch (e) {
-          ProposalChapter() => e.id,
-          ProposalPart() => '${e.id}[${e.chapters.map((c) => c.id).join(',')}]',
-        },
-    ];
+  for (final e in entries)
+    switch (e) {
+      ProposalChapter() => e.id,
+      ProposalPart() => '${e.id}[${e.chapters.map((c) => c.id).join(',')}]',
+    },
+];
 
 DocumentSummary doc(String id) =>
     DocumentSummary(id: id, kind: DocumentKind.chapter, filename: '$id.md', version: 1, wordCount: 10, updatedAt: '');
@@ -54,7 +54,10 @@ void main() {
   });
 
   test('a dropped chapter goes back where it was, even inside a part', () {
-    final entries = <ProposalEntry>[chapter('a'), part('P', [chapter('b'), chapter('c')])];
+    final entries = <ProposalEntry>[
+      chapter('a'),
+      part('P', [chapter('b'), chapter('c')]),
+    ];
     final dropped = locateChapter(entries, 'c')!;
     final without = withoutChapter(entries, 'c');
     expect(shape(without), ['a', 'P[b]']);
@@ -62,13 +65,20 @@ void main() {
   });
 
   test('a part removed leaves its chapters standing in its place', () {
-    final entries = <ProposalEntry>[chapter('a'), part('P', [chapter('b')]), chapter('c')];
+    final entries = <ProposalEntry>[
+      chapter('a'),
+      part('P', [chapter('b')]),
+      chapter('c'),
+    ];
     expect(shape(removePart(entries, 'P')), ['a', 'b', 'c']);
     expect(newPartName(entries), 'Part 2');
   });
 
   test('rows number the whole proposal, and a filter drops a part it empties', () {
-    final entries = <ProposalEntry>[chapter('a', matched: true), part('P', [chapter('b'), chapter('c', matched: true)])];
+    final entries = <ProposalEntry>[
+      chapter('a', matched: true),
+      part('P', [chapter('b'), chapter('c', matched: true)]),
+    ];
     final all = proposalRows(entries, isCollapsed: never);
     expect(all.map((r) => r.id), ['a', 'P', 'b', 'c']);
     expect((all[3] as ProposalChapterRow).number, 3);
@@ -79,7 +89,11 @@ void main() {
   });
 
   test('a chapter dropped under a part joins it, and dropped at the top leaves it', () {
-    final entries = <ProposalEntry>[chapter('a'), part('P', [chapter('b')]), chapter('c')];
+    final entries = <ProposalEntry>[
+      chapter('a'),
+      part('P', [chapter('b')]),
+      chapter('c'),
+    ];
     final rows = proposalRows(entries, isCollapsed: never);
     // Rows: a, P, b, c — `c` dropped straight under the part's heading.
     expect(shape(moveProposalRow(entries, rows, 3, 2, never)), ['a', 'P[c,b]']);
@@ -93,15 +107,27 @@ void main() {
     expect(unclaimedChapters(tree, entries, matchesStale: false).map((d) => d.id), ['x']);
     expect(unclaimedChapters(tree, entries, matchesStale: true), isEmpty);
     final back = chapterFromManuscript(doc('x'), id: 'n', carry: true);
-    expect((back.origin, back.useAsReference, back.copyProse, back.match!.documentId), (ProposalOrigin.existing, true, true, 'x'));
+    expect(
+      (back.origin, back.useAsReference, back.copyProse, back.match!.documentId),
+      (ProposalOrigin.existing, true, true, 'x'),
+    );
   });
 
   group('a changeset over the book', () {
     ChangesetOp op(Map<String, dynamic> json) => ChangesetOp.fromJson(json)!;
     Map<String, dynamic> ref(String id) => {'document_id': id, 'filename': '$id.md'};
-    final tree = <ChaptersListEntry>[doc('a'), ChapterGroup(id: 'g', name: 'Two', chapters: [doc('b'), doc('c')]), doc('d')];
+    final tree = <ChaptersListEntry>[
+      doc('a'),
+      ChapterGroup(id: 'g', name: 'Two', chapters: [doc('b'), doc('c')]),
+      doc('d'),
+    ];
     final ops = [
-      op({'id': 'rm', 'op': 'remove', 'chapters': [ref('a')], 'reason': ''}),
+      op({
+        'id': 'rm',
+        'op': 'remove',
+        'chapters': [ref('a')],
+        'reason': '',
+      }),
       op({
         'id': 'rw',
         'op': 'rewrite',
@@ -124,12 +150,12 @@ void main() {
     ];
 
     String kind(OverlayRow r) => switch (r) {
-          OverlayPart(:final name) => 'part:$name',
-          OverlayChapter(:final doc, :final removedBy) => '${doc.id}${removedBy == null ? '' : '-'}',
-          OverlayRewrite(:final replaces) => 'rw@${replaces.id}',
-          OverlayAdded(:final index) => 'new$index',
-          OverlayOp(:final op, :final orphan) => 'op:${op.id}${orphan ? '?' : ''}',
-        };
+      OverlayPart(:final name) => 'part:$name',
+      OverlayChapter(:final doc, :final removedBy) => '${doc.id}${removedBy == null ? '' : '-'}',
+      OverlayRewrite(:final replaces) => 'rw@${replaces.id}',
+      OverlayAdded(:final index) => 'new$index',
+      OverlayOp(:final op, :final orphan) => 'op:${op.id}${orphan ? '?' : ''}',
+    };
 
     test('lays each op where it acts', () {
       final rows = overlayChangeset(tree, ops, (_) => false);

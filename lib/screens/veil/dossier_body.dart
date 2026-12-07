@@ -43,26 +43,26 @@ class DossierBody extends StatelessWidget {
   List<Widget> _generated(Dossier dossier) {
     final used = dossier.chaptersUsed.length;
     return [
-        if (dossier.timeline.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          const Eyebrow('Chapter by chapter', semibold: false),
-          for (final entry in dossier.timeline) ...[
-            const SizedBox(height: 12),
-            Text(chapterLabel(entry.chapter), style: DsStyle.ui(DsText.ui, color: Ds.faint)),
-            for (final event in entry.events)
-              Padding(
-                padding: const EdgeInsets.only(top: 3),
-                child: Text(event, style: DsStyle.ui(DsText.body, color: Ds.soft)),
-              ),
-          ],
+      if (dossier.timeline.isNotEmpty) ...[
+        const SizedBox(height: 22),
+        const Eyebrow('Chapter by chapter', semibold: false),
+        for (final entry in dossier.timeline) ...[
+          const SizedBox(height: 12),
+          Text(chapterLabel(entry.chapter), style: DsStyle.ui(DsText.ui, color: Ds.faint)),
+          for (final event in entry.events)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(event, style: DsStyle.ui(DsText.body, color: Ds.soft)),
+            ),
         ],
-        const SizedBox(height: 18),
-        // Where the reading came from, so the author can tell a thin dossier
-        // from a thorough one without reading it twice.
-        Text(
-          'Read from ${chapterCount(used)} of mentions${dossier.truncated ? ' · some passages trimmed to fit' : ''}',
-          style: DsStyle.ui(DsText.eyebrow, color: Ds.faint),
-        ),
+      ],
+      const SizedBox(height: 18),
+      // Where the reading came from, so the author can tell a thin dossier
+      // from a thorough one without reading it twice.
+      Text(
+        'Read from ${chapterCount(used)} of mentions${dossier.truncated ? ' · some passages trimmed to fit' : ''}',
+        style: DsStyle.ui(DsText.eyebrow, color: Ds.faint),
+      ),
     ];
   }
 }
@@ -75,18 +75,18 @@ class DossierStaleNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(
-          color: Ds.attentionMix(6),
-          border: Border.all(color: Ds.attentionMix(25)),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
-        child: Text(
-          editing
-              ? 'A chapter this dossier read has changed since it was written.'
-              : 'A chapter this dossier read has changed since it was written. Update it in Edit.',
-          style: DsStyle.ui(DsText.ui, color: Ds.attention300),
-        ),
-      );
+    margin: const EdgeInsets.only(bottom: 16),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+    decoration: BoxDecoration(
+      color: Ds.attentionMix(6),
+      border: Border.all(color: Ds.attentionMix(25)),
+      borderRadius: BorderRadius.circular(DsGeom.radius),
+    ),
+    child: Text(
+      editing
+          ? 'A chapter this dossier read has changed since it was written.'
+          : 'A chapter this dossier read has changed since it was written. Update it in Edit.',
+      style: DsStyle.ui(DsText.ui, color: Ds.attention300),
+    ),
+  );
 }

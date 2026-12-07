@@ -25,8 +25,10 @@ class _ProgressMoonState extends State<ProgressMoon> with SingleTickerProviderSt
   /// A sliver from the first moment anything is working, so a run at nought is not a dark disc.
   static const _firstSliver = 0.07;
 
-  late final AnimationController _breath =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 3750));
+  late final AnimationController _breath = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3750),
+  );
 
   double get _fraction {
     final beads = widget.beads;
@@ -84,18 +86,18 @@ class _MoonPainter extends CustomPainter {
   static const _ringRadius = 136.0;
 
   Color _fill(MoonBead bead) => switch (bead) {
-        MoonBead.lit || MoonBead.working => Ds.attention400,
-        MoonBead.waiting => Ds.edgeHi,
-        MoonBead.quiet => Ds.low,
-        MoonBead.failed => Ds.destructive,
-      };
+    MoonBead.lit || MoonBead.working => Ds.attention400,
+    MoonBead.waiting => Ds.edgeHi,
+    MoonBead.quiet => Ds.low,
+    MoonBead.failed => Ds.destructive,
+  };
 
   double get _beadRadius => switch (beads.length) {
-        <= 12 => 5,
-        <= 30 => 4,
-        <= 60 => 3,
-        _ => 2,
-      };
+    <= 12 => 5,
+    <= 30 => 4,
+    <= 60 => 3,
+    _ => 2,
+  };
 
   @override
   void paint(Canvas canvas, Size size) {

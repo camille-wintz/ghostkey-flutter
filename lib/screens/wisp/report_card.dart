@@ -10,13 +10,13 @@ class ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: padding,
-        decoration: BoxDecoration(
-          color: Ds.panel,
-          border: Border.all(color: Ds.edge),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
-        child: child,
-      );
+    width: double.infinity,
+    padding: padding,
+    decoration: BoxDecoration(
+      color: Ds.panel,
+      border: Border.all(color: Ds.edge),
+      borderRadius: BorderRadius.circular(DsGeom.radius),
+    ),
+    child: child,
+  );
 }

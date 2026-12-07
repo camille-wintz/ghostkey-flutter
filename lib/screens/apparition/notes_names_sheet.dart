@@ -51,20 +51,19 @@ class NotesNamesSheet extends ConsumerStatefulWidget {
     required ValueListenable<String?> filing,
     required void Function(NameCandidate candidate) onAccept,
     required void Function(NameCandidate candidate) onDecline,
-  }) =>
-      showGkSheet<void>(
-        context,
-        // A dossier is a page of prose, not a list of two answers.
-        maxHeightFraction: 0.92,
-        builder: (context) => NotesNamesSheet(
-          projectId: projectId,
-          filename: filename,
-          candidates: candidates,
-          filing: filing,
-          onAccept: onAccept,
-          onDecline: onDecline,
-        ),
-      );
+  }) => showGkSheet<void>(
+    context,
+    // A dossier is a page of prose, not a list of two answers.
+    maxHeightFraction: 0.92,
+    builder: (context) => NotesNamesSheet(
+      projectId: projectId,
+      filename: filename,
+      candidates: candidates,
+      filing: filing,
+      onAccept: onAccept,
+      onDecline: onDecline,
+    ),
+  );
 
   @override
   ConsumerState<NotesNamesSheet> createState() => _NotesNamesSheetState();
@@ -121,7 +120,11 @@ class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
                     valueListenable: widget.filing,
                     builder: (context, filing, _) => filing == null
                         ? const SizedBox.shrink()
-                        : SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
+                        : SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent),
+                          ),
                   ),
                 ),
               ],
@@ -156,7 +159,11 @@ class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
                       ),
                     Container(
                       margin: hasCandidates ? const EdgeInsets.only(top: 10) : null,
-                      decoration: hasCandidates ? BoxDecoration(border: Border(top: BorderSide(color: Ds.edge))) : null,
+                      decoration: hasCandidates
+                          ? BoxDecoration(
+                              border: Border(top: BorderSide(color: Ds.edge)),
+                            )
+                          : null,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -171,7 +178,10 @@ class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
                                 child: Row(
                                   children: [
                                     Expanded(child: Text('IN THIS CHAPTER', style: DsStyle.eyebrow())),
-                                    Text('${cast.length}', style: DsStyle.ui(DsText.eyebrow, color: Ds.mid, tracking: DsTracking.pill)),
+                                    Text(
+                                      '${cast.length}',
+                                      style: DsStyle.ui(DsText.eyebrow, color: Ds.mid, tracking: DsTracking.pill),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -206,72 +216,77 @@ class _CandidateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-        opacity: busy ? 0.5 : 1,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            border: Border.all(color: Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-            color: Ds.surf,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    opacity: busy ? 0.5 : 1,
+    child: Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        border: Border.all(color: Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+        color: Ds.surf,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Expanded(child: Text(candidate.name, style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600))),
-                  const SizedBox(width: 10),
-                  Text(candidate.type.label.toUpperCase(), style: DsStyle.eyebrow()),
-                ],
-              ),
-              // The chapter's own words, in the chapter's own face — this is
-              // the one place outside the page where Spectral is honest,
-              // because it IS the page, quoted.
-              if (candidate.note.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  candidate.note,
-                  style: TextStyle(
-                    fontFamily: DsFonts.manuscript,
-                    fontStyle: FontStyle.italic,
-                    fontSize: DsText.body.size,
-                    height: 22 / DsText.body.size,
-                    color: Ds.mid,
-                  ),
+              Expanded(
+                child: Text(
+                  candidate.name,
+                  style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
                 ),
-              ],
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _CardButton(
-                      icon: LucideIcons.check,
-                      label: 'Add',
-                      semanticLabel: 'Add ${candidate.name} to the world bible',
-                      accent: true,
-                      enabled: !busy,
-                      onPressed: onAccept,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _CardButton(
-                      icon: LucideIcons.x,
-                      label: 'Not one',
-                      semanticLabel: '${candidate.name} is not an entity',
-                      accent: false,
-                      enabled: !busy,
-                      onPressed: onDecline,
-                    ),
-                  ),
-                ],
+              ),
+              const SizedBox(width: 10),
+              Text(candidate.type.label.toUpperCase(), style: DsStyle.eyebrow()),
+            ],
+          ),
+          // The chapter's own words, in the chapter's own face — this is
+          // the one place outside the page where Spectral is honest,
+          // because it IS the page, quoted.
+          if (candidate.note.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              candidate.note,
+              style: TextStyle(
+                fontFamily: DsFonts.manuscript,
+                fontStyle: FontStyle.italic,
+                fontSize: DsText.body.size,
+                height: 22 / DsText.body.size,
+                color: Ds.mid,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _CardButton(
+                  icon: LucideIcons.check,
+                  label: 'Add',
+                  semanticLabel: 'Add ${candidate.name} to the world bible',
+                  accent: true,
+                  enabled: !busy,
+                  onPressed: onAccept,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _CardButton(
+                  icon: LucideIcons.x,
+                  label: 'Not one',
+                  semanticLabel: '${candidate.name} is not an entity',
+                  accent: false,
+                  enabled: !busy,
+                  onPressed: onDecline,
+                ),
               ),
             ],
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
 
 class _CardButton extends StatelessWidget {
@@ -302,14 +317,12 @@ class _CardButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(DsGeom.radius),
-          border: Border.all(
-            color: accent ? (pressed ? Ds.accent : Ds.accentMix(55)) : Ds.edgeHi,
-          ),
+          border: Border.all(color: accent ? (pressed ? Ds.accent : Ds.accentMix(55)) : Ds.edgeHi),
           color: accent
               ? Ds.accentMix(pressed ? 20 : 12)
               : pressed
-                  ? Ds.veil
-                  : const Color(0x00000000),
+              ? Ds.veil
+              : const Color(0x00000000),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -337,26 +350,31 @@ class _CastRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onOpen,
-        semanticLabel: 'Open ${entity.name}',
-        builder: (context, pressed) => Container(
-          height: DsGeom.row,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          color: pressed ? Ds.veil : const Color(0x00000000),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(entity.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsStyle.ui(DsText.body, color: Ds.soft)),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                entity.type.label.toUpperCase(),
-                style: TextStyle(fontFamily: DsFonts.ui, fontSize: 10, letterSpacing: DsTracking.pill, color: Ds.low),
-              ),
-              const SizedBox(width: 10),
-              Icon(LucideIcons.chevronRight, size: 15, color: Ds.faint),
-            ],
+    onPressed: onOpen,
+    semanticLabel: 'Open ${entity.name}',
+    builder: (context, pressed) => Container(
+      height: DsGeom.row,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      color: pressed ? Ds.veil : const Color(0x00000000),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              entity.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DsStyle.ui(DsText.body, color: Ds.soft),
+            ),
           ),
-        ),
-      );
+          const SizedBox(width: 10),
+          Text(
+            entity.type.label.toUpperCase(),
+            style: TextStyle(fontFamily: DsFonts.ui, fontSize: 10, letterSpacing: DsTracking.pill, color: Ds.low),
+          ),
+          const SizedBox(width: 10),
+          Icon(LucideIcons.chevronRight, size: 15, color: Ds.faint),
+        ],
+      ),
+    ),
+  );
 }

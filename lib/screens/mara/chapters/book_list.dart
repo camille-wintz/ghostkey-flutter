@@ -39,7 +39,8 @@ class BookList extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 40),
         children: [
           if (receipt != null) CommitReceiptBanner(projectId: projectId, receipt: receipt),
-          if (error != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: PageNotice(error, error: true)),
+          if (error != null)
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: PageNotice(error, error: true)),
           if (board.error case final e?)
             Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: PageNotice(_planError(e), error: true)),
           if (rows.isNotEmpty) BookFigureHead(figure: bookFigure(rows)),
@@ -47,16 +48,18 @@ class BookList extends ConsumerWidget {
             switch (row) {
               BookPartRow(:final name) => PartHeading(name: name),
               BookChapterRow(:final doc, :final number, :final row) => ChapterRowTile(
-                  number: number,
-                  title: doc.label,
-                  measure: switch (row?.targetWords) {
-                    final words? when words > 0 => '${formatWords(words)} words',
-                    _ => null,
-                  },
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => BookChapterPage(projectId: projectId, documentId: doc.id)),
+                number: number,
+                title: doc.label,
+                measure: switch (row?.targetWords) {
+                  final words? when words > 0 => '${formatWords(words)} words',
+                  _ => null,
+                },
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BookChapterPage(projectId: projectId, documentId: doc.id),
                   ),
                 ),
+              ),
             },
         ],
       ),
@@ -64,8 +67,9 @@ class BookList extends ConsumerWidget {
   }
 
   static String _planError(Object e) => switch (e) {
-        PlanFormatUnsupported() => 'The plan was written by a newer version of Ghostkey; update the app to edit notes here.',
-        PlanLoadFailed(:final cause) || PlanSeedFailed(:final cause) => "The plan couldn't be read: ${messageFor(cause)}",
-        _ => "The plan couldn't be read: ${messageFor(e)}",
-      };
+    PlanFormatUnsupported() =>
+      'The plan was written by a newer version of Ghostkey; update the app to edit notes here.',
+    PlanLoadFailed(:final cause) || PlanSeedFailed(:final cause) => "The plan couldn't be read: ${messageFor(cause)}",
+    _ => "The plan couldn't be read: ${messageFor(e)}",
+  };
 }

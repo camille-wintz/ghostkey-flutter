@@ -13,19 +13,19 @@ class VeilGroupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 16, 8, 6),
-        child: Row(
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              margin: const EdgeInsets.only(right: 8),
-              decoration: BoxDecoration(color: typeTone(type), shape: BoxShape.circle),
-            ),
-            Eyebrow(type.plural),
-            const Spacer(),
-            Text('$count', style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
-          ],
+    padding: const EdgeInsets.fromLTRB(8, 16, 8, 6),
+    child: Row(
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          margin: const EdgeInsets.only(right: 8),
+          decoration: BoxDecoration(color: typeTone(type), shape: BoxShape.circle),
         ),
-      );
+        Eyebrow(type.plural),
+        const Spacer(),
+        Text('$count', style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
+      ],
+    ),
+  );
 }

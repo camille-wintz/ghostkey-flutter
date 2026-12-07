@@ -104,7 +104,12 @@ class _DeleteAccountStepsState extends State<_DeleteAccountSteps> {
                   disabled: !_matches,
                   onPressed: _delete,
                 )
-              : GkButton(label: 'Continue', variant: ButtonVariant.outline, wide: true, onPressed: () => setState(() => _warned = true)),
+              : GkButton(
+                  label: 'Continue',
+                  variant: ButtonVariant.outline,
+                  wide: true,
+                  onPressed: () => setState(() => _warned = true),
+                ),
           const SizedBox(height: 10),
           GkButton(label: 'Keep my account', wide: true, onPressed: _keep),
         ],

@@ -6,33 +6,33 @@ DocumentSummary _doc(String id, String filename, {DocumentKind kind = DocumentKi
     DocumentSummary(id: id, kind: kind, filename: filename, version: 1, wordCount: 0, updatedAt: '');
 
 ProjectFull _project() => ProjectFull.fromJson({
-      'project': {
-        'id': 'p',
-        'owner_id': 'u',
-        'series_id': 's',
-        'series_index': 0,
-        'name': 'Book',
-        'title': '',
-        'description': '',
-        'author': '',
-        'cover_filename': '',
-        'saved_prompts': <Map<String, dynamic>>[],
-        'active_draft_id': 'd',
-        'active_draft_version': 1,
-        'created_at': '',
-        'updated_at': '',
-      },
-      'draft': {'id': 'd', 'name': 'Draft', 'version': 1},
-      'chapters': [
-        _doc('c1', 'one.md').toJson(),
-        {
-          'name': 'Part',
-          'chapters': [_doc('c2', 'two.md').toJson()],
-        },
-      ],
-      'notes': [_doc('n1', 'Note 1.md', kind: DocumentKind.note).toJson()],
-      'assets': <Map<String, dynamic>>[],
-    });
+  'project': {
+    'id': 'p',
+    'owner_id': 'u',
+    'series_id': 's',
+    'series_index': 0,
+    'name': 'Book',
+    'title': '',
+    'description': '',
+    'author': '',
+    'cover_filename': '',
+    'saved_prompts': <Map<String, dynamic>>[],
+    'active_draft_id': 'd',
+    'active_draft_version': 1,
+    'created_at': '',
+    'updated_at': '',
+  },
+  'draft': {'id': 'd', 'name': 'Draft', 'version': 1},
+  'chapters': [
+    _doc('c1', 'one.md').toJson(),
+    {
+      'name': 'Part',
+      'chapters': [_doc('c2', 'two.md').toJson()],
+    },
+  ],
+  'notes': [_doc('n1', 'Note 1.md', kind: DocumentKind.note).toJson()],
+  'assets': <Map<String, dynamic>>[],
+});
 
 void main() {
   test('resolves chapters, folder chapters and notes by filename', () {

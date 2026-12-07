@@ -2,15 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ghostkey/server/dto/bible.dart';
 import 'package:ghostkey/veil/roster.dart';
 
-BibleEntity _entity(String name, {List<String> aliases = const [], Map<String, String>? gmc}) =>
-    BibleEntity.fromJson({
-      'id': 'id-$name',
-      'key': name.toLowerCase(),
-      'type': 'character',
-      'name': name,
-      'aliases': aliases,
-      'gmc': ?gmc,
-    });
+BibleEntity _entity(String name, {List<String> aliases = const [], Map<String, String>? gmc}) => BibleEntity.fromJson({
+  'id': 'id-$name',
+  'key': name.toLowerCase(),
+  'type': 'character',
+  'name': name,
+  'aliases': aliases,
+  'gmc': ?gmc,
+});
 
 void main() {
   group('entityAnsweringTo', () {

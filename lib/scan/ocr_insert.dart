@@ -40,9 +40,5 @@ OcrInsert planOcrInsert({
 
   final before = document.substring(0, start);
   final leading = before.isNotEmpty && !_endsInWhitespace.hasMatch(before) && !chunk.startsWith('\n') ? ' ' : '';
-  return OcrInsert(
-    start: start,
-    end: end,
-    text: leading + applyTypography(chunk, before + leading, mode),
-  );
+  return OcrInsert(start: start, end: end, text: leading + applyTypography(chunk, before + leading, mode));
 }

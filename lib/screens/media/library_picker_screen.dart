@@ -43,20 +43,19 @@ Future<List<MediaItem>?> openLibraryPicker(
   String? prompt,
   DrawSize drawSize = DrawSize.square,
   bool openOnDraw = false,
-}) =>
-    Navigator.of(context).push<List<MediaItem>>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => LibraryPickerScreen(
-          projectId: projectId,
-          multi: multi,
-          markIds: markIds,
-          prompt: prompt,
-          drawSize: drawSize,
-          openOnDraw: openOnDraw,
-        ),
-      ),
-    );
+}) => Navigator.of(context).push<List<MediaItem>>(
+  MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (_) => LibraryPickerScreen(
+      projectId: projectId,
+      multi: multi,
+      markIds: markIds,
+      prompt: prompt,
+      drawSize: drawSize,
+      openOnDraw: openOnDraw,
+    ),
+  ),
+);
 
 /// The library as a picker, the only way the phone reaches it: two tabs,
 /// Media library and Draw, as on the desk. The desk's `MediaPickerModal`.
@@ -116,9 +115,7 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
     if (!mounted) return;
     final suggestsDraw = widget.prompt?.trim().isNotEmpty ?? false;
     setState(() {
-      _tab = widget.openOnDraw
-          ? LibraryTab.draw
-          : place.tab ?? (suggestsDraw ? LibraryTab.draw : LibraryTab.library);
+      _tab = widget.openOnDraw ? LibraryTab.draw : place.tab ?? (suggestsDraw ? LibraryTab.draw : LibraryTab.library);
       _folderWire = place.folder ?? _folderWire;
     });
   }
@@ -155,13 +152,15 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
   }
 
   /// The failure in a notice: there is no sheet up to hold it.
-  void _failed(String title, Object e) => unawaited(showNoticeModal(
-        context,
-        eyebrow: 'Media library',
-        title: title,
-        action: 'Got it',
-        children: [NoticeText(messageFor(e))],
-      ));
+  void _failed(String title, Object e) => unawaited(
+    showNoticeModal(
+      context,
+      eyebrow: 'Media library',
+      title: title,
+      action: 'Got it',
+      children: [NoticeText(messageFor(e))],
+    ),
+  );
 
   // ── Ways in ─────────────────────────────────────────────────────────────
 
@@ -180,9 +179,9 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
       return;
     } catch (e) {
       debugPrint('[media] the photo picker failed: $e');
-      setState(() => _notice = source == PhotoSource.camera
-          ? "The camera wouldn't open."
-          : "Your photos wouldn't open.");
+      setState(
+        () => _notice = source == PhotoSource.camera ? "The camera wouldn't open." : "Your photos wouldn't open.",
+      );
       return;
     }
     if (photo == null || !mounted) return;
@@ -197,11 +196,13 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
       if (mounted) setState(() => _selection.land(item));
     } catch (e) {
       if (mounted) {
-        setState(() => _notice = switch (e) {
-              ServerError(code: 'unsupported_type') => PhotoUnreadable.message,
-              ServerError(code: 'content_too_large') => 'That photo is too large for the library.',
-              _ => "The photo didn't go in. ${messageFor(e)}",
-            });
+        setState(
+          () => _notice = switch (e) {
+            ServerError(code: 'unsupported_type') => PhotoUnreadable.message,
+            ServerError(code: 'content_too_large') => 'That photo is too large for the library.',
+            _ => "The photo didn't go in. ${messageFor(e)}",
+          },
+        );
       }
     } finally {
       if (mounted) setState(() => _uploading--);
@@ -305,16 +306,15 @@ class _LibraryPickerScreenState extends ConsumerState<LibraryPickerScreen> {
     required String action,
     String current = '',
     String? message,
-  }) =>
-      showNameSheet(
-        context,
-        eyebrow: eyebrow,
-        current: current,
-        action: action,
-        message: message,
-        placeholder: 'Folder name',
-        maxLength: 120,
-      );
+  }) => showNameSheet(
+    context,
+    eyebrow: eyebrow,
+    current: current,
+    action: action,
+    message: message,
+    placeholder: 'Folder name',
+    maxLength: 120,
+  );
 
   Future<void> _newFolder({String current = '', String? message}) async {
     final name = await _folderName(eyebrow: 'New folder', action: 'Create', current: current, message: message);

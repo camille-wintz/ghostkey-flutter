@@ -110,17 +110,10 @@ class _ViewfinderScreenState extends State<ViewfinderScreen> {
         bottom: false,
         child: Column(
           children: [
-            _TopBar(
-              flashOn: _session.flash != FlashMode.off,
-              onClose: widget.onClose,
-              onFlash: _session.toggleFlash,
-            ),
+            _TopBar(flashOn: _session.flash != FlashMode.off, onClose: widget.onClose, onFlash: _session.toggleFlash),
             Expanded(
               child: ClipRect(
-                child: ColoredBox(
-                  color: Ds.void_,
-                  child: _viewfinder(),
-                ),
+                child: ColoredBox(color: Ds.void_, child: _viewfinder()),
               ),
             ),
             // The row is the last thing on screen, so under Android's
@@ -183,7 +176,8 @@ class _ViewfinderScreenState extends State<ViewfinderScreen> {
       case CameraPhase.ready:
         final controller = _session.controller!;
         final content = _session.previewSize ?? const Size(3, 4);
-        final hint = _problem ??
+        final hint =
+            _problem ??
             (_session.exposureLocked ? 'Exposure locked — tap to focus' : 'Hold steady — align the page in frame');
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -194,11 +188,7 @@ class _ViewfinderScreenState extends State<ViewfinderScreen> {
                 FittedBox(
                   fit: BoxFit.cover,
                   clipBehavior: Clip.hardEdge,
-                  child: SizedBox(
-                    width: content.width,
-                    height: content.height,
-                    child: CameraPreview(controller),
-                  ),
+                  child: SizedBox(width: content.width, height: content.height, child: CameraPreview(controller)),
                 ),
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -268,13 +258,13 @@ class _BarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: label,
-        builder: (context, pressed) => Opacity(
-          opacity: pressed ? 0.6 : 1,
-          child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 21, color: color)),
-        ),
-      );
+    onPressed: onPressed,
+    semanticLabel: label,
+    builder: (context, pressed) => Opacity(
+      opacity: pressed ? 0.6 : 1,
+      child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 21, color: color)),
+    ),
+  );
 }
 
 class _SquareControl extends StatelessWidget {
@@ -286,23 +276,23 @@ class _SquareControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: label,
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: pressed ? Ds.raise : Ds.surf,
-            border: Border.all(color: active ? Ds.accentMix(55) : Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Opacity(
-            opacity: onPressed == null ? 0.45 : 1,
-            child: Icon(icon, size: 20, color: active ? Ds.accent : Ds.mid),
-          ),
-        ),
-      );
+    onPressed: onPressed,
+    semanticLabel: label,
+    builder: (context, pressed) => AnimatedContainer(
+      duration: DsMotion.duration,
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: pressed ? Ds.raise : Ds.surf,
+        border: Border.all(color: active ? Ds.accentMix(55) : Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Opacity(
+        opacity: onPressed == null ? 0.45 : 1,
+        child: Icon(icon, size: 20, color: active ? Ds.accent : Ds.mid),
+      ),
+    ),
+  );
 }
 
 class _Shutter extends StatelessWidget {
@@ -313,32 +303,32 @@ class _Shutter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        enabled: enabled,
-        semanticLabel: 'Capture',
-        builder: (context, pressed) => Opacity(
-          opacity: enabled ? 1 : 0.5,
-          child: Container(
-            width: 74,
-            height: 74,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Ds.soft, width: 3),
-            ),
-            child: AnimatedContainer(
-              duration: DsMotion.duration,
-              width: pressed ? 52 : 58,
-              height: pressed ? 52 : 58,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Ds.accent),
-              child: busy
-                  ? Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Ds.void_),
-                    )
-                  : null,
-            ),
-          ),
+    onPressed: onPressed,
+    enabled: enabled,
+    semanticLabel: 'Capture',
+    builder: (context, pressed) => Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: Container(
+        width: 74,
+        height: 74,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Ds.soft, width: 3),
         ),
-      );
+        child: AnimatedContainer(
+          duration: DsMotion.duration,
+          width: pressed ? 52 : 58,
+          height: pressed ? 52 : 58,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: Ds.accent),
+          child: busy
+              ? Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Ds.void_),
+                )
+              : null,
+        ),
+      ),
+    ),
+  );
 }

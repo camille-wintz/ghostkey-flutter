@@ -13,19 +13,19 @@ class DockIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: label,
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          width: DsGeom.row,
-          height: DsGeom.row,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veilHi : Ds.raise,
-            border: Border.all(color: pressed ? Ds.edgeHi : Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Icon(icon, size: 18, color: Ds.mid),
-        ),
-      );
+    onPressed: onPressed,
+    semanticLabel: label,
+    builder: (context, pressed) => AnimatedContainer(
+      duration: DsMotion.duration,
+      width: DsGeom.row,
+      height: DsGeom.row,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: pressed ? Ds.veilHi : Ds.raise,
+        border: Border.all(color: pressed ? Ds.edgeHi : Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Icon(icon, size: 18, color: Ds.mid),
+    ),
+  );
 }

@@ -7,25 +7,19 @@ typedef Json = Map<String, dynamic>;
 
 Json asJson(dynamic value) => (value as Map).cast<String, dynamic>();
 
-List<Json> asJsonList(dynamic value) =>
-    (value as List? ?? const []).map(asJson).toList();
+List<Json> asJsonList(dynamic value) => (value as List? ?? const []).map(asJson).toList();
 
-List<String> asStringList(dynamic value) =>
-    (value as List? ?? const []).cast<String>();
+List<String> asStringList(dynamic value) => (value as List? ?? const []).cast<String>();
 
-String asString(dynamic value, [String fallback = '']) =>
-    value is String ? value : fallback;
+String asString(dynamic value, [String fallback = '']) => value is String ? value : fallback;
 
-int asInt(dynamic value, [int fallback = 0]) =>
-    value is int ? value : (value is num ? value.toInt() : fallback);
+int asInt(dynamic value, [int fallback = 0]) => value is int ? value : (value is num ? value.toInt() : fallback);
 
-double asDouble(dynamic value, [double fallback = 0]) =>
-    value is num ? value.toDouble() : fallback;
+double asDouble(dynamic value, [double fallback = 0]) => value is num ? value.toDouble() : fallback;
 
-bool asBool(dynamic value, [bool fallback = false]) =>
-    value is bool ? value : fallback;
+bool asBool(dynamic value, [bool fallback = false]) => value is bool ? value : fallback;
 
 Map<String, String> asStringMap(dynamic value) => {
-      for (final MapEntry(:key, :value) in (value as Map? ?? const {}).entries)
-        if (key is String && value is String) key: value,
-    };
+  for (final MapEntry(:key, :value) in (value as Map? ?? const {}).entries)
+    if (key is String && value is String) key: value,
+};

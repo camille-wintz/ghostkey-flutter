@@ -26,35 +26,38 @@ class EntityHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (!editing && entity.aliases.isNotEmpty)
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final alias in entity.aliases)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Ds.edge),
-                      borderRadius: BorderRadius.circular(DsGeom.radius),
-                    ),
-                    child: Text(alias, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
-                  ),
-              ],
-            ),
-          if (editing && _renamed(entity))
-            Text.rich(
-              TextSpan(
-                style: DsStyle.ui(DsText.ui, color: Ds.low),
-                children: [
-                  const TextSpan(text: 'Renamed from '),
-                  TextSpan(text: entity.extractedName, style: TextStyle(color: Ds.mid)),
-                  const TextSpan(text: " — the manuscript's own spelling still matches this card."),
-                ],
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (!editing && entity.aliases.isNotEmpty)
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final alias in entity.aliases)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Ds.edge),
+                  borderRadius: BorderRadius.circular(DsGeom.radius),
+                ),
+                child: Text(alias, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
               ),
-            ),
-        ],
-      );
+          ],
+        ),
+      if (editing && _renamed(entity))
+        Text.rich(
+          TextSpan(
+            style: DsStyle.ui(DsText.ui, color: Ds.low),
+            children: [
+              const TextSpan(text: 'Renamed from '),
+              TextSpan(
+                text: entity.extractedName,
+                style: TextStyle(color: Ds.mid),
+              ),
+              const TextSpan(text: " — the manuscript's own spelling still matches this card."),
+            ],
+          ),
+        ),
+    ],
+  );
 }

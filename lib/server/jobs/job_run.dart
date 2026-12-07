@@ -69,19 +69,16 @@ abstract class JobRun extends Notifier<JobRunState> {
   /// Start a run with the kind's own `params`.
   Future<void> start(Map<String, dynamic> params, {Object? tag}) async {
     if (state.running) return;
-    await _watch(
-      () => runJobToCompletion(key.projectId, key.kind, params, _watcher(), subject: key.subject),
-      tag,
-    );
+    await _watch(() => runJobToCompletion(key.projectId, key.kind, params, _watcher(), subject: key.subject), tag);
   }
 
   JobWatch _watcher() => JobWatch(
-        timeout: patience,
-        isAlive: () => ref.mounted,
-        onSnapshot: (job) {
-          if (ref.mounted) state = JobRunState(running: true, progress: job.progress, tag: state.tag);
-        },
-      );
+    timeout: patience,
+    isAlive: () => ref.mounted,
+    onSnapshot: (job) {
+      if (ref.mounted) state = JobRunState(running: true, progress: job.progress, tag: state.tag);
+    },
+  );
 
   Future<void> _watch(Future<JobOutcome> Function() run, Object? tag) async {
     state = JobRunState(running: true, tag: tag);

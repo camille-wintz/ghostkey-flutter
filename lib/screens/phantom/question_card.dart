@@ -41,10 +41,10 @@ class _QuestionCardState extends State<QuestionCard> {
   }
 
   void _toggleOther(int q) => setState(() {
-        _choices = _choices.toggleOther(q);
-        final controller = _other.putIfAbsent(q, TextEditingController.new);
-        if (_choices.otherText(q) != null) _choices = _choices.writeOther(q, controller.text);
-      });
+    _choices = _choices.toggleOther(q);
+    final controller = _other.putIfAbsent(q, TextEditingController.new);
+    if (_choices.otherText(q) != null) _choices = _choices.writeOther(q, controller.text);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +77,11 @@ class _QuestionCardState extends State<QuestionCard> {
                   if (live) ...[
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: _OptionRow(option: 'Other', picked: _choices.otherText(q) != null, onPressed: () => _toggleOther(q)),
+                      child: _OptionRow(
+                        option: 'Other',
+                        picked: _choices.otherText(q) != null,
+                        onPressed: () => _toggleOther(q),
+                      ),
                     ),
                     if (_choices.otherText(q) != null)
                       Padding(
@@ -134,27 +138,27 @@ class _OptionRow extends StatelessWidget {
   }
 
   Widget _box({required bool pressed, required bool live}) => AnimatedContainer(
-        duration: DsMotion.duration,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: picked ? Ds.accentMix(14) : (pressed ? Ds.accentMix(8) : Ds.panel),
-          border: Border.all(color: picked ? Ds.accentMix(55) : (pressed ? Ds.edgeHi : Ds.edge)),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
+    duration: DsMotion.duration,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+    decoration: BoxDecoration(
+      color: picked ? Ds.accentMix(14) : (pressed ? Ds.accentMix(8) : Ds.panel),
+      border: Border.all(color: picked ? Ds.accentMix(55) : (pressed ? Ds.edgeHi : Ds.edge)),
+      borderRadius: BorderRadius.circular(DsGeom.radius),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: UiText(option, step: DsText.ui, color: !live ? Ds.low : (picked ? Ds.hi : Ds.soft)),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: UiText(option, step: DsText.ui, color: !live ? Ds.low : (picked ? Ds.hi : Ds.soft)),
-            ),
-            if (picked) ...[
-              const SizedBox(width: 8),
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(LucideIcons.check, size: 14, color: Ds.accent),
-              ),
-            ],
-          ],
-        ),
-      );
+        if (picked) ...[
+          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(LucideIcons.check, size: 14, color: Ds.accent),
+          ),
+        ],
+      ],
+    ),
+  );
 }

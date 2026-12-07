@@ -8,7 +8,7 @@ import '../server/dto/bible.dart';
 /// this app means state, never category, so they separate by lightness
 /// along the one blue instead of picking three colours.
 Color typeTone(BibleEntityType type) => switch (type) {
-      BibleEntityType.character => Ds.accent300,
-      BibleEntityType.place => Ds.accent,
-      BibleEntityType.term => Ds.accent600,
-    };
+  BibleEntityType.character => Ds.accent300,
+  BibleEntityType.place => Ds.accent,
+  BibleEntityType.term => Ds.accent600,
+};

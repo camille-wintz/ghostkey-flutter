@@ -39,7 +39,8 @@ class ChangesetView extends ConsumerWidget {
     final review = ref.read(changesetReviewProvider(projectId).notifier);
 
     void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-    void openOp(String opId, [int? index]) => push(ChangesetChapterPage(projectId: projectId, opId: opId, index: index));
+    void openOp(String opId, [int? index]) =>
+        push(ChangesetChapterPage(projectId: projectId, opId: opId, index: index));
 
     return Column(
       children: [
@@ -54,34 +55,34 @@ class ChangesetView extends ConsumerWidget {
                 switch (row) {
                   OverlayPart(:final name) => PartHeading(name: name),
                   OverlayChapter(:final doc, :final number, :final removedBy) => ChapterRowTile(
-                      number: number,
-                      title: doc.label,
-                      badge: removedBy == null ? null : 'Removed',
-                      badgeColor: Ds.destructive,
-                      dimmed: removedBy != null,
-                      onTap: () => push(BookChapterPage(projectId: projectId, documentId: doc.id)),
-                    ),
+                    number: number,
+                    title: doc.label,
+                    badge: removedBy == null ? null : 'Removed',
+                    badgeColor: Ds.destructive,
+                    dimmed: removedBy != null,
+                    onTap: () => push(BookChapterPage(projectId: projectId, documentId: doc.id)),
+                  ),
                   OverlayRewrite(:final op, :final number) => ChapterRowTile(
-                      number: number,
-                      title: [for (var i = 0; i < op.written.length; i++) answers.written(op, i).title].join(' · '),
-                      badge: opBadge(op).label,
-                      badgeColor: opBadge(op).color,
-                      onTap: () => openOp(op.id),
-                    ),
+                    number: number,
+                    title: [for (var i = 0; i < op.written.length; i++) answers.written(op, i).title].join(' · '),
+                    badge: opBadge(op).label,
+                    badgeColor: opBadge(op).color,
+                    onTap: () => openOp(op.id),
+                  ),
                   OverlayAdded(:final op, :final index) => ChapterRowTile(
-                      title: answers.written(op, index).title,
-                      badge: opBadge(op).label,
-                      badgeColor: opBadge(op).color,
-                      tint: Ds.accentMix(5),
-                      onTap: () => openOp(op.id, index),
-                    ),
+                    title: answers.written(op, index).title,
+                    badge: opBadge(op).label,
+                    badgeColor: opBadge(op).color,
+                    tint: Ds.accentMix(5),
+                    onTap: () => openOp(op.id, index),
+                  ),
                   OverlayOp(:final op, :final orphan) => ChangesetOpCard(
-                      op: op,
-                      orphan: orphan,
-                      skipped: answers.isSkipped(op.id),
-                      onToggle: () => review.toggleSkipped(op.id),
-                      onOpen: op is ChangesetWrite ? () => openOp(op.id) : null,
-                    ),
+                    op: op,
+                    orphan: orphan,
+                    skipped: answers.isSkipped(op.id),
+                    onToggle: () => review.toggleSkipped(op.id),
+                    onOpen: op is ChangesetWrite ? () => openOp(op.id) : null,
+                  ),
                 },
             ],
           ),

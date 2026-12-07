@@ -24,7 +24,9 @@ import 'interview_dots.dart';
 /// `BibleInterviewStage`.
 Future<void> openEntityInterview(BuildContext context, {required String projectId, required BibleEntity entity}) =>
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => EntityInterviewScreen(projectId: projectId, entityId: entity.id)),
+      MaterialPageRoute<void>(
+        builder: (_) => EntityInterviewScreen(projectId: projectId, entityId: entity.id),
+      ),
     );
 
 class EntityInterviewScreen extends ConsumerStatefulWidget {

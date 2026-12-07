@@ -89,7 +89,9 @@ Future<JobOutcome> runJobToCompletion(
     job = await startJob(projectId, kind, params: params);
   } on ServerError catch (e) {
     if (e.code != 'job_running') rethrow;
-    final running = (await listJobs(projectId)).where((j) => j.kind == kind && j.subject == subject && j.isRunning).firstOrNull;
+    final running = (await listJobs(projectId))
+        .where((j) => j.kind == kind && j.subject == subject && j.isRunning)
+        .firstOrNull;
     if (running == null) return const JobFinished(null);
     job = running;
   }

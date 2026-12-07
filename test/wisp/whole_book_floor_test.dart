@@ -3,13 +3,13 @@ import 'package:ghostkey/server/dto/projects.dart';
 import 'package:ghostkey/wisp/access.dart';
 
 DocumentSummary _chapter(String id, int? words) => DocumentSummary(
-      id: id,
-      kind: DocumentKind.chapter,
-      filename: '$id.md',
-      version: 1,
-      wordCount: words,
-      updatedAt: '',
-    );
+  id: id,
+  kind: DocumentKind.chapter,
+  filename: '$id.md',
+  version: 1,
+  wordCount: words,
+  updatedAt: '',
+);
 
 void main() {
   test('the book is the sum of its chapters, folders included', () {

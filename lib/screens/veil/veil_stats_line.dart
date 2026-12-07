@@ -11,7 +11,7 @@ class VeilStatsLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
-        child: Text(stats.line, style: DsStyle.ui(DsText.ui, color: Ds.low)),
-      );
+    padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
+    child: Text(stats.line, style: DsStyle.ui(DsText.ui, color: Ds.low)),
+  );
 }

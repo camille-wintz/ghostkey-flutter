@@ -41,10 +41,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         title: const Text('Sign out?'),
         content: Text(email),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: Text('Sign out', style: TextStyle(color: Ds.destructive)),
@@ -64,8 +61,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final confirmed = await confirmDeleteAccount(
       context,
       email: ref.read(sessionProvider).user?.email ?? '',
-      hasLiveSubscription:
-          subscription != null && subscription.status != 'canceled',
+      hasLiveSubscription: subscription != null && subscription.status != 'canceled',
     );
     if (!confirmed || !mounted) return;
     setState(() => _deleting = true);
@@ -97,8 +93,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   Future<void> _manage() => openWebAccount(context);
 
-  Future<void> _password() =>
-      showPasswordDialog(context, email: ref.read(sessionProvider).user?.email ?? '');
+  Future<void> _password() => showPasswordDialog(context, email: ref.read(sessionProvider).user?.email ?? '');
 
   @override
   Widget build(BuildContext context) {
@@ -107,9 +102,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final quota = ref.watch(quotaProvider).value;
     final catalog = ref.watch(planCatalogProvider).value;
     final plan = snapshot?.plan;
-    final initial = (user?.email ?? '?').trim().isEmpty
-        ? '?'
-        : (user?.email ?? '?').trim()[0].toUpperCase();
+    final initial = (user?.email ?? '?').trim().isEmpty ? '?' : (user?.email ?? '?').trim()[0].toUpperCase();
 
     return Scaffold(
       backgroundColor: Ds.void_,
@@ -135,11 +128,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         color: pressed ? Ds.veil : const Color(0x00000000),
                         borderRadius: BorderRadius.circular(DsGeom.radius),
                       ),
-                      child: Icon(
-                        LucideIcons.chevronLeft,
-                        size: 18,
-                        color: Ds.mid,
-                      ),
+                      child: Icon(LucideIcons.chevronLeft, size: 18, color: Ds.mid),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -162,13 +151,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                           border: Border.all(color: Ds.accentMix(55)),
                           shape: BoxShape.circle,
                         ),
-                        child: Text(
-                          initial,
-                          style: DsStyle.prose(
-                            const DsStep(17, 22),
-                            color: Ds.accent,
-                          ),
-                        ),
+                        child: Text(initial, style: DsStyle.prose(const DsStep(17, 22), color: Ds.accent)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -177,11 +160,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                           children: [
                             Eyebrow('Account', color: Ds.accent),
                             const SizedBox(height: 2),
-                            UiText(
-                              user?.email ?? '—',
-                              color: Ds.hi,
-                              maxLines: 1,
-                            ),
+                            UiText(user?.email ?? '—', color: Ds.hi, maxLines: 1),
                           ],
                         ),
                       ),
@@ -199,30 +178,17 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                           height: 44,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: Ds.destructive.withValues(
-                              alpha: pressed ? 0.2 : 0.12,
-                            ),
-                            border: Border.all(
-                              color: Ds.destructive.withValues(
-                                alpha: pressed ? 1 : 0.55,
-                              ),
-                            ),
+                            color: Ds.destructive.withValues(alpha: pressed ? 0.2 : 0.12),
+                            border: Border.all(color: Ds.destructive.withValues(alpha: pressed ? 1 : 0.55)),
                             borderRadius: BorderRadius.circular(DsGeom.radius),
                           ),
                           child: _deleting
                               ? SizedBox(
                                   width: 14,
                                   height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Ds.destructive,
-                                  ),
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Ds.destructive),
                                 )
-                              : Icon(
-                                  LucideIcons.trash2,
-                                  size: 16,
-                                  color: Ds.destructive,
-                                ),
+                              : Icon(LucideIcons.trash2, size: 16, color: Ds.destructive),
                         ),
                       ),
                     ],
@@ -256,46 +222,26 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            UiText(
-                              plan != null ? planName(plan) : '—',
-                              color: Ds.hi,
-                              weight: FontWeight.w600,
-                            ),
+                            UiText(plan != null ? planName(plan) : '—', color: Ds.hi, weight: FontWeight.w600),
                           ],
                         ),
                         for (final feature
                             in (quota?.features ?? const <FeatureQuota>[])
-                                // A feature paid out of the credits has no
-                                // counts of its own: the Credits line meters it.
-                                .where(
-                                  (f) =>
-                                      !f.unlimited &&
-                                      f.allowance != null &&
-                                      f.pool == null,
-                                )) ...[
+                            // A feature paid out of the credits has no
+                            // counts of its own: the Credits line meters it.
+                            .where((f) => !f.unlimited && f.allowance != null && f.pool == null)) ...[
                           const SizedBox(height: 14),
-                          _QuotaMeter(
-                            feature: feature,
-                            asShare: plan != null && plan != Plan.free,
-                          ),
+                          _QuotaMeter(feature: feature, asShare: plan != null && plan != Plan.free),
                         ],
                       ],
                     ),
                   ),
                   const SizedBox(height: 20),
-                  GkButton(
-                    label: 'Manage plan',
-                    wide: true,
-                    variant: ButtonVariant.outline,
-                    onPressed: _manage,
-                  ),
+                  GkButton(label: 'Manage plan', wide: true, variant: ButtonVariant.outline, onPressed: _manage),
                   const SizedBox(height: 20),
                   const Eyebrow('Plans'),
                   const SizedBox(height: 8),
-                  for (final rung
-                      in (catalog?.plans ?? const <PlanPrice>[]).where(
-                        (r) => r.plan != Plan.free,
-                      ))
+                  for (final rung in (catalog?.plans ?? const <PlanPrice>[]).where((r) => r.plan != Plan.free))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: _Rung(rung: rung, current: rung.plan == plan),
@@ -416,13 +362,9 @@ class _QuotaMeter extends StatelessWidget {
     final startedOnly = allowance == 0 && feature.unit == QuotaUnit.credits;
     // What is LEFT, and a bar that drains — "0 / 30 credits" read as spent
     // or left depending on who looked.
-    final fraction = allowance > 0
-        ? ((allowance - feature.used) / allowance).clamp(0.0, 1.0)
-        : 0.0;
+    final fraction = allowance > 0 ? ((allowance - feature.used) / allowance).clamp(0.0, 1.0) : 0.0;
     final lastTopUp = feature.extrasLastTopup ?? 0;
-    final boughtFraction = lastTopUp > 0
-        ? (feature.extras / lastTopUp).clamp(0.0, 1.0)
-        : 1.0;
+    final boughtFraction = lastTopUp > 0 ? (feature.extras / lastTopUp).clamp(0.0, 1.0) : 1.0;
     final usage = startedOnly
         ? '${formatQuantity(feature.remaining ?? 0, feature.unit)} left'
         : formatLeft(feature.used, allowance, feature.unit, asShare);
@@ -437,12 +379,7 @@ class _QuotaMeter extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: UiText(
-                feature.label,
-                step: DsText.ui,
-                color: Ds.soft,
-                maxLines: 1,
-              ),
+              child: UiText(feature.label, step: DsText.ui, color: Ds.soft, maxLines: 1),
             ),
             Text(
               usage,
@@ -453,15 +390,9 @@ class _QuotaMeter extends StatelessWidget {
             ),
           ],
         ),
-        if (!startedOnly) ...[
-          const SizedBox(height: 7),
-          _MeterTrack(left: fraction),
-        ],
+        if (!startedOnly) ...[const SizedBox(height: 7), _MeterTrack(left: fraction)],
         const SizedBox(height: 7),
-        Text(
-          resets,
-          style: DsStyle.ui(DsText.eyebrow, color: Ds.low, tracking: 0.6),
-        ),
+        Text(resets, style: DsStyle.ui(DsText.eyebrow, color: Ds.low, tracking: 0.6)),
         // Bought runs get a bar of their own and never share the window's:
         // they belong to the account, not to this week. Full against the
         // newest pack; two overlapping packs clamp at full.
@@ -470,12 +401,7 @@ class _QuotaMeter extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: UiText(
-                  'Bought',
-                  step: DsText.ui,
-                  color: Ds.soft,
-                  maxLines: 1,
-                ),
+                child: UiText('Bought', step: DsText.ui, color: Ds.soft, maxLines: 1),
               ),
               Text(
                 '${formatQuantity(feature.extras, feature.unit)} left',

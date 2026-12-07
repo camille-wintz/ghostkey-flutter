@@ -25,8 +25,7 @@ Future<void> startScan(BuildContext context, EditorController editor) async {
 
   final textAtOpen = editor.text;
   final selectionAtOpen = editor.selection;
-  final projectId =
-      ScanContext.projectId ?? context.getInheritedWidgetOfExactType<ProjectScope>()?.projectId;
+  final projectId = ScanContext.projectId ?? context.getInheritedWidgetOfExactType<ProjectScope>()?.projectId;
   final chapterTitle = ScanContext.chapterTitle?.trim();
 
   final result = await Navigator.of(context, rootNavigator: true).push<String>(
@@ -41,12 +40,7 @@ Future<void> startScan(BuildContext context, EditorController editor) async {
   if (result == null || result.trim().isEmpty || editor.capturing) return;
 
   final selection = editor.text == textAtOpen ? selectionAtOpen : editor.selection;
-  final plan = planOcrInsert(
-    document: editor.text,
-    selection: selection,
-    chunk: result,
-    mode: editor.typography,
-  );
+  final plan = planOcrInsert(document: editor.text, selection: selection, chunk: result, mode: editor.typography);
   if (plan.isCollapsed) {
     editor.insertAt(plan.start, plan.text);
   } else {

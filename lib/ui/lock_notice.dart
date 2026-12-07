@@ -19,21 +19,18 @@ void explainLock(BuildContext context, CapabilityState state, String fallbackLab
     eyebrow: 'Not on your plan',
     title: plan != null ? '$what is part of $plan' : '$what is part of a higher plan',
     action: 'Got it',
-    children: [
-      NoticeText('${plan ?? 'A higher plan'} opens it.'),
-      if (note != null) NoticeText(note),
-    ],
+    children: [NoticeText('${plan ?? 'A higher plan'} opens it.'), if (note != null) NoticeText(note)],
   );
 }
 
 /// The same notice for a 403 `plan_insufficient` the server sent back — the
 /// snapshot let the call through, so the refusal's own label and plan speak.
 void explainDenial(BuildContext context, PlanDenial denial, String fallbackLabel) => explainLock(
-      context,
-      CapabilityState(
-        granted: false,
-        label: denial.label,
-        requiredPlan: denial.requiredPlan == null ? null : Plan.fromWire(denial.requiredPlan),
-      ),
-      fallbackLabel,
-    );
+  context,
+  CapabilityState(
+    granted: false,
+    label: denial.label,
+    requiredPlan: denial.requiredPlan == null ? null : Plan.fromWire(denial.requiredPlan),
+  ),
+  fallbackLabel,
+);

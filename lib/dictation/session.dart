@@ -423,7 +423,11 @@ class DictationSession extends ChangeNotifier with WidgetsBindingObserver {
     if (_live && !_cutting && _quotaReached) _endForQuota();
   }
 
-  static const ({TranscriptTurn turn, bool answered, int? quotaRemaining}) _nothingSent = (turn: TranscriptTurn(verbatim: '', cleaned: ''), answered: false, quotaRemaining: null);
+  static const ({TranscriptTurn turn, bool answered, int? quotaRemaining}) _nothingSent = (
+    turn: TranscriptTurn(verbatim: '', cleaned: ''),
+    answered: false,
+    quotaRemaining: null,
+  );
 
   /// Ship one chunk, retrying what may pass. The file goes either way.
   /// `answered` is whether the server sent a quota reading with it, and so
@@ -454,7 +458,7 @@ class DictationSession extends ChangeNotifier with WidgetsBindingObserver {
       if (prepared.removedMs > 0) {
         debugPrint('[dictation] erased ${prepared.removedMs}ms of silence from a chunk');
       }
-      for (var attempt = 0;; attempt++) {
+      for (var attempt = 0; ; attempt++) {
         try {
           // Read per attempt, not once: a chunk that retries through a
           // network blip should carry the document as it stands now, since
@@ -465,8 +469,9 @@ class DictationSession extends ChangeNotifier with WidgetsBindingObserver {
           // it helped) rebuilt once, before the first attempt, and a retry
           // re-uploads that same payload rather than decoding it again.
           final before = previousText();
-          final previous =
-              before.length > DictationPolicy.previousChars ? before.substring(before.length - DictationPolicy.previousChars) : before;
+          final previous = before.length > DictationPolicy.previousChars
+              ? before.substring(before.length - DictationPolicy.previousChars)
+              : before;
           final res = await transcribeAudioChunk(
             audio,
             projectId: projectId,

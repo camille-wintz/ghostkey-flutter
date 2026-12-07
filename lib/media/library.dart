@@ -37,7 +37,10 @@ final librarySearchProvider = FutureProvider.autoDispose.family<List<MediaItem>,
     folderId: key.folder.landingFolderId,
     unfiledOnly: key.folder is UnfiledPictures,
   );
-  return [for (final h in hits) if (h.item.isImage) h.item];
+  return [
+    for (final h in hits)
+      if (h.item.isImage) h.item,
+  ];
 });
 
 /// Re-read the listing and wait for it. Held by a listener while it lands:
@@ -56,7 +59,12 @@ Future<void> _reread(ProviderContainer container, String projectId) async {
 
 /// Put a photo in the library, in [folderId] when given, and answer with
 /// the item once the listing has it.
-Future<MediaItem> uploadPicture(ProviderContainer container, String projectId, PickedPhoto photo, {String? folderId}) async {
+Future<MediaItem> uploadPicture(
+  ProviderContainer container,
+  String projectId,
+  PickedPhoto photo, {
+  String? folderId,
+}) async {
   final item = await uploadMedia(projectId, photo.bytes, filename: photo.filename, folderId: folderId);
   await _reread(container, projectId);
   return item;

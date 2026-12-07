@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ghostkey/core/typography.dart';
 import 'package:ghostkey/editor/editor_controller.dart';
 
-TextEditingValue _typed(String text, int caret) =>
-    TextEditingValue(text: text, selection: TextSelection.collapsed(offset: caret));
+TextEditingValue _typed(String text, int caret) => TextEditingValue(
+  text: text,
+  selection: TextSelection.collapsed(offset: caret),
+);
 
 void main() {
   group('EditorController', () {

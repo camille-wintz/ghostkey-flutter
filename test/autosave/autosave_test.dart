@@ -8,11 +8,18 @@ import 'package:ghostkey/autosave/draft_journal.dart';
 import 'package:ghostkey/server/dto/projects.dart';
 
 DocumentDto _doc(String content, int version) => DocumentDto(
-      summary: DocumentSummary(id: 'd', kind: DocumentKind.chapter, filename: 'one.md', version: version, wordCount: 0, updatedAt: ''),
-      projectId: 'p',
-      content: content,
-      createdAt: '',
-    );
+  summary: DocumentSummary(
+    id: 'd',
+    kind: DocumentKind.chapter,
+    filename: 'one.md',
+    version: version,
+    wordCount: 0,
+    updatedAt: '',
+  ),
+  projectId: 'p',
+  content: content,
+  createdAt: '',
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,21 +32,21 @@ void main() {
   var version = 1;
 
   Autosave make({Completer<void>? gate}) => Autosave(
-        projectId: 'p',
-        documentId: 'd',
-        text: text,
-        journal: journal,
-        onSaved: (_) {},
-        onRestore: (content) {
-          restored.add(content);
-          text.text = content;
-        },
-        save: (pid, did, content) async {
-          if (gate != null) await gate.future;
-          saves.add(content);
-          return _doc(content, ++version);
-        },
-      );
+    projectId: 'p',
+    documentId: 'd',
+    text: text,
+    journal: journal,
+    onSaved: (_) {},
+    onRestore: (content) {
+      restored.add(content);
+      text.text = content;
+    },
+    save: (pid, did, content) async {
+      if (gate != null) await gate.future;
+      saves.add(content);
+      return _doc(content, ++version);
+    },
+  );
 
   setUp(() {
     root = Directory.systemTemp.createTempSync('ghostkey-autosave');

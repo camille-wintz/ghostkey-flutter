@@ -40,7 +40,9 @@ class GenreReport extends StatelessWidget {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(border: Border(top: BorderSide(color: Ds.edge))),
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: Ds.edge)),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

@@ -39,13 +39,15 @@ class LineEditChapterRow extends StatelessWidget {
     final status = running
         ? 'Line edit running…'
         : notes != null
-            ? '$notes ${notes == 1 ? 'note' : 'notes'} waiting'
-            : words != null
-                ? '${formatWords(words)} words'
-                : '';
+        ? '$notes ${notes == 1 ? 'note' : 'notes'} waiting'
+        : words != null
+        ? '${formatWords(words)} words'
+        : '';
 
     return Container(
-      decoration: BoxDecoration(border: divider ? Border(top: BorderSide(color: Ds.edge)) : null),
+      decoration: BoxDecoration(
+        border: divider ? Border(top: BorderSide(color: Ds.edge)) : null,
+      ),
       padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
       child: Row(
         children: [
@@ -62,7 +64,10 @@ class LineEditChapterRow extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    SizedBox(width: 26, child: Text('${index + 1}', style: DsStyle.ui(DsText.ui, color: Ds.low))),
+                    SizedBox(
+                      width: 26,
+                      child: Text('${index + 1}', style: DsStyle.ui(DsText.ui, color: Ds.low)),
+                    ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,10 +79,7 @@ class LineEditChapterRow extends StatelessWidget {
                             style: DsStyle.prose(DsText.body, color: Ds.hi),
                           ),
                           if (status.isNotEmpty)
-                            Text(
-                              status,
-                              style: DsStyle.ui(DsText.eyebrow, color: notes != null ? Ds.accent : Ds.low),
-                            ),
+                            Text(status, style: DsStyle.ui(DsText.eyebrow, color: notes != null ? Ds.accent : Ds.low)),
                         ],
                       ),
                     ),

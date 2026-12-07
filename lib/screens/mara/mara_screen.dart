@@ -11,8 +11,5 @@ class MaraScreen extends StatelessWidget {
   static const route = '/mara';
 
   @override
-  Widget build(BuildContext context) => Entered(
-        room: roomFor(RoomKey.mara),
-        builder: (context) => const MaraRoom(),
-      );
+  Widget build(BuildContext context) => Entered(room: roomFor(RoomKey.mara), builder: (context) => const MaraRoom());
 }

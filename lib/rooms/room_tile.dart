@@ -14,17 +14,13 @@ class RoomTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(17 / 60 * size),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: const Alignment(0.1, 1),
-            colors: [tile.start, tile.end],
-          ),
-        ),
-        child: RoomIcon(mark, size: iconSize),
-      );
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(17 / 60 * size),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: const Alignment(0.1, 1), colors: [tile.start, tile.end]),
+    ),
+    child: RoomIcon(mark, size: iconSize),
+  );
 }

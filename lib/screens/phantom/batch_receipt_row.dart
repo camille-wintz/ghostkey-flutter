@@ -45,13 +45,13 @@ class _BatchReceiptRowState extends ConsumerState<BatchReceiptRow> {
   }
 
   void _open() => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ReviewScreen(
-            projectId: widget.projectId,
-            view: ChatView(kind: ChatViewKind.batch, id: widget.batch.id, title: widget.batch.label),
-          ),
-        ),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => ReviewScreen(
+        projectId: widget.projectId,
+        view: ChatView(kind: ChatViewKind.batch, id: widget.batch.id, title: widget.batch.label),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -90,33 +90,33 @@ class _BatchReceiptRowState extends ConsumerState<BatchReceiptRow> {
 /// Asked once per account: how a line edit's changes should land. Null when the
 /// author closed it without answering.
 Future<bool?> showApplySheet(BuildContext context) => showGkSheet<bool>(
-      context,
-      header: SheetHeader(eyebrow: 'Line edits', onClose: () => Navigator.of(context).pop()),
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('How should line edits land?', style: DsStyle.prose(DsText.title, color: Ds.hi)),
-            const SizedBox(height: 4),
-            Text("You can change this in the chat's settings.", style: DsStyle.ui(DsText.ui, color: Ds.mid)),
-            const SizedBox(height: 16),
-            _ApplyOption(
-              title: 'Let me review them',
-              detail: 'Your text stays as it is. Each change waits as a note under its chapter, to apply or dismiss.',
-              onPressed: () => Navigator.of(sheet).pop(false),
-            ),
-            const SizedBox(height: 8),
-            _ApplyOption(
-              title: 'Apply them directly',
-              detail: 'Fixes go straight into your text. The book is tagged first, and you can undo any chapter.',
-              onPressed: () => Navigator.of(sheet).pop(true),
-            ),
-          ],
+  context,
+  header: SheetHeader(eyebrow: 'Line edits', onClose: () => Navigator.of(context).pop()),
+  builder: (sheet) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('How should line edits land?', style: DsStyle.prose(DsText.title, color: Ds.hi)),
+        const SizedBox(height: 4),
+        Text("You can change this in the chat's settings.", style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+        const SizedBox(height: 16),
+        _ApplyOption(
+          title: 'Let me review them',
+          detail: 'Your text stays as it is. Each change waits as a note under its chapter, to apply or dismiss.',
+          onPressed: () => Navigator.of(sheet).pop(false),
         ),
-      ),
-    );
+        const SizedBox(height: 8),
+        _ApplyOption(
+          title: 'Apply them directly',
+          detail: 'Fixes go straight into your text. The book is tagged first, and you can undo any chapter.',
+          onPressed: () => Navigator.of(sheet).pop(true),
+        ),
+      ],
+    ),
+  ),
+);
 
 class _ApplyOption extends StatelessWidget {
   const _ApplyOption({required this.title, required this.detail, required this.onPressed});
@@ -126,18 +126,18 @@ class _ApplyOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        builder: (_, _) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: Ds.panel, borderRadius: BorderRadius.circular(DsGeom.radius)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: DsStyle.ui(DsText.body, color: Ds.hi)),
-              const SizedBox(height: 2),
-              Text(detail, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
-            ],
-          ),
-        ),
-      );
+    onPressed: onPressed,
+    builder: (_, _) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: Ds.panel, borderRadius: BorderRadius.circular(DsGeom.radius)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: DsStyle.ui(DsText.body, color: Ds.hi)),
+          const SizedBox(height: 2),
+          Text(detail, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+        ],
+      ),
+    ),
+  );
 }

@@ -21,7 +21,11 @@ class ChapterOutlineCard extends StatelessWidget {
     return [
       for (var i = 0; i < parts.length; i++) ...[
         TextSpan(text: parts[i], style: style),
-        if (i < matches.length) TextSpan(text: matches[i].group(1), style: style.copyWith(fontStyle: FontStyle.italic)),
+        if (i < matches.length)
+          TextSpan(
+            text: matches[i].group(1),
+            style: style.copyWith(fontStyle: FontStyle.italic),
+          ),
       ],
     ];
   }
@@ -50,7 +54,10 @@ class ChapterOutlineCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: Ds.edge),
                   ),
-                  child: Text('${index + 1}', style: DsStyle.ui(DsText.ui, color: Ds.accent, weight: FontWeight.w600)),
+                  child: Text(
+                    '${index + 1}',
+                    style: DsStyle.ui(DsText.ui, color: Ds.accent, weight: FontWeight.w600),
+                  ),
                 ),
                 if (!isLast) Expanded(child: Container(width: 1, color: Ds.edgeHi)),
               ],
@@ -68,7 +75,10 @@ class ChapterOutlineCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(heading.label.toUpperCase(), style: DsStyle.eyebrow(color: Ds.accent, weight: FontWeight.w600)),
+                          child: Text(
+                            heading.label.toUpperCase(),
+                            style: DsStyle.eyebrow(color: Ds.accent, weight: FontWeight.w600),
+                          ),
                         ),
                         if (chapter.wordCount case final words?)
                           Text('${formatWords(words)} words', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),

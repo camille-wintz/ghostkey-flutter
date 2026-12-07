@@ -75,8 +75,7 @@ Future<Uint8List> renderIdCard(IdCardFace face, Uint8List? portrait) async {
   }
   // Still too long at the floor: cut with an ellipsis.
   name.dispose();
-  name = _painter(face.name, _prose(nameSize, FontWeight.w600, Ds.hi, height: 1.15), maxLines: 1)
-    ..layout(maxWidth: tw);
+  name = _painter(face.name, _prose(nameSize, FontWeight.w600, Ds.hi, height: 1.15), maxLines: 1)..layout(maxWidth: tw);
 
   // The tagline: the joke, in the book's own face, sized to what room is left.
   const gap = 48.0;
@@ -139,20 +138,20 @@ void _cover(Canvas canvas, ui.Image img, Rect box) {
 }
 
 TextStyle _prose(double size, FontWeight weight, Color color, {bool italic = false, double? height}) => TextStyle(
-      fontFamily: DsFonts.prose,
-      fontSize: size,
-      fontWeight: weight,
-      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-      color: color,
-      height: height,
-    );
+  fontFamily: DsFonts.prose,
+  fontSize: size,
+  fontWeight: weight,
+  fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+  color: color,
+  height: height,
+);
 
 TextPainter _painter(String text, TextStyle style, {int? maxLines}) => TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      maxLines: maxLines,
-      ellipsis: maxLines != null ? '…' : null,
-    );
+  text: TextSpan(text: text, style: style),
+  textDirection: TextDirection.ltr,
+  maxLines: maxLines,
+  ellipsis: maxLines != null ? '…' : null,
+);
 
 String _initial(String name) {
   final t = name.trim();

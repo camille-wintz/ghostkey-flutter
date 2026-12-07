@@ -32,9 +32,9 @@ String shortLabel(ChatToolStep step) {
     'edit_outline' => 'outline correction',
     'save_note' => 'a saved note',
     'create_chapter' => _or(
-        summary.replaceFirst(_writing, '').replaceFirst(_intoTheManuscript, '').trim(),
-        'a new chapter',
-      ),
+      summary.replaceFirst(_writing, '').replaceFirst(_intoTheManuscript, '').trim(),
+      'a new chapter',
+    ),
     'create_chapters' => 'the new chapters',
     'write_scene' => 'a drafted scene',
     'write_chapter' => 'a drafted chapter',
@@ -45,8 +45,10 @@ String shortLabel(ChatToolStep step) {
     'search_library' => _or(summary.replaceFirst(_lookingThrough, '').trim(), 'the library'),
     'search' => _or(summary.replaceFirst(_searchingFor, '').trim(), 'the manuscript'),
     'semantic_search' => _or(summary.replaceFirst(_recalling, '').trim(), 'by meaning'),
-    'lookup_entity' =>
-      _or(summary.replaceFirst(_lookingUp, '').replaceFirst(_inTheBible, '').trim(), 'the world bible'),
+    'lookup_entity' => _or(
+      summary.replaceFirst(_lookingUp, '').replaceFirst(_inTheBible, '').trim(),
+      'the world bible',
+    ),
     _ => _or(summary.replaceFirst(_reading, '').trim(), 'a chapter'),
   };
 }
@@ -87,7 +89,9 @@ class _RecallRailState extends State<RecallRail> {
                 const SizedBox(width: 6),
                 const Eyebrow('Recalled from', semibold: false),
                 const SizedBox(width: 6),
-                Expanded(child: UiText(steps.map(shortLabel).join(' · '), step: DsText.ui, color: Ds.mid, maxLines: 1)),
+                Expanded(
+                  child: UiText(steps.map(shortLabel).join(' · '), step: DsText.ui, color: Ds.mid, maxLines: 1),
+                ),
               ],
             ),
           ),
@@ -130,7 +134,10 @@ class _RecallRailState extends State<RecallRail> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var i = 0; i < steps.length; i++)
-                  Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 4), child: _RailRow(step: steps[i])),
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 4),
+                    child: _RailRow(step: steps[i]),
+                  ),
               ],
             ),
           ),
@@ -151,15 +158,27 @@ class _RailRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 16, height: 18, child: Center(child: _StatusGlyph(status: step.status))),
+        SizedBox(
+          width: 16,
+          height: 18,
+          child: Center(child: _StatusGlyph(status: step.status)),
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text.rich(
             TextSpan(
               text: step.summary,
               children: [
-                if (step.detail != null) TextSpan(text: ' · ${step.detail}', style: TextStyle(color: Ds.faint)),
-                if (step.error != null) TextSpan(text: ' — ${step.error}', style: TextStyle(color: Ds.destructive)),
+                if (step.detail != null)
+                  TextSpan(
+                    text: ' · ${step.detail}',
+                    style: TextStyle(color: Ds.faint),
+                  ),
+                if (step.error != null)
+                  TextSpan(
+                    text: ' — ${step.error}',
+                    style: TextStyle(color: Ds.destructive),
+                  ),
               ],
             ),
             style: base,
@@ -176,12 +195,12 @@ class _StatusGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (status) {
-        ChatToolStepStatus.running => SizedBox(
-            width: 12,
-            height: 12,
-            child: CircularProgressIndicator(strokeWidth: 1.5, color: Ds.accent),
-          ),
-        ChatToolStepStatus.error => Icon(LucideIcons.circleAlert, size: 14, color: Ds.destructive),
-        ChatToolStepStatus.done => Icon(LucideIcons.check, size: 14, color: Ds.accent),
-      };
+    ChatToolStepStatus.running => SizedBox(
+      width: 12,
+      height: 12,
+      child: CircularProgressIndicator(strokeWidth: 1.5, color: Ds.accent),
+    ),
+    ChatToolStepStatus.error => Icon(LucideIcons.circleAlert, size: 14, color: Ds.destructive),
+    ChatToolStepStatus.done => Icon(LucideIcons.check, size: 14, color: Ds.accent),
+  };
 }

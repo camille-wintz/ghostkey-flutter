@@ -25,8 +25,7 @@ class BoardFillRun extends JobRun {
   }
 }
 
-final boardFillRunProvider =
-    NotifierProvider.autoDispose.family<BoardFillRun, JobRunState, String>(BoardFillRun.new);
+final boardFillRunProvider = NotifierProvider.autoDispose.family<BoardFillRun, JobRunState, String>(BoardFillRun.new);
 
 /// "Fill from the book" on the Outline: the `outline_sketch` job writes the
 /// outline from the manuscript. `replace` is the author's second yes over an
@@ -43,5 +42,6 @@ class OutlineSketchRun extends JobRun {
   }
 }
 
-final outlineSketchRunProvider =
-    NotifierProvider.autoDispose.family<OutlineSketchRun, JobRunState, String>(OutlineSketchRun.new);
+final outlineSketchRunProvider = NotifierProvider.autoDispose.family<OutlineSketchRun, JobRunState, String>(
+  OutlineSketchRun.new,
+);

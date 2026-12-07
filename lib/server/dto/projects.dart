@@ -18,21 +18,20 @@ class Folder {
   final String updatedAt;
 
   static Folder fromJson(Json json) => Folder(
-        id: asString(json['id']),
-        ownerId: asString(json['owner_id']),
-        parentId: json['parent_id'] as String?,
-        name: asString(json['name']),
-        createdAt: asString(json['created_at']),
-        updatedAt: asString(json['updated_at']),
-      );
+    id: asString(json['id']),
+    ownerId: asString(json['owner_id']),
+    parentId: json['parent_id'] as String?,
+    name: asString(json['name']),
+    createdAt: asString(json['created_at']),
+    updatedAt: asString(json['updated_at']),
+  );
 }
 
 enum DocumentKind {
   chapter,
   note;
 
-  static DocumentKind fromWire(String value) =>
-      value == 'note' ? DocumentKind.note : DocumentKind.chapter;
+  static DocumentKind fromWire(String value) => value == 'note' ? DocumentKind.note : DocumentKind.chapter;
 }
 
 class SavedPrompt {
@@ -43,27 +42,17 @@ class SavedPrompt {
   final String? taskListJson;
 
   static SavedPrompt fromJson(Json json) => SavedPrompt(
-        id: asString(json['id']),
-        name: asString(json['name']),
-        prompt: asString(json['prompt']),
-        taskListJson: json['task_list_json'] as String?,
-      );
+    id: asString(json['id']),
+    name: asString(json['name']),
+    prompt: asString(json['prompt']),
+    taskListJson: json['task_list_json'] as String?,
+  );
 
-  Json toJson() => {
-        'id': id,
-        'name': name,
-        'prompt': prompt,
-        if (taskListJson != null) 'task_list_json': taskListJson,
-      };
+  Json toJson() => {'id': id, 'name': name, 'prompt': prompt, if (taskListJson != null) 'task_list_json': taskListJson};
 }
 
 class CoverThumbnail {
-  const CoverThumbnail({
-    required this.status,
-    required this.url,
-    required this.etag,
-    required this.updatedAt,
-  });
+  const CoverThumbnail({required this.status, required this.url, required this.etag, required this.updatedAt});
 
   /// `available`: a cover asset exists; the thumbnail is generated on first
   /// GET. `ready`: a cached thumbnail is available. The `url` works in both.
@@ -73,11 +62,11 @@ class CoverThumbnail {
   final String? updatedAt;
 
   static CoverThumbnail fromJson(Json json) => CoverThumbnail(
-        status: asString(json['status']),
-        url: asString(json['url']),
-        etag: json['etag'] as String?,
-        updatedAt: json['updated_at'] as String?,
-      );
+    status: asString(json['status']),
+    url: asString(json['url']),
+    etag: json['etag'] as String?,
+    updatedAt: json['updated_at'] as String?,
+  );
 }
 
 /// The quote style a project's smart typography runs in — a project setting.
@@ -88,11 +77,11 @@ enum TypographyMode {
   none;
 
   static TypographyMode fromWire(String? value) => switch (value) {
-        'guillemets' => TypographyMode.guillemets,
-        'german' => TypographyMode.german,
-        'none' => TypographyMode.none,
-        _ => TypographyMode.curly,
-      };
+    'guillemets' => TypographyMode.guillemets,
+    'german' => TypographyMode.german,
+    'none' => TypographyMode.none,
+    _ => TypographyMode.curly,
+  };
 }
 
 class ProjectMeta {
@@ -149,52 +138,48 @@ class ProjectMeta {
   String get displayTitle => title.isNotEmpty ? title : name;
 
   static ProjectMeta fromJson(Json json) => ProjectMeta(
-        id: asString(json['id']),
-        ownerId: asString(json['owner_id']),
-        folderId: json['folder_id'] as String?,
-        seriesId: asString(json['series_id']),
-        seriesIndex: asInt(json['series_index']),
-        name: asString(json['name']),
-        title: asString(json['title']),
-        description: asString(json['description']),
-        author: asString(json['author']),
-        coverFilename: asString(json['cover_filename']),
-        coverThumbnail: json['cover_thumbnail'] == null
-            ? null
-            : CoverThumbnail.fromJson(asJson(json['cover_thumbnail'])),
-        coverBackdrop: json['cover_backdrop'] == null
-            ? null
-            : CoverThumbnail.fromJson(asJson(json['cover_backdrop'])),
-        savedPrompts: asJsonList(json['saved_prompts']).map(SavedPrompt.fromJson).toList(),
-        typography: TypographyMode.fromWire(json['typography'] as String?),
-        authorBrief: authorBriefText(json['author_brief'] ?? json['editing_plan']),
-        activeDraftId: asString(json['active_draft_id']),
-        activeDraftVersion: asInt(json['active_draft_version']),
-        createdAt: asString(json['created_at']),
-        updatedAt: asString(json['updated_at']),
-      );
+    id: asString(json['id']),
+    ownerId: asString(json['owner_id']),
+    folderId: json['folder_id'] as String?,
+    seriesId: asString(json['series_id']),
+    seriesIndex: asInt(json['series_index']),
+    name: asString(json['name']),
+    title: asString(json['title']),
+    description: asString(json['description']),
+    author: asString(json['author']),
+    coverFilename: asString(json['cover_filename']),
+    coverThumbnail: json['cover_thumbnail'] == null ? null : CoverThumbnail.fromJson(asJson(json['cover_thumbnail'])),
+    coverBackdrop: json['cover_backdrop'] == null ? null : CoverThumbnail.fromJson(asJson(json['cover_backdrop'])),
+    savedPrompts: asJsonList(json['saved_prompts']).map(SavedPrompt.fromJson).toList(),
+    typography: TypographyMode.fromWire(json['typography'] as String?),
+    authorBrief: authorBriefText(json['author_brief'] ?? json['editing_plan']),
+    activeDraftId: asString(json['active_draft_id']),
+    activeDraftVersion: asInt(json['active_draft_version']),
+    createdAt: asString(json['created_at']),
+    updatedAt: asString(json['updated_at']),
+  );
 
   ProjectMeta copyWith({int? activeDraftVersion}) => ProjectMeta(
-        id: id,
-        ownerId: ownerId,
-        folderId: folderId,
-        seriesId: seriesId,
-        seriesIndex: seriesIndex,
-        name: name,
-        title: title,
-        description: description,
-        author: author,
-        coverFilename: coverFilename,
-        coverThumbnail: coverThumbnail,
-        coverBackdrop: coverBackdrop,
-        savedPrompts: savedPrompts,
-        typography: typography,
-        authorBrief: authorBrief,
-        activeDraftId: activeDraftId,
-        activeDraftVersion: activeDraftVersion ?? this.activeDraftVersion,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
-      );
+    id: id,
+    ownerId: ownerId,
+    folderId: folderId,
+    seriesId: seriesId,
+    seriesIndex: seriesIndex,
+    name: name,
+    title: title,
+    description: description,
+    author: author,
+    coverFilename: coverFilename,
+    coverThumbnail: coverThumbnail,
+    coverBackdrop: coverBackdrop,
+    savedPrompts: savedPrompts,
+    typography: typography,
+    authorBrief: authorBrief,
+    activeDraftId: activeDraftId,
+    activeDraftVersion: activeDraftVersion ?? this.activeDraftVersion,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
 }
 
 /// An author brief as text. Briefs written before July 2026 carry the old
@@ -246,32 +231,32 @@ class DocumentSummary implements ChaptersListEntry {
   String get label => filename.replaceAll(RegExp(r'\.md$', caseSensitive: false), '');
 
   static DocumentSummary fromJson(Json json) => DocumentSummary(
-        id: asString(json['id']),
-        kind: DocumentKind.fromWire(asString(json['kind'])),
-        filename: asString(json['filename']),
-        version: asInt(json['version']),
-        wordCount: json['word_count'] as int?,
-        updatedAt: asString(json['updated_at']),
-      );
+    id: asString(json['id']),
+    kind: DocumentKind.fromWire(asString(json['kind'])),
+    filename: asString(json['filename']),
+    version: asInt(json['version']),
+    wordCount: json['word_count'] as int?,
+    updatedAt: asString(json['updated_at']),
+  );
 
   DocumentSummary copyWith({String? filename}) => DocumentSummary(
-        id: id,
-        kind: kind,
-        filename: filename ?? this.filename,
-        version: version,
-        wordCount: wordCount,
-        updatedAt: updatedAt,
-      );
+    id: id,
+    kind: kind,
+    filename: filename ?? this.filename,
+    version: version,
+    wordCount: wordCount,
+    updatedAt: updatedAt,
+  );
 
   @override
   Json toJson() => {
-        'id': id,
-        'kind': kind.name,
-        'filename': filename,
-        'version': version,
-        if (wordCount != null) 'word_count': wordCount,
-        'updated_at': updatedAt,
-      };
+    'id': id,
+    'kind': kind.name,
+    'filename': filename,
+    'version': version,
+    if (wordCount != null) 'word_count': wordCount,
+    'updated_at': updatedAt,
+  };
 }
 
 /// A folder of chapters. `id` is its identity — collapse state, list keys and
@@ -285,25 +270,19 @@ class ChapterGroup implements ChaptersListEntry {
   final List<DocumentSummary> chapters;
 
   static ChapterGroup fromJson(Json json) => ChapterGroup(
-        id: asString(json['id']),
-        name: asString(json['name']),
-        chapters: asJsonList(json['chapters']).map(DocumentSummary.fromJson).toList(),
-      );
+    id: asString(json['id']),
+    name: asString(json['name']),
+    chapters: asJsonList(json['chapters']).map(DocumentSummary.fromJson).toList(),
+  );
 
   ChapterGroup withChapters(List<DocumentSummary> next) => ChapterGroup(id: id, name: name, chapters: next);
 
   @override
-  Json toJson() => {
-        'id': id,
-        'name': name,
-        'chapters': chapters.map((c) => c.toJson()).toList(),
-      };
+  Json toJson() => {'id': id, 'name': name, 'chapters': chapters.map((c) => c.toJson()).toList()};
 }
 
 ChaptersListEntry chaptersListEntryFromJson(Json json) =>
-    json['name'] is String && json['chapters'] is List
-        ? ChapterGroup.fromJson(json)
-        : DocumentSummary.fromJson(json);
+    json['name'] is String && json['chapters'] is List ? ChapterGroup.fromJson(json) : DocumentSummary.fromJson(json);
 
 /// Every chapter document in a tree, folders flattened, in reading order.
 List<DocumentSummary> chaptersInTree(List<ChaptersListEntry> tree) {
@@ -320,12 +299,7 @@ List<DocumentSummary> chaptersInTree(List<ChaptersListEntry> tree) {
 }
 
 class DocumentDto {
-  const DocumentDto({
-    required this.summary,
-    required this.projectId,
-    required this.content,
-    required this.createdAt,
-  });
+  const DocumentDto({required this.summary, required this.projectId, required this.content, required this.createdAt});
 
   final DocumentSummary summary;
   final String projectId;
@@ -337,11 +311,11 @@ class DocumentDto {
   int get version => summary.version;
 
   static DocumentDto fromJson(Json json) => DocumentDto(
-        summary: DocumentSummary.fromJson(json),
-        projectId: asString(json['project_id']),
-        content: asString(json['content']),
-        createdAt: asString(json['created_at']),
-      );
+    summary: DocumentSummary.fromJson(json),
+    projectId: asString(json['project_id']),
+    content: asString(json['content']),
+    createdAt: asString(json['created_at']),
+  );
 }
 
 class AssetMeta {
@@ -360,16 +334,22 @@ class AssetMeta {
   final int sizeBytes;
 
   static AssetMeta fromJson(Json json) => AssetMeta(
-        id: asString(json['id']),
-        projectId: asString(json['project_id']),
-        filename: asString(json['filename']),
-        contentType: asString(json['content_type']),
-        sizeBytes: asInt(json['size_bytes']),
-      );
+    id: asString(json['id']),
+    projectId: asString(json['project_id']),
+    filename: asString(json['filename']),
+    contentType: asString(json['content_type']),
+    sizeBytes: asInt(json['size_bytes']),
+  );
 }
 
 class DraftSummary {
-  const DraftSummary({required this.id, required this.name, required this.version, this.updatedAt, this.chapterNames = const {}});
+  const DraftSummary({
+    required this.id,
+    required this.name,
+    required this.version,
+    this.updatedAt,
+    this.chapterNames = const {},
+  });
   final String id;
   final String name;
   final int version;
@@ -380,16 +360,16 @@ class DraftSummary {
   final Map<String, String> chapterNames;
 
   static DraftSummary fromJson(Json json) => DraftSummary(
-        id: asString(json['id']),
-        name: asString(json['name']),
-        version: asInt(json['version']),
-        updatedAt: json['updated_at'] as String?,
-        chapterNames: {
-          for (final entry in (json['chapters'] as List?) ?? const [])
-            for (final doc in (asJson(entry)['chapters'] as List?) ?? [entry])
-              asString(asJson(doc)['id']): asString(asJson(doc)['filename']),
-        },
-      );
+    id: asString(json['id']),
+    name: asString(json['name']),
+    version: asInt(json['version']),
+    updatedAt: json['updated_at'] as String?,
+    chapterNames: {
+      for (final entry in (json['chapters'] as List?) ?? const [])
+        for (final doc in (asJson(entry)['chapters'] as List?) ?? [entry])
+          asString(asJson(doc)['id']): asString(asJson(doc)['filename']),
+    },
+  );
 }
 
 class ProjectFull {
@@ -410,26 +390,25 @@ class ProjectFull {
   final List<AssetMeta> assets;
 
   static ProjectFull fromJson(Json json) => ProjectFull(
-        project: ProjectMeta.fromJson(asJson(json['project'])),
-        draft: DraftSummary.fromJson(asJson(json['draft'])),
-        chapters: asJsonList(json['chapters']).map(chaptersListEntryFromJson).toList(),
-        notes: asJsonList(json['notes']).map(DocumentSummary.fromJson).toList(),
-        assets: asJsonList(json['assets']).map(AssetMeta.fromJson).toList(),
-      );
+    project: ProjectMeta.fromJson(asJson(json['project'])),
+    draft: DraftSummary.fromJson(asJson(json['draft'])),
+    chapters: asJsonList(json['chapters']).map(chaptersListEntryFromJson).toList(),
+    notes: asJsonList(json['notes']).map(DocumentSummary.fromJson).toList(),
+    assets: asJsonList(json['assets']).map(AssetMeta.fromJson).toList(),
+  );
 
   ProjectFull copyWith({
     ProjectMeta? project,
     DraftSummary? draft,
     List<ChaptersListEntry>? chapters,
     List<DocumentSummary>? notes,
-  }) =>
-      ProjectFull(
-        project: project ?? this.project,
-        draft: draft ?? this.draft,
-        chapters: chapters ?? this.chapters,
-        notes: notes ?? this.notes,
-        assets: assets,
-      );
+  }) => ProjectFull(
+    project: project ?? this.project,
+    draft: draft ?? this.draft,
+    chapters: chapters ?? this.chapters,
+    notes: notes ?? this.notes,
+    assets: assets,
+  );
 }
 
 /// GET /api/series. Every project belongs to exactly one; an `implicit`
@@ -450,12 +429,12 @@ class Series {
   final int bookCount;
 
   static Series fromJson(Json json) => Series(
-        id: asString(json['id']),
-        name: asString(json['name']),
-        implicit: asBool(json['implicit']),
-        sortIndex: asInt(json['sort_index']),
-        bookCount: asInt(json['book_count']),
-      );
+    id: asString(json['id']),
+    name: asString(json['name']),
+    implicit: asBool(json['implicit']),
+    sortIndex: asInt(json['sort_index']),
+    bookCount: asInt(json['book_count']),
+  );
 }
 
 // ── The plan (the chapters' worklist; Mara's Chapters edits it) ──────────
@@ -476,70 +455,70 @@ enum PlanActionKind {
   delete;
 
   static PlanActionKind? fromWire(String? value) => switch (value) {
-        'write' => PlanActionKind.write,
-        'rewrite' => PlanActionKind.rewrite,
-        'line_edit' => PlanActionKind.lineEdit,
-        'move' => PlanActionKind.move,
-        'delete' => PlanActionKind.delete,
-        _ => null,
-      };
+    'write' => PlanActionKind.write,
+    'rewrite' => PlanActionKind.rewrite,
+    'line_edit' => PlanActionKind.lineEdit,
+    'move' => PlanActionKind.move,
+    'delete' => PlanActionKind.delete,
+    _ => null,
+  };
 
   String get wire => switch (this) {
-        PlanActionKind.write => 'write',
-        PlanActionKind.rewrite => 'rewrite',
-        PlanActionKind.lineEdit => 'line_edit',
-        PlanActionKind.move => 'move',
-        PlanActionKind.delete => 'delete',
-      };
+    PlanActionKind.write => 'write',
+    PlanActionKind.rewrite => 'rewrite',
+    PlanActionKind.lineEdit => 'line_edit',
+    PlanActionKind.move => 'move',
+    PlanActionKind.delete => 'delete',
+  };
 
   /// Pending pill and menu entry.
   String get label => switch (this) {
-        PlanActionKind.write => 'To write',
-        PlanActionKind.rewrite => 'To rewrite',
-        PlanActionKind.lineEdit => 'To line edit',
-        PlanActionKind.move => 'To move',
-        PlanActionKind.delete => 'To delete',
-      };
+    PlanActionKind.write => 'To write',
+    PlanActionKind.rewrite => 'To rewrite',
+    PlanActionKind.lineEdit => 'To line edit',
+    PlanActionKind.move => 'To move',
+    PlanActionKind.delete => 'To delete',
+  };
 
   /// Past tense, shown on a clean row as its last completed action.
   String get doneLabel => switch (this) {
-        PlanActionKind.write => 'Written',
-        PlanActionKind.rewrite => 'Rewritten',
-        PlanActionKind.lineEdit => 'Line edited',
-        PlanActionKind.move => 'Moved',
-        PlanActionKind.delete => 'Deleted',
-      };
+    PlanActionKind.write => 'Written',
+    PlanActionKind.rewrite => 'Rewritten',
+    PlanActionKind.lineEdit => 'Line edited',
+    PlanActionKind.move => 'Moved',
+    PlanActionKind.delete => 'Deleted',
+  };
 
   /// One lowercase word, for counted tallies ("3 rewrite · 2 line").
   String get short => switch (this) {
-        PlanActionKind.write => 'write',
-        PlanActionKind.rewrite => 'rewrite',
-        PlanActionKind.lineEdit => 'line',
-        PlanActionKind.move => 'move',
-        PlanActionKind.delete => 'delete',
-      };
+    PlanActionKind.write => 'write',
+    PlanActionKind.rewrite => 'rewrite',
+    PlanActionKind.lineEdit => 'line',
+    PlanActionKind.move => 'move',
+    PlanActionKind.delete => 'delete',
+  };
 
   /// Asked once the reconciler thinks it happened — textual kinds only.
   String get question => switch (this) {
-        PlanActionKind.write => 'Written?',
-        PlanActionKind.rewrite => 'Rewritten?',
-        PlanActionKind.lineEdit => 'Line edited?',
-        PlanActionKind.move => 'Moved?',
-        PlanActionKind.delete => 'Deleted?',
-      };
+    PlanActionKind.write => 'Written?',
+    PlanActionKind.rewrite => 'Rewritten?',
+    PlanActionKind.lineEdit => 'Line edited?',
+    PlanActionKind.move => 'Moved?',
+    PlanActionKind.delete => 'Deleted?',
+  };
 
   /// Completion is measured against a content anchor and confirmed by the
   /// author; move and delete complete on a structural fact alone.
   bool get textual => switch (this) {
-        PlanActionKind.write || PlanActionKind.rewrite || PlanActionKind.lineEdit => true,
-        PlanActionKind.move || PlanActionKind.delete => false,
-      };
+    PlanActionKind.write || PlanActionKind.rewrite || PlanActionKind.lineEdit => true,
+    PlanActionKind.move || PlanActionKind.delete => false,
+  };
 
   /// What confirming it leaves the chapter owing. Null ends the chain.
   PlanActionKind? get chainsTo => switch (this) {
-        PlanActionKind.write || PlanActionKind.rewrite => PlanActionKind.lineEdit,
-        _ => null,
-      };
+    PlanActionKind.write || PlanActionKind.rewrite => PlanActionKind.lineEdit,
+    _ => null,
+  };
 }
 
 /// The document's state when the action was assigned — what completion is
@@ -558,18 +537,13 @@ class PlanActionAnchor {
   static const empty = PlanActionAnchor();
 
   static PlanActionAnchor fromJson(Json json) => PlanActionAnchor(
-        version: json['version'] is num ? (json['version'] as num).toInt() : null,
-        words: json['words'] is num ? (json['words'] as num).toInt() : null,
-        fingerprint: json['fingerprint'] as String?,
-        prevDocumentId: json['prev_document_id'] as String?,
-      );
+    version: json['version'] is num ? (json['version'] as num).toInt() : null,
+    words: json['words'] is num ? (json['words'] as num).toInt() : null,
+    fingerprint: json['fingerprint'] as String?,
+    prevDocumentId: json['prev_document_id'] as String?,
+  );
 
-  Json toJson() => {
-        'version': version,
-        'words': words,
-        'fingerprint': fingerprint,
-        'prev_document_id': prevDocumentId,
-      };
+  Json toJson() => {'version': version, 'words': words, 'fingerprint': fingerprint, 'prev_document_id': prevDocumentId};
 }
 
 /// What the reconciler measured last time it looked.
@@ -582,10 +556,10 @@ class PlanActionEvidence {
   final int wordsAfter;
 
   static PlanActionEvidence fromJson(Json json) => PlanActionEvidence(
-        churn: asDouble(json['churn']),
-        wordsBefore: asInt(json['words_before']),
-        wordsAfter: asInt(json['words_after']),
-      );
+    churn: asDouble(json['churn']),
+    wordsBefore: asInt(json['words_before']),
+    wordsAfter: asInt(json['words_after']),
+  );
 
   Json toJson() => {'churn': churn, 'words_before': wordsBefore, 'words_after': wordsAfter};
 }
@@ -612,21 +586,18 @@ class PlanAction {
   final Json raw;
 
   /// A freshly assigned action, unmeasured.
-  factory PlanAction.fresh(PlanActionKind kind, String assignedAt, {PlanActionAnchor anchor = PlanActionAnchor.empty}) =>
-      PlanAction(
-        kind: kind,
-        assignedAt: assignedAt,
-        anchor: anchor,
-        ready: false,
-        evidence: null,
-        raw: {
-          'kind': kind.wire,
-          'assigned_at': assignedAt,
-          'anchor': anchor.toJson(),
-          'ready': false,
-          'evidence': null,
-        },
-      );
+  factory PlanAction.fresh(
+    PlanActionKind kind,
+    String assignedAt, {
+    PlanActionAnchor anchor = PlanActionAnchor.empty,
+  }) => PlanAction(
+    kind: kind,
+    assignedAt: assignedAt,
+    anchor: anchor,
+    ready: false,
+    evidence: null,
+    raw: {'kind': kind.wire, 'assigned_at': assignedAt, 'anchor': anchor.toJson(), 'ready': false, 'evidence': null},
+  );
 
   /// Null for a kind this build doesn't know — the row then reads as owing
   /// nothing rather than something wrong, and the write echoes it untouched.
@@ -643,7 +614,12 @@ class PlanAction {
     );
   }
 
-  PlanAction copyWith({PlanActionAnchor? anchor, bool? ready, PlanActionEvidence? evidence, bool clearEvidence = false}) {
+  PlanAction copyWith({
+    PlanActionAnchor? anchor,
+    bool? ready,
+    PlanActionEvidence? evidence,
+    bool clearEvidence = false,
+  }) {
     final next = Map<String, dynamic>.from(raw);
     if (anchor != null) next['anchor'] = anchor.toJson();
     if (ready != null) next['ready'] = ready;
@@ -755,18 +731,17 @@ class PlanChapter {
     required String documentId,
     required String filename,
     required PlanAction? action,
-  }) =>
-      PlanChapter.fromJson({
-        'id': id,
-        'title': filename,
-        'document_id': documentId,
-        'filename': filename,
-        'notes': '',
-        'action': action?.toJson(),
-        'history': const <Json>[],
-        'done': false,
-        'missing': false,
-      });
+  }) => PlanChapter.fromJson({
+    'id': id,
+    'title': filename,
+    'document_id': documentId,
+    'filename': filename,
+    'notes': '',
+    'action': action?.toJson(),
+    'history': const <Json>[],
+    'done': false,
+    'missing': false,
+  });
 
   /// `action` assigns a fresh, unanchored action of that kind (and clears
   /// `done` — a chapter with work owed isn't finished); `pending` writes an
@@ -838,20 +813,20 @@ class ProjectPlan {
   final String? reconciledAt;
 
   static ProjectPlan fromJson(Json json) => ProjectPlan(
-        formatVersion: asInt(json['format_version']),
-        chapters: asJsonList(json['chapters']).map(PlanChapter.fromJson).toList(),
-        raw: json,
-        seededAt: json['seeded_at'] as String?,
-        reconciledAt: json['reconciled_at'] as String?,
-      );
+    formatVersion: asInt(json['format_version']),
+    chapters: asJsonList(json['chapters']).map(PlanChapter.fromJson).toList(),
+    raw: json,
+    seededAt: json['seeded_at'] as String?,
+    reconciledAt: json['reconciled_at'] as String?,
+  );
 
   /// A plan listed fresh from the manuscript.
   factory ProjectPlan.seeded(List<PlanChapter> chapters, String now) => ProjectPlan.fromJson({
-        'format_version': planFormatVersion,
-        'seeded_at': now,
-        'reconciled_at': now,
-        'chapters': chapters.map((c) => c.toJson()).toList(),
-      });
+    'format_version': planFormatVersion,
+    'seeded_at': now,
+    'reconciled_at': now,
+    'chapters': chapters.map((c) => c.toJson()).toList(),
+  });
 
   ProjectPlan withChapters(List<PlanChapter> next, {String? reconciledAt}) {
     final json = Map<String, dynamic>.from(raw);

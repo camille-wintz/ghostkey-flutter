@@ -28,22 +28,22 @@ class _RoomEnteringState extends State<RoomEntering> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Opening ${widget.room.title}',
-        child: ColoredBox(
-          color: Ds.void_,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              FadeTransition(
-                opacity: Tween(begin: 0.55, end: 1.0).animate(CurvedAnimation(parent: _breath, curve: Curves.easeInOut)),
-                child: RoomTile(tile: widget.room.tile, mark: widget.room.mark, size: 60, iconSize: 29),
-              ),
-              const SizedBox(height: 18),
-              Text(widget.room.title.toUpperCase(), style: DsStyle.eyebrow(weight: FontWeight.w600)),
-            ],
+    label: 'Opening ${widget.room.title}',
+    child: ColoredBox(
+      color: Ds.void_,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          FadeTransition(
+            opacity: Tween(begin: 0.55, end: 1.0).animate(CurvedAnimation(parent: _breath, curve: Curves.easeInOut)),
+            child: RoomTile(tile: widget.room.tile, mark: widget.room.mark, size: 60, iconSize: 29),
           ),
-        ),
-      );
+          const SizedBox(height: 18),
+          Text(widget.room.title.toUpperCase(), style: DsStyle.eyebrow(weight: FontWeight.w600)),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Has this route finished arriving? A pushed screen that mounts a whole

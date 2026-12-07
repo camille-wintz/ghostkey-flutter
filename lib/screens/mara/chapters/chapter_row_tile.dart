@@ -68,18 +68,17 @@ class ChapterRowTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                if (dot case final dot?) ...[
-                  StatusDot(dot, glow: !dimmed),
-                  const SizedBox(width: 12),
-                ],
+                if (dot case final dot?) ...[StatusDot(dot, glow: !dimmed), const SizedBox(width: 12)],
                 if (number != null) ...[
                   SizedBox(
                     width: 28,
                     child: Text(
                       '$number',
                       textAlign: TextAlign.right,
-                      style: DsStyle.prose(const DsStep(22, 28), color: Ds.low)
-                          .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                      style: DsStyle.prose(
+                        const DsStep(22, 28),
+                        color: Ds.low,
+                      ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -102,14 +101,20 @@ class ChapterRowTile extends StatelessWidget {
                       color: badgeTone.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(DsGeom.radiusRound),
                     ),
-                    child: Text(badge, style: DsStyle.ui(const DsStep(12, 16), color: badgeTone, weight: FontWeight.w600)),
+                    child: Text(
+                      badge,
+                      style: DsStyle.ui(const DsStep(12, 16), color: badgeTone, weight: FontWeight.w600),
+                    ),
                   ),
                 ],
                 if (measure case final measure?) ...[
                   const SizedBox(width: 10),
                   Text(
                     measure,
-                    style: DsStyle.ui(DsText.ui, color: Ds.mid).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                    style: DsStyle.ui(
+                      DsText.ui,
+                      color: Ds.mid,
+                    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
                 ],
               ],

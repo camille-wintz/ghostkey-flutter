@@ -15,3 +15,8 @@ linter:
     prefer_single_quotes: true
     unawaited_futures: true
     avoid_print: true
+
+# `dart format` reads this: the code is laid out 120 wide, and the whole tree
+# was formatted at it on 2026-12-07, so a format run moves only what it edits.
+formatter:
+  page_width: 120

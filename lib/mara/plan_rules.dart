@@ -43,10 +43,10 @@ PlanActionAnchor contentAnchor(DocumentSummary doc) => PlanActionAnchor(version:
 /// The action a chapter joining the board owes: its line edit, unless the
 /// chapter is empty, in which case its write.
 PlanAction _joiningAction(DocumentSummary doc, String now) => PlanAction.fresh(
-      doc.wordCount == 0 ? PlanActionKind.write : PlanActionKind.lineEdit,
-      now,
-      anchor: contentAnchor(doc),
-    );
+  doc.wordCount == 0 ? PlanActionKind.write : PlanActionKind.lineEdit,
+  now,
+  anchor: contentAnchor(doc),
+);
 
 /// A fresh plan from the manuscript: one linked row per chapter, each owing
 /// its line edit (or its write, when empty). No outline, no model call — a
@@ -101,7 +101,10 @@ PlanChapter _completes(PlanChapter row, String now) {
   if (pending == null) return row;
   return row.copyWith(
     clearAction: true,
-    history: [...row.history, PlanHistoryEntry(kind: pending.kind, completedAt: now)],
+    history: [
+      ...row.history,
+      PlanHistoryEntry(kind: pending.kind, completedAt: now),
+    ],
   );
 }
 
@@ -176,7 +179,9 @@ ReconcileResult reconcilePlan(
   for (final doc in docs) {
     if (claimed.contains(doc.id)) continue;
     claimed.add(doc.id);
-    rows.add(PlanChapter.linked(id: newId(), documentId: doc.id, filename: doc.filename, action: _joiningAction(doc, now)));
+    rows.add(
+      PlanChapter.linked(id: newId(), documentId: doc.id, filename: doc.filename, action: _joiningAction(doc, now)),
+    );
   }
 
   // Pass 4: settle what the tree can answer about each pending action.
@@ -326,9 +331,8 @@ ProjectPlan withRowNotes(ProjectPlan plan, String rowId, String notes) =>
 
 /// The row's length target, in words; null clears it.
 ProjectPlan withRowTargetWords(ProjectPlan plan, String rowId, int? words) => plan.withChapters([
-      for (final c in plan.chapters)
-        c.id == rowId ? c.copyWith(targetWords: words, clearTargetWords: words == null) : c,
-    ]);
+  for (final c in plan.chapters) c.id == rowId ? c.copyWith(targetWords: words, clearTargetWords: words == null) : c,
+]);
 
 /// Only missing rows can leave the board by hand — a linked row would come
 /// straight back on the next reconcile.
@@ -374,6 +378,8 @@ String? readyEvidence(PlanChapter row) {
   // A write measures from empty, so churn is always ~100% — words say it all.
   if (action.kind == PlanActionKind.write) return '$question ${evidence.wordsAfter} words on the page.';
   final pct = (evidence.churn * 100).round();
-  final words = evidence.wordsBefore != evidence.wordsAfter ? ', ${evidence.wordsBefore} → ${evidence.wordsAfter} words' : '';
+  final words = evidence.wordsBefore != evidence.wordsAfter
+      ? ', ${evidence.wordsBefore} → ${evidence.wordsAfter} words'
+      : '';
   return '$question $pct% changed since tagged$words.';
 }

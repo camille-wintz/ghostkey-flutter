@@ -27,25 +27,33 @@ class RunAgain extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24),
-        child: Column(
-          children: [
-            GkButton(
-              label: label,
-              variant: ButtonVariant.outline,
-              onPressed: onRun,
-              disabled: disabled,
-              leading: Icon(locked ? LucideIcons.lock : LucideIcons.refreshCw, size: 14, color: Ds.mid),
-            ),
-            if (quota case final quota?) ...[
-              const SizedBox(height: 10),
-              Text(quota, textAlign: TextAlign.center, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-            ],
-            if (note case final note?) ...[
-              const SizedBox(height: 6),
-              Text(note, textAlign: TextAlign.center, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-            ],
-          ],
+    padding: const EdgeInsets.only(top: 24),
+    child: Column(
+      children: [
+        GkButton(
+          label: label,
+          variant: ButtonVariant.outline,
+          onPressed: onRun,
+          disabled: disabled,
+          leading: Icon(locked ? LucideIcons.lock : LucideIcons.refreshCw, size: 14, color: Ds.mid),
         ),
-      );
+        if (quota case final quota?) ...[
+          const SizedBox(height: 10),
+          Text(
+            quota,
+            textAlign: TextAlign.center,
+            style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
+          ),
+        ],
+        if (note case final note?) ...[
+          const SizedBox(height: 6),
+          Text(
+            note,
+            textAlign: TextAlign.center,
+            style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
+          ),
+        ],
+      ],
+    ),
+  );
 }

@@ -14,79 +14,58 @@ sealed class ChatAttachment {
   Json toJson();
 
   static ChatAttachment fromJson(Json json) => switch (json['kind']) {
-        'paste' => PasteAttachment(
-            id: asString(json['id']),
-            title: asString(json['title']),
-            words: asInt(json['words']),
-            text: asString(json['text']),
-          ),
-        'file' => FileAttachment(
-            id: asString(json['id']),
-            title: asString(json['title']),
-            itemId: asString(json['item_id']),
-            words: json['words'] as int?,
-          ),
-        _ => ChapterAttachment(
-            id: asString(json['id']),
-            title: asString(json['title']),
-            documentId: asString(json['document_id']),
-            words: json['words'] as int?,
-          ),
-      };
+    'paste' => PasteAttachment(
+      id: asString(json['id']),
+      title: asString(json['title']),
+      words: asInt(json['words']),
+      text: asString(json['text']),
+    ),
+    'file' => FileAttachment(
+      id: asString(json['id']),
+      title: asString(json['title']),
+      itemId: asString(json['item_id']),
+      words: json['words'] as int?,
+    ),
+    _ => ChapterAttachment(
+      id: asString(json['id']),
+      title: asString(json['title']),
+      documentId: asString(json['document_id']),
+      words: json['words'] as int?,
+    ),
+  };
 }
 
 /// A file the author uploaded — a .docx, a .pdf, a text file. Its text is a
 /// media library item (the upload made it, origin "chat"); this carries the
 /// item's id and no body, so a book-length file never rides the transcript.
 class FileAttachment extends ChatAttachment {
-  const FileAttachment({
-    required super.id,
-    required super.title,
-    required this.itemId,
-    this.words,
-  });
+  const FileAttachment({required super.id, required super.title, required this.itemId, this.words});
   final String itemId;
   final int? words;
 
   @override
-  Json toJson() => {
-        'kind': 'file',
-        'id': id,
-        'title': title,
-        'item_id': itemId,
-        if (words != null) 'words': words,
-      };
+  Json toJson() => {'kind': 'file', 'id': id, 'title': title, 'item_id': itemId, if (words != null) 'words': words};
 }
 
 /// A chapter attached by id — the document is the body, read by the server.
 class ChapterAttachment extends ChatAttachment {
-  const ChapterAttachment({
-    required super.id,
-    required super.title,
-    required this.documentId,
-    this.words,
-  });
+  const ChapterAttachment({required super.id, required super.title, required this.documentId, this.words});
   final String documentId;
   final int? words;
 
   @override
   Json toJson() => {
-        'kind': 'chapter',
-        'id': id,
-        'title': title,
-        'document_id': documentId,
-        if (words != null) 'words': words,
-      };
+    'kind': 'chapter',
+    'id': id,
+    'title': title,
+    'document_id': documentId,
+    if (words != null) 'words': words,
+  };
 }
 
 /// A long paste. Persisted with the transcript: it lives nowhere else.
 class PasteAttachment extends ChatAttachment {
-  const PasteAttachment({
-    required super.id,
-    required super.title,
-    required this.words,
-    required this.text,
-  });
+  const PasteAttachment({required super.id, required super.title, required this.words, required this.text});
   final int words;
   final String text;
 
@@ -102,9 +81,12 @@ class ChatQuestion {
   final List<String> options;
 
   static ChatQuestion fromJson(Json json) => ChatQuestion(
-        question: asString(json['question']),
-        options: [for (final o in json['options'] as List? ?? const []) if (o is String) o],
-      );
+    question: asString(json['question']),
+    options: [
+      for (final o in json['options'] as List? ?? const [])
+        if (o is String) o,
+    ],
+  );
 
   static List<ChatQuestion> listFromJson(Object? json) =>
       asJsonList(json is List ? json : null).map(ChatQuestion.fromJson).toList();
@@ -134,13 +116,13 @@ class ChatSessionSummary {
   final ConversationStatus status;
 
   static ChatSessionSummary fromJson(Json json) => ChatSessionSummary(
-        id: asString(json['id']),
-        title: asString(json['title']),
-        version: asInt(json['version']),
-        updatedAt: asString(json['updated_at']),
-        workPlanId: nonEmptyString(json['work_plan_id']),
-        status: ConversationStatus.fromWire(json['status']),
-      );
+    id: asString(json['id']),
+    title: asString(json['title']),
+    version: asInt(json['version']),
+    updatedAt: asString(json['updated_at']),
+    workPlanId: nonEmptyString(json['work_plan_id']),
+    status: ConversationStatus.fromWire(json['status']),
+  );
 }
 
 /// A conversation's state: answering (`running`), a message waiting with
@@ -151,10 +133,10 @@ enum ConversationStatus {
   queued;
 
   static ConversationStatus fromWire(Object? value) => switch (value) {
-        'running' => ConversationStatus.running,
-        'queued' => ConversationStatus.queued,
-        _ => ConversationStatus.idle,
-      };
+    'running' => ConversationStatus.running,
+    'queued' => ConversationStatus.queued,
+    _ => ConversationStatus.idle,
+  };
 }
 
 /// What a turn opened for the author to look at: a chapter (`id` is the
@@ -210,15 +192,15 @@ class ChatSession extends ChatSessionSummary {
   final ChatView? view;
 
   static ChatSession fromJson(Json json) => ChatSession(
-        id: asString(json['id']),
-        title: asString(json['title']),
-        version: asInt(json['version']),
-        updatedAt: asString(json['updated_at']),
-        projectId: asString(json['project_id']),
-        createdAt: asString(json['created_at']),
-        workPlanId: nonEmptyString(json['work_plan_id']),
-        view: ChatView.fromJson(json['view']),
-      );
+    id: asString(json['id']),
+    title: asString(json['title']),
+    version: asInt(json['version']),
+    updatedAt: asString(json['updated_at']),
+    projectId: asString(json['project_id']),
+    createdAt: asString(json['created_at']),
+    workPlanId: nonEmptyString(json['work_plan_id']),
+    view: ChatView.fromJson(json['view']),
+  );
 }
 
 enum ChatToolStepStatus {
@@ -227,22 +209,16 @@ enum ChatToolStepStatus {
   error;
 
   static ChatToolStepStatus fromWire(String? value) => switch (value) {
-        'done' => ChatToolStepStatus.done,
-        'error' => ChatToolStepStatus.error,
-        _ => ChatToolStepStatus.running,
-      };
+    'done' => ChatToolStepStatus.done,
+    'error' => ChatToolStepStatus.error,
+    _ => ChatToolStepStatus.running,
+  };
 }
 
 /// One tool call inside a turn, streamed as a `step` frame first `running`,
 /// then `done` / `error`. Clients upsert by `tool` + `summary`.
 class ChatToolStep {
-  const ChatToolStep({
-    required this.tool,
-    required this.summary,
-    required this.status,
-    this.detail,
-    this.error,
-  });
+  const ChatToolStep({required this.tool, required this.summary, required this.status, this.detail, this.error});
   final String tool;
   final String summary;
   final ChatToolStepStatus status;
@@ -250,12 +226,12 @@ class ChatToolStep {
   final String? error;
 
   static ChatToolStep fromJson(Json json) => ChatToolStep(
-        tool: asString(json['tool']),
-        summary: asString(json['summary']),
-        status: ChatToolStepStatus.fromWire(json['status'] as String?),
-        detail: json['detail'] as String?,
-        error: json['error'] as String?,
-      );
+    tool: asString(json['tool']),
+    summary: asString(json['summary']),
+    status: ChatToolStepStatus.fromWire(json['status'] as String?),
+    detail: json['detail'] as String?,
+    error: json['error'] as String?,
+  );
 }
 
 class ChatSavedNote {
@@ -263,10 +239,8 @@ class ChatSavedNote {
   final String documentId;
   final String filename;
 
-  static ChatSavedNote fromJson(Json json) => ChatSavedNote(
-        documentId: asString(json['documentId']),
-        filename: asString(json['filename']),
-      );
+  static ChatSavedNote fromJson(Json json) =>
+      ChatSavedNote(documentId: asString(json['documentId']), filename: asString(json['filename']));
 }
 
 /// A chapter the turn wrote — a passage replaced in place (update_chapter) or
@@ -287,11 +261,11 @@ class ChatChapterEdit {
   final bool created;
 
   static ChatChapterEdit fromJson(Json json) => ChatChapterEdit(
-        documentId: asString(json['documentId']),
-        filename: asString(json['filename']),
-        version: asInt(json['version']),
-        created: json['created'] == true,
-      );
+    documentId: asString(json['documentId']),
+    filename: asString(json['filename']),
+    version: asInt(json['version']),
+    created: json['created'] == true,
+  );
 }
 
 /// A world-bible card the turn added or edited (update_entity).
@@ -302,10 +276,10 @@ class ChatBibleEdit {
   final bool created;
 
   static ChatBibleEdit fromJson(Json json) => ChatBibleEdit(
-        entityId: asString(json['entityId']),
-        name: asString(json['name']),
-        created: json['created'] == true,
-      );
+    entityId: asString(json['entityId']),
+    name: asString(json['name']),
+    created: json['created'] == true,
+  );
 }
 
 /// What a finished answer wrote into the project besides notes: chapters and
@@ -374,6 +348,9 @@ class ChatAnswerResult {
   }
 }
 
-List<Json> _list(Object? value) => [for (final v in value is List ? value : const []) if (v is Map) v.cast<String, dynamic>()];
+List<Json> _list(Object? value) => [
+  for (final v in value is List ? value : const [])
+    if (v is Map) v.cast<String, dynamic>(),
+];
 
 String? nonEmptyString(Object? value) => value is String && value.isNotEmpty ? value : null;

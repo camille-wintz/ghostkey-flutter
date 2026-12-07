@@ -10,9 +10,7 @@ import '../server/dto/bible.dart';
 // room is left (`autoDispose`), so reopening the room is what picks up a
 // second device's edits. Neither self-refetches: a run invalidates them.
 
-final bibleProvider = FutureProvider.autoDispose.family<BibleResponse, String>(
-  (ref, projectId) => getBible(projectId),
-);
+final bibleProvider = FutureProvider.autoDispose.family<BibleResponse, String>((ref, projectId) => getBible(projectId));
 
 /// Every dossier the server has cached for this book, keyed by entity key.
 /// A key that is absent has never been built — the difference the entity

@@ -35,13 +35,13 @@ class ThemeEntry {
   final List<String> chapters;
 
   static ThemeEntry fromJson(Json json) => ThemeEntry(
-        name: asString(json['name']),
-        statement: asString(json['statement']),
-        howItWorks: asString(json['how_it_works']),
-        development: asString(json['development']),
-        further: asStringList(json['further']),
-        chapters: asStringList(json['chapters']),
-      );
+    name: asString(json['name']),
+    statement: asString(json['statement']),
+    howItWorks: asString(json['how_it_works']),
+    development: asString(json['development']),
+    further: asStringList(json['further']),
+    chapters: asStringList(json['chapters']),
+  );
 }
 
 /// One chapter's place on the pacing wave: 0 a lull, 10 peak tension.
@@ -52,10 +52,10 @@ class PacingBeat {
   final String note;
 
   static PacingBeat fromJson(Json json) => PacingBeat(
-        chapter: asString(json['chapter']),
-        intensity: asDouble(json['intensity']).clamp(0, 10).toDouble(),
-        note: asString(json['note']),
-      );
+    chapter: asString(json['chapter']),
+    intensity: asDouble(json['intensity']).clamp(0, 10).toDouble(),
+    note: asString(json['note']),
+  );
 }
 
 /// One of a pacing report's three to five acts, read like the book.
@@ -76,12 +76,12 @@ class PacingAct {
   final PacingReading reading;
 
   static PacingAct fromJson(Json json) => PacingAct(
-        name: asString(json['name']),
-        from: asString(json['from']),
-        to: asString(json['to']),
-        summary: asString(json['summary']),
-        reading: PacingReading.fromJson(json),
-      );
+    name: asString(json['name']),
+    from: asString(json['from']),
+    to: asString(json['to']),
+    summary: asString(json['summary']),
+    reading: PacingReading.fromJson(json),
+  );
 }
 
 /// What the book (or the chapters picked) and each act are read for: how
@@ -97,11 +97,11 @@ class PacingReading {
   bool get isEmpty => hook == null && rise == null && resolution == null && tips.isEmpty;
 
   static PacingReading fromJson(Json json) => PacingReading(
-        hook: PacingMilestone.fromJson(json['hook']),
-        rise: PacingMilestone.fromJson(json['rise']),
-        resolution: PacingResolution.fromJson(json['resolution']),
-        tips: asStringList(json['tips']),
-      );
+    hook: PacingMilestone.fromJson(json['hook']),
+    rise: PacingMilestone.fromJson(json['rise']),
+    resolution: PacingResolution.fromJson(json['resolution']),
+    tips: asStringList(json['tips']),
+  );
 }
 
 enum PacingPace {
@@ -110,10 +110,10 @@ enum PacingPace {
   slow;
 
   static PacingPace fromWire(String value) => switch (value) {
-        'quick' => quick,
-        'slow' => slow,
-        _ => steady,
-      };
+    'quick' => quick,
+    'slow' => slow,
+    _ => steady,
+  };
 }
 
 /// Where the reader is caught (`hook`) or the tension starts climbing
@@ -155,10 +155,10 @@ enum PacingConnection {
   loose;
 
   static PacingConnection fromWire(String value) => switch (value) {
-        'tight' => tight,
-        'loose' => loose,
-        _ => partial,
-      };
+    'tight' => tight,
+    'loose' => loose,
+    _ => partial,
+  };
 }
 
 /// Whether the ending is tightly connected to the main plot.
@@ -185,10 +185,10 @@ enum ExpectationStatus {
   notAddressed;
 
   static ExpectationStatus fromWire(String value) => switch (value) {
-        'met' => met,
-        'subverted' => subverted,
-        _ => notAddressed,
-      };
+    'met' => met,
+    'subverted' => subverted,
+    _ => notAddressed,
+  };
 }
 
 class GenreExpectation {
@@ -198,10 +198,10 @@ class GenreExpectation {
   final String how;
 
   static GenreExpectation fromJson(Json json) => GenreExpectation(
-        expectation: asString(json['expectation']),
-        status: ExpectationStatus.fromWire(asString(json['status'])),
-        how: asString(json['how']),
-      );
+    expectation: asString(json['expectation']),
+    status: ExpectationStatus.fromWire(asString(json['status'])),
+    how: asString(json['how']),
+  );
 }
 
 class GenreEntry {
@@ -212,11 +212,11 @@ class GenreEntry {
   final List<GenreExpectation> expectations;
 
   static GenreEntry fromJson(Json json) => GenreEntry(
-        name: asString(json['name']),
-        primary: json['role'] == 'primary',
-        why: asString(json['why']),
-        expectations: asJsonList(json['expectations']).map(GenreExpectation.fromJson).toList(),
-      );
+    name: asString(json['name']),
+    primary: json['role'] == 'primary',
+    why: asString(json['why']),
+    expectations: asJsonList(json['expectations']).map(GenreExpectation.fromJson).toList(),
+  );
 }
 
 /// One book analysis. Which of `themes`, the pacing fields (`beats`,
@@ -244,6 +244,7 @@ class AnalysisReport {
   final String overview;
   final List<ThemeEntry> themes;
   final List<PacingBeat> beats;
+
   /// Pacing: the book (or the chapters picked) read for engagement.
   final PacingReading reading;
 
@@ -252,17 +253,17 @@ class AnalysisReport {
   final List<GenreEntry> genres;
 
   static AnalysisReport fromJson(Json json) => AnalysisReport(
-        analysis: asString(json['analysis']),
-        generatedAt: asString(json['generated_at']),
-        chapterCount: asInt(json['chapter_count']),
-        ranged: json['range'] is Map,
-        overview: asString(json['overview']),
-        themes: asJsonList(json['themes']).map(ThemeEntry.fromJson).toList(),
-        beats: asJsonList(json['beats']).map(PacingBeat.fromJson).toList(),
-        reading: PacingReading.fromJson(json),
-        acts: asJsonList(json['acts']).map(PacingAct.fromJson).toList(),
-        genres: asJsonList(json['genres']).map(GenreEntry.fromJson).toList(),
-      );
+    analysis: asString(json['analysis']),
+    generatedAt: asString(json['generated_at']),
+    chapterCount: asInt(json['chapter_count']),
+    ranged: json['range'] is Map,
+    overview: asString(json['overview']),
+    themes: asJsonList(json['themes']).map(ThemeEntry.fromJson).toList(),
+    beats: asJsonList(json['beats']).map(PacingBeat.fromJson).toList(),
+    reading: PacingReading.fromJson(json),
+    acts: asJsonList(json['acts']).map(PacingAct.fromJson).toList(),
+    genres: asJsonList(json['genres']).map(GenreEntry.fromJson).toList(),
+  );
 }
 
 /// A report the plan reads as a preview: how much of it the server held back
@@ -290,9 +291,9 @@ class AnalysisRead {
   final PreviewCut? preview;
 
   static AnalysisRead fromJson(Json json) => AnalysisRead(
-        report: json['report'] is Map ? AnalysisReport.fromJson(asJson(json['report'])) : null,
-        preview: PreviewCut.fromJson(json['preview']),
-      );
+    report: json['report'] is Map ? AnalysisReport.fromJson(asJson(json['report'])) : null,
+    preview: PreviewCut.fromJson(json['preview']),
+  );
 }
 
 enum OutlineLength {
@@ -312,10 +313,10 @@ class ChapterOutline {
   final int? wordCount;
 
   static ChapterOutline fromJson(Json json) => ChapterOutline(
-        chapter: asString(json['chapter']),
-        summary: asString(json['summary']),
-        wordCount: json['word_count'] is num ? asInt(json['word_count']) : null,
-      );
+    chapter: asString(json['chapter']),
+    summary: asString(json['summary']),
+    wordCount: json['word_count'] is num ? asInt(json['word_count']) : null,
+  );
 }
 
 /// A synopsis or extended outline: continuous prose, setup to resolution,
@@ -325,10 +326,8 @@ class CondensedOutline {
   final int wordCount;
   final String text;
 
-  static CondensedOutline fromJson(Json json) => CondensedOutline(
-        wordCount: asInt(json['word_count']),
-        text: asString(json['text']),
-      );
+  static CondensedOutline fromJson(Json json) =>
+      CondensedOutline(wordCount: asInt(json['word_count']), text: asString(json['text']));
 }
 
 /// Every length of the reverse outline, from the one cache row. `chapters`
@@ -351,10 +350,10 @@ class OutlineResult {
   static const empty = OutlineResult(chapters: [], synopsis: null, extended: null);
 
   CondensedOutline? condensed(OutlineLength length) => switch (length) {
-        OutlineLength.synopsis => synopsis,
-        OutlineLength.extended => extended,
-        OutlineLength.detailed => null,
-      };
+    OutlineLength.synopsis => synopsis,
+    OutlineLength.extended => extended,
+    OutlineLength.detailed => null,
+  };
 
   static OutlineResult fromJson(Json json) {
     final preview = json['preview'] is Map ? asJson(json['preview']) : const <String, dynamic>{};
@@ -423,19 +422,19 @@ class ContinuityFinding {
   static String? _text(dynamic value) => value is String && value.trim().isNotEmpty ? value : null;
 
   static ContinuityFinding fromJson(Json json) => ContinuityFinding(
-        hardError: json['kind'] != 'arc_drift',
-        category: asString(json['category']),
-        entity: _text(json['entity']),
-        chapter: asString(json['chapter']),
-        quote: _text(json['quote']),
-        priorChapter: _text(json['prior_chapter']),
-        priorQuote: _text(json['prior_quote']),
-        claim: _text(json['claim']),
-        explanation: _text(json['explanation']) ?? _text(json['why_not_development']),
-        verified: asBool(json['verified'], true),
-        resolution: json['resolution'] is Map ? ContinuityResolution.fromJson(asJson(json['resolution'])) : null,
-        question: json['question'] is Map ? JobQuestion.fromJson(asJson(json['question'])) : null,
-      );
+    hardError: json['kind'] != 'arc_drift',
+    category: asString(json['category']),
+    entity: _text(json['entity']),
+    chapter: asString(json['chapter']),
+    quote: _text(json['quote']),
+    priorChapter: _text(json['prior_chapter']),
+    priorQuote: _text(json['prior_quote']),
+    claim: _text(json['claim']),
+    explanation: _text(json['explanation']) ?? _text(json['why_not_development']),
+    verified: asBool(json['verified'], true),
+    resolution: json['resolution'] is Map ? ContinuityResolution.fromJson(asJson(json['resolution'])) : null,
+    question: json['question'] is Map ? JobQuestion.fromJson(asJson(json['question'])) : null,
+  );
 }
 
 class ContinuityReport {
@@ -488,11 +487,11 @@ class ContinuityEstimate {
   final int words;
 
   static ContinuityEstimate fromJson(Json json) => ContinuityEstimate(
-        credits: asInt(json['credits']),
-        chaptersRead: asInt(json['chapters_read']),
-        chaptersCached: asInt(json['chapters_cached']),
-        words: asInt(json['words']),
-      );
+    credits: asInt(json['credits']),
+    chaptersRead: asInt(json['chapters_read']),
+    chaptersCached: asInt(json['chapters_cached']),
+    words: asInt(json['words']),
+  );
 }
 
 /// The plot-hole report as the read returns it: the report (null before a
@@ -515,9 +514,9 @@ class ContinuityRead {
   int get issueCount => (report?.findingCount ?? 0) + (preview?.hiddenUnits ?? 0);
 
   static ContinuityRead fromJson(Json json) => ContinuityRead(
-        report: json['report'] is Map ? ContinuityReport.fromJson(asJson(json['report'])) : null,
-        preview: PreviewCut.fromJson(json['preview']),
-        stale: json['stale'] == true,
-        changedChapters: json['changed_chapters'] is int ? json['changed_chapters'] as int : 0,
-      );
+    report: json['report'] is Map ? ContinuityReport.fromJson(asJson(json['report'])) : null,
+    preview: PreviewCut.fromJson(json['preview']),
+    stale: json['stale'] == true,
+    changedChapters: json['changed_chapters'] is int ? json['changed_chapters'] as int : 0,
+  );
 }

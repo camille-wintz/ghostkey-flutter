@@ -29,18 +29,17 @@ Future<void> showChatSettingsSheet(
   required bool manuscriptWrites,
   required ValueChanged<String> onModel,
   required ValueChanged<bool> onManuscriptWrites,
-}) =>
-    showGkSheet<void>(
-      context,
-      header: SheetHeader(eyebrow: 'Chat settings', onClose: () => Navigator.of(context).pop()),
-      builder: (context) => _ChatSettings(
-        projectId: projectId,
-        model: model,
-        manuscriptWrites: manuscriptWrites,
-        onModel: onModel,
-        onManuscriptWrites: onManuscriptWrites,
-      ),
-    );
+}) => showGkSheet<void>(
+  context,
+  header: SheetHeader(eyebrow: 'Chat settings', onClose: () => Navigator.of(context).pop()),
+  builder: (context) => _ChatSettings(
+    projectId: projectId,
+    model: model,
+    manuscriptWrites: manuscriptWrites,
+    onModel: onModel,
+    onManuscriptWrites: onManuscriptWrites,
+  ),
+);
 
 class _ChatSettings extends ConsumerStatefulWidget {
   const _ChatSettings({
@@ -161,9 +160,9 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
-        child: Text(text.toUpperCase(), style: DsStyle.eyebrow(color: Ds.accent300)),
-      );
+    padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
+    child: Text(text.toUpperCase(), style: DsStyle.eyebrow(color: Ds.accent300)),
+  );
 }
 
 class _Note extends StatelessWidget {
@@ -172,9 +171,9 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        child: Text(text, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+    child: Text(text, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+  );
 }
 
 class _SettingRow extends StatelessWidget {

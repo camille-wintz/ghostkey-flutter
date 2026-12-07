@@ -9,20 +9,20 @@ enum Plan {
   ultra;
 
   static Plan fromWire(String? value) => switch (value) {
-        'basic' => Plan.basic,
-        'standard' => Plan.standard,
-        'pro' => Plan.pro,
-        'ultra' => Plan.ultra,
-        _ => Plan.free,
-      };
+    'basic' => Plan.basic,
+    'standard' => Plan.standard,
+    'pro' => Plan.pro,
+    'ultra' => Plan.ultra,
+    _ => Plan.free,
+  };
 
   String get displayName => switch (this) {
-        Plan.free => 'Free',
-        Plan.basic => 'Basic',
-        Plan.standard => 'Standard',
-        Plan.pro => 'Pro',
-        Plan.ultra => 'Ultra',
-      };
+    Plan.free => 'Free',
+    Plan.basic => 'Basic',
+    Plan.standard => 'Standard',
+    Plan.pro => 'Pro',
+    Plan.ultra => 'Ultra',
+  };
 }
 
 /// A plan handed out without billing — by an operator (`comp`), by the
@@ -30,12 +30,7 @@ enum Plan {
 /// only, and no screen words it any more), or by a paying author's
 /// gift (`gift`, whose expiry follows the giver's billing period).
 class PlanGrant {
-  const PlanGrant({
-    required this.plan,
-    required this.kind,
-    required this.expiresAt,
-    required this.note,
-  });
+  const PlanGrant({required this.plan, required this.kind, required this.expiresAt, required this.note});
 
   final Plan plan;
   final String kind;
@@ -48,11 +43,11 @@ class PlanGrant {
   bool get isGift => kind == 'gift';
 
   static PlanGrant fromJson(Json json) => PlanGrant(
-        plan: Plan.fromWire(json['plan'] as String?),
-        kind: asString(json['kind']),
-        expiresAt: json['expires_at'] as String?,
-        note: json['note'] as String?,
-      );
+    plan: Plan.fromWire(json['plan'] as String?),
+    kind: asString(json['kind']),
+    expiresAt: json['expires_at'] as String?,
+    note: json['note'] as String?,
+  );
 }
 
 /// The Stripe subscription as the account screen needs it.
@@ -70,11 +65,11 @@ class SubscriptionRecord {
   final String currentPeriodEnd;
 
   static SubscriptionRecord fromJson(Json json) => SubscriptionRecord(
-        plan: Plan.fromWire(json['plan'] as String?),
-        status: asString(json['status']),
-        cancelAtPeriodEnd: asBool(json['cancel_at_period_end']),
-        currentPeriodEnd: asString(json['current_period_end']),
-      );
+    plan: Plan.fromWire(json['plan'] as String?),
+    status: asString(json['status']),
+    cancelAtPeriodEnd: asBool(json['cancel_at_period_end']),
+    currentPeriodEnd: asString(json['current_period_end']),
+  );
 }
 
 /// GET /api/billing/subscription. `plan` is the entitlement in force.
@@ -95,25 +90,16 @@ class SubscriptionSnapshot {
   final PlanGrant? previousGrant;
 
   static SubscriptionSnapshot fromJson(Json json) => SubscriptionSnapshot(
-        plan: Plan.fromWire(json['plan'] as String?),
-        subscription: json['subscription'] == null
-            ? null
-            : SubscriptionRecord.fromJson(asJson(json['subscription'])),
-        grant: json['grant'] == null ? null : PlanGrant.fromJson(asJson(json['grant'])),
-        previousGrant: json['previous_grant'] == null
-            ? null
-            : PlanGrant.fromJson(asJson(json['previous_grant'])),
-      );
+    plan: Plan.fromWire(json['plan'] as String?),
+    subscription: json['subscription'] == null ? null : SubscriptionRecord.fromJson(asJson(json['subscription'])),
+    grant: json['grant'] == null ? null : PlanGrant.fromJson(asJson(json['grant'])),
+    previousGrant: json['previous_grant'] == null ? null : PlanGrant.fromJson(asJson(json['previous_grant'])),
+  );
 }
 
 /// One surface and whether this plan reaches it.
 class Capability {
-  const Capability({
-    required this.id,
-    required this.label,
-    required this.granted,
-    required this.requiredPlan,
-  });
+  const Capability({required this.id, required this.label, required this.granted, required this.requiredPlan});
 
   final String id;
   final String label;
@@ -121,11 +107,11 @@ class Capability {
   final Plan requiredPlan;
 
   static Capability fromJson(Json json) => Capability(
-        id: asString(json['id']),
-        label: asString(json['label']),
-        granted: asBool(json['granted']),
-        requiredPlan: Plan.fromWire(json['required_plan'] as String?),
-      );
+    id: asString(json['id']),
+    label: asString(json['label']),
+    granted: asBool(json['granted']),
+    requiredPlan: Plan.fromWire(json['required_plan'] as String?),
+  );
 }
 
 /// GET /api/billing/access — cosmetic by contract: every lock it feeds is
@@ -136,9 +122,9 @@ class AccessSnapshot {
   final List<Capability> capabilities;
 
   static AccessSnapshot fromJson(Json json) => AccessSnapshot(
-        plan: Plan.fromWire(json['plan'] as String?),
-        capabilities: asJsonList(json['capabilities']).map(Capability.fromJson).toList(),
-      );
+    plan: Plan.fromWire(json['plan'] as String?),
+    capabilities: asJsonList(json['capabilities']).map(Capability.fromJson).toList(),
+  );
 }
 
 enum QuotaCadence {
@@ -153,20 +139,20 @@ enum QuotaCadence {
   lifetime;
 
   static QuotaCadence fromWire(String? value) => switch (value) {
-        'weekly' => QuotaCadence.weekly,
-        'daily' => QuotaCadence.daily,
-        'lifetime' => QuotaCadence.lifetime,
-        _ => QuotaCadence.billing,
-      };
+    'weekly' => QuotaCadence.weekly,
+    'daily' => QuotaCadence.daily,
+    'lifetime' => QuotaCadence.lifetime,
+    _ => QuotaCadence.billing,
+  };
 
   /// " this week" — the window the count runs over, with its leading space,
   /// for the end of a sentence. Empty for a count that never resets.
   String get window => switch (this) {
-        QuotaCadence.daily => ' today',
-        QuotaCadence.weekly => ' this week',
-        QuotaCadence.billing => ' this period',
-        QuotaCadence.lifetime => '',
-      };
+    QuotaCadence.daily => ' today',
+    QuotaCadence.weekly => ' this week',
+    QuotaCadence.billing => ' this period',
+    QuotaCadence.lifetime => '',
+  };
 }
 
 /// What a feature's numbers count. Every counter counts runs except
@@ -181,10 +167,10 @@ enum QuotaUnit {
 
   /// Absent (a server that predates the field) is runs.
   static QuotaUnit fromWire(String? value) => switch (value) {
-        'seconds' => QuotaUnit.seconds,
-        'credits' => QuotaUnit.credits,
-        _ => QuotaUnit.runs,
-      };
+    'seconds' => QuotaUnit.seconds,
+    'credits' => QuotaUnit.credits,
+    _ => QuotaUnit.runs,
+  };
 }
 
 /// One quota number in its unit: runs stay bare, credits say so ("140
@@ -287,20 +273,20 @@ class FeatureQuota {
   final double? price;
 
   static FeatureQuota fromJson(Json json) => FeatureQuota(
-        feature: asString(json['feature']),
-        label: asString(json['label']),
-        cadence: QuotaCadence.fromWire(json['cadence'] as String?),
-        periodEnd: asString(json['period_end']),
-        unlimited: asBool(json['unlimited']),
-        allowance: json['allowance'] as int?,
-        used: asInt(json['used']),
-        extras: asInt(json['extras']),
-        extrasLastTopup: json['extras_last_topup'] as int?,
-        remaining: json['remaining'] as int?,
-        unit: QuotaUnit.fromWire(json['unit'] as String?),
-        pool: json['pool'] as String?,
-        price: (json['price'] as num?)?.toDouble(),
-      );
+    feature: asString(json['feature']),
+    label: asString(json['label']),
+    cadence: QuotaCadence.fromWire(json['cadence'] as String?),
+    periodEnd: asString(json['period_end']),
+    unlimited: asBool(json['unlimited']),
+    allowance: json['allowance'] as int?,
+    used: asInt(json['used']),
+    extras: asInt(json['extras']),
+    extrasLastTopup: json['extras_last_topup'] as int?,
+    remaining: json['remaining'] as int?,
+    unit: QuotaUnit.fromWire(json['unit'] as String?),
+    pool: json['pool'] as String?,
+    price: (json['price'] as num?)?.toDouble(),
+  );
 }
 
 /// GET /api/billing/quota.
@@ -330,10 +316,10 @@ class QuotaSnapshot {
   }
 
   static QuotaSnapshot fromJson(Json json) => QuotaSnapshot(
-        plan: Plan.fromWire(json['plan'] as String?),
-        periodEnd: asString(json['period_end']),
-        features: asJsonList(json['features']).map(FeatureQuota.fromJson).toList(),
-      );
+    plan: Plan.fromWire(json['plan'] as String?),
+    periodEnd: asString(json['period_end']),
+    features: asJsonList(json['features']).map(FeatureQuota.fromJson).toList(),
+  );
 }
 
 /// The 402 `quota_exceeded` body: which counter refused, and when it resets.
@@ -361,16 +347,16 @@ class QuotaExceeded {
   final int? upgradeAllowance;
 
   static QuotaExceeded fromJson(Json json) => QuotaExceeded(
-        feature: asString(json['feature']),
-        label: asString(json['label']),
-        plan: Plan.fromWire(json['plan'] as String?),
-        allowance: json['allowance'] as int?,
-        used: asInt(json['used']),
-        periodEnd: asString(json['period_end']),
-        upgradePlan: json['upgrade_plan'] == null ? null : Plan.fromWire(json['upgrade_plan'] as String?),
-        upgradeAllowance: json['upgrade_allowance'] as int?,
-        unit: QuotaUnit.fromWire(json['unit'] as String?),
-      );
+    feature: asString(json['feature']),
+    label: asString(json['label']),
+    plan: Plan.fromWire(json['plan'] as String?),
+    allowance: json['allowance'] as int?,
+    used: asInt(json['used']),
+    periodEnd: asString(json['period_end']),
+    upgradePlan: json['upgrade_plan'] == null ? null : Plan.fromWire(json['upgrade_plan'] as String?),
+    upgradeAllowance: json['upgrade_allowance'] as int?,
+    unit: QuotaUnit.fromWire(json['unit'] as String?),
+  );
 }
 
 /// One rung and what it costs. `amount` is minor units as Stripe reports them
@@ -383,11 +369,11 @@ class PlanPrice {
   final String? interval;
 
   static PlanPrice fromJson(Json json) => PlanPrice(
-        plan: Plan.fromWire(json['plan'] as String?),
-        amount: json['amount'] as int?,
-        currency: json['currency'] as String?,
-        interval: json['interval'] as String?,
-      );
+    plan: Plan.fromWire(json['plan'] as String?),
+    amount: json['amount'] as int?,
+    currency: json['currency'] as String?,
+    interval: json['interval'] as String?,
+  );
 }
 
 class PlanCatalog {
@@ -396,7 +382,7 @@ class PlanCatalog {
   final List<PlanPrice> plans;
 
   static PlanCatalog fromJson(Json json) => PlanCatalog(
-        currency: json['currency'] as String?,
-        plans: asJsonList(json['plans']).map(PlanPrice.fromJson).toList(),
-      );
+    currency: json['currency'] as String?,
+    plans: asJsonList(json['plans']).map(PlanPrice.fromJson).toList(),
+  );
 }

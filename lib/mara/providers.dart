@@ -29,7 +29,9 @@ typedef BoardEntry = ({StoryMap board, String title, String? structure});
 /// still, and the server's order moves with every edit.
 final boardListProvider = Provider.autoDispose.family<AsyncValue<List<BoardEntry>>, String>((ref, projectId) {
   final templates = ref.watch(storyTemplatesProvider).value ?? const <StoryTemplate>[];
-  return ref.watch(storyMapsProvider(projectId)).whenData(
+  return ref
+      .watch(storyMapsProvider(projectId))
+      .whenData(
         (maps) => [
           for (final board in maps.where((m) => m.authored))
             _entry(board, templates.where((t) => t.id == board.templateId).firstOrNull),
@@ -57,5 +59,6 @@ String nextBlankBoardName(Iterable<String?> taken) {
 /// The book's chapters as a worklist — Chapters' rows, their notes and
 /// targets — held against the manuscript on every open (it used to be
 /// Poltergeist's plan board; the board left with the room, the rows stayed).
-final planBoardProvider =
-    AsyncNotifierProvider.autoDispose.family<PlanBoardNotifier, PlanBoardState, String>(PlanBoardNotifier.new);
+final planBoardProvider = AsyncNotifierProvider.autoDispose.family<PlanBoardNotifier, PlanBoardState, String>(
+  PlanBoardNotifier.new,
+);

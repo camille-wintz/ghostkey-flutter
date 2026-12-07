@@ -41,9 +41,9 @@ class QuestionChoices {
 /// renumbering the rest. An "Other" left empty answers nothing. Empty when
 /// nothing is picked.
 String answersMessage(List<ChatQuestion> questions, QuestionChoices choices) => [
-      for (var i = 0; i < questions.length; i++)
-        if (choices[i] ?? choices.otherText(i)?.trim() case final answer? when answer.isNotEmpty) '${i + 1}. $answer',
-    ].join('\n');
+  for (var i = 0; i < questions.length; i++)
+    if (choices[i] ?? choices.otherText(i)?.trim() case final answer? when answer.isNotEmpty) '${i + 1}. $answer',
+].join('\n');
 
 /// Where the questions still open to answer are: the newest answer, when
 /// nothing but tasks came after it. Null when nothing is open.

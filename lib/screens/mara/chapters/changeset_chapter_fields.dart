@@ -20,7 +20,9 @@ class ChangesetChapterFields extends ConsumerStatefulWidget {
 }
 
 class _ChangesetChapterFieldsState extends ConsumerState<ChangesetChapterFields> {
-  late final List<int> _shown = widget.index != null ? [widget.index!] : List.generate(widget.op.written.length, (i) => i);
+  late final List<int> _shown = widget.index != null
+      ? [widget.index!]
+      : List.generate(widget.op.written.length, (i) => i);
   late final Map<int, (TextEditingController, TextEditingController)> _fields = {
     for (final i in _shown)
       i: () {
@@ -57,11 +59,13 @@ class _ChangesetChapterFieldsState extends ConsumerState<ChangesetChapterFields>
         else
           for (final i in _shown) ...[
             if (op.written.length > 1 || op.written[i].from != null)
-              Eyebrow([
-                op.written.length > 1 ? 'Chapter ${i + 1} of ${op.written.length}' : 'Chapter',
-                if (op.written[i].from case final from?)
-                  'written against ${from.filename.replaceAll(RegExp(r'\.md$', caseSensitive: false), '')}',
-              ].join(' · ')),
+              Eyebrow(
+                [
+                  op.written.length > 1 ? 'Chapter ${i + 1} of ${op.written.length}' : 'Chapter',
+                  if (op.written[i].from case final from?)
+                    'written against ${from.filename.replaceAll(RegExp(r'\.md$', caseSensitive: false), '')}',
+                ].join(' · '),
+              ),
             const SizedBox(height: 8),
             TextField(
               controller: _fields[i]!.$1,

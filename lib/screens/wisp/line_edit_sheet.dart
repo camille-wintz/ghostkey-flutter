@@ -17,7 +17,11 @@ import '../../ui/lock_notice.dart';
 /// Ask for a line edit on one chapter: the chapter, and Run. The model is the server's default — the desk's picker
 /// is not carried here. True when a pass started, so the caller can take the
 /// author to it.
-Future<bool> showLineEditSheet(BuildContext context, {required String projectId, required DocumentSummary chapter}) async {
+Future<bool> showLineEditSheet(
+  BuildContext context, {
+  required String projectId,
+  required DocumentSummary chapter,
+}) async {
   final container = ProviderScope.containerOf(context);
   final gate = container.read(capabilityProvider(lineEditCapability));
   if (!gate.granted) {
@@ -82,7 +86,11 @@ class _LineEditFormState extends ConsumerState<_LineEditForm> {
           GkButton(label: 'Run', wide: true, busy: _pending, onPressed: _run),
           if (quota != null) ...[
             const SizedBox(height: 10),
-            Text(quota, textAlign: TextAlign.center, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
+            Text(
+              quota,
+              textAlign: TextAlign.center,
+              style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
+            ),
           ],
         ],
       ),

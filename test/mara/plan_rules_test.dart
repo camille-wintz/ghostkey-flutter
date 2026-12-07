@@ -3,13 +3,13 @@ import 'package:ghostkey/mara/plan_rules.dart';
 import 'package:ghostkey/server/dto/projects.dart';
 
 DocumentSummary doc(String id, String filename, {int version = 1, int? words = 100}) => DocumentSummary(
-      id: id,
-      kind: DocumentKind.chapter,
-      filename: filename,
-      version: version,
-      wordCount: words,
-      updatedAt: '',
-    );
+  id: id,
+  kind: DocumentKind.chapter,
+  filename: filename,
+  version: version,
+  wordCount: words,
+  updatedAt: '',
+);
 
 const now = '2026-09-09T10:00:00.000Z';
 const later = '2026-09-09T11:00:00.000Z';
@@ -46,7 +46,10 @@ void main() {
       final json = plan.toJson();
       expect(json['reconciled_at'], now);
       final row = (json['chapters'] as List).first as Map<String, dynamic>;
-      expect(row.keys, containsAll(['id', 'title', 'document_id', 'filename', 'notes', 'action', 'history', 'done', 'missing']));
+      expect(
+        row.keys,
+        containsAll(['id', 'title', 'document_id', 'filename', 'notes', 'action', 'history', 'done', 'missing']),
+      );
       final action = row['action'] as Map<String, dynamic>;
       expect(action['kind'], 'line_edit');
       expect(action['ready'], false);
@@ -93,8 +96,14 @@ void main() {
     test('a vanished chapter with a planned delete takes its row with it', () {
       final tree = [doc('a', 'One.md'), doc('b', 'Two.md')];
       final seeded = seedPlan(tree, now: now, newId: ids());
-      final planned = applyPlanOp(seeded, seeded.chapters[1].id, PlanOp.assign,
-          kind: PlanActionKind.delete, tree: tree, now: now)!;
+      final planned = applyPlanOp(
+        seeded,
+        seeded.chapters[1].id,
+        PlanOp.assign,
+        kind: PlanActionKind.delete,
+        tree: tree,
+        now: now,
+      )!;
       final result = reconcilePlan(planned, [doc('a', 'One.md')], now: later, newId: ids());
       expect(result.plan.chapters.map((r) => r.documentId), ['a']);
     });
@@ -140,15 +149,25 @@ void main() {
     test('a move completes when the predecessor changes', () {
       final tree = [doc('a', 'One.md'), doc('b', 'Two.md'), doc('c', 'Three.md')];
       final seeded = seedPlan(tree, now: now, newId: ids());
-      final tagged = applyPlanOp(seeded, rowOf(seeded, 'c').id, PlanOp.assign,
-          kind: PlanActionKind.move, tree: tree, now: now)!;
+      final tagged = applyPlanOp(
+        seeded,
+        rowOf(seeded, 'c').id,
+        PlanOp.assign,
+        kind: PlanActionKind.move,
+        tree: tree,
+        now: now,
+      )!;
       expect(rowOf(tagged, 'c').pending!.anchor.prevDocumentId, 'b');
 
       final same = reconcilePlan(tagged, tree, now: later, newId: ids());
       expect(rowOf(same.plan, 'c').action, PlanActionKind.move);
 
-      final moved = reconcilePlan(tagged, [doc('c', 'Three.md'), doc('a', 'One.md'), doc('b', 'Two.md')],
-          now: later, newId: ids());
+      final moved = reconcilePlan(
+        tagged,
+        [doc('c', 'Three.md'), doc('a', 'One.md'), doc('b', 'Two.md')],
+        now: later,
+        newId: ids(),
+      );
       final row = moved.plan.chapters.first;
       expect(row.documentId, 'c', reason: 'rows follow manuscript order');
       expect(row.action, isNull);
@@ -172,10 +191,20 @@ void main() {
     test('a phone-anchored line edit reads a moved version as looking done; a rewrite never does', () {
       final tree = [doc('a', 'One.md'), doc('b', 'Two.md')];
       final seeded = seedPlan(tree, now: now, newId: ids());
-      final tagged = applyPlanOp(seeded, rowOf(seeded, 'b').id, PlanOp.assign,
-          kind: PlanActionKind.rewrite, tree: tree, now: now)!;
-      final moved = reconcilePlan(tagged, [doc('a', 'One.md', version: 2, words: 150), doc('b', 'Two.md', version: 9, words: 40)],
-          now: later, newId: ids());
+      final tagged = applyPlanOp(
+        seeded,
+        rowOf(seeded, 'b').id,
+        PlanOp.assign,
+        kind: PlanActionKind.rewrite,
+        tree: tree,
+        now: now,
+      )!;
+      final moved = reconcilePlan(
+        tagged,
+        [doc('a', 'One.md', version: 2, words: 150), doc('b', 'Two.md', version: 9, words: 40)],
+        now: later,
+        newId: ids(),
+      );
       final lineEdit = rowOf(moved.plan, 'a').pending!;
       expect(lineEdit.kind, PlanActionKind.lineEdit);
       expect(lineEdit.ready, isTrue);
@@ -229,7 +258,12 @@ void main() {
       final stored = ProjectPlan.fromJson({
         'format_version': 2,
         'chapters': [
-          {'id': 'r1', 'title': 'One.md', 'document_id': 'a', 'action': {'kind': 'rewrite'}},
+          {
+            'id': 'r1',
+            'title': 'One.md',
+            'document_id': 'a',
+            'action': {'kind': 'rewrite'},
+          },
         ],
       });
       final result = reconcilePlan(stored, [doc('a', 'One.md', version: 3, words: 80)], now: later, newId: ids());
@@ -280,8 +314,16 @@ void main() {
     test('assign refuses a row with no chapter', () {
       final missing = reconcilePlan(seeded, [doc('b', 'Two.md')], now: later, newId: ids()).plan;
       expect(applyPlanOp(missing, rowId, PlanOp.assign, kind: PlanActionKind.write, tree: tree, now: later), isNull);
-      expect(applyPlanOp(seeded, rowId, PlanOp.assign, tree: tree, now: later), isNull, reason: 'no kind');
-      expect(applyPlanOp(seeded, 'nope', PlanOp.clear, tree: tree, now: later), isNull, reason: 'no row');
+      expect(
+        applyPlanOp(seeded, rowId, PlanOp.assign, tree: tree, now: later),
+        isNull,
+        reason: 'no kind',
+      );
+      expect(
+        applyPlanOp(seeded, 'nope', PlanOp.clear, tree: tree, now: later),
+        isNull,
+        reason: 'no row',
+      );
     });
 
     test('clear drops the action and leaves history alone', () {
@@ -300,7 +342,13 @@ void main() {
       final plan = seedPlan(empty, now: now, newId: ids());
       final id = plan.chapters.single.id;
       final written = reconcilePlan(plan, [doc('a', 'One.md', version: 6, words: 700)], now: later, newId: ids()).plan;
-      final confirmed = applyPlanOp(written, id, PlanOp.confirm, tree: [doc('a', 'One.md', version: 6, words: 700)], now: later)!;
+      final confirmed = applyPlanOp(
+        written,
+        id,
+        PlanOp.confirm,
+        tree: [doc('a', 'One.md', version: 6, words: 700)],
+        now: later,
+      )!;
       var row = confirmed.chapters.single;
       expect(row.history.single.kind, PlanActionKind.write);
       expect(row.pending!.kind, PlanActionKind.lineEdit);
@@ -308,9 +356,20 @@ void main() {
       expect(row.pending!.anchor.words, 700);
       expect(row.done, isFalse);
 
-      final edited = reconcilePlan(confirmed, [doc('a', 'One.md', version: 8, words: 720)], now: later, newId: ids()).plan;
+      final edited = reconcilePlan(
+        confirmed,
+        [doc('a', 'One.md', version: 8, words: 720)],
+        now: later,
+        newId: ids(),
+      ).plan;
       expect(edited.chapters.single.pending!.ready, isTrue);
-      final finished = applyPlanOp(edited, id, PlanOp.confirm, tree: [doc('a', 'One.md', version: 8, words: 720)], now: later)!;
+      final finished = applyPlanOp(
+        edited,
+        id,
+        PlanOp.confirm,
+        tree: [doc('a', 'One.md', version: 8, words: 720)],
+        now: later,
+      )!;
       row = finished.chapters.single;
       expect(row.action, isNull);
       expect(row.done, isTrue);

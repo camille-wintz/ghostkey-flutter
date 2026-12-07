@@ -20,26 +20,26 @@ class HomeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // The same vertical padding the action beside it carries for its
-              // target, so the eyebrow and its link sit on one line instead
-              // of the label hanging 8px below the affordance beside it.
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(eyebrow.toUpperCase(), style: DsStyle.eyebrow(color: Ds.faint)),
-                ),
-              ),
-              ?action,
-            ],
+          // The same vertical padding the action beside it carries for its
+          // target, so the eyebrow and its link sit on one line instead
+          // of the label hanging 8px below the affordance beside it.
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(eyebrow.toUpperCase(), style: DsStyle.eyebrow(color: Ds.faint)),
+            ),
           ),
-          Padding(padding: const EdgeInsets.only(top: 4), child: child),
+          ?action,
         ],
-      );
+      ),
+      Padding(padding: const EdgeInsets.only(top: 4), child: child),
+    ],
+  );
 }
 
 /// The home's quiet line — "Loading…", "No chapters yet."
@@ -50,12 +50,12 @@ class SectionNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          text,
-          style: italic
-              ? DsStyle.prose(DsText.body, color: Ds.low).copyWith(fontStyle: FontStyle.italic)
-              : DsStyle.ui(DsText.ui, color: Ds.faint),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Text(
+      text,
+      style: italic
+          ? DsStyle.prose(DsText.body, color: Ds.low).copyWith(fontStyle: FontStyle.italic)
+          : DsStyle.ui(DsText.ui, color: Ds.faint),
+    ),
+  );
 }

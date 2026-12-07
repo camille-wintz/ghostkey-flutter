@@ -21,7 +21,9 @@ class ImageReview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final key = (projectId: projectId, itemId: itemId);
-    return ref.watch(mediaItemProvider(key)).when(
+    return ref
+        .watch(mediaItemProvider(key))
+        .when(
           skipLoadingOnReload: true,
           loading: () => const StateScreen(spinner: true, message: 'Opening the picture…'),
           error: (e, _) => StateScreen(

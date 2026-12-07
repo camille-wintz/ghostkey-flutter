@@ -4,14 +4,8 @@ import 'package:ghostkey/ds/tokens.dart';
 import 'package:ghostkey/screens/apparition/nav/nav_items.dart';
 import 'package:ghostkey/server/dto/projects.dart';
 
-DocumentSummary _doc(String id, {DocumentKind kind = DocumentKind.chapter}) => DocumentSummary(
-      id: id,
-      kind: kind,
-      filename: '$id.md',
-      version: 1,
-      wordCount: 0,
-      updatedAt: '',
-    );
+DocumentSummary _doc(String id, {DocumentKind kind = DocumentKind.chapter}) =>
+    DocumentSummary(id: id, kind: kind, filename: '$id.md', version: 1, wordCount: 0, updatedAt: '');
 
 void main() {
   final tree = <ChaptersListEntry>[

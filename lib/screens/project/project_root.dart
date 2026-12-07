@@ -127,15 +127,15 @@ class _Opening extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Center(
-          child: SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent, semanticsLabel: 'Opening project'),
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 6),
+    child: Center(
+      child: SizedBox(
+        width: 18,
+        height: 18,
+        child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent, semanticsLabel: 'Opening project'),
+      ),
+    ),
+  );
 }
 
 /// The open project's id, for every screen under the project navigator.
@@ -143,8 +143,7 @@ class ProjectScope extends InheritedWidget {
   const ProjectScope({super.key, required this.projectId, required super.child});
   final String projectId;
 
-  static String of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ProjectScope>()!.projectId;
+  static String of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<ProjectScope>()!.projectId;
 
   @override
   bool updateShouldNotify(ProjectScope oldWidget) => oldWidget.projectId != projectId;
@@ -152,9 +151,9 @@ class ProjectScope extends InheritedWidget {
 
 /// RoomKey → the project-stack route that hosts the room. The one map.
 String routeForRoom(RoomKey key) => switch (key) {
-      RoomKey.apparition => ApparitionScreen.route,
-      RoomKey.veil => VeilScreen.route,
-      RoomKey.phantom => PhantomScreen.route,
-      RoomKey.mara => MaraScreen.route,
-      RoomKey.wisp => WispScreen.route,
-    };
+  RoomKey.apparition => ApparitionScreen.route,
+  RoomKey.veil => VeilScreen.route,
+  RoomKey.phantom => PhantomScreen.route,
+  RoomKey.mara => MaraScreen.route,
+  RoomKey.wisp => WispScreen.route,
+};

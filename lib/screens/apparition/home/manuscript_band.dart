@@ -31,7 +31,11 @@ class ManuscriptBand extends ConsumerWidget {
 
     final segments = [
       (label: 'Clean', figure: cleanCount(rows), color: Ds.faint),
-      (label: 'Line edit', figure: owedCount(rows, PlanActionKind.lineEdit), color: planColor(PlanActionKind.lineEdit).withValues(alpha: 0.7)),
+      (
+        label: 'Line edit',
+        figure: owedCount(rows, PlanActionKind.lineEdit),
+        color: planColor(PlanActionKind.lineEdit).withValues(alpha: 0.7),
+      ),
       (label: 'Rewrite', figure: owedCount(rows, PlanActionKind.rewrite), color: planColor(PlanActionKind.rewrite)),
       (label: 'To write', figure: owedCount(rows, PlanActionKind.write), color: planColor(PlanActionKind.write)),
     ];
@@ -76,7 +80,10 @@ class ManuscriptBand extends ConsumerWidget {
             if (i > 0) const SizedBox(height: 10),
             Row(
               children: [
-                for (final s in segments.skip(i).take(2)) Expanded(child: _Key(label: s.label, figure: s.figure, color: s.color)),
+                for (final s in segments.skip(i).take(2))
+                  Expanded(
+                    child: _Key(label: s.label, figure: s.figure, color: s.color),
+                  ),
               ],
             ),
           ],
@@ -94,18 +101,18 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 8, height: 8, color: color),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              '$label $figure'.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: DsStyle.eyebrow(color: Ds.faint),
-            ),
-          ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(width: 8, height: 8, color: color),
+      const SizedBox(width: 8),
+      Flexible(
+        child: Text(
+          '$label $figure'.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: DsStyle.eyebrow(color: Ds.faint),
+        ),
+      ),
+    ],
+  );
 }

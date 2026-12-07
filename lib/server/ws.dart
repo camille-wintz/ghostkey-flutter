@@ -133,11 +133,7 @@ class Realtime implements RealtimeFeed {
         return;
       }
       final client = HttpClient()..connectionTimeout = _connectTimeout;
-      final socket = await WebSocket.connect(
-        _url(),
-        protocols: ['ghostkey-v1', 'bearer.$token'],
-        customClient: client,
-      );
+      final socket = await WebSocket.connect(_url(), protocols: ['ghostkey-v1', 'bearer.$token'], customClient: client);
       if (_disposed) {
         unawaited(socket.close().catchError((_) {}));
         return;

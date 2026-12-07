@@ -11,13 +11,13 @@ import 'package:ghostkey/server/dto/projects.dart';
 import 'package:ghostkey/server/errors.dart';
 
 DocumentSummary doc(String id, String filename, {int? words = 100}) => DocumentSummary(
-      id: id,
-      kind: DocumentKind.chapter,
-      filename: filename,
-      version: 1,
-      wordCount: words,
-      updatedAt: '',
-    );
+  id: id,
+  kind: DocumentKind.chapter,
+  filename: filename,
+  version: 1,
+  wordCount: words,
+  updatedAt: '',
+);
 
 String words(int n) => List.generate(n, (i) => 'w$i').join(' ');
 
@@ -92,7 +92,10 @@ void main() {
       final pasted = 'ask: ${words(260)}';
       final after = h.composer.pasteInterceptor.formatEditUpdate(
         before,
-        TextEditingValue(text: pasted, selection: TextSelection.collapsed(offset: pasted.length)),
+        TextEditingValue(
+          text: pasted,
+          selection: TextSelection.collapsed(offset: pasted.length),
+        ),
       );
       expect(after.text, 'ask: ');
       expect(after.selection.baseOffset, 5);

@@ -10,18 +10,17 @@ FeatureQuota quota(
   QuotaCadence cadence = QuotaCadence.weekly,
   String label = 'Chat messages',
   int extras = 0,
-}) =>
-    FeatureQuota(
-      feature: feature,
-      label: label,
-      cadence: cadence,
-      periodEnd: '2026-09-14T00:00:00Z',
-      unlimited: unlimited,
-      allowance: allowance,
-      used: allowance == null || remaining == null ? 0 : allowance - remaining - extras,
-      extras: extras,
-      remaining: remaining,
-    );
+}) => FeatureQuota(
+  feature: feature,
+  label: label,
+  cadence: cadence,
+  periodEnd: '2026-09-14T00:00:00Z',
+  unlimited: unlimited,
+  allowance: allowance,
+  used: allowance == null || remaining == null ? 0 : allowance - remaining - extras,
+  extras: extras,
+  remaining: remaining,
+);
 
 QuotaSnapshot snapshot(List<FeatureQuota> features) =>
     QuotaSnapshot(plan: Plan.basic, periodEnd: '2026-09-14T00:00:00Z', features: features);
@@ -29,31 +28,31 @@ QuotaSnapshot snapshot(List<FeatureQuota> features) =>
 // A snapshot as the server sends it since 2026-09-30: the chat priced out of
 // the weekly credits, which carry the numbers.
 FeatureQuota credits({required int remaining, int allowance = 190}) => FeatureQuota(
-      feature: 'credits',
-      label: 'Credits',
-      cadence: QuotaCadence.weekly,
-      periodEnd: '2026-10-05T00:00:00Z',
-      unlimited: false,
-      allowance: allowance,
-      used: allowance - remaining,
-      extras: 0,
-      remaining: remaining,
-      unit: QuotaUnit.credits,
-    );
+  feature: 'credits',
+  label: 'Credits',
+  cadence: QuotaCadence.weekly,
+  periodEnd: '2026-10-05T00:00:00Z',
+  unlimited: false,
+  allowance: allowance,
+  used: allowance - remaining,
+  extras: 0,
+  remaining: remaining,
+  unit: QuotaUnit.credits,
+);
 
 FeatureQuota pooled(String feature, {required int remaining, double price = 1}) => FeatureQuota(
-      feature: feature,
-      label: 'Chat messages',
-      cadence: QuotaCadence.weekly,
-      periodEnd: '2026-10-05T00:00:00Z',
-      unlimited: false,
-      allowance: null,
-      used: 0,
-      extras: 0,
-      remaining: remaining,
-      pool: 'credits',
-      price: price,
-    );
+  feature: feature,
+  label: 'Chat messages',
+  cadence: QuotaCadence.weekly,
+  periodEnd: '2026-10-05T00:00:00Z',
+  unlimited: false,
+  allowance: null,
+  used: 0,
+  extras: 0,
+  remaining: remaining,
+  pool: 'credits',
+  price: price,
+);
 
 void main() {
   group('chatQuotaFor', () {
@@ -108,7 +107,13 @@ void main() {
       });
       expect(f.pool, 'credits');
       expect(f.price, closeTo(1 / 60, 1e-9));
-      final whole = FeatureQuota.fromJson({'feature': 'edit_pass', 'label': 'x', 'used': 0, 'pool': 'credits', 'price': 25});
+      final whole = FeatureQuota.fromJson({
+        'feature': 'edit_pass',
+        'label': 'x',
+        'used': 0,
+        'pool': 'credits',
+        'price': 25,
+      });
       expect(whole.price, 25.0);
       final old = FeatureQuota.fromJson({'feature': 'edit_pass', 'label': 'x', 'used': 0});
       expect(old.pool, isNull);

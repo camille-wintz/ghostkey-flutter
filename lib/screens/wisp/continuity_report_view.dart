@@ -40,7 +40,10 @@ class ContinuityReportView extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           for (final finding in [...report.hardErrors, ...report.arcDrift])
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: FindingCard(finding: finding, onAnswer: onAnswer)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: FindingCard(finding: finding, onAnswer: onAnswer),
+            ),
           if (cut.hiddenUnits > 0) ReportPreview(cut: cut, subject: 'report'),
           const SizedBox(height: 18),
           stats,
@@ -88,8 +91,7 @@ class ContinuityReportView extends StatelessWidget {
       children: [
         _Section(
           heading: 'Hard continuity errors',
-          note:
-              'Contradictions of established facts, timeline, knowledge, geography, world rules, or possessions — each survived an adversarial verification pass.',
+          note: 'Contradictions of established facts, timeline, knowledge, geography, world rules, or possessions — each survived an adversarial verification pass.',
           findings: report.hardErrors,
           onAnswer: onAnswer,
         ),
@@ -115,25 +117,34 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(heading, style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600)),
-              const SizedBox(width: 8),
-              Text('${findings.length}', style: DsStyle.ui(DsText.ui, color: Ds.low)),
-            ],
+          Text(
+            heading,
+            style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
           ),
-          const SizedBox(height: 4),
-          Text(note, style: DsStyle.ui(DsText.eyebrow, color: Ds.low).copyWith(fontStyle: FontStyle.italic)),
-          const SizedBox(height: 12),
-          if (findings.isEmpty)
-            Text('None found.', style: DsStyle.ui(DsText.ui, color: Ds.low))
-          else
-            for (final finding in findings)
-              Padding(padding: const EdgeInsets.only(bottom: 10), child: FindingCard(finding: finding, onAnswer: onAnswer)),
+          const SizedBox(width: 8),
+          Text('${findings.length}', style: DsStyle.ui(DsText.ui, color: Ds.low)),
         ],
-      );
+      ),
+      const SizedBox(height: 4),
+      Text(
+        note,
+        style: DsStyle.ui(DsText.eyebrow, color: Ds.low).copyWith(fontStyle: FontStyle.italic),
+      ),
+      const SizedBox(height: 12),
+      if (findings.isEmpty)
+        Text('None found.', style: DsStyle.ui(DsText.ui, color: Ds.low))
+      else
+        for (final finding in findings)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: FindingCard(finding: finding, onAnswer: onAnswer),
+          ),
+    ],
+  );
 }

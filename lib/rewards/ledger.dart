@@ -75,8 +75,7 @@ List<WordColumn> _months(List<WordStatsDay> days) {
 
 /// The busiest column shown, never below one — what every bar is drawn
 /// against.
-int columnPeak(List<WordColumn> columns) =>
-    columns.fold(1, (peak, c) => c.written > peak ? c.written : peak);
+int columnPeak(List<WordColumn> columns) => columns.fold(1, (peak, c) => c.written > peak ? c.written : peak);
 
 /// Words across the columns shown.
 int columnsTotal(List<WordColumn> columns) => columns.fold(0, (sum, c) => sum + c.written);

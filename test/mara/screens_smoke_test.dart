@@ -15,8 +15,14 @@ import 'package:ghostkey/ui/hold_to_drag.dart';
 // The Mara screens built over fixed reads, with no server behind them: that
 // each face lays out and draws what it is handed. A phone is still the proof.
 
-Map<String, dynamic> docJson(String id, String filename) =>
-    {'id': id, 'kind': 'chapter', 'filename': filename, 'version': 1, 'word_count': 1200, 'updated_at': ''};
+Map<String, dynamic> docJson(String id, String filename) => {
+  'id': id,
+  'kind': 'chapter',
+  'filename': filename,
+  'version': 1,
+  'word_count': 1200,
+  'updated_at': '',
+};
 
 final project = ProjectFull.fromJson({
   'project': {'id': 'p', 'name': 'Book', 'title': 'Book', 'active_draft_id': 'd1', 'saved_prompts': <Object>[]},
@@ -48,14 +54,14 @@ final board = StoryMap.fromJson({
 });
 
 Widget host(Widget child, AuthoredOutline outline) => ProviderScope(
-      overrides: [
-        projectProvider('p').overrideWith((ref) async => project),
-        authoredOutlineProvider('p').overrideWith((ref) async => outline),
-        storyMapsProvider('p').overrideWith((ref) async => [board]),
-        storyTemplatesProvider.overrideWith((ref) async => const <StoryTemplate>[]),
-      ],
-      child: MaterialApp(home: Scaffold(body: child)),
-    );
+  overrides: [
+    projectProvider('p').overrideWith((ref) async => project),
+    authoredOutlineProvider('p').overrideWith((ref) async => outline),
+    storyMapsProvider('p').overrideWith((ref) async => [board]),
+    storyTemplatesProvider.overrideWith((ref) async => const <StoryTemplate>[]),
+  ],
+  child: MaterialApp(home: Scaffold(body: child)),
+);
 
 /// A phone-width screen tall enough that every row of these lists is built.
 void tallPhone(WidgetTester tester) {
@@ -95,7 +101,15 @@ void main() {
           'id': 'pt',
           'name': 'Part Two',
           'chapters': [
-            {'id': 'y', 'title': 'New ground', 'notes': '', 'origin': 'outline', 'words': 3000, 'use_as_reference': false, 'copy_prose': false},
+            {
+              'id': 'y',
+              'title': 'New ground',
+              'notes': '',
+              'origin': 'outline',
+              'words': 3000,
+              'use_as_reference': false,
+              'copy_prose': false,
+            },
           ],
         },
       ],
@@ -157,7 +171,9 @@ void main() {
   testWidgets('the outline counts its words and offers the break', (tester) async {
     tallPhone(tester);
     const outline = AuthoredOutline(text: 'She leaves the city at dawn.');
-    await tester.pumpWidget(host(const OutlinePageBody(projectId: 'p', initial: 'She leaves the city at dawn.'), outline));
+    await tester.pumpWidget(
+      host(const OutlinePageBody(projectId: 'p', initial: 'She leaves the city at dawn.'), outline),
+    );
     await tester.pump();
     expect(find.text('She leaves the city at dawn.'), findsOneWidget);
     expect(find.textContaining('6 words · Not broken into chapters yet'), findsOneWidget);

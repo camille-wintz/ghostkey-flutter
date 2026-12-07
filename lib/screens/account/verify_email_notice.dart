@@ -92,10 +92,10 @@ class _VerifyEmailNoticeState extends ConsumerState<VerifyEmailNotice> {
     final label = _pending
         ? 'Sending…'
         : _secondsLeft > 0
-            ? 'Send again in ${_secondsLeft}s'
-            : _sent
-                ? 'Send another'
-                : 'Send it again';
+        ? 'Send again in ${_secondsLeft}s'
+        : _sent
+        ? 'Send another'
+        : 'Send it again';
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -116,10 +116,7 @@ class _VerifyEmailNoticeState extends ConsumerState<VerifyEmailNotice> {
             step: DsText.ui,
             color: Ds.mid,
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            UiText(_error!, step: DsText.ui, color: Ds.destructive),
-          ],
+          if (_error != null) ...[const SizedBox(height: 10), UiText(_error!, step: DsText.ui, color: Ds.destructive)],
           const SizedBox(height: 10),
           Row(
             children: [

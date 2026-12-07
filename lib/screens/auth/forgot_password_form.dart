@@ -89,10 +89,7 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
           autofillHints: const [AutofillHints.email],
         ),
         const SizedBox(height: 16),
-        if (_error != null) ...[
-          UiText(_error!, step: DsText.ui, color: Ds.destructive),
-          const SizedBox(height: 12),
-        ],
+        if (_error != null) ...[UiText(_error!, step: DsText.ui, color: Ds.destructive), const SizedBox(height: 12)],
         GkButton(label: 'Send Reset Link', wide: true, busy: _pending, onPressed: _submit),
         _Link('Back to Sign In', onPressed: widget.onBack),
       ],
@@ -107,13 +104,13 @@ class _Link extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        builder: (context, pressed) => Opacity(
-          opacity: pressed ? 0.6 : 1,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: UiText(label, step: DsText.ui, color: Ds.low, align: TextAlign.center),
-          ),
-        ),
-      );
+    onPressed: onPressed,
+    builder: (context, pressed) => Opacity(
+      opacity: pressed ? 0.6 : 1,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: UiText(label, step: DsText.ui, color: Ds.low, align: TextAlign.center),
+      ),
+    ),
+  );
 }

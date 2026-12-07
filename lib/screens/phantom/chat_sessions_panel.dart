@@ -78,42 +78,42 @@ class ChatSessionsPanel extends ConsumerWidget {
           Expanded(
             child: switch (sessions) {
               AsyncValue(value: final list?) => switch (drawerEntries(plans, list)) {
-                  final entries when entries.isEmpty => Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: UiText('No saved chats yet.', step: DsText.ui, color: Ds.mid),
+                final entries when entries.isEmpty => Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: UiText('No saved chats yet.', step: DsText.ui, color: Ds.mid),
+                ),
+                final entries => ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                  itemCount: entries.length,
+                  itemBuilder: (context, i) => switch (entries[i]) {
+                    DrawerHeading(:final label) => Padding(
+                      padding: EdgeInsets.only(left: 14, right: 14, top: i == 0 ? 4 : 14, bottom: 6),
+                      child: Eyebrow(label, color: Ds.faint),
                     ),
-                  final entries => ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-                      itemCount: entries.length,
-                      itemBuilder: (context, i) => switch (entries[i]) {
-                        DrawerHeading(:final label) => Padding(
-                            padding: EdgeInsets.only(left: 14, right: 14, top: i == 0 ? 4 : 14, bottom: 6),
-                            child: Eyebrow(label, color: Ds.faint),
-                          ),
-                        DrawerPlan(:final plan) => PlanRow(
-                            key: ValueKey('plan:${plan.id}'),
-                            plan: plan,
-                            active: plan.id == activePlanId,
-                            onPressed: () {
-                              conversation.newChat(plan: (id: plan.id, name: plan.name));
-                              close();
-                            },
-                            onLongPress: () => showPlanActions(context, ref, projectId: projectId, plan: plan),
-                          ),
-                        DrawerSession(:final session, :final nested) => SessionRow(
-                            key: ValueKey(session.id),
-                            session: session,
-                            nested: nested,
-                            active: session.id == activeId,
-                            onPressed: () {
-                              conversation.selectSession(session.id);
-                              close();
-                            },
-                            onLongPress: () => showSessionActions(context, ref, projectId: projectId, session: session),
-                          ),
+                    DrawerPlan(:final plan) => PlanRow(
+                      key: ValueKey('plan:${plan.id}'),
+                      plan: plan,
+                      active: plan.id == activePlanId,
+                      onPressed: () {
+                        conversation.newChat(plan: (id: plan.id, name: plan.name));
+                        close();
                       },
+                      onLongPress: () => showPlanActions(context, ref, projectId: projectId, plan: plan),
                     ),
-                },
+                    DrawerSession(:final session, :final nested) => SessionRow(
+                      key: ValueKey(session.id),
+                      session: session,
+                      nested: nested,
+                      active: session.id == activeId,
+                      onPressed: () {
+                        conversation.selectSession(session.id);
+                        close();
+                      },
+                      onLongPress: () => showSessionActions(context, ref, projectId: projectId, session: session),
+                    ),
+                  },
+                ),
+              },
               AsyncValue(hasError: true) => Padding(
                 padding: const EdgeInsets.all(14),
                 child: UiText('Could not load your chats.', step: DsText.ui, color: Ds.mid),

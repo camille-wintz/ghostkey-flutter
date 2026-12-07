@@ -13,8 +13,14 @@ import 'package:ghostkey/server/providers.dart';
 // each section lays out at a phone's width, and the parts hidden since
 // 2026-10-08 stay hidden. A phone is still the proof.
 
-Map<String, dynamic> docJson(String id, String filename, String updatedAt) =>
-    {'id': id, 'kind': 'chapter', 'filename': filename, 'version': 1, 'word_count': 1200, 'updated_at': updatedAt};
+Map<String, dynamic> docJson(String id, String filename, String updatedAt) => {
+  'id': id,
+  'kind': 'chapter',
+  'filename': filename,
+  'version': 1,
+  'word_count': 1200,
+  'updated_at': updatedAt,
+};
 
 final project = ProjectFull.fromJson({
   'project': {'id': 'p', 'name': 'Book', 'title': 'Book', 'active_draft_id': 'd1', 'saved_prompts': <Object>[]},
@@ -34,7 +40,11 @@ Rewards ledger(int days) {
     writtenToday: 320,
     days: [
       for (var i = days - 1; i >= 0; i--)
-        WordStatsDay(day: end.subtract(Duration(days: i)).toIso8601String().substring(0, 10), total: 0, written: i * 37 % 900),
+        WordStatsDay(
+          day: end.subtract(Duration(days: i)).toIso8601String().substring(0, 10),
+          total: 0,
+          written: i * 37 % 900,
+        ),
     ],
     metDays: const ['2026-09-30'],
     week: const RewardWeek(start: '2026-09-28', ticked: 1, required: 5, catEarned: false),
@@ -64,9 +74,7 @@ void main() {
           home: ProjectScope(
             projectId: 'p',
             child: Scaffold(
-              body: SingleChildScrollView(
-                child: ApparitionHome(onOpen: (filename) => opened = filename),
-              ),
+              body: SingleChildScrollView(child: ApparitionHome(onOpen: (filename) => opened = filename)),
             ),
           ),
         ),

@@ -304,8 +304,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   }
 
   /// The page is sitting at the foot of the chapter, give or take a line.
-  bool get _restingAtEnd =>
-      _scroll.hasClients && _scroll.offset >= _scroll.position.maxScrollExtent - 32;
+  bool get _restingAtEnd => _scroll.hasClients && _scroll.offset >= _scroll.position.maxScrollExtent - 32;
 
   /// How much of the page's foot the writer must keep: the band at the bottom
   /// is spoken for — by the + at rest, by the dock while a session runs — and
@@ -425,7 +424,9 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
     if (!mounted) return;
     unawaited(
       Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => LineEditChapterScreen(projectId: widget.projectId, chapter: doc)),
+        MaterialPageRoute<void>(
+          builder: (_) => LineEditChapterScreen(projectId: widget.projectId, chapter: doc),
+        ),
       ),
     );
   }
@@ -484,12 +485,15 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
         ? null
         : [...chaptersInTree(project.chapters), ...project.notes].where((d) => d.id == widget.documentId).firstOrNull;
     // A pass that found nothing has nothing to review: the row offers another.
-    final notes = switch (waitingNotes(pass)) { final n? when n > 0 => n, _ => null };
+    final notes = switch (waitingNotes(pass)) {
+      final n? when n > 0 => n,
+      _ => null,
+    };
     final lineEditHint = (pass?.isRunning ?? false)
         ? 'running…'
         : notes != null
-            ? '$notes ${notes == 1 ? 'note' : 'notes'} waiting'
-            : 'craft notes, plus the proofread';
+        ? '$notes ${notes == 1 ? 'note' : 'notes'} waiting'
+        : 'craft notes, plus the proofread';
 
     return Stack(
       fit: StackFit.expand,

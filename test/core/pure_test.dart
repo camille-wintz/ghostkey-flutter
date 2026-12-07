@@ -5,14 +5,8 @@ import 'package:ghostkey/core/dictation_join.dart';
 import 'package:ghostkey/core/words.dart';
 import 'package:ghostkey/server/dto/projects.dart';
 
-DocumentSummary doc(String id, String filename) => DocumentSummary(
-      id: id,
-      kind: DocumentKind.chapter,
-      filename: filename,
-      version: 1,
-      wordCount: 0,
-      updatedAt: '',
-    );
+DocumentSummary doc(String id, String filename) =>
+    DocumentSummary(id: id, kind: DocumentKind.chapter, filename: filename, version: 1, wordCount: 0, updatedAt: '');
 
 void main() {
   group('words', () {

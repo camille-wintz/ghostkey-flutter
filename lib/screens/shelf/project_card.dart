@@ -35,11 +35,7 @@ class ProjectCard extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: url != null
-                    ? Image.network(
-                        url,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, _, _) => _Glyph(),
-                      )
+                    ? Image.network(url, fit: BoxFit.cover, errorBuilder: (context, _, _) => _Glyph())
                     : _Glyph(),
               ),
             ),
@@ -91,27 +87,33 @@ class ProjectCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          AspectRatio(
-            aspectRatio: 2 / 3,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Ds.surf,
-                border: Border.all(color: Ds.edge),
-                borderRadius: BorderRadius.circular(DsGeom.radius),
-              ),
-            ),
+    children: [
+      AspectRatio(
+        aspectRatio: 2 / 3,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Ds.surf,
+            border: Border.all(color: Ds.edge),
+            borderRadius: BorderRadius.circular(DsGeom.radius),
           ),
-          const SizedBox(height: 16),
-          FractionallySizedBox(
-            widthFactor: 0.7,
-            child: Container(height: 12, decoration: BoxDecoration(color: Ds.raise, borderRadius: BorderRadius.circular(4))),
-          ),
-          const SizedBox(height: 6),
-          FractionallySizedBox(
-            widthFactor: 0.45,
-            child: Container(height: 9, decoration: BoxDecoration(color: Ds.raise, borderRadius: BorderRadius.circular(4))),
-          ),
-        ],
-      );
+        ),
+      ),
+      const SizedBox(height: 16),
+      FractionallySizedBox(
+        widthFactor: 0.7,
+        child: Container(
+          height: 12,
+          decoration: BoxDecoration(color: Ds.raise, borderRadius: BorderRadius.circular(4)),
+        ),
+      ),
+      const SizedBox(height: 6),
+      FractionallySizedBox(
+        widthFactor: 0.45,
+        child: Container(
+          height: 9,
+          decoration: BoxDecoration(color: Ds.raise, borderRadius: BorderRadius.circular(4)),
+        ),
+      ),
+    ],
+  );
 }

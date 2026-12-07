@@ -29,23 +29,22 @@ Future<void> showEntityTextSheet(
   int minLines = 4,
   int maxLines = 10,
   int? maxLength,
-}) =>
-    showGkSheet<void>(
-      context,
-      builder: (context) => _EntityTextSheet(
-        eyebrow: eyebrow,
-        trailing: trailing,
-        initial: initial,
-        placeholder: placeholder,
-        hint: hint,
-        multiline: multiline,
-        allowEmpty: allowEmpty,
-        minLines: minLines,
-        maxLines: maxLines,
-        maxLength: maxLength,
-        onSave: onSave,
-      ),
-    );
+}) => showGkSheet<void>(
+  context,
+  builder: (context) => _EntityTextSheet(
+    eyebrow: eyebrow,
+    trailing: trailing,
+    initial: initial,
+    placeholder: placeholder,
+    hint: hint,
+    multiline: multiline,
+    allowEmpty: allowEmpty,
+    minLines: minLines,
+    maxLines: maxLines,
+    maxLength: maxLength,
+    onSave: onSave,
+  ),
+);
 
 class _EntityTextSheet extends StatefulWidget {
   const _EntityTextSheet({
@@ -116,54 +115,54 @@ class _EntityTextSheetState extends State<_EntityTextSheet> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: !_saving,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SheetHeader(eyebrow: widget.eyebrow, trailing: widget.trailing, onClose: _close),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                child: ListenableBuilder(
-                  listenable: _text,
-                  builder: (context, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (widget.hint case final hint?) ...[
-                        UiText(hint, step: DsText.ui, color: Ds.low),
-                        const SizedBox(height: 12),
-                      ],
-                      GkField(
-                        controller: _text,
-                        placeholder: widget.placeholder,
-                        autofocus: true,
-                        enabled: !_saving,
-                        minLines: widget.multiline ? widget.minLines : 1,
-                        maxLines: widget.multiline ? widget.maxLines : 1,
-                        maxLength: widget.maxLength,
-                        textInputAction: widget.multiline ? null : TextInputAction.done,
-                        onSubmitted: widget.multiline ? null : (_) => _save(),
-                      ),
-                      const SizedBox(height: 16),
-                      if (_error case final error?)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: UiText(error, step: DsText.ui, color: Ds.destructive),
-                        ),
-                      GkButton(
-                        label: 'Save',
-                        wide: true,
-                        busy: _saving,
-                        disabled: !widget.allowEmpty && _text.text.trim().isEmpty,
-                        onPressed: _save,
-                      ),
-                    ],
+    canPop: !_saving,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetHeader(eyebrow: widget.eyebrow, trailing: widget.trailing, onClose: _close),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: ListenableBuilder(
+              listenable: _text,
+              builder: (context, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.hint case final hint?) ...[
+                    UiText(hint, step: DsText.ui, color: Ds.low),
+                    const SizedBox(height: 12),
+                  ],
+                  GkField(
+                    controller: _text,
+                    placeholder: widget.placeholder,
+                    autofocus: true,
+                    enabled: !_saving,
+                    minLines: widget.multiline ? widget.minLines : 1,
+                    maxLines: widget.multiline ? widget.maxLines : 1,
+                    maxLength: widget.maxLength,
+                    textInputAction: widget.multiline ? null : TextInputAction.done,
+                    onSubmitted: widget.multiline ? null : (_) => _save(),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  if (_error case final error?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: UiText(error, step: DsText.ui, color: Ds.destructive),
+                    ),
+                  GkButton(
+                    label: 'Save',
+                    wide: true,
+                    busy: _saving,
+                    disabled: !widget.allowEmpty && _text.text.trim().isEmpty,
+                    onPressed: _save,
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }

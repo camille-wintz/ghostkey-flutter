@@ -44,9 +44,19 @@ class TieCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsStyle.prose(DsText.body, color: Ds.ink)),
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DsStyle.prose(DsText.body, color: Ds.ink),
+            ),
             if (relation.isNotEmpty)
-              Text(relation, maxLines: 2, overflow: TextOverflow.ellipsis, style: DsStyle.ui(DsText.ui, color: Ds.low)),
+              Text(
+                relation,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: DsStyle.ui(DsText.ui, color: Ds.low),
+              ),
           ],
         ),
       ),

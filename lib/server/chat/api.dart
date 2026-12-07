@@ -20,24 +20,23 @@ Future<List<ChatSessionSummary>> listSessions(String projectId) async {
 /// scene, the chapter plan) before anything is said in it. A first message
 /// sent with no session makes its own — see [sendMessage].
 Future<ChatSession> createSession(String projectId, {required String title, ChatView? view}) async {
-  final res = await apiFetch('${_base(projectId)}/sessions',
-      method: 'POST', body: {'title': title, 'view': ?view?.toJson()});
+  final res = await apiFetch(
+    '${_base(projectId)}/sessions',
+    method: 'POST',
+    body: {'title': title, 'view': ?view?.toJson()},
+  );
   return ChatSession.fromJson(asJson(res.jsonObject()['session']));
 }
 
 /// `workPlanId` moves the conversation under a plan; this app never moves one
 /// out, so null means "leave it". The transcript is the server's: a PATCH
 /// never carries messages.
-Future<ChatSession> patchSession(
-  String projectId,
-  String sessionId, {
-  String? title,
-  String? workPlanId,
-}) async {
-  final res = await apiFetch('${_base(projectId)}/sessions/${Uri.encodeComponent(sessionId)}', method: 'PATCH', body: {
-    'title': ?title,
-    'work_plan_id': ?workPlanId,
-  });
+Future<ChatSession> patchSession(String projectId, String sessionId, {String? title, String? workPlanId}) async {
+  final res = await apiFetch(
+    '${_base(projectId)}/sessions/${Uri.encodeComponent(sessionId)}',
+    method: 'PATCH',
+    body: {'title': ?title, 'work_plan_id': ?workPlanId},
+  );
   return ChatSession.fromJson(asJson(res.jsonObject()['session']));
 }
 
@@ -61,11 +60,11 @@ Future<WorkPlan> getWorkPlan(String projectId, String planId) async {
 /// Rename and/or save the text. `baseVersion` makes a text save conditional:
 /// a miss is 409 `version_conflict` (the chat wrote the plan meanwhile).
 Future<WorkPlan> patchWorkPlan(String projectId, String planId, {String? name, String? text, int? baseVersion}) async {
-  final res = await apiFetch('${_plans(projectId)}/${Uri.encodeComponent(planId)}', method: 'PATCH', body: {
-    'name': ?name,
-    'text': ?text,
-    'base_version': ?baseVersion,
-  });
+  final res = await apiFetch(
+    '${_plans(projectId)}/${Uri.encodeComponent(planId)}',
+    method: 'PATCH',
+    body: {'name': ?name, 'text': ?text, 'base_version': ?baseVersion},
+  );
   return WorkPlan.fromJson(asJson(res.jsonObject()['work_plan']));
 }
 
@@ -77,8 +76,11 @@ Future<void> deleteWorkPlan(String projectId, String planId) async {
 /// Ask the server to reflect over sessions updated since the last pass. It
 /// gates on staleness itself, so calling it on every room open is cheap.
 Future<void> postReflect(String projectId) async {
-  await apiFetch('/api/projects/${Uri.encodeComponent(projectId)}/memory/reflect',
-      method: 'POST', body: const <String, dynamic>{});
+  await apiFetch(
+    '/api/projects/${Uri.encodeComponent(projectId)}/memory/reflect',
+    method: 'POST',
+    body: const <String, dynamic>{},
+  );
 }
 
 /// Send a message — the author's words, recorded before any model runs and
@@ -100,19 +102,21 @@ Future<ChatSendResult> sendMessage(
   String? workPlanId,
   String? approves,
 }) async {
-  final res = await apiFetch('${_base(projectId)}/messages',
-      method: 'POST',
-      body: sendMessageBody(
-        id: id,
-        sessionId: sessionId,
-        text: text,
-        attachments: attachments,
-        model: model,
-        manuscript: manuscript,
-        view: view,
-        workPlanId: workPlanId,
-        approves: approves,
-      ));
+  final res = await apiFetch(
+    '${_base(projectId)}/messages',
+    method: 'POST',
+    body: sendMessageBody(
+      id: id,
+      sessionId: sessionId,
+      text: text,
+      attachments: attachments,
+      model: model,
+      manuscript: manuscript,
+      view: view,
+      workPlanId: workPlanId,
+      approves: approves,
+    ),
+  );
   return ChatSendResult.fromJson(res.jsonObject());
 }
 
@@ -130,23 +134,22 @@ Json sendMessageBody({
   ChatView? view,
   String? workPlanId,
   String? approves,
-}) =>
-    {
-      'id': id,
-      'session_id': ?sessionId,
-      'text': text,
-      if (attachments.isNotEmpty) 'attachments': attachments.map((a) => a.toJson()).toList(),
-      'model': ?model,
-      'manuscript': manuscript,
-      // The phone has no desk beside the chat, but what a tool opens is still
-      // where its work landed: the Review button seats it on demand.
-      'views': 'beside',
-      // And this build draws the question a batch waits on.
-      'asks_to_apply': true,
-      'approves': ?approves,
-      if (sessionId == null) 'view': ?view?.toJson(),
-      if (sessionId == null) 'work_plan_id': ?workPlanId,
-    };
+}) => {
+  'id': id,
+  'session_id': ?sessionId,
+  'text': text,
+  if (attachments.isNotEmpty) 'attachments': attachments.map((a) => a.toJson()).toList(),
+  'model': ?model,
+  'manuscript': manuscript,
+  // The phone has no desk beside the chat, but what a tool opens is still
+  // where its work landed: the Review button seats it on demand.
+  'views': 'beside',
+  // And this build draws the question a batch waits on.
+  'asks_to_apply': true,
+  'approves': ?approves,
+  if (sessionId == null) 'view': ?view?.toJson(),
+  if (sessionId == null) 'work_plan_id': ?workPlanId,
+};
 
 /// The conversation as it stands: every message in order, a running answer
 /// with its words and steps so far, each task with its job's status.

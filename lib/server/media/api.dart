@@ -48,13 +48,17 @@ Future<List<MediaSearchHit>> searchMedia(
   bool unfiledOnly = false,
   int topK = 50,
 }) async {
-  final res = await apiFetch('/api/projects/$projectId/media/search', method: 'POST', body: {
-    'query': query,
-    'mode': 'keyword',
-    'kinds': kinds,
-    if (folderId != null) 'folder_id': folderId else if (unfiledOnly) 'folder_id': null,
-    'top_k': topK,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/media/search',
+    method: 'POST',
+    body: {
+      'query': query,
+      'mode': 'keyword',
+      'kinds': kinds,
+      if (folderId != null) 'folder_id': folderId else if (unfiledOnly) 'folder_id': null,
+      'top_k': topK,
+    },
+  );
   return asJsonList(res.jsonObject()['hits']).map(MediaSearchHit.fromJson).toList();
 }
 
@@ -69,11 +73,9 @@ Future<MediaItem> uploadMedia(
   String? folderId,
   String origin = 'author',
 }) async {
-  final query = Uri(queryParameters: {
-    'filename': filename,
-    'folder_id': ?folderId,
-    if (origin != 'author') 'origin': origin,
-  }).query;
+  final query = Uri(
+    queryParameters: {'filename': filename, 'folder_id': ?folderId, if (origin != 'author') 'origin': origin},
+  ).query;
   final res = await apiFetch(
     '/api/projects/$projectId/media/upload?$query',
     method: 'POST',
@@ -95,11 +97,11 @@ Future<MediaItem> drawMedia(
   DrawSize size = DrawSize.square,
   String? folderId,
 }) async {
-  final res = await apiFetch('/api/projects/$projectId/media/draw', method: 'POST', body: {
-    'prompt': prompt,
-    'size': size.name,
-    'folder_id': ?folderId,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/media/draw',
+    method: 'POST',
+    body: {'prompt': prompt, 'size': size.name, 'folder_id': ?folderId},
+  );
   return MediaItem.fromJson(asJson(res.jsonObject()['item']));
 }
 
@@ -118,10 +120,11 @@ Future<MediaItem> patchMediaItem(
   String? folderId,
   bool unfile = false,
 }) async {
-  final res = await apiFetch('/api/projects/$projectId/media/$itemId', method: 'PATCH', body: {
-    'title': ?title,
-    if (folderId != null) 'folder_id': folderId else if (unfile) 'folder_id': null,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/media/$itemId',
+    method: 'PATCH',
+    body: {'title': ?title, if (folderId != null) 'folder_id': folderId else if (unfile) 'folder_id': null},
+  );
   return MediaItem.fromJson(asJson(res.jsonObject()['item']));
 }
 
@@ -137,10 +140,11 @@ Future<MediaFolder> createMediaFolder(String projectId, String name) async {
 }
 
 Future<MediaFolder> patchMediaFolder(String projectId, String folderId, {String? name, int? sortIndex}) async {
-  final res = await apiFetch('/api/projects/$projectId/media/folders/$folderId', method: 'PATCH', body: {
-    'name': ?name,
-    'sort_index': ?sortIndex,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/media/folders/$folderId',
+    method: 'PATCH',
+    body: {'name': ?name, 'sort_index': ?sortIndex},
+  );
   return MediaFolder.fromJson(asJson(res.jsonObject()['folder']));
 }
 

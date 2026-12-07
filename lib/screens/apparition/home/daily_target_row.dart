@@ -65,28 +65,28 @@ class _DailyTargetRowState extends ConsumerState<DailyTargetRow> {
 
   @override
   Widget build(BuildContext context) => Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('DAILY TARGET', style: DsStyle.eyebrow()),
-                const SizedBox(height: 4),
-                Text(_acrossBooks, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 96,
-            child: GkField(
-              controller: _controller,
-              placeholder: '—',
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              enabled: !_saving,
-              onSubmitted: _commit,
-            ),
-          ),
-        ],
-      );
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('DAILY TARGET', style: DsStyle.eyebrow()),
+            const SizedBox(height: 4),
+            Text(_acrossBooks, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
+          ],
+        ),
+      ),
+      SizedBox(
+        width: 96,
+        child: GkField(
+          controller: _controller,
+          placeholder: '—',
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.done,
+          enabled: !_saving,
+          onSubmitted: _commit,
+        ),
+      ),
+    ],
+  );
 }

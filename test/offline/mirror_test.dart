@@ -40,13 +40,22 @@ void main() {
   test('a late answer never replaces a newer revision', () async {
     final mirror = make();
     await mirror.remember('document:p:d', {'content': 'saved', 'version': 3}, version: 3);
-    await mirror.readThrough('document:p:d', () async => {'content': 'stale', 'version': 2}, version: (j) => j['version'] as int);
+    await mirror.readThrough(
+      'document:p:d',
+      () async => {'content': 'stale', 'version': 2},
+      version: (j) => j['version'] as int,
+    );
     expect((await mirror.readThrough('document:p:d', () async => offline()))['content'], 'saved');
   });
 
   test('copies belong to the account that fetched them', () async {
     final mirror = make();
-    await mirror.readThrough('projects:root', () async => {'projects': ['mine']});
+    await mirror.readThrough(
+      'projects:root',
+      () async => {
+        'projects': ['mine'],
+      },
+    );
     user = 'u2';
     await expectLater(mirror.readThrough('projects:root', () async => offline()), throwsA(isA<ServerError>()));
   });

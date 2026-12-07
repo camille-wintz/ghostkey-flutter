@@ -38,8 +38,7 @@ int _starRun(String text, int from, int dir) {
 // A run of `*` reads as bold when it is 2+ long, and as italic when it
 // contributes an odd asterisk (1, or 3 for bold+italic). This keeps a lone
 // half of a `**` from being mistaken for an italic marker.
-bool _runMatches(int run, InlineMarker marker) =>
-    marker == InlineMarker.bold ? run >= 2 : run == 1 || run >= 3;
+bool _runMatches(int run, InlineMarker marker) => marker == InlineMarker.bold ? run >= 2 : run == 1 || run >= 3;
 
 InlineRange _clamp(String text, InlineRange sel) {
   final start = sel.start.clamp(0, text.length);
@@ -63,7 +62,8 @@ InlineRange _trimEdges(String text, InlineRange sel) {
 ({bool inside, bool outside}) _wrapState(String text, int start, int end, InlineMarker marker) {
   final len = marker.length;
   final inner = text.substring(start, end);
-  final inside = inner.length >= 2 * len &&
+  final inside =
+      inner.length >= 2 * len &&
       _runMatches(_starRun(inner, 0, 1), marker) &&
       _runMatches(_starRun(inner, inner.length, -1), marker);
   final outside = _runMatches(_starRun(text, start, -1), marker) && _runMatches(_starRun(text, end, 1), marker);

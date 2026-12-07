@@ -16,7 +16,9 @@ class WorkPlanReview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final key = (projectId: projectId, planId: planId);
-    return ref.watch(workPlanProvider(key)).when(
+    return ref
+        .watch(workPlanProvider(key))
+        .when(
           skipLoadingOnReload: true,
           loading: () => const StateScreen(spinner: true, message: 'Opening the plan…'),
           error: (e, _) => StateScreen(

@@ -39,12 +39,7 @@ Future<void> showPasswordDialog(
 }
 
 class _PasswordSteps extends StatefulWidget {
-  const _PasswordSteps({
-    required this.email,
-    required this.load,
-    required this.sendLink,
-    required this.remove,
-  });
+  const _PasswordSteps({required this.email, required this.load, required this.sendLink, required this.remove});
   final String email;
   final Future<SignInMethods> Function() load;
   final Future<void> Function(String email) sendLink;
@@ -151,10 +146,7 @@ class _PasswordStepsState extends State<_PasswordSteps> {
               'you like.',
             ),
           ],
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            NoticeText(_error!),
-          ],
+          if (_error != null) ...[const SizedBox(height: 8), NoticeText(_error!)],
           const SizedBox(height: 16),
           if (methods != null && !_sent) ...[
             GkButton(

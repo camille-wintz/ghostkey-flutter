@@ -128,23 +128,21 @@ class ConversationState {
     bool clearView = false,
     String? workPlanId,
     bool clearWorkPlan = false,
-  }) =>
-      ConversationState(
-        sessionId: sessionId ?? this.sessionId,
-        messages: messages ?? this.messages,
-        status: status ?? this.status,
-        live: clearLive ? null : (live ?? this.live),
-        posting: posting ?? this.posting,
-        stopping: stopping ?? this.stopping,
-        loading: loading ?? this.loading,
-        error: clearError ? null : (error ?? this.error),
-        view: clearView ? null : (view ?? this.view),
-        workPlanId: clearWorkPlan ? null : (workPlanId ?? this.workPlanId),
-      );
+  }) => ConversationState(
+    sessionId: sessionId ?? this.sessionId,
+    messages: messages ?? this.messages,
+    status: status ?? this.status,
+    live: clearLive ? null : (live ?? this.live),
+    posting: posting ?? this.posting,
+    stopping: stopping ?? this.stopping,
+    loading: loading ?? this.loading,
+    error: clearError ? null : (error ?? this.error),
+    view: clearView ? null : (view ?? this.view),
+    workPlanId: clearWorkPlan ? null : (workPlanId ?? this.workPlanId),
+  );
 }
 
-bool _isRefusal(Object e) =>
-    e is ServerError && (e.code == 'quota_exceeded' || e.code == 'plan_insufficient');
+bool _isRefusal(Object e) => e is ServerError && (e.code == 'quota_exceeded' || e.code == 'plan_insufficient');
 
 /// The three calls the conversation makes, as a seam a test can replace.
 class ConversationApi {
@@ -161,19 +159,18 @@ class ConversationApi {
     ChatView? view,
     String? workPlanId,
     String? approves,
-  }) =>
-      sendMessage(
-        projectId,
-        id: id,
-        sessionId: sessionId,
-        text: text,
-        attachments: attachments,
-        model: model,
-        manuscript: manuscript,
-        view: view,
-        workPlanId: workPlanId,
-        approves: approves,
-      );
+  }) => sendMessage(
+    projectId,
+    id: id,
+    sessionId: sessionId,
+    text: text,
+    attachments: attachments,
+    model: model,
+    manuscript: manuscript,
+    view: view,
+    workPlanId: workPlanId,
+    approves: approves,
+  );
 
   Future<ChatConversation> read(String projectId, String sessionId) => readConversation(projectId, sessionId);
 

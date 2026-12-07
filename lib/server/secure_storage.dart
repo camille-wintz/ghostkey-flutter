@@ -23,8 +23,7 @@ class StoredCredentials {
 
 Future<String?> getRefreshToken() => _storage.read(key: _refreshTokenKey);
 
-Future<void> setRefreshToken(String token) =>
-    _storage.write(key: _refreshTokenKey, value: token);
+Future<void> setRefreshToken(String token) => _storage.write(key: _refreshTokenKey, value: token);
 
 Future<void> clearRefreshToken() => _storage.delete(key: _refreshTokenKey);
 
@@ -60,13 +59,9 @@ Future<StoredCredentials?> getStoredCredentials() async {
   return null;
 }
 
-Future<void> setStoredCredentials(StoredCredentials credentials) =>
-    _storage.write(
-      key: _credentialsKey,
-      value: jsonEncode({
-        'email': credentials.email,
-        'password': credentials.password,
-      }),
-    );
+Future<void> setStoredCredentials(StoredCredentials credentials) => _storage.write(
+  key: _credentialsKey,
+  value: jsonEncode({'email': credentials.email, 'password': credentials.password}),
+);
 
 Future<void> clearStoredCredentials() => _storage.delete(key: _credentialsKey);

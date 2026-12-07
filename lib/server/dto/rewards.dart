@@ -15,11 +15,8 @@ class WordStatsDay {
   final int total;
   final int written;
 
-  static WordStatsDay fromJson(Json json) => WordStatsDay(
-        day: asString(json['day']),
-        total: asInt(json['total']),
-        written: asInt(json['written']),
-      );
+  static WordStatsDay fromJson(Json json) =>
+      WordStatsDay(day: asString(json['day']), total: asInt(json['total']), written: asInt(json['written']));
 }
 
 /// What earned a cat: `first_goal` is the welcome cat, given once ever for
@@ -53,14 +50,14 @@ class Cat {
   final String weekStart;
 
   static Cat fromJson(Json json) => Cat(
-        id: asString(json['id']),
-        catId: asString(json['cat_id']),
-        name: asString(json['name']),
-        svg: asString(json['svg']),
-        reason: json['reason'] == 'first_goal' ? CatReason.firstGoal : CatReason.week,
-        earnedAt: asString(json['earned_at']),
-        weekStart: asString(json['week_start']),
-      );
+    id: asString(json['id']),
+    catId: asString(json['cat_id']),
+    name: asString(json['name']),
+    svg: asString(json['svg']),
+    reason: json['reason'] == 'first_goal' ? CatReason.firstGoal : CatReason.week,
+    earnedAt: asString(json['earned_at']),
+    weekStart: asString(json['week_start']),
+  );
 }
 
 /// One catalogue cat as a shape only — no name, no coat. [silhouette] is a
@@ -73,10 +70,8 @@ class CatSilhouette {
   final String catId;
   final String silhouette;
 
-  static CatSilhouette fromJson(Json json) => CatSilhouette(
-        catId: asString(json['cat_id']),
-        silhouette: asString(json['silhouette']),
-      );
+  static CatSilhouette fromJson(Json json) =>
+      CatSilhouette(catId: asString(json['cat_id']), silhouette: asString(json['silhouette']));
 }
 
 /// Where the current local week stands against its cat. The welcome cat has
@@ -95,11 +90,11 @@ class RewardWeek {
   final bool catEarned;
 
   static RewardWeek fromJson(Json json) => RewardWeek(
-        start: asString(json['start']),
-        ticked: asInt(json['ticked']),
-        required: asInt(json['required']),
-        catEarned: asBool(json['cat_earned']),
-      );
+    start: asString(json['start']),
+    ticked: asInt(json['ticked']),
+    required: asInt(json['required']),
+    catEarned: asBool(json['cat_earned']),
+  );
 }
 
 /// One thing a claim just awarded.
@@ -107,13 +102,13 @@ sealed class Reward {
   const Reward();
 
   static Reward? fromJson(Json json) => switch (json['kind']) {
-        'words' => WordsReward(asInt(json['words'])),
-        'day' => DayReward(daysToCat: asInt(json['days_to_cat'])),
-        'cat' => CatReward(Cat.fromJson(asJson(json['cat']))),
-        // A kind this build does not know is not an error: the server may
-        // grow a reward before the app does.
-        _ => null,
-      };
+    'words' => WordsReward(asInt(json['words'])),
+    'day' => DayReward(daysToCat: asInt(json['days_to_cat'])),
+    'cat' => CatReward(Cat.fromJson(asJson(json['cat']))),
+    // A kind this build does not know is not an error: the server may
+    // grow a reward before the app does.
+    _ => null,
+  };
 }
 
 /// A word milestone reached today.
@@ -153,12 +148,12 @@ class RewardClaim {
   final List<Reward> awarded;
 
   static RewardClaim fromJson(Json json) => RewardClaim(
-        writtenToday: asInt(json['written_today']),
-        target: json['target'] as int?,
-        metToday: asBool(json['met_today']),
-        week: RewardWeek.fromJson(asJson(json['week'])),
-        awarded: asJsonList(json['awarded']).map(Reward.fromJson).nonNulls.toList(),
-      );
+    writtenToday: asInt(json['written_today']),
+    target: json['target'] as int?,
+    metToday: asBool(json['met_today']),
+    week: RewardWeek.fromJson(asJson(json['week'])),
+    awarded: asJsonList(json['awarded']).map(Reward.fromJson).nonNulls.toList(),
+  );
 }
 
 /// The ledger's view, and the ledger is the whole desk: the daily series
@@ -191,11 +186,11 @@ class Rewards {
   final int catsEarned;
 
   static Rewards fromJson(Json json) => Rewards(
-        target: json['target'] as int?,
-        writtenToday: asInt(json['written_today']),
-        days: asJsonList(json['days']).map(WordStatsDay.fromJson).toList(),
-        metDays: asStringList(json['met_days']),
-        week: RewardWeek.fromJson(asJson(json['week'])),
-        catsEarned: asInt(json['cats_earned']),
-      );
+    target: json['target'] as int?,
+    writtenToday: asInt(json['written_today']),
+    days: asJsonList(json['days']).map(WordStatsDay.fromJson).toList(),
+    metDays: asStringList(json['met_days']),
+    week: RewardWeek.fromJson(asJson(json['week'])),
+    catsEarned: asInt(json['cats_earned']),
+  );
 }

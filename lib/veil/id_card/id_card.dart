@@ -97,19 +97,22 @@ class IdCard extends ChangeNotifier {
     _error = null;
     _notify();
     final avoid = _seen.length > 8 ? _seen.sublist(_seen.length - 8) : List.of(_seen);
-    _ask(avoid).then((next) {
-      if (_disposed || ticket != _asked) return;
-      _seen.add(next);
-      _line = next;
-      _tagline = TaglineState.ready;
-      _changed();
-    }, onError: (Object e) {
-      debugPrint('[idCard] tagline failed: $e');
-      if (_disposed || ticket != _asked) return;
-      _error = describeTaglineError(e);
-      _tagline = TaglineState.failed;
-      _notify();
-    });
+    _ask(avoid).then(
+      (next) {
+        if (_disposed || ticket != _asked) return;
+        _seen.add(next);
+        _line = next;
+        _tagline = TaglineState.ready;
+        _changed();
+      },
+      onError: (Object e) {
+        debugPrint('[idCard] tagline failed: $e');
+        if (_disposed || ticket != _asked) return;
+        _error = describeTaglineError(e);
+        _tagline = TaglineState.failed;
+        _notify();
+      },
+    );
   }
 
   /// Put the author's own words on the card; a line still being written is
@@ -181,10 +184,37 @@ String describeTaglineError(Object e) {
 }
 
 const Map<String, String> _folds = {
-  'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'æ': 'ae', 'ç': 'c',
-  'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', 'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
-  'ñ': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o', 'œ': 'oe',
-  'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', 'ý': 'y', 'ÿ': 'y', 'ß': 'ss',
+  'à': 'a',
+  'á': 'a',
+  'â': 'a',
+  'ã': 'a',
+  'ä': 'a',
+  'å': 'a',
+  'æ': 'ae',
+  'ç': 'c',
+  'è': 'e',
+  'é': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'ì': 'i',
+  'í': 'i',
+  'î': 'i',
+  'ï': 'i',
+  'ñ': 'n',
+  'ò': 'o',
+  'ó': 'o',
+  'ô': 'o',
+  'õ': 'o',
+  'ö': 'o',
+  'ø': 'o',
+  'œ': 'oe',
+  'ù': 'u',
+  'ú': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ý': 'y',
+  'ÿ': 'y',
+  'ß': 'ss',
 };
 
 /// The name as a file name: accents folded, anything else a dash. Dart has no

@@ -27,11 +27,7 @@ class VeilRunBanner extends StatelessWidget {
       child: error == null
           ? Row(
               children: [
-                SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent),
-                ),
+                SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -61,7 +57,9 @@ class VeilRunBanner extends StatelessWidget {
                   child: Icon(LucideIcons.circleAlert, size: 15, color: Ds.destructive),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: Text(error, style: DsStyle.ui(DsText.ui, color: Ds.soft))),
+                Expanded(
+                  child: Text(error, style: DsStyle.ui(DsText.ui, color: Ds.soft)),
+                ),
                 const SizedBox(width: 8),
                 Press(
                   onPressed: onDismiss,

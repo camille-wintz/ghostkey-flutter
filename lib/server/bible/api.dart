@@ -28,11 +28,11 @@ Future<BibleEntityWriteResponse> createBibleEntity(
   required String name,
   bool hidden = false,
 }) async {
-  final res = await apiFetch('/api/projects/$projectId/bible/entities', method: 'POST', body: {
-    'type': type.name,
-    'name': name,
-    if (hidden) 'hidden': true,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/bible/entities',
+    method: 'POST',
+    body: {'type': type.name, 'name': name, if (hidden) 'hidden': true},
+  );
   return BibleEntityWriteResponse.fromJson(res.jsonObject());
 }
 
@@ -61,18 +61,22 @@ Future<BibleEntityWriteResponse> patchBibleEntity(
   List<String>? removeImages,
   List<String>? imageOrder,
 }) async {
-  final res = await apiFetch('/api/projects/$projectId/bible/entities/$entityId', method: 'PATCH', body: {
-    'name': ?name,
-    'notes': ?notes,
-    'physical_description': ?description,
-    'gmc': ?gmc,
-    'ties': ?ties?.map((t) => t.toJson()).toList(),
-    'hidden': ?hidden,
-    if (imageItemId != null) 'image_item_id': imageItemId else if (clearImage) 'image_item_id': null,
-    'add_images': ?addImages,
-    'remove_images': ?removeImages,
-    'image_order': ?imageOrder,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/bible/entities/$entityId',
+    method: 'PATCH',
+    body: {
+      'name': ?name,
+      'notes': ?notes,
+      'physical_description': ?description,
+      'gmc': ?gmc,
+      'ties': ?ties?.map((t) => t.toJson()).toList(),
+      'hidden': ?hidden,
+      if (imageItemId != null) 'image_item_id': imageItemId else if (clearImage) 'image_item_id': null,
+      'add_images': ?addImages,
+      'remove_images': ?removeImages,
+      'image_order': ?imageOrder,
+    },
+  );
   return BibleEntityWriteResponse.fromJson(res.jsonObject());
 }
 
@@ -90,9 +94,11 @@ Future<String> describeEntityPortrait(String projectId, String entityId) async {
 /// call is a fresh line, written away from the ones in [avoid] (the last 8
 /// shown). Uncounted, paced by the `llm` bucket (`rate_limited`).
 Future<String> entityTagline(String projectId, String entityId, {List<String> avoid = const []}) async {
-  final res = await apiFetch('/api/projects/$projectId/bible/entities/$entityId/tagline', method: 'POST', body: {
-    if (avoid.isNotEmpty) 'avoid': avoid,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/bible/entities/$entityId/tagline',
+    method: 'POST',
+    body: {if (avoid.isNotEmpty) 'avoid': avoid},
+  );
   return (res.jsonObject()['tagline'] as String? ?? '').trim();
 }
 
@@ -116,17 +122,21 @@ Future<InterviewQuestion?> interviewEntity(
   required List<String> asked,
   bool next = true,
 }) async {
-  final res = await apiFetch('/api/projects/$projectId/bible/entities/$entityId/interview', method: 'POST', body: {
-    if (answering != null && answer != null)
-      'answer': {
-        'label': answering.label,
-        'heading': answering.heading,
-        if (answering.target.isNotEmpty) 'target': answering.target,
-        'text': answer,
-      },
-    'asked': asked.length > 100 ? asked.sublist(asked.length - 100) : asked,
-    'next': next,
-  });
+  final res = await apiFetch(
+    '/api/projects/$projectId/bible/entities/$entityId/interview',
+    method: 'POST',
+    body: {
+      if (answering != null && answer != null)
+        'answer': {
+          'label': answering.label,
+          'heading': answering.heading,
+          if (answering.target.isNotEmpty) 'target': answering.target,
+          'text': answer,
+        },
+      'asked': asked.length > 100 ? asked.sublist(asked.length - 100) : asked,
+      'next': next,
+    },
+  );
   final question = res.jsonObject()['question'];
   return question is Map<String, dynamic> ? InterviewQuestion.fromJson(question) : null;
 }

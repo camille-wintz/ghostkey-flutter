@@ -16,46 +16,46 @@ class PacingReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (report.beats.isNotEmpty) ...[PacingWave(beats: report.beats), const SizedBox(height: 18)],
-          Text(report.ranged ? 'THESE CHAPTERS' : 'THE BOOK', style: DsStyle.eyebrow()),
-          const SizedBox(height: 10),
-          ReportCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (report.overview.isNotEmpty) ...[
-                  Text(report.overview, style: DsStyle.prose(DsText.body, color: Ds.soft)),
-                  const SizedBox(height: 4),
-                ],
-                _Reading(reading: report.reading),
-              ],
-            ),
-          ),
-          if (report.acts.isNotEmpty) ...[
-            const SizedBox(height: 22),
-            Text('THE ACTS', style: DsStyle.eyebrow()),
-            const SizedBox(height: 10),
-            for (final (i, a) in report.acts.indexed) _ActCard(index: i, act: a),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (report.beats.isNotEmpty) ...[PacingWave(beats: report.beats), const SizedBox(height: 18)],
+      Text(report.ranged ? 'THESE CHAPTERS' : 'THE BOOK', style: DsStyle.eyebrow()),
+      const SizedBox(height: 10),
+      ReportCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (report.overview.isNotEmpty) ...[
+              Text(report.overview, style: DsStyle.prose(DsText.body, color: Ds.soft)),
+              const SizedBox(height: 4),
+            ],
+            _Reading(reading: report.reading),
           ],
-        ],
-      );
+        ),
+      ),
+      if (report.acts.isNotEmpty) ...[
+        const SizedBox(height: 22),
+        Text('THE ACTS', style: DsStyle.eyebrow()),
+        const SizedBox(height: 10),
+        for (final (i, a) in report.acts.indexed) _ActCard(index: i, act: a),
+      ],
+    ],
+  );
 }
 
 /// Hue is state, as on the genre chips: what works is done, what is worth a
 /// look is attention, the middle carries no hue.
 (String, Color) _pace(PacingPace pace) => switch (pace) {
-      PacingPace.quick => ('Quick', Ds.done),
-      PacingPace.steady => ('Steady', Ds.low),
-      PacingPace.slow => ('Slow', Ds.attention),
-    };
+  PacingPace.quick => ('Quick', Ds.done),
+  PacingPace.steady => ('Steady', Ds.low),
+  PacingPace.slow => ('Slow', Ds.attention),
+};
 
 (String, Color) _connection(PacingConnection c) => switch (c) {
-      PacingConnection.tight => ('Tight', Ds.done),
-      PacingConnection.partial => ('Partly tied', Ds.low),
-      PacingConnection.loose => ('Loose', Ds.attention),
-    };
+  PacingConnection.tight => ('Tight', Ds.done),
+  PacingConnection.partial => ('Partly tied', Ds.low),
+  PacingConnection.loose => ('Loose', Ds.attention),
+};
 
 /// "Chapter 3 · 8 400 words in (12%)" — with only what the report could count.
 String _where(PacingMilestone m) {
@@ -105,11 +105,16 @@ class _Reading extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(top: 4),
             padding: const EdgeInsets.only(left: 12),
-            decoration: BoxDecoration(border: Border(left: BorderSide(color: Ds.accent, width: 2))),
+            decoration: BoxDecoration(
+              border: Border(left: BorderSide(color: Ds.accent, width: 2)),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Keeping the reader engaged', style: DsStyle.ui(DsText.ui, color: Ds.ink, weight: FontWeight.w600)),
+                Text(
+                  'Keeping the reader engaged',
+                  style: DsStyle.ui(DsText.ui, color: Ds.ink, weight: FontWeight.w600),
+                ),
                 for (final t in reading.tips)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -131,21 +136,27 @@ class _Milestone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Question(
-        title: title,
-        verdict: _pace(milestone.pace),
-        where: _where(milestone),
-        divider: divider,
-        children: [
-          if (milestone.reading.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(milestone.reading, style: DsStyle.prose(DsText.body, color: Ds.soft)),
-          ],
-        ],
-      );
+    title: title,
+    verdict: _pace(milestone.pace),
+    where: _where(milestone),
+    divider: divider,
+    children: [
+      if (milestone.reading.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(milestone.reading, style: DsStyle.prose(DsText.body, color: Ds.soft)),
+      ],
+    ],
+  );
 }
 
 class _Question extends StatelessWidget {
-  const _Question({required this.title, required this.verdict, this.where, required this.divider, required this.children});
+  const _Question({
+    required this.title,
+    required this.verdict,
+    this.where,
+    required this.divider,
+    required this.children,
+  });
   final String title;
   final (String, Color) verdict;
   final String? where;
@@ -154,28 +165,37 @@ class _Question extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: divider ? BoxDecoration(border: Border(top: BorderSide(color: Ds.edge))) : null,
-        child: Column(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    decoration: divider
+        ? BoxDecoration(
+            border: Border(top: BorderSide(color: Ds.edge)),
+          )
+        : null,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: Text(title, style: DsStyle.ui(DsText.ui, color: Ds.ink, weight: FontWeight.w600))),
-                const SizedBox(width: 12),
-                _Chip(label: verdict.$1, color: verdict.$2),
-              ],
+            Expanded(
+              child: Text(
+                title,
+                style: DsStyle.ui(DsText.ui, color: Ds.ink, weight: FontWeight.w600),
+              ),
             ),
-            if (where != null) ...[
-              const SizedBox(height: 2),
-              Text(where!, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-            ],
-            ...children,
+            const SizedBox(width: 12),
+            _Chip(label: verdict.$1, color: verdict.$2),
           ],
         ),
-      );
+        if (where != null) ...[
+          const SizedBox(height: 2),
+          Text(where!, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
+        ],
+        ...children,
+      ],
+    ),
+  );
 }
 
 class _Chip extends StatelessWidget {
@@ -186,18 +206,27 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          border: Border.all(color: color.withValues(alpha: 0.45)),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
-        child: Text.rich(
-          TextSpan(children: [
-            if (prefix != null) TextSpan(text: '$prefix ', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-            TextSpan(text: label, style: DsStyle.ui(DsText.eyebrow, color: color)),
-          ]),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      border: Border.all(color: color.withValues(alpha: 0.45)),
+      borderRadius: BorderRadius.circular(DsGeom.radius),
+    ),
+    child: Text.rich(
+      TextSpan(
+        children: [
+          if (prefix != null)
+            TextSpan(
+              text: '$prefix ',
+              style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
+            ),
+          TextSpan(
+            text: label,
+            style: DsStyle.ui(DsText.eyebrow, color: color),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// One act, folded to its name, chapters and three verdicts; opens onto the
@@ -242,10 +271,15 @@ class _ActCardState extends State<_ActCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('${widget.index + 1}. ${act.name}', style: DsStyle.prose(const DsStep(18, 24), color: Ds.hi)),
+                          Text(
+                            '${widget.index + 1}. ${act.name}',
+                            style: DsStyle.prose(const DsStep(18, 24), color: Ds.hi),
+                          ),
                           const SizedBox(height: 2),
                           Text(
-                            act.from == act.to ? chapterLabel(act.from) : '${chapterLabel(act.from)} → ${chapterLabel(act.to)}',
+                            act.from == act.to
+                                ? chapterLabel(act.from)
+                                : '${chapterLabel(act.from)} → ${chapterLabel(act.to)}',
                             style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
                           ),
                           if (verdicts.isNotEmpty) ...[
@@ -274,7 +308,9 @@ class _ActCardState extends State<_ActCard> {
             if (_open)
               Container(
                 width: double.infinity,
-                decoration: BoxDecoration(border: Border(top: BorderSide(color: Ds.edge))),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: Ds.edge)),
+                ),
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

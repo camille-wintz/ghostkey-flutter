@@ -9,9 +9,9 @@ import 'providers.dart';
 /// partial), so a proposal being reviewed elsewhere is left to the server's
 /// rule. Takes the container: the last keystroke is flushed as the page goes.
 FieldAutosave outlineAutosave(ProviderContainer container, String projectId, String initial) => FieldAutosave(
-      initial: initial,
-      save: (text) async {
-        await putAuthoredOutlineText(projectId, text);
-        container.invalidate(authoredOutlineProvider(projectId));
-      },
-    );
+  initial: initial,
+  save: (text) async {
+    await putAuthoredOutlineText(projectId, text);
+    container.invalidate(authoredOutlineProvider(projectId));
+  },
+);

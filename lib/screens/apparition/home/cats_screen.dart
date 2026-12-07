@@ -29,7 +29,13 @@ class CatsScreen extends ConsumerWidget {
           children: [
             RoomTitleBar(
               title: 'Cats',
-              subtitle: RoomSubtitle(list == null ? '—' : list.isEmpty ? 'None yet' : plural(list.length, 'cat')),
+              subtitle: RoomSubtitle(
+                list == null
+                    ? '—'
+                    : list.isEmpty
+                    ? 'None yet'
+                    : plural(list.length, 'cat'),
+              ),
               onBack: () => Navigator.of(context).pop(),
             ),
             const Expanded(child: _Shelf()),
@@ -62,8 +68,7 @@ class _Shelf extends ConsumerWidget {
     if (list.isEmpty) {
       return const StateScreen(
         message: 'No cats yet.',
-        detail:
-            "Set a daily target under Words on Apparition's home and reach it once — writing in any of your books counts. The first cat turns up here, and another for every week you reach it on five days.",
+        detail: "Set a daily target under Words on Apparition's home and reach it once — writing in any of your books counts. The first cat turns up here, and another for every week you reach it on five days.",
       );
     }
 
@@ -87,31 +92,31 @@ class _CatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Ds.panel,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Ds.edge),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: CatPicture(cat),
-            ),
+    children: [
+      AspectRatio(
+        aspectRatio: 1,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Ds.panel,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Ds.edge),
           ),
-          const SizedBox(height: 10),
-          Text('COLLECTIBLE', style: DsStyle.eyebrow()),
-          const SizedBox(height: 4),
-          Text(
-            cat.name,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: DsStyle.prose(const DsStep(18, 24), color: Ds.hi),
-          ),
-          const SizedBox(height: 2),
-          Text(dayLabel(cat.earnedAt.substring(0, 10)), style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
-        ],
-      );
+          padding: const EdgeInsets.all(16),
+          child: CatPicture(cat),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text('COLLECTIBLE', style: DsStyle.eyebrow()),
+      const SizedBox(height: 4),
+      Text(
+        cat.name,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: DsStyle.prose(const DsStep(18, 24), color: Ds.hi),
+      ),
+      const SizedBox(height: 2),
+      Text(dayLabel(cat.earnedAt.substring(0, 10)), style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
+    ],
+  );
 }

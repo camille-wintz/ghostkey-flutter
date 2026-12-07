@@ -21,11 +21,7 @@ import '../../veil/id_card/render_id_card.dart';
 /// would be a second plugin and, on older Androids, a storage permission.
 Future<void> showIdCardSheet(BuildContext context, IdCard card) {
   card.start();
-  return showGkSheet<void>(
-    context,
-    maxHeightFraction: 0.9,
-    builder: (context) => _IdCardSheet(card: card),
-  );
+  return showGkSheet<void>(context, maxHeightFraction: 0.9, builder: (context) => _IdCardSheet(card: card));
 }
 
 class _IdCardSheet extends StatefulWidget {
@@ -79,101 +75,105 @@ class _IdCardSheetState extends State<_IdCardSheet> {
 
   @override
   Widget build(BuildContext context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetHeader(eyebrow: 'ID card', onClose: () => Navigator.of(context).pop()),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-              child: ListenableBuilder(
-                listenable: widget.card,
-                builder: (context, _) {
-                  final card = widget.card;
-                  final writing = card.tagline == TaglineState.writing;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AspectRatio(
-                        aspectRatio: idCardAspect,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Ds.raise,
-                            border: Border.all(color: Ds.edge),
-                            borderRadius: BorderRadius.circular(DsGeom.radius),
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SheetHeader(eyebrow: 'ID card', onClose: () => Navigator.of(context).pop()),
+      Flexible(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+          child: ListenableBuilder(
+            listenable: widget.card,
+            builder: (context, _) {
+              final card = widget.card;
+              final writing = card.tagline == TaglineState.writing;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AspectRatio(
+                    aspectRatio: idCardAspect,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Ds.raise,
+                        border: Border.all(color: Ds.edge),
+                        borderRadius: BorderRadius.circular(DsGeom.radius),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      alignment: Alignment.center,
+                      child: card.png != null
+                          ? Image.memory(
+                              card.png!,
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
+                              semanticLabel: 'The ID card',
+                            )
+                          : SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Ds.low),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 20,
+                    child: Row(
+                      children: [
+                        if (writing) ...[
+                          SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Ds.low),
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          alignment: Alignment.center,
-                          child: card.png != null
-                              ? Image.memory(
-                                  card.png!,
-                                  fit: BoxFit.contain,
-                                  gaplessPlayback: true,
-                                  semanticLabel: 'The ID card',
-                                )
-                              : SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Ds.low),
-                                ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        height: 20,
-                        child: Row(
-                          children: [
-                            if (writing) ...[
-                              SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Ds.low),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(child: UiText('Writing a line for the card…', step: DsText.ui, color: Ds.low)),
-                            ] else if (card.tagline == TaglineState.failed && card.error != null)
-                              Expanded(child: UiText(card.error!, step: DsText.ui, color: Ds.attention300)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      GkField(
-                        controller: _text,
-                        placeholder: 'Write your own line',
-                        enabled: !writing,
-                        maxLength: taglineMax,
-                        textInputAction: TextInputAction.done,
-                        onChanged: card.edit,
-                      ),
-                      const SizedBox(height: 16),
-                      GkButton(
-                        label: 'Change line',
-                        variant: ButtonVariant.outline,
-                        wide: true,
-                        busy: writing,
-                        leading: Icon(LucideIcons.refreshCw, size: 16, color: Ds.soft),
-                        onPressed: card.another,
-                      ),
-                      const SizedBox(height: 10),
-                      if (_shareError case final error?)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: UiText(error, step: DsText.ui, color: Ds.destructive),
-                        ),
-                      GkButton(
-                        label: 'Share',
-                        wide: true,
-                        busy: _sharing,
-                        disabled: !card.ready,
-                        leading: Icon(LucideIcons.share2, size: 16, color: Ds.accent),
-                        onPressed: _share,
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: UiText('Writing a line for the card…', step: DsText.ui, color: Ds.low),
+                          ),
+                        ] else if (card.tagline == TaglineState.failed && card.error != null)
+                          Expanded(
+                            child: UiText(card.error!, step: DsText.ui, color: Ds.attention300),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GkField(
+                    controller: _text,
+                    placeholder: 'Write your own line',
+                    enabled: !writing,
+                    maxLength: taglineMax,
+                    textInputAction: TextInputAction.done,
+                    onChanged: card.edit,
+                  ),
+                  const SizedBox(height: 16),
+                  GkButton(
+                    label: 'Change line',
+                    variant: ButtonVariant.outline,
+                    wide: true,
+                    busy: writing,
+                    leading: Icon(LucideIcons.refreshCw, size: 16, color: Ds.soft),
+                    onPressed: card.another,
+                  ),
+                  const SizedBox(height: 10),
+                  if (_shareError case final error?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: UiText(error, step: DsText.ui, color: Ds.destructive),
+                    ),
+                  GkButton(
+                    label: 'Share',
+                    wide: true,
+                    busy: _sharing,
+                    disabled: !card.ready,
+                    leading: Icon(LucideIcons.share2, size: 16, color: Ds.accent),
+                    onPressed: _share,
+                  ),
+                ],
+              );
+            },
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }

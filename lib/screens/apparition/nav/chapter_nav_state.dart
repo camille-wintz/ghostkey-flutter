@@ -78,8 +78,9 @@ class ChapterNavState extends ChangeNotifier {
 
   /// The draft version a reorder is made against — the landed one while the
   /// held order stands, or a quick second drag would be refused as stale.
-  int draftVersionOf(ProjectFull data) =>
-      _optimisticChapters != null && data.draft.version < _landedDraftVersion ? _landedDraftVersion : data.draft.version;
+  int draftVersionOf(ProjectFull data) => _optimisticChapters != null && data.draft.version < _landedDraftVersion
+      ? _landedDraftVersion
+      : data.draft.version;
 
   List<DocumentSummary> notesOf(ProjectFull data) {
     final held = _optimisticNotes;

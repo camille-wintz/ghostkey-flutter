@@ -29,19 +29,19 @@ class EditorLeaveGuard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: !dirty && !saving,
-        onPopInvokedWithResult: (didPop, _) async {
-          if (didPop || saving) return;
-          final discard = await showConfirmSheet(
-            context,
-            eyebrow: eyebrow,
-            title: 'Discard your changes?',
-            message: message,
-            confirmLabel: 'Discard',
-            destructive: true,
-          );
-          if (discard && context.mounted) Navigator.of(context).pop();
-        },
-        child: child,
+    canPop: !dirty && !saving,
+    onPopInvokedWithResult: (didPop, _) async {
+      if (didPop || saving) return;
+      final discard = await showConfirmSheet(
+        context,
+        eyebrow: eyebrow,
+        title: 'Discard your changes?',
+        message: message,
+        confirmLabel: 'Discard',
+        destructive: true,
       );
+      if (discard && context.mounted) Navigator.of(context).pop();
+    },
+    child: child,
+  );
 }

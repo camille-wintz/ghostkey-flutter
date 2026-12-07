@@ -13,11 +13,11 @@ class LongThreadNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
-        child: UiText(
-          'Long conversations cost more and remember less — start a new chat for a new question.',
-          step: DsText.ui,
-          color: Ds.faint,
-        ),
-      );
+    padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
+    child: UiText(
+      'Long conversations cost more and remember less — start a new chat for a new question.',
+      step: DsText.ui,
+      color: Ds.faint,
+    ),
+  );
 }

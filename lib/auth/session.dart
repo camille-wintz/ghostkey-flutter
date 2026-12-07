@@ -11,12 +11,7 @@ import '../server/tokens.dart';
 enum AuthStatus { hydrating, signedOut, signedIn }
 
 class AuthState {
-  const AuthState({
-    required this.status,
-    this.user,
-    this.accessToken,
-    this.refreshToken,
-  });
+  const AuthState({required this.status, this.user, this.accessToken, this.refreshToken});
 
   final AuthStatus status;
   final AuthUser? user;
@@ -40,12 +35,14 @@ class Session extends Notifier<AuthState> {
 
   @override
   AuthState build() {
-    setTokenHandlers(TokenHandlers(
-      getAccessToken: () => state.accessToken,
-      onRefresh: _refresh,
-      onAuthLost: () => clearSession(),
-      getUserId: () => state.user?.id,
-    ));
+    setTokenHandlers(
+      TokenHandlers(
+        getAccessToken: () => state.accessToken,
+        onRefresh: _refresh,
+        onAuthLost: () => clearSession(),
+        getUserId: () => state.user?.id,
+      ),
+    );
     return AuthState.hydrating;
   }
 

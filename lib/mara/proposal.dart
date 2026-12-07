@@ -64,16 +64,16 @@ class CarryState {
 }
 
 CarryState carryState(int carried, int carryable, {String mixedSuffix = ''}) => CarryState(
-      carried: carried,
-      carryable: carryable,
-      hint: carryable == 0
-          ? 'nothing here has text to keep'
-          : carried == 0
-              ? 'every chapter starts blank'
-              : carried == carryable
-                  ? '$carried ${carried == 1 ? 'chapter keeps its' : 'chapters keep their'} words'
-                  : '$carried of $carryable keep their words$mixedSuffix',
-    );
+  carried: carried,
+  carryable: carryable,
+  hint: carryable == 0
+      ? 'nothing here has text to keep'
+      : carried == 0
+      ? 'every chapter starts blank'
+      : carried == carryable
+      ? '$carried ${carried == 1 ? 'chapter keeps its' : 'chapters keep their'} words'
+      : '$carried of $carryable keep their words$mixedSuffix',
+);
 
 CarryState proposalCarry(List<ProposalChapter> chapters) {
   final carryable = chapters.where((c) => c.match != null).toList();
@@ -82,12 +82,12 @@ CarryState proposalCarry(List<ProposalChapter> chapters) {
 
 /// Every chapter rewritten, the parts left as they are.
 List<ProposalEntry> mapChapters(List<ProposalEntry> entries, ProposalChapter Function(ProposalChapter) fn) => [
-      for (final entry in entries)
-        switch (entry) {
-          ProposalChapter() => fn(entry),
-          ProposalPart() => entry.copyWith(chapters: entry.chapters.map(fn).toList()),
-        },
-    ];
+  for (final entry in entries)
+    switch (entry) {
+      ProposalChapter() => fn(entry),
+      ProposalPart() => entry.copyWith(chapters: entry.chapters.map(fn).toList()),
+    },
+];
 
 /// A card left in the list is written against the chapter it names, so a
 /// match is its own acceptance — the stored row is brought into line with
@@ -104,8 +104,11 @@ List<ProposalEntry> withCarry(List<ProposalEntry> entries, bool on) =>
     mapChapters(acceptMatches(entries), (c) => c.match != null ? c.copyWith(copyProse: on) : c);
 
 /// One chapter rewritten wherever it sits.
-List<ProposalEntry> patchChapter(List<ProposalEntry> entries, String id, ProposalChapter Function(ProposalChapter) fn) =>
-    mapChapters(entries, (c) => c.id == id ? fn(c) : c);
+List<ProposalEntry> patchChapter(
+  List<ProposalEntry> entries,
+  String id,
+  ProposalChapter Function(ProposalChapter) fn,
+) => mapChapters(entries, (c) => c.id == id ? fn(c) : c);
 
 /// Where a removed chapter was, so putting it back lands it there.
 typedef DroppedChapter = ({ProposalChapter chapter, String? partId, int index});
@@ -126,13 +129,13 @@ DroppedChapter? locateChapter(List<ProposalEntry> entries, String id) {
 }
 
 List<ProposalEntry> withoutChapter(List<ProposalEntry> entries, String id) => [
-      for (final entry in entries)
-        switch (entry) {
-          ProposalChapter() when entry.id == id => null,
-          ProposalChapter() => entry,
-          ProposalPart() => entry.copyWith(chapters: entry.chapters.where((c) => c.id != id).toList()),
-        },
-    ].nonNulls.toList();
+  for (final entry in entries)
+    switch (entry) {
+      ProposalChapter() when entry.id == id => null,
+      ProposalChapter() => entry,
+      ProposalPart() => entry.copyWith(chapters: entry.chapters.where((c) => c.id != id).toList()),
+    },
+].nonNulls.toList();
 
 /// Put a chapter back where it was taken from — at the top level when its
 /// part has gone since.
@@ -162,19 +165,19 @@ List<ProposalEntry> appendChapter(List<ProposalEntry> entries, ProposalChapter c
 List<ProposalEntry> appendPart(List<ProposalEntry> entries, ProposalPart part) => [...entries, part];
 
 List<ProposalEntry> renamePart(List<ProposalEntry> entries, String partId, String name) => [
-      for (final entry in entries) entry is ProposalPart && entry.id == partId ? entry.copyWith(name: name) : entry,
-    ];
+  for (final entry in entries) entry is ProposalPart && entry.id == partId ? entry.copyWith(name: name) : entry,
+];
 
 /// The part goes; its chapters stand in its place.
 List<ProposalEntry> removePart(List<ProposalEntry> entries, String partId) => [
-      for (final entry in entries)
-        if (entry is ProposalPart && entry.id == partId) ...entry.chapters else entry,
-    ];
+  for (final entry in entries)
+    if (entry is ProposalPart && entry.id == partId) ...entry.chapters else entry,
+];
 
 /// "Part 3" — the first number no part is using.
 String newPartName(List<ProposalEntry> entries) {
   final parts = entries.whereType<ProposalPart>().map((p) => p.name).toSet();
-  for (var n = parts.length + 1;; n++) {
+  for (var n = parts.length + 1; ; n++) {
     final name = 'Part $n';
     if (!parts.contains(name)) return name;
   }
@@ -276,29 +279,36 @@ List<ProposalEntry> moveProposalRow(
 // The drag math is the manuscript list's; a proposal rides it by standing its
 // chapters in for documents, by id, and is rebuilt from the ids afterwards.
 List<ChaptersListEntry> _asTree(List<ProposalEntry> entries) => [
-      for (final entry in entries)
-        switch (entry) {
-          ProposalChapter() => _asDoc(entry),
-          ProposalPart() => ChapterGroup(id: entry.id, name: entry.name, chapters: entry.chapters.map(_asDoc).toList()),
-        },
-    ];
+  for (final entry in entries)
+    switch (entry) {
+      ProposalChapter() => _asDoc(entry),
+      ProposalPart() => ChapterGroup(id: entry.id, name: entry.name, chapters: entry.chapters.map(_asDoc).toList()),
+    },
+];
 
 DocumentSummary _asDoc(ProposalChapter chapter) => DocumentSummary(
-      id: chapter.id,
-      kind: DocumentKind.chapter,
-      filename: chapter.title,
-      version: 0,
-      wordCount: null,
-      updatedAt: '',
-    );
+  id: chapter.id,
+  kind: DocumentKind.chapter,
+  filename: chapter.title,
+  version: 0,
+  wordCount: null,
+  updatedAt: '',
+);
 
 /// A chapter the book has that no card in the proposal claims — one the
 /// author can put back. Empty while the matches are stale: those ids belong
 /// to another draft.
-List<DocumentSummary> unclaimedChapters(List<ChaptersListEntry> tree, List<ProposalEntry> entries, {required bool matchesStale}) {
+List<DocumentSummary> unclaimedChapters(
+  List<ChaptersListEntry> tree,
+  List<ProposalEntry> entries, {
+  required bool matchesStale,
+}) {
   if (matchesStale) return const [];
   final claimed = {for (final c in proposalChapters(entries)) ?c.match?.documentId};
-  return [for (final doc in chaptersInTree(tree)) if (!claimed.contains(doc.id)) doc];
+  return [
+    for (final doc in chaptersInTree(tree))
+      if (!claimed.contains(doc.id)) doc,
+  ];
 }
 
 /// A card put back from the manuscript: kept whole as a reference, carrying

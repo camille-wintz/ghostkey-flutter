@@ -25,32 +25,32 @@ class OutlineEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: autosave.text,
-              readOnly: readOnly,
-              maxLines: null,
-              expands: true,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              textAlignVertical: TextAlignVertical.top,
-              cursorColor: Ds.accent,
-              style: DsStyle.ui(DsText.body, color: readOnly ? Ds.mid : Ds.ink).copyWith(height: 1.6),
-              decoration: InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-                hintText: hint,
-                hintStyle: DsStyle.ui(DsText.body, color: Ds.faint),
-              ),
-            ),
+    children: [
+      Expanded(
+        child: TextField(
+          controller: autosave.text,
+          readOnly: readOnly,
+          maxLines: null,
+          expands: true,
+          keyboardType: TextInputType.multiline,
+          textCapitalization: TextCapitalization.sentences,
+          textAlignVertical: TextAlignVertical.top,
+          cursorColor: Ds.accent,
+          style: DsStyle.ui(DsText.body, color: readOnly ? Ds.mid : Ds.ink).copyWith(height: 1.6),
+          decoration: InputDecoration(
+            isDense: true,
+            border: InputBorder.none,
+            contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+            hintText: hint,
+            hintStyle: DsStyle.ui(DsText.body, color: Ds.faint),
           ),
-          SaveLine(
-            saves: [autosave],
-            note: readOnly ? readOnlyNote : null,
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
-          ),
-        ],
-      );
+        ),
+      ),
+      SaveLine(
+        saves: [autosave],
+        note: readOnly ? readOnlyNote : null,
+        padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+      ),
+    ],
+  );
 }

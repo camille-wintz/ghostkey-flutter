@@ -104,11 +104,11 @@ class _EntityDossierState extends ConsumerState<EntityDossier> {
     final Widget? action = !canRun || build.building || build.error != null
         ? null
         : !hasText
-            ? VeilSectionLink(icon: LucideIcons.sparkles, label: 'Fill from the book', onTap: _fill)
-            : dossier != null && dossier.stale
-                // Keeps the author's text; refreshes the timeline and the rest.
-                ? VeilSectionLink(icon: LucideIcons.refreshCw, label: 'Update', onTap: _start)
-                : VeilSectionLink(icon: LucideIcons.refreshCw, label: 'Refresh from the book', onTap: _refresh);
+        ? VeilSectionLink(icon: LucideIcons.sparkles, label: 'Fill from the book', onTap: _fill)
+        : dossier != null && dossier.stale
+        // Keeps the author's text; refreshes the timeline and the rest.
+        ? VeilSectionLink(icon: LucideIcons.refreshCw, label: 'Update', onTap: _start)
+        : VeilSectionLink(icon: LucideIcons.refreshCw, label: 'Refresh from the book', onTap: _refresh);
 
     final editing = widget.editing;
     return VeilSection(
@@ -188,12 +188,14 @@ class _Working extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        children: [
-          SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
-          const SizedBox(width: 10),
-          Expanded(child: Text(progress ?? 'Reading the mentions…', style: DsStyle.ui(DsText.ui, color: Ds.mid))),
-        ],
-      );
+    children: [
+      SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(progress ?? 'Reading the mentions…', style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+      ),
+    ],
+  );
 }
 
 class _Failed extends StatelessWidget {
@@ -203,16 +205,16 @@ class _Failed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(error, style: DsStyle.ui(DsText.ui, color: Ds.destructive)),
-          if (onRetry != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: GkButton(label: 'Retry the dossier', variant: ButtonVariant.outline, onPressed: onRetry),
-            ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(error, style: DsStyle.ui(DsText.ui, color: Ds.destructive)),
+      if (onRetry != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: GkButton(label: 'Retry the dossier', variant: ButtonVariant.outline, onPressed: onRetry),
+        ),
+    ],
+  );
 }
 
 /// A card with nothing written about it yet, as the reading page shows it:
@@ -237,47 +239,47 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(top: spaced ? 16 : 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    padding: EdgeInsets.only(top: spaced ? 16 : 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (onInterview != null) ...[
+          Text(
+            'No page names $name yet. Answer a few questions and the card fills itself in.',
+            style: DsStyle.prose(DsText.body, color: Ds.mid),
+          ),
+          const SizedBox(height: 14),
+        ] else if (!spaced) ...[
+          Text('Nothing written about $name yet.', style: DsStyle.prose(DsText.body, color: Ds.mid)),
+          const SizedBox(height: 14),
+        ],
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            if (onInterview != null) ...[
-              Text(
-                'No page names $name yet. Answer a few questions and the card fills itself in.',
-                style: DsStyle.prose(DsText.body, color: Ds.mid),
+            if (onInterview case final onInterview?)
+              GkButton(
+                label: 'Answer questions',
+                leading: Icon(LucideIcons.messagesSquare, size: 16, color: Ds.accent),
+                onPressed: onInterview,
+              )
+            else ...[
+              if (onFill case final onFill?)
+                GkButton(
+                  label: 'Fill from the book',
+                  leading: Icon(LucideIcons.bookOpenText, size: 16, color: Ds.accent),
+                  onPressed: onFill,
+                ),
+              GkButton(
+                label: 'Create dossier',
+                variant: ButtonVariant.outline,
+                leading: Icon(LucideIcons.penLine, size: 16, color: Ds.soft),
+                onPressed: onCreate,
               ),
-              const SizedBox(height: 14),
-            ] else if (!spaced) ...[
-              Text('Nothing written about $name yet.', style: DsStyle.prose(DsText.body, color: Ds.mid)),
-              const SizedBox(height: 14),
             ],
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (onInterview case final onInterview?)
-                  GkButton(
-                    label: 'Answer questions',
-                    leading: Icon(LucideIcons.messagesSquare, size: 16, color: Ds.accent),
-                    onPressed: onInterview,
-                  )
-                else ...[
-                  if (onFill case final onFill?)
-                  GkButton(
-                    label: 'Fill from the book',
-                    leading: Icon(LucideIcons.bookOpenText, size: 16, color: Ds.accent),
-                    onPressed: onFill,
-                  ),
-                  GkButton(
-                    label: 'Create dossier',
-                    variant: ButtonVariant.outline,
-                    leading: Icon(LucideIcons.penLine, size: 16, color: Ds.soft),
-                    onPressed: onCreate,
-                  ),
-                ],
-              ],
-            ),
           ],
         ),
-      );
+      ],
+    ),
+  );
 }

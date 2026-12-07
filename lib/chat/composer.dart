@@ -24,23 +24,21 @@ import 'conversation.dart';
 // testable without a ProviderScope.
 
 class ComposerController extends ChangeNotifier {
-  ComposerController({
-    required this.spentIds,
-    required this.quotaFor,
-    required this.sendTurn,
-    required this.isBusy,
-  }) {
+  ComposerController({required this.spentIds, required this.quotaFor, required this.sendTurn, required this.isBusy}) {
     text.addListener(notifyListeners);
   }
 
   /// Handles the conversation has already spent, so a new one is unique
   /// across the whole session and the model never sees two "a2"s.
   final List<String> Function() spentIds;
+
   /// The chat's line, read at the send. Every model draws on the same one.
   final ChatQuotaFeature Function() quotaFor;
+
   /// `model` is the author's pick — null when they have not picked, and
   /// then the turn names none and the server's default answers.
   final Future<SendOutcome> Function(String text, List<ChatAttachment> attachments, String? model) sendTurn;
+
   /// Sending, or the conversation answering — no message goes then.
   final bool Function() isBusy;
 
@@ -54,8 +52,10 @@ class ComposerController extends ChangeNotifier {
   List<ChatAttachment> get attachments => _attachments;
 
   /// document_ids already attached, for the picker's dedupe.
-  Set<String> get attachedDocumentIds =>
-      {for (final a in _attachments) if (a is ChapterAttachment) a.documentId};
+  Set<String> get attachedDocumentIds => {
+    for (final a in _attachments)
+      if (a is ChapterAttachment) a.documentId,
+  };
 
   /// Text or an attachment to send.
   bool get canSend => text.text.trim().isNotEmpty || _attachments.isNotEmpty;
@@ -154,7 +154,11 @@ class ComposerController extends ChangeNotifier {
     if (outcome is! SendRefused) return null;
     final error = outcome.error;
     if (error.code == 'quota_exceeded') {
-      return QuotaRefusal(feature: error.quota?.feature ?? quota.feature, refused: error.quota, counted: error.wallRecorded);
+      return QuotaRefusal(
+        feature: error.quota?.feature ?? quota.feature,
+        refused: error.quota,
+        counted: error.wallRecorded,
+      );
     }
     return PlanDenied(
       what: error.denial?.label ?? 'This model',
@@ -192,6 +196,9 @@ class _PasteInterceptor extends TextInputFormatter {
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     final run = insertedRun(oldValue.text, newValue.text);
     if (run == null || !attachPaste(run.inserted)) return newValue;
-    return TextEditingValue(text: run.without, selection: TextSelection.collapsed(offset: run.start));
+    return TextEditingValue(
+      text: run.without,
+      selection: TextSelection.collapsed(offset: run.start),
+    );
   }
 }

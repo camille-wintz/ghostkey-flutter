@@ -12,10 +12,28 @@ void main() {
       'version': 3,
       'generated_at': '2026-09-24T10:00:00Z',
       'nodes': [
-        {'id': 'l', 'kind': 'label', 'title': 'Act One', 'description': '', 'chapters': <Object>[], 'cards': <Object>[]},
-        {'id': 'c', 'key': 'act_one_inciting_incident', 'title': 'Inciting incident', 'description': '', 'chapters': <Object>[], 'cards': <Object>[]},
+        {
+          'id': 'l',
+          'kind': 'label',
+          'title': 'Act One',
+          'description': '',
+          'chapters': <Object>[],
+          'cards': <Object>[],
+        },
+        {
+          'id': 'c',
+          'key': 'act_one_inciting_incident',
+          'title': 'Inciting incident',
+          'description': '',
+          'chapters': <Object>[],
+          'cards': <Object>[],
+        },
       ],
-      'layout': {'format_version': 4, 'positions': <String, Object>{}, 'roots': ['c']},
+      'layout': {
+        'format_version': 4,
+        'positions': <String, Object>{},
+        'roots': ['c'],
+      },
     });
     expect(map.templateId, 'story_grid');
     expect(map.roots, ['c']);
@@ -25,7 +43,14 @@ void main() {
   });
 
   test('a board with no layout has no roots, and a blank unnamed one is “Untitled board”', () {
-    final map = StoryMap.fromJson({'id': 'm', 'template_id': null, 'name': null, 'source': 'authored', 'nodes': <Object>[], 'layout': null});
+    final map = StoryMap.fromJson({
+      'id': 'm',
+      'template_id': null,
+      'name': null,
+      'source': 'authored',
+      'nodes': <Object>[],
+      'layout': null,
+    });
     expect(map.roots, isEmpty);
     expect(boardTitle(map, null), 'Untitled board');
   });
@@ -66,7 +91,13 @@ void main() {
               'notes': 'n',
               'words': 2500,
               'origin': 'both',
-              'match': {'document_id': 'd1', 'filename': 'One.md', 'words': 900, 'confidence': 'strong', 'reason': 'Same scene'},
+              'match': {
+                'document_id': 'd1',
+                'filename': 'One.md',
+                'words': 900,
+                'confidence': 'strong',
+                'reason': 'Same scene',
+              },
               'use_as_reference': true,
               'copy_prose': false,
               'entities': [
@@ -75,7 +106,15 @@ void main() {
             },
           ],
         },
-        {'id': 'c2', 'title': 'Two', 'notes': '', 'origin': 'outline', 'match': null, 'use_as_reference': false, 'copy_prose': false},
+        {
+          'id': 'c2',
+          'title': 'Two',
+          'notes': '',
+          'origin': 'outline',
+          'match': null,
+          'use_as_reference': false,
+          'copy_prose': false,
+        },
       ],
       'matched_draft_id': 'draft-1',
       'broken_at': null,
@@ -158,7 +197,11 @@ void main() {
         'written_chapters': 2,
         'characters_leaving': <Object>[],
       },
-      'verdict': {'ok': false, 'problems': ['p'], 'attempts': 2},
+      'verdict': {
+        'ok': false,
+        'problems': ['p'],
+        'attempts': 2,
+      },
     });
     expect(changeset.ops.map((o) => o.id), ['o1', 'o2', 'o4']);
     final add = changeset.ops[1] as ChangesetAdd;

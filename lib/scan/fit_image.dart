@@ -74,11 +74,7 @@ EncodedImage _fit((Uint8List, FitOptions) args) {
   if (scale < 1) {
     // Only the width is set: the aspect ratio is kept. Area averaging rather
     // than bilinear — thin pen strokes survive a 3× downscale that way.
-    image = img.copyResize(
-      image,
-      width: (image.width * scale).round(),
-      interpolation: img.Interpolation.average,
-    );
+    image = img.copyResize(image, width: (image.width * scale).round(), interpolation: img.Interpolation.average);
   }
 
   final quality = (options.quality * 100).round().clamp(1, 100);

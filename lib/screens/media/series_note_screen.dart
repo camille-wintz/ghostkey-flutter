@@ -79,11 +79,11 @@ class _SeriesNoteScreenState extends ConsumerState<SeriesNoteScreen> {
   }
 
   Widget _text(String body, List<NotePiece> pieces) => ListView.builder(
-        // The page runs under the gesture bar; the last line clears it.
-        padding: EdgeInsets.only(top: 16, bottom: MediaQuery.paddingOf(context).bottom + 32),
-        itemCount: pieces.length,
-        itemBuilder: (context, i) => _NotePiece(body: body, piece: pieces[i]),
-      );
+    // The page runs under the gesture bar; the last line clears it.
+    padding: EdgeInsets.only(top: 16, bottom: MediaQuery.paddingOf(context).bottom + 32),
+    itemCount: pieces.length,
+    itemBuilder: (context, i) => _NotePiece(body: body, piece: pieces[i]),
+  );
 }
 
 class _NotePiece extends StatelessWidget {

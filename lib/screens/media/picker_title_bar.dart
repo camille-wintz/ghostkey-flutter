@@ -34,7 +34,9 @@ class PickerTitleBar extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Ds.edge))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ds.edge)),
+      ),
       child: Stack(
         alignment: Alignment.center,
         children: [

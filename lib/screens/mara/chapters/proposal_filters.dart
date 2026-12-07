@@ -26,45 +26,54 @@ class ProposalFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              for (final f in filters) ...[
-                _Chip(
-                  label: f.status?.label ?? 'All',
-                  count: f.count,
-                  dot: f.status == null ? null : statusColor(f.status!),
-                  selected: f.status == active,
-                  onPressed: () => onSelect(f.status),
-                ),
-                const SizedBox(width: 8),
-              ],
-              if (dropped > 0)
-                Press(
-                  onPressed: onRestore,
-                  semanticLabel: 'Restore $dropped dropped',
-                  builder: (context, pressed) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                    child: Row(
-                      children: [
-                        Icon(LucideIcons.undo2, size: 13, color: pressed ? Ds.accent : Ds.low),
-                        const SizedBox(width: 6),
-                        Text('$dropped dropped · restore', style: DsStyle.ui(DsText.ui, color: pressed ? Ds.accent : Ds.mid)),
-                      ],
+    padding: const EdgeInsets.only(top: 12, bottom: 4),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          for (final f in filters) ...[
+            _Chip(
+              label: f.status?.label ?? 'All',
+              count: f.count,
+              dot: f.status == null ? null : statusColor(f.status!),
+              selected: f.status == active,
+              onPressed: () => onSelect(f.status),
+            ),
+            const SizedBox(width: 8),
+          ],
+          if (dropped > 0)
+            Press(
+              onPressed: onRestore,
+              semanticLabel: 'Restore $dropped dropped',
+              builder: (context, pressed) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Row(
+                  children: [
+                    Icon(LucideIcons.undo2, size: 13, color: pressed ? Ds.accent : Ds.low),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$dropped dropped · restore',
+                      style: DsStyle.ui(DsText.ui, color: pressed ? Ds.accent : Ds.mid),
                     ),
-                  ),
+                  ],
                 ),
-            ],
-          ),
-        ),
-      );
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.count, required this.dot, required this.selected, required this.onPressed});
+  const _Chip({
+    required this.label,
+    required this.count,
+    required this.dot,
+    required this.selected,
+    required this.onPressed,
+  });
   final String label;
   final int count;
   final Color? dot;
@@ -73,29 +82,26 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: '$label, $count${selected ? ', showing' : ''}',
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          height: DsGeom.ctl,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: selected ? Ds.accentMix(16) : (pressed ? Ds.raise : Ds.surf),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-            boxShadow: selected ? [BoxShadow(color: Ds.accentMix(28), blurRadius: 14)] : null,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (dot case final dot?) ...[
-                StatusDot(dot, size: 6),
-                const SizedBox(width: 7),
-              ],
-              Text(label, style: DsStyle.ui(DsText.ui, color: selected ? Ds.accent200 : Ds.soft)),
-              const SizedBox(width: 6),
-              Text('$count', style: DsStyle.ui(DsText.ui, color: selected ? Ds.accent300 : Ds.low)),
-            ],
-          ),
-        ),
-      );
+    onPressed: onPressed,
+    semanticLabel: '$label, $count${selected ? ', showing' : ''}',
+    builder: (context, pressed) => AnimatedContainer(
+      duration: DsMotion.duration,
+      height: DsGeom.ctl,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: selected ? Ds.accentMix(16) : (pressed ? Ds.raise : Ds.surf),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+        boxShadow: selected ? [BoxShadow(color: Ds.accentMix(28), blurRadius: 14)] : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dot case final dot?) ...[StatusDot(dot, size: 6), const SizedBox(width: 7)],
+          Text(label, style: DsStyle.ui(DsText.ui, color: selected ? Ds.accent200 : Ds.soft)),
+          const SizedBox(width: 6),
+          Text('$count', style: DsStyle.ui(DsText.ui, color: selected ? Ds.accent300 : Ds.low)),
+        ],
+      ),
+    ),
+  );
 }

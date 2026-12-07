@@ -52,7 +52,8 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
       context,
       title: title.isEmpty ? 'Picture' : title,
       entries: [
-        if (onSetPortrait != null) MenuEntry(icon: LucideIcons.userRound, label: 'Set as portrait', value: onSetPortrait),
+        if (onSetPortrait != null)
+          MenuEntry(icon: LucideIcons.userRound, label: 'Set as portrait', value: onSetPortrait),
         if (onRemove != null)
           MenuEntry(icon: LucideIcons.imageMinus, label: 'Remove from this card', value: onRemove, destructive: true),
       ],

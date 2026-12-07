@@ -36,8 +36,7 @@ CatalogModel? chatModelRow(ModelSurface? surface, String? picked) =>
 /// The name to say for the chat's model: the row's name; the raw id when the
 /// catalog does not list it, since that is more use than "Unknown model"; null
 /// when nothing is picked and the catalog has not landed.
-String? chatModelLabel(ModelSurface? surface, String? picked) =>
-    chatModelRow(surface, picked)?.name ?? picked;
+String? chatModelLabel(ModelSurface? surface, String? picked) => chatModelRow(surface, picked)?.name ?? picked;
 
 /// A model's name wherever the catalog lists it — the chat surface first —
 /// else its raw id.

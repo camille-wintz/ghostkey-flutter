@@ -20,6 +20,7 @@ class VeilWritable extends StatelessWidget {
 
   final String text;
   final String placeholder;
+
   /// Null holds the field still (something else is writing it).
   final VoidCallback? onTap;
   final String semanticLabel;

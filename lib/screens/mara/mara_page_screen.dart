@@ -9,11 +9,11 @@ import 'outline/outline_page.dart';
 /// room's list, or another page that points at it (a proposal's Review, the
 /// empty Chapters page's doors, a chat review).
 Future<void> openMaraPage(BuildContext context, MaraPage page) => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => switch (page) {
-          MaraPage.outline => const OutlinePage(),
-          MaraPage.cards => const CardsPage(),
-          MaraPage.chapters => const ChaptersPage(),
-        },
-      ),
-    );
+  MaterialPageRoute<void>(
+    builder: (_) => switch (page) {
+      MaraPage.outline => const OutlinePage(),
+      MaraPage.cards => const CardsPage(),
+      MaraPage.chapters => const ChaptersPage(),
+    },
+  ),
+);

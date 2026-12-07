@@ -8,33 +8,37 @@ import 'package:ghostkey/server/dto/rewards.dart';
 Finder chain(String label) => find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label);
 
 Widget host(Widget child) => MaterialApp(
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.bottomCenter,
-          child: SizedBox(width: 360, child: child),
-        ),
-      ),
-    );
+  home: Scaffold(
+    body: Align(
+      alignment: Alignment.bottomCenter,
+      child: SizedBox(width: 360, child: child),
+    ),
+  ),
+);
 
 void _nothing() {}
 
 void main() {
   testWidgets('a mark lands with its words, its chain and its footnote', (tester) async {
     var gone = 0;
-    await tester.pumpWidget(host(RewardStrikeCard(
-      strike: const Strike(
-        eyebrow: 'Today',
-        headline: '100 words',
-        sub: 'The page is moving.',
-        short: 'The page is moving.',
-        footnote: 'Next at 500',
-        ring: 0.2,
-        ticked: 3,
+    await tester.pumpWidget(
+      host(
+        RewardStrikeCard(
+          strike: const Strike(
+            eyebrow: 'Today',
+            headline: '100 words',
+            sub: 'The page is moving.',
+            short: 'The page is moving.',
+            footnote: 'Next at 500',
+            ring: 0.2,
+            ticked: 3,
+          ),
+          leaving: false,
+          onDismiss: () {},
+          onGone: () => gone++,
+        ),
       ),
-      leaving: false,
-      onDismiss: () {},
-      onGone: () => gone++,
-    )));
+    );
     // Through the entrance: everything has risen into place.
     await tester.pump(const Duration(seconds: 5));
     expect(find.text('TODAY'), findsOneWidget);
@@ -57,21 +61,21 @@ void main() {
       weekStart: '2026-09-14',
     );
     Widget card({required bool leaving}) => RewardStrikeCard(
-          key: const ValueKey(1),
-          strike: Strike(
-            cat: cat,
-            eyebrow: 'A full week',
-            headline: 'Peony',
-            sub: 'Five days at the desk this week, and a cat for the shelf.',
-            short: 'A full week of writing, and a cat for it.',
-            footnote: 'Added to your cats',
-            ring: 1,
-            ticked: 5,
-          ),
-          leaving: leaving,
-          onDismiss: () {},
-          onGone: () => gone++,
-        );
+      key: const ValueKey(1),
+      strike: Strike(
+        cat: cat,
+        eyebrow: 'A full week',
+        headline: 'Peony',
+        sub: 'Five days at the desk this week, and a cat for the shelf.',
+        short: 'A full week of writing, and a cat for it.',
+        footnote: 'Added to your cats',
+        ring: 1,
+        ticked: 5,
+      ),
+      leaving: leaving,
+      onDismiss: () {},
+      onGone: () => gone++,
+    );
     await tester.pumpWidget(host(card(leaving: false)));
     await tester.pump(const Duration(seconds: 5));
     expect(find.text('Peony'), findsOneWidget);
@@ -84,21 +88,25 @@ void main() {
   });
 
   testWidgets('the compact card keeps the number, the short line and the chain', (tester) async {
-    await tester.pumpWidget(host(const RewardStrikeCard(
-      compact: true,
-      strike: Strike(
-        eyebrow: 'Today',
-        headline: '500 words',
-        sub: '500 words written already. You\'re doing amazing! 200 more to your daily goal.',
-        short: '200 more to your daily goal.',
-        footnote: 'Kept in Apparition',
-        ring: 1,
-        ticked: 3,
+    await tester.pumpWidget(
+      host(
+        const RewardStrikeCard(
+          compact: true,
+          strike: Strike(
+            eyebrow: 'Today',
+            headline: '500 words',
+            sub: '500 words written already. You\'re doing amazing! 200 more to your daily goal.',
+            short: '200 more to your daily goal.',
+            footnote: 'Kept in Apparition',
+            ring: 1,
+            ticked: 3,
+          ),
+          leaving: false,
+          onDismiss: _nothing,
+          onGone: _nothing,
+        ),
       ),
-      leaving: false,
-      onDismiss: _nothing,
-      onGone: _nothing,
-    )));
+    );
     await tester.pump(const Duration(seconds: 5));
     expect(find.text('500 words'), findsOneWidget);
     expect(find.text('200 more to your daily goal.'), findsOneWidget);
@@ -110,21 +118,28 @@ void main() {
   });
 
   testWidgets('without a target there is no chain', (tester) async {
-    await tester.pumpWidget(host(RewardStrikeCard(
-      strike: const Strike(
-        eyebrow: 'Today',
-        headline: '100 words',
-        sub: 'The page is moving.',
-        short: 'The page is moving.',
-        footnote: 'Next at 500',
-        ring: 0.2,
-        ticked: null,
+    await tester.pumpWidget(
+      host(
+        RewardStrikeCard(
+          strike: const Strike(
+            eyebrow: 'Today',
+            headline: '100 words',
+            sub: 'The page is moving.',
+            short: 'The page is moving.',
+            footnote: 'Next at 500',
+            ring: 0.2,
+            ticked: null,
+          ),
+          leaving: false,
+          onDismiss: () {},
+          onGone: () {},
+        ),
       ),
-      leaving: false,
-      onDismiss: () {},
-      onGone: () {},
-    )));
+    );
     await tester.pump(const Duration(seconds: 5));
-    expect(find.byWidgetPredicate((w) => w is Semantics && (w.properties.label ?? '').endsWith('of 7 days this week')), findsNothing);
+    expect(
+      find.byWidgetPredicate((w) => w is Semantics && (w.properties.label ?? '').endsWith('of 7 days this week')),
+      findsNothing,
+    );
   });
 }

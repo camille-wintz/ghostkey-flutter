@@ -23,10 +23,8 @@ import 'docx_import.dart';
 /// Both ways end in an open project, which swaps the whole shelf (and this
 /// sheet with it) for the book. So the sheet holds while a request is going:
 /// the project is being made either way, and the sheet is what opens it.
-Future<void> showNewNovelSheet(BuildContext context) => showGkSheet<void>(
-      context,
-      builder: (context) => const _NewNovel(),
-    );
+Future<void> showNewNovelSheet(BuildContext context) =>
+    showGkSheet<void>(context, builder: (context) => const _NewNovel());
 
 enum _Step { choose, scratch }
 
@@ -126,10 +124,9 @@ class _NewNovelState extends ConsumerState<_NewNovel> {
   /// Into the kept book, landing in its chat with the file attached.
   void _importWithChat(ImportHandoff handoff) {
     ref.invalidate(projectsProvider);
-    ref.read(activeProjectProvider.notifier).open(
-          handoff.project,
-          chatLanding: (itemId: handoff.file.itemId, title: handoff.file.title),
-        );
+    ref
+        .read(activeProjectProvider.notifier)
+        .open(handoff.project, chatLanding: (itemId: handoff.file.itemId, title: handoff.file.title));
   }
 
   void _close() {
@@ -138,98 +135,98 @@ class _NewNovelState extends ConsumerState<_NewNovel> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: !_pending,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SheetHeader(
-              eyebrow: 'New novel',
-              onBack: _step == _Step.scratch && !_pending
-                  ? () => setState(() {
-                        _step = _Step.choose;
-                        _error = null;
-                        _handoff = null;
-                      })
-                  : null,
-              onClose: _close,
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                child: switch (_step) {
-                  _Step.choose => _choose(),
-                  _Step.scratch => _scratch(),
-                },
-              ),
-            ),
-          ],
+    canPop: !_pending,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetHeader(
+          eyebrow: 'New novel',
+          onBack: _step == _Step.scratch && !_pending
+              ? () => setState(() {
+                  _step = _Step.choose;
+                  _error = null;
+                  _handoff = null;
+                })
+              : null,
+          onClose: _close,
         ),
-      );
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: switch (_step) {
+              _Step.choose => _choose(),
+              _Step.scratch => _scratch(),
+            },
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _choose() => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          UiText('Do you have a work in progress, or do you want to start from scratch?', color: Ds.soft),
-          const SizedBox(height: 16),
-          ?_errorLine(),
-          ?_handoffBlock(),
-          GkButton(
-            label: 'Start from scratch',
-            variant: ButtonVariant.outline,
-            wide: true,
-            disabled: _pending,
-            onPressed: () => setState(() {
-              _step = _Step.scratch;
-              _error = null;
-              _handoff = null;
-            }),
-          ),
-          const SizedBox(height: 8),
-          GkButton(
-            label: 'Import manuscript',
-            variant: ButtonVariant.outline,
-            wide: true,
-            busy: _importing,
-            disabled: _creating,
-            onPressed: _import,
-          ),
-          // A hundred-chapter manuscript is minutes of a spinner otherwise,
-          // and a spinner that long reads as a hang.
-          if (_importStatus != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: UiText(_importStatus!, step: DsText.ui, color: Ds.low, align: TextAlign.center),
-            ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      UiText('Do you have a work in progress, or do you want to start from scratch?', color: Ds.soft),
+      const SizedBox(height: 16),
+      ?_errorLine(),
+      ?_handoffBlock(),
+      GkButton(
+        label: 'Start from scratch',
+        variant: ButtonVariant.outline,
+        wide: true,
+        disabled: _pending,
+        onPressed: () => setState(() {
+          _step = _Step.scratch;
+          _error = null;
+          _handoff = null;
+        }),
+      ),
+      const SizedBox(height: 8),
+      GkButton(
+        label: 'Import manuscript',
+        variant: ButtonVariant.outline,
+        wide: true,
+        busy: _importing,
+        disabled: _creating,
+        onPressed: _import,
+      ),
+      // A hundred-chapter manuscript is minutes of a spinner otherwise,
+      // and a spinner that long reads as a hang.
+      if (_importStatus != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: UiText(_importStatus!, step: DsText.ui, color: Ds.low, align: TextAlign.center),
+        ),
+    ],
+  );
 
   Widget _scratch() => ListenableBuilder(
-        listenable: _title,
-        builder: (context, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            GkField(
-              controller: _title,
-              placeholder: 'Title',
-              autofocus: true,
-              autocorrect: false,
-              enabled: !_pending,
-              textInputAction: TextInputAction.go,
-              onSubmitted: (_) => _create(),
-            ),
-            const SizedBox(height: 16),
-            ?_errorLine(),
-            GkButton(
-              label: 'Create novel',
-              wide: true,
-              busy: _creating,
-              disabled: _title.text.trim().isEmpty,
-              onPressed: _create,
-            ),
-          ],
+    listenable: _title,
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GkField(
+          controller: _title,
+          placeholder: 'Title',
+          autofocus: true,
+          autocorrect: false,
+          enabled: !_pending,
+          textInputAction: TextInputAction.go,
+          onSubmitted: (_) => _create(),
         ),
-      );
+        const SizedBox(height: 16),
+        ?_errorLine(),
+        GkButton(
+          label: 'Create novel',
+          wide: true,
+          busy: _creating,
+          disabled: _title.text.trim().isEmpty,
+          onPressed: _create,
+        ),
+      ],
+    ),
+  );
 
   /// Hidden without the chat: the file stays in the library either way.
   Widget? _handoffBlock() {

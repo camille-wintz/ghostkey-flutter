@@ -99,27 +99,27 @@ class _ApparitionScreenState extends ConsumerState<ApparitionScreen> {
 
   /// A series note: read-only here, editing stays on the desk.
   void _openSeriesNote(MediaItem item) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => SeriesNoteScreen(projectId: ProjectScope.of(context), itemId: item.id, title: item.title),
-        ),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => SeriesNoteScreen(projectId: ProjectScope.of(context), itemId: item.id, title: item.title),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => Entered(
-        room: roomFor(RoomKey.apparition),
-        builder: (context) => Scaffold(
-          backgroundColor: Ds.void_,
-          body: SafeArea(
-            bottom: false,
-            child: ChapterNav(
-              state: _nav!,
-              rename: _rename,
-              onBack: () => Navigator.of(context).pop(),
-              onOpen: _open,
-              onOpenSeriesNote: _openSeriesNote,
-              head: ApparitionHome(onOpen: _open),
-            ),
-          ),
+    room: roomFor(RoomKey.apparition),
+    builder: (context) => Scaffold(
+      backgroundColor: Ds.void_,
+      body: SafeArea(
+        bottom: false,
+        child: ChapterNav(
+          state: _nav!,
+          rename: _rename,
+          onBack: () => Navigator.of(context).pop(),
+          onOpen: _open,
+          onOpenSeriesNote: _openSeriesNote,
+          head: ApparitionHome(onOpen: _open),
         ),
-      );
+      ),
+    ),
+  );
 }

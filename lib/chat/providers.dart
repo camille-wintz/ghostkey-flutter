@@ -33,5 +33,6 @@ final workPlanProvider = FutureProvider.autoDispose.family<WorkPlan, ({String pr
 /// the same conversation. Auto-disposed so leaving the room stops following
 /// it — the server goes on answering — and the next visit starts on a fresh
 /// chat.
-final conversationProvider =
-    NotifierProvider.autoDispose.family<ConversationNotifier, ConversationState, String>(ConversationNotifier.new);
+final conversationProvider = NotifierProvider.autoDispose.family<ConversationNotifier, ConversationState, String>(
+  ConversationNotifier.new,
+);

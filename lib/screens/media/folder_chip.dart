@@ -6,14 +6,7 @@ import '../../ui/press.dart';
 /// One part of the library the grid can show — All, Unfiled, a folder — or
 /// the last chip, which makes a folder.
 class FolderChip extends StatelessWidget {
-  const FolderChip({
-    super.key,
-    required this.label,
-    required this.active,
-    required this.onTap,
-    this.onHold,
-    this.icon,
-  });
+  const FolderChip({super.key, required this.label, required this.active, required this.onTap, this.onHold, this.icon});
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -42,11 +35,11 @@ class FolderChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon case final icon?) ...[
-              Icon(icon, size: 13, color: ink),
-              const SizedBox(width: 5),
-            ],
-            Text(label, style: DsStyle.ui(DsText.ui, color: ink, weight: FontWeight.w600)),
+            if (icon case final icon?) ...[Icon(icon, size: 13, color: ink), const SizedBox(width: 5)],
+            Text(
+              label,
+              style: DsStyle.ui(DsText.ui, color: ink, weight: FontWeight.w600),
+            ),
           ],
         ),
       ),

@@ -35,8 +35,8 @@ const int _inFlight = 1500;
 
 class LiveAnswer {
   LiveAnswer({this.id, String text = '', List<ChatToolStep> steps = const []})
-      : text = ValueNotifier(text),
-        steps = ValueNotifier(steps);
+    : text = ValueNotifier(text),
+      steps = ValueNotifier(steps);
 
   /// The answer's message id — null while the turn has not started and its
   /// row does not exist yet (the wait between a send and the answer).

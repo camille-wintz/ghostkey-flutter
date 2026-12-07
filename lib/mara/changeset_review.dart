@@ -29,14 +29,15 @@ class ChangesetAnswers {
 
   /// What one apply sends: skipped ops dropped, rewordings folded in.
   List<ChangesetOp> approved(List<ChangesetOp> ops) => [
-        for (final op in ops)
-          if (!skipped.contains(op.id))
-            switch (op) {
-              ChangesetWrite() when edits.containsKey(op.id) =>
-                op.withWritten([for (var i = 0; i < op.written.length; i++) written(op, i)]),
-              _ => op,
-            },
-      ];
+    for (final op in ops)
+      if (!skipped.contains(op.id))
+        switch (op) {
+          ChangesetWrite() when edits.containsKey(op.id) => op.withWritten([
+            for (var i = 0; i < op.written.length; i++) written(op, i),
+          ]),
+          _ => op,
+        },
+  ];
 }
 
 /// The author's answers to a pending changeset, held here until one apply
@@ -65,5 +66,6 @@ class ChangesetReview extends Notifier<ChangesetAnswers> {
   void setCarry(bool carry) => state = ChangesetAnswers(skipped: state.skipped, edits: state.edits, carry: carry);
 }
 
-final changesetReviewProvider =
-    NotifierProvider.autoDispose.family<ChangesetReview, ChangesetAnswers, String>(ChangesetReview.new);
+final changesetReviewProvider = NotifierProvider.autoDispose.family<ChangesetReview, ChangesetAnswers, String>(
+  ChangesetReview.new,
+);

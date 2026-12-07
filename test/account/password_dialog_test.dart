@@ -12,20 +12,22 @@ Future<void> _open(
   Future<void> Function(String email)? sendLink,
   Future<void> Function()? remove,
 }) async {
-  await tester.pumpWidget(MaterialApp(
-    home: Builder(
-      builder: (context) => TextButton(
-        onPressed: () => showPasswordDialog(
-          context,
-          email: 'a@b.c',
-          load: () async => methods,
-          sendLink: sendLink ?? (_) async {},
-          remove: remove ?? () async {},
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showPasswordDialog(
+            context,
+            email: 'a@b.c',
+            load: () async => methods,
+            sendLink: sendLink ?? (_) async {},
+            remove: remove ?? () async {},
+          ),
+          child: const Text('open'),
         ),
-        child: const Text('open'),
       ),
     ),
-  ));
+  );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
 }

@@ -32,9 +32,9 @@ class Autosave with WidgetsBindingObserver {
     required this.onRestore,
     DraftJournal? journal,
     Future<DocumentDto> Function(String projectId, String documentId, String content)? save,
-  })  : _text = text,
-        _journal = journal ?? DraftJournal(),
-        _save = save ?? putDocument {
+  }) : _text = text,
+       _journal = journal ?? DraftJournal(),
+       _save = save ?? putDocument {
     _seen = text.text;
     _text.addListener(_onText);
     _tick = Timer.periodic(autosaveInterval, (_) => flush());
@@ -96,19 +96,22 @@ class Autosave with WidgetsBindingObserver {
     _inFlight = current;
     _set(saving, true);
     _refreshSaved();
-    _save(projectId, documentId, current).then((doc) {
-      _serverVersion = doc.version;
-      _savedText = current;
-      unawaited(_deleteJournal());
-      if (kDebugMode) debugPrint('[autosave] Flushed (${current.length} chars)');
-      onSaved(doc);
-    }).catchError((Object e) {
-      debugPrint('[autosave] Flush failed — will retry on next tick: $e');
-    }).whenComplete(() {
-      if (_inFlight == current) _inFlight = null;
-      _set(saving, false);
-      _refreshSaved();
-    });
+    _save(projectId, documentId, current)
+        .then((doc) {
+          _serverVersion = doc.version;
+          _savedText = current;
+          unawaited(_deleteJournal());
+          if (kDebugMode) debugPrint('[autosave] Flushed (${current.length} chars)');
+          onSaved(doc);
+        })
+        .catchError((Object e) {
+          debugPrint('[autosave] Flush failed — will retry on next tick: $e');
+        })
+        .whenComplete(() {
+          if (_inFlight == current) _inFlight = null;
+          _set(saving, false);
+          _refreshSaved();
+        });
   }
 
   void _onText() {
@@ -124,7 +127,11 @@ class Autosave with WidgetsBindingObserver {
   }
 
   Future<void> _writeJournal(String content) {
-    final draft = DocumentDraft(content: content, baseVersion: _serverVersion, savedAt: DateTime.now().millisecondsSinceEpoch);
+    final draft = DocumentDraft(
+      content: content,
+      baseVersion: _serverVersion,
+      savedAt: DateTime.now().millisecondsSinceEpoch,
+    );
     return _journalOps = _journalOps.then((_) => _journal.write(projectId, documentId, draft));
   }
 

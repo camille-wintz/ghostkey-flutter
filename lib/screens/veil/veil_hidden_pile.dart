@@ -28,7 +28,9 @@ class VeilHiddenPile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(8, 18, 8, 0),
       padding: const EdgeInsets.only(top: 12),
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: Ds.edge))),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Ds.edge)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

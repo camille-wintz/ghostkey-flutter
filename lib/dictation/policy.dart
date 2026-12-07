@@ -179,11 +179,7 @@ class SessionPolicy {
   /// [nowMs]. Same order of checks as the RN loop: silence hold, ceiling,
   /// idle, never-voiced cut, cap — the one change being that "is this
   /// speech" asks [room] rather than a constant.
-  PolicyDecision onLevel({
-    required double db,
-    required int nowMs,
-    int sampleMs = DictationPolicy.pollIntervalMs,
-  }) {
+  PolicyDecision onLevel({required double db, required int nowMs, int sampleMs = DictationPolicy.pollIntervalMs}) {
     // Measured first, then compared: this sample is evidence about the room
     // as well as a thing to judge, and a sample left out of the window would
     // be judged against a room it never contributed to.

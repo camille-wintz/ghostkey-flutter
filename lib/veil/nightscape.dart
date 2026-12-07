@@ -36,8 +36,7 @@ class NightscapeScene {
     ];
     final moon = (x: 0.18 + rand() * 0.64, y: 0.16 + rand() * 0.16, r: 30 + rand() * 26);
     final stars = [
-      for (var i = 0; i < _stars; i++)
-        (x: rand(), y: rand() * 0.5, r: 0.4 + rand() * 0.9, phase: rand() * math.pi * 2),
+      for (var i = 0; i < _stars; i++) (x: rand(), y: rand() * 0.5, r: 0.4 + rand() * 0.9, phase: rand() * math.pi * 2),
     ];
     return NightscapeScene._(width, height, ridges, moon, stars);
   }

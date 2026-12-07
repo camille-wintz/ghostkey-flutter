@@ -10,13 +10,15 @@ class ProgressLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-        child: Row(
-          children: [
-            SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
-            const SizedBox(width: 10),
-            Expanded(child: Text(text, style: DsStyle.ui(DsText.ui, color: Ds.accent300))),
-          ],
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+    child: Row(
+      children: [
+        SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(text, style: DsStyle.ui(DsText.ui, color: Ds.accent300)),
         ),
-      );
+      ],
+    ),
+  );
 }

@@ -6,11 +6,7 @@ import '../server/dto/bible.dart';
 // the desktop's `useBibleFilters` / `useBibleOverview` / `types/bible.ts`;
 // display helpers only, no author-layer folding (that is the server's job).
 
-const List<BibleEntityType> _typeOrder = [
-  BibleEntityType.character,
-  BibleEntityType.place,
-  BibleEntityType.term,
-];
+const List<BibleEntityType> _typeOrder = [BibleEntityType.character, BibleEntityType.place, BibleEntityType.term];
 
 /// One book of the series as a tab.
 class BookTab {
@@ -75,12 +71,7 @@ bool matchesEntity(BibleEntity entity, String query) {
 /// entities pass every book filter: they have no mentions anywhere until the
 /// author writes them in, and filtering them out would read as the save
 /// having failed.
-RosterView buildRoster(
-  List<BibleEntity> entities, {
-  String query = '',
-  BibleEntityType? type,
-  String? book,
-}) {
+RosterView buildRoster(List<BibleEntity> entities, {String query = '', BibleEntityType? type, String? book}) {
   final visible = entities.where((e) => !e.hidden).toList();
   final hidden = entities.where((e) => e.hidden).toList();
 
@@ -135,11 +126,11 @@ class BibleStats {
   final int portraits;
 
   String get line => [
-        _count(entities, 'entity', 'entities'),
-        _count(characters, 'character', 'characters'),
-        _count(dossiers, 'dossier', 'dossiers'),
-        _count(portraits, 'portrait', 'portraits'),
-      ].join(' · ');
+    _count(entities, 'entity', 'entities'),
+    _count(characters, 'character', 'characters'),
+    _count(dossiers, 'dossier', 'dossiers'),
+    _count(portraits, 'portrait', 'portraits'),
+  ].join(' · ');
 }
 
 BibleStats bibleStats(List<BibleEntity> entities, Map<String, Dossier> dossiers) {
@@ -163,10 +154,7 @@ String chapterCount(int n) => _count(n, 'chapter', 'chapters');
 /// particle. The stored name is never changed.
 String titleCase(String name) => RegExp(r'\p{Lu}', unicode: true).hasMatch(name)
     ? name
-    : name.replaceAllMapped(
-        RegExp(r'(^|[\s-])(\p{L})', unicode: true),
-        (m) => '${m[1]}${m[2]!.toUpperCase()}',
-      );
+    : name.replaceAllMapped(RegExp(r'(^|[\s-])(\p{L})', unicode: true), (m) => '${m[1]}${m[2]!.toUpperCase()}');
 
 /// The dossier's one-line answer to "who is this": the opening sentence of
 /// the card's dossier text ([BibleEntity.notes]), markdown stripped. The

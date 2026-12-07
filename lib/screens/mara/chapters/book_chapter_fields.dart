@@ -37,7 +37,9 @@ class _BookChapterFieldsState extends ConsumerState<BookChapterFields> {
 
   void _setTarget(String text) {
     final words = int.tryParse(text.trim());
-    ref.read(planBoardProvider(widget.projectId).notifier).setTargetWords(widget.row.id, words != null && words > 0 ? words : null);
+    ref
+        .read(planBoardProvider(widget.projectId).notifier)
+        .setTargetWords(widget.row.id, words != null && words > 0 ? words : null);
   }
 
   @override

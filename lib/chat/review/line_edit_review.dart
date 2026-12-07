@@ -80,17 +80,16 @@ class LineEditState {
     bool? saving,
     String? error,
     bool clearError = false,
-  }) =>
-      LineEditState(
-        jobId: jobId,
-        result: result,
-        text: text ?? this.text,
-        version: version ?? this.version,
-        notes: notes ?? this.notes,
-        index: index ?? this.index,
-        saving: saving ?? this.saving,
-        error: clearError ? null : (error ?? this.error),
-      );
+  }) => LineEditState(
+    jobId: jobId,
+    result: result,
+    text: text ?? this.text,
+    version: version ?? this.version,
+    notes: notes ?? this.notes,
+    index: index ?? this.index,
+    saving: saving ?? this.saving,
+    error: clearError ? null : (error ?? this.error),
+  );
 }
 
 typedef LineEditKey = ({String projectId, String subject, String jobId});
@@ -189,7 +188,8 @@ class LineEditReview extends AsyncNotifier<LineEditState> {
     if (resolved is! Applicable) return null;
     final before = subject.text.substring(0, resolved.range.from);
     final mode = ref.read(projectProvider(key.projectId)).value?.project.typography ?? TypographyMode.curly;
-    final replaced = before + applyTypography(resolved.proposed, before, mode) + subject.text.substring(resolved.range.to);
+    final replaced =
+        before + applyTypography(resolved.proposed, before, mode) + subject.text.substring(resolved.range.to);
     return _write(replaced, subject.version);
   }
 
@@ -208,7 +208,9 @@ class LineEditReview extends AsyncNotifier<LineEditState> {
         break;
       }
     }
-    state = AsyncData(s.copyWith(text: subject.text, version: subject.version, notes: notes, index: index, saving: false));
+    state = AsyncData(
+      s.copyWith(text: subject.text, version: subject.version, notes: notes, index: index, saving: false),
+    );
     if (_outline && verdict == NoteVerdict.accepted) ref.invalidate(authoredOutlineProvider(key.projectId));
     if (notes.every((n) => n.verdict != NoteVerdict.pending)) _closeAfterBeat();
   }

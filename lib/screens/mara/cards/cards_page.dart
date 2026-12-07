@@ -22,7 +22,10 @@ class CardsPage extends ConsumerWidget {
     final open = ref.watch(openBoardProvider(projectId));
     final maps = ref.watch(storyMapsProvider(projectId));
     if (!open.hasValue) {
-      return const MaraPageFrame(title: 'Cards', child: StateScreen(spinner: true, message: 'Opening Cards…'));
+      return const MaraPageFrame(
+        title: 'Cards',
+        child: StateScreen(spinner: true, message: 'Opening Cards…'),
+      );
     }
     final id = open.value;
     if (id == null) return BoardPicker(projectId: projectId);
@@ -40,6 +43,9 @@ class CardsPage extends ConsumerWidget {
         ),
       );
     }
-    return const MaraPageFrame(title: 'Cards', child: StateScreen(spinner: true, message: 'Opening the board…'));
+    return const MaraPageFrame(
+      title: 'Cards',
+      child: StateScreen(spinner: true, message: 'Opening the board…'),
+    );
   }
 }

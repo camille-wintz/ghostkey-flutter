@@ -35,8 +35,14 @@ class _ProjectCoverState extends State<ProjectCover> with TickerProviderStateMix
   // One up-and-down is a single forward pass, folded in [_rise], so the
   // clock alone fixes the phase — a reversing repeat would also need a
   // direction.
-  late final AnimationController _float = AnimationController(vsync: this, duration: const Duration(milliseconds: 7500));
-  late final AnimationController _sheen = AnimationController(vsync: this, duration: const Duration(milliseconds: 8000));
+  late final AnimationController _float = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 7500),
+  );
+  late final AnimationController _sheen = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 8000),
+  );
 
   @override
   void dispose() {
@@ -124,9 +130,7 @@ class _ProjectCoverState extends State<ProjectCover> with TickerProviderStateMix
             bottom: 0,
             width: 7,
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0x29FFFFFF), Color(0x00FFFFFF)]),
-              ),
+              decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x29FFFFFF), Color(0x00FFFFFF)])),
             ),
           ),
           if (moving)
@@ -169,10 +173,7 @@ class _ProjectCoverState extends State<ProjectCover> with TickerProviderStateMix
 
     return AnimatedBuilder(
       animation: _float,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, -15 * _rise(_float.value)),
-        child: child,
-      ),
+      builder: (context, child) => Transform.translate(offset: Offset(0, -15 * _rise(_float.value)), child: child),
       child: Transform(
         alignment: Alignment.center,
         transform: Matrix4.identity()
@@ -181,7 +182,10 @@ class _ProjectCoverState extends State<ProjectCover> with TickerProviderStateMix
           ..rotateX(2 * 3.14159 / 180),
         child: Stack(
           clipBehavior: Clip.none,
-          children: [shadow, RepaintBoundary(child: face)],
+          children: [
+            shadow,
+            RepaintBoundary(child: face),
+          ],
         ),
       ),
     );
@@ -194,21 +198,21 @@ class _Plate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment(0.1, 1),
-            colors: [Color(0xFF232A44), Color(0xFF141A2C)],
-          ),
-        ),
-        child: Text(
-          title,
-          maxLines: 5,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: DsStyle.prose(const DsStep(20, 27), color: Ds.low),
-        ),
-      );
+    alignment: Alignment.center,
+    padding: const EdgeInsets.symmetric(horizontal: 20),
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment(0.1, 1),
+        colors: [Color(0xFF232A44), Color(0xFF141A2C)],
+      ),
+    ),
+    child: Text(
+      title,
+      maxLines: 5,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: DsStyle.prose(const DsStep(20, 27), color: Ds.low),
+    ),
+  );
 }

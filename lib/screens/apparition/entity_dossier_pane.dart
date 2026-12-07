@@ -75,12 +75,8 @@ class _EntityDossierPaneState extends ConsumerState<EntityDossierPane> {
     final capability = ref.watch(capabilityProvider('mara.entity_dossier'));
     // The card as the bible holds it now: a run that lands rewrites its
     // dossier text, and the entity this pane was opened with is a snapshot.
-    final entity = ref
-            .watch(bibleProvider(widget.projectId))
-            .value
-            ?.entities
-            .where((e) => e.id == widget.entity.id)
-            .firstOrNull ??
+    final entity =
+        ref.watch(bibleProvider(widget.projectId)).value?.entities.where((e) => e.id == widget.entity.id).firstOrNull ??
         widget.entity;
     final chapters = entity.chapters.length;
     return ListenableBuilder(
@@ -125,7 +121,12 @@ class _EntityDossierPaneState extends ConsumerState<EntityDossierPane> {
                         const SizedBox(width: 10),
                         Text(
                           'UPDATE',
-                          style: DsStyle.ui(DsText.ui, color: Ds.attention, weight: FontWeight.w600, tracking: DsTracking.control),
+                          style: DsStyle.ui(
+                            DsText.ui,
+                            color: Ds.attention,
+                            weight: FontWeight.w600,
+                            tracking: DsTracking.control,
+                          ),
                         ),
                       ],
                     ),
@@ -138,10 +139,17 @@ class _EntityDossierPaneState extends ConsumerState<EntityDossierPane> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
-                      SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
+                      SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(_state.progress ?? 'Reading the mentions…', style: DsStyle.ui(DsText.body, color: Ds.mid)),
+                        child: Text(
+                          _state.progress ?? 'Reading the mentions…',
+                          style: DsStyle.ui(DsText.body, color: Ds.mid),
+                        ),
                       ),
                     ],
                   ),
@@ -152,7 +160,10 @@ class _EntityDossierPaneState extends ConsumerState<EntityDossierPane> {
                 Text(error, style: DsStyle.ui(DsText.body, color: Ds.mid)),
                 if (capability.granted) ...[
                   const SizedBox(height: 12),
-                  Align(alignment: Alignment.centerLeft, child: GkButton(label: 'Try again', onPressed: () => _state.build())),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: GkButton(label: 'Try again', onPressed: () => _state.build()),
+                  ),
                 ],
                 const SizedBox(height: 20),
               ],

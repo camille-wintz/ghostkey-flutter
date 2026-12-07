@@ -29,43 +29,46 @@ class VeilActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onTap,
-        enabled: enabled,
-        semanticLabel: title,
-        builder: (context, pressed) => Opacity(
-          opacity: enabled ? 1 : 0.45,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              color: pressed ? Ds.veil : const Color(0x00000000),
-              borderRadius: BorderRadius.circular(DsGeom.radius),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(icon, size: 17, color: Ds.accent),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600)),
-                      const SizedBox(height: 3),
-                      Text(subtitle, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
-                    ],
-                  ),
-                ),
-                if (locked)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10, top: 3),
-                    child: Icon(LucideIcons.lock, size: 15, color: Ds.faint),
-                  ),
-              ],
-            ),
-          ),
+    onPressed: onTap,
+    enabled: enabled,
+    semanticLabel: title,
+    builder: (context, pressed) => Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: pressed ? Ds.veil : const Color(0x00000000),
+          borderRadius: BorderRadius.circular(DsGeom.radius),
         ),
-      );
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, size: 17, color: Ds.accent),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+                ],
+              ),
+            ),
+            if (locked)
+              Padding(
+                padding: const EdgeInsets.only(left: 10, top: 3),
+                child: Icon(LucideIcons.lock, size: 15, color: Ds.faint),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

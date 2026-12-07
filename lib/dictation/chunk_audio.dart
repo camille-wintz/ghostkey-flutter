@@ -46,11 +46,7 @@ class PreparedChunk {
 ///
 /// [sessionFloor] is [sessionFloorOf] over the floors of this take's recent
 /// chunks; null on the first chunk, where there is nothing to compare to yet.
-Future<PreparedChunk> prepareChunk(
-  String path, {
-  double? sessionFloor,
-  NativeRecorder? recorder,
-}) async {
+Future<PreparedChunk> prepareChunk(String path, {double? sessionFloor, NativeRecorder? recorder}) async {
   final file = File(path);
   final Uint8List bytes;
   try {

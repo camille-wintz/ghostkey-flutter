@@ -45,21 +45,23 @@ class WordColumns extends StatelessWidget {
     final ticked = columns.any((c) => c.met);
 
     Widget across(Widget Function(int i, WordColumn column) cell) => Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i < columns.length; i++) ...[
-              if (i > 0) SizedBox(width: gap),
-              Expanded(child: cell(i, columns[i])),
-            ],
-          ],
-        );
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < columns.length; i++) ...[
+          if (i > 0) SizedBox(width: gap),
+          Expanded(child: cell(i, columns[i])),
+        ],
+      ],
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
           height: _boxHeight,
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Ds.edge))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: Ds.edge)),
+          ),
           child: across((i, c) => _Column(written: c.written, peak: peak, current: i == last, showValue: showValues)),
         ),
         const SizedBox(height: 6),
@@ -79,10 +81,8 @@ class WordColumns extends StatelessWidget {
           const SizedBox(height: 2),
           ExcludeSemantics(
             child: across(
-              (i, c) => SizedBox(
-                height: 10,
-                child: c.met ? Icon(LucideIcons.check, size: 10, color: Ds.attention400) : null,
-              ),
+              (i, c) =>
+                  SizedBox(height: 10, child: c.met ? Icon(LucideIcons.check, size: 10, color: Ds.attention400) : null),
             ),
           ),
         ],
@@ -106,13 +106,13 @@ class _Column extends StatelessWidget {
     final height = showValue
         ? (share * _barMax).round().clamp(2, _barMax.toInt()).toDouble()
         : worked
-            ? (share * floor).clamp(_boxHeight * 0.03, floor)
-            : 2.0;
+        ? (share * floor).clamp(_boxHeight * 0.03, floor)
+        : 2.0;
     final fill = current
         ? Ds.attention
         : worked
-            ? Ds.attentionMix(38)
-            : Ds.attentionMix(14);
+        ? Ds.attentionMix(38)
+        : Ds.attentionMix(14);
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
@@ -125,11 +125,7 @@ class _Column extends StatelessWidget {
                 formatWords(written),
                 maxLines: 1,
                 overflow: TextOverflow.clip,
-                style: DsStyle.ui(
-                  const DsStep(10, 13),
-                  color: current ? Ds.attention400 : Ds.low,
-                  tracking: 0.4,
-                ),
+                style: DsStyle.ui(const DsStep(10, 13), color: current ? Ds.attention400 : Ds.low, tracking: 0.4),
               ),
             ),
           ),

@@ -31,9 +31,9 @@ class PhantomScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Entered(
-        room: roomFor(RoomKey.phantom),
-        builder: (context) => _PhantomRoom(projectId: ProjectScope.of(context), arrival: arrival),
-      );
+    room: roomFor(RoomKey.phantom),
+    builder: (context) => _PhantomRoom(projectId: ProjectScope.of(context), arrival: arrival),
+  );
 }
 
 class _PhantomRoom extends ConsumerStatefulWidget {

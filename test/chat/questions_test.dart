@@ -12,8 +12,10 @@ const questions = [
 ];
 
 Widget host(Widget child) => MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: SizedBox(width: 360, child: child))),
-    );
+  home: Scaffold(
+    body: SingleChildScrollView(child: SizedBox(width: 360, child: child)),
+  ),
+);
 
 /// Every "Other" row makes the card taller than the default 600pt surface.
 void tall(WidgetTester tester) {
@@ -55,7 +57,10 @@ void main() {
         'status': 'done',
         'text': 'Three things only you can settle:',
         'questions': [
-          {'question': 'Whose book is it?', 'options': ['Mara', 'Both']},
+          {
+            'question': 'Whose book is it?',
+            'options': ['Mara', 'Both'],
+          },
           {'question': 'Anything else?', 'options': <String>[]},
         ],
       });
@@ -65,14 +70,14 @@ void main() {
     });
     test('the open questions are the newest answer\'s, past any tasks', () {
       ChatMessage m(String id, ChatRole role, {bool asks = false}) => ChatMessage(
-            id: id,
-            sessionId: 's',
-            seq: 0,
-            role: role,
-            status: ChatMessageStatus.done,
-            text: '',
-            questions: asks ? questions : const [],
-          );
+        id: id,
+        sessionId: 's',
+        seq: 0,
+        role: role,
+        status: ChatMessageStatus.done,
+        text: '',
+        questions: asks ? questions : const [],
+      );
       expect(openQuestionsAt([m('1', ChatRole.user), m('2', ChatRole.assistant, asks: true)]), 1);
       expect(openQuestionsAt([m('2', ChatRole.assistant, asks: true), m('3', ChatRole.task)]), 0);
       expect(openQuestionsAt([m('2', ChatRole.assistant, asks: true), m('3', ChatRole.user)]), isNull);

@@ -111,9 +111,7 @@ class NavLayout {
 
 /// The two sections flattened into one list, plus the offset table.
 NavLayout layoutNav(List<ChapterListRow> rows, List<DocumentSummary> shownNotes, String query) {
-  final items = <NavItem>[
-    const HeaderItem(label: 'Chapters', section: NavSection.chapters, addable: true),
-  ];
+  final items = <NavItem>[const HeaderItem(label: 'Chapters', section: NavSection.chapters, addable: true)];
 
   final chaptersMessage = rows.isEmpty ? (query.isNotEmpty ? 'No chapter by that name.' : 'No chapters yet.') : null;
   if (chaptersMessage != null) items.add(MessageItem(chaptersMessage));

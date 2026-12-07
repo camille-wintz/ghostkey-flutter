@@ -44,8 +44,11 @@ class OutlinePageBody extends ConsumerStatefulWidget {
 }
 
 class _OutlinePageBodyState extends ConsumerState<OutlinePageBody> {
-  late final FieldAutosave _autosave =
-      outlineAutosave(ProviderScope.containerOf(context, listen: false), widget.projectId, widget.initial);
+  late final FieldAutosave _autosave = outlineAutosave(
+    ProviderScope.containerOf(context, listen: false),
+    widget.projectId,
+    widget.initial,
+  );
 
   String get _projectId => widget.projectId;
 
@@ -97,9 +100,12 @@ class _OutlinePageBodyState extends ConsumerState<OutlinePageBody> {
     // editor's text, which is the one time the page takes the server's.
     ref.listen<JobRunState>(outlineSketchRunProvider(_projectId), (prev, next) {
       if (prev?.running != true || next.running || next.error != null) return;
-      ref.read(authoredOutlineProvider(_projectId).future).then((o) {
-        if (mounted) _autosave.reset(o.text);
-      }).catchError((Object _) {});
+      ref
+          .read(authoredOutlineProvider(_projectId).future)
+          .then((o) {
+            if (mounted) _autosave.reset(o.text);
+          })
+          .catchError((Object _) {});
     });
 
     final project = ref.watch(projectProvider(_projectId)).value;
@@ -147,7 +153,7 @@ class _OutlinePageBodyState extends ConsumerState<OutlinePageBody> {
                 final status = run.running
                     ? jobProgressLine(run.progress, 'Reading the book')
                     : '${formatWords(words)} ${words == 1 ? 'word' : 'words'} · '
-                        '${outline?.committedDraftId != null ? 'Broken into chapters' : 'Not broken into chapters yet'}';
+                          '${outline?.committedDraftId != null ? 'Broken into chapters' : 'Not broken into chapters yet'}';
                 return Row(
                   children: [
                     Expanded(

@@ -200,11 +200,8 @@ class _BookDoor extends StatelessWidget {
     return Press(
       onPressed: onOpen,
       semanticLabel: 'Open in Apparition',
-      builder: (context, pressed) => AnimatedScale(
-        scale: pressed ? 0.97 : 1,
-        duration: const Duration(milliseconds: 140),
-        child: child,
-      ),
+      builder: (context, pressed) =>
+          AnimatedScale(scale: pressed ? 0.97 : 1, duration: const Duration(milliseconds: 140), child: child),
     );
   }
 }
@@ -218,25 +215,25 @@ class _BarLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: label,
-        builder: (context, pressed) => Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veil : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 15, color: Ds.mid),
-              const SizedBox(width: 6),
-              UiText(label, color: Ds.mid),
-            ],
-          ),
-        ),
-      );
+    onPressed: onPressed,
+    semanticLabel: label,
+    builder: (context, pressed) => Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: pressed ? Ds.veil : const Color(0x00000000),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: Ds.mid),
+          const SizedBox(width: 6),
+          UiText(label, color: Ds.mid),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Chip extends StatelessWidget {

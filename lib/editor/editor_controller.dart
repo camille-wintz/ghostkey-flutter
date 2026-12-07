@@ -32,10 +32,13 @@ class TextEdit {
 /// the page alone decides when its keyboard is up.
 class EditorController extends ChangeNotifier {
   EditorController({required this.typography, String text = ''})
-      : _textController = TextEditingController.fromValue(
-          TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length)),
+    : _textController = TextEditingController.fromValue(
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
         ),
-        _lastText = text {
+      ),
+      _lastText = text {
     _textController.addListener(_onValue);
     inputFormatter = _SmartTypographyFormatter(this);
   }
@@ -85,7 +88,10 @@ class EditorController extends ChangeNotifier {
     _checkAlive();
     final offset = (caret ?? text.length).clamp(0, text.length);
     _lastText = text;
-    _textController.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: offset));
+    _textController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: offset),
+    );
   }
 
   /// Insert at `offset`, raw. With `moveCaret` the caret lands after the
@@ -171,6 +177,9 @@ class _SmartTypographyFormatter extends TextInputFormatter {
     // The composing region is dropped: a substitution has rewritten what the
     // IME was composing, and a stale range over new text is what Gboard
     // fights over.
-    return TextEditingValue(text: edit.text, selection: TextSelection.collapsed(offset: edit.cursor));
+    return TextEditingValue(
+      text: edit.text,
+      selection: TextSelection.collapsed(offset: edit.cursor),
+    );
   }
 }

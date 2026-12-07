@@ -55,7 +55,10 @@ class ChangesetOpCard extends StatelessWidget {
                 children: [
                   StatusDot(badge.color),
                   const SizedBox(width: 8),
-                  Text(badge.label, style: DsStyle.ui(DsText.ui, color: badge.color, weight: FontWeight.w600)),
+                  Text(
+                    badge.label,
+                    style: DsStyle.ui(DsText.ui, color: badge.color, weight: FontWeight.w600),
+                  ),
                   const Spacer(),
                   Press(
                     onPressed: onToggle,
@@ -74,7 +77,10 @@ class ChangesetOpCard extends StatelessWidget {
               ],
               if (named.isNotEmpty) ...[
                 const SizedBox(height: 6),
-                UiText(named.map((n) => n.replaceAll(RegExp(r'\.md$', caseSensitive: false), '')).join(' · '), color: Ds.soft),
+                UiText(
+                  named.map((n) => n.replaceAll(RegExp(r'\.md$', caseSensitive: false), '')).join(' · '),
+                  color: Ds.soft,
+                ),
               ],
               if (op.reason.trim().isNotEmpty) ...[
                 const SizedBox(height: 6),

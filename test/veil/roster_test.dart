@@ -15,43 +15,42 @@ BibleEntity _entity(
   bool hidden = false,
   BibleEntityOrigin origin = BibleEntityOrigin.extracted,
   bool twoBooks = true,
-}) =>
-    BibleEntity.fromJson({
-      'id': 'id-$name',
-      'key': name.toLowerCase(),
-      'type': type.name,
-      'name': name,
-      'extracted_name': extractedName ?? name,
-      'aliases': aliases,
-      'first_appearance': mentions > 0 ? 'Chapter 1.md' : '',
-      'mention_count': mentions,
-      'hidden': hidden,
-      'chapters': [for (var i = 0; i < mentions; i++) 'Chapter ${i + 1}.md'],
+}) => BibleEntity.fromJson({
+  'id': 'id-$name',
+  'key': name.toLowerCase(),
+  'type': type.name,
+  'name': name,
+  'extracted_name': extractedName ?? name,
+  'aliases': aliases,
+  'first_appearance': mentions > 0 ? 'Chapter 1.md' : '',
+  'mention_count': mentions,
+  'hidden': hidden,
+  'chapters': [for (var i = 0; i < mentions; i++) 'Chapter ${i + 1}.md'],
+  'noted_chapters': <String>[],
+  'books': [
+    {
+      'project_id': _book1,
+      'project_name': 'Book One',
+      'chapters': <String>[],
       'noted_chapters': <String>[],
-      'books': [
-        {
-          'project_id': _book1,
-          'project_name': 'Book One',
-          'chapters': <String>[],
-          'noted_chapters': <String>[],
-          'mention_count': mentions,
-          'first_appearance': '',
-        },
-        if (twoBooks)
-          {
-            'project_id': _book2,
-            'project_name': 'Book Two',
-            'chapters': <String>[],
-            'noted_chapters': <String>[],
-            'mention_count': mentionsInBook2,
-            'first_appearance': mentionsInBook2 > 0 ? 'Chapter 3.md' : '',
-          },
-      ],
-      'planned_chapters': <String>[],
-      'notes': '',
-      'physical_description': '',
-      'origin': origin.name,
-    });
+      'mention_count': mentions,
+      'first_appearance': '',
+    },
+    if (twoBooks)
+      {
+        'project_id': _book2,
+        'project_name': 'Book Two',
+        'chapters': <String>[],
+        'noted_chapters': <String>[],
+        'mention_count': mentionsInBook2,
+        'first_appearance': mentionsInBook2 > 0 ? 'Chapter 3.md' : '',
+      },
+  ],
+  'planned_chapters': <String>[],
+  'notes': '',
+  'physical_description': '',
+  'origin': origin.name,
+});
 
 void main() {
   group('BibleEntity.fromJson', () {
@@ -184,13 +183,18 @@ void main() {
         dossierSummary('Dr. Kellas is the village physician and its only sceptic. He arrives late.'),
         'Dr. Kellas is the village physician and its only sceptic.',
       );
-      expect(dossierSummary('Short one. No terminator past thirty chars'), 'Short one. No terminator past thirty chars');
+      expect(
+        dossierSummary('Short one. No terminator past thirty chars'),
+        'Short one. No terminator past thirty chars',
+      );
       expect(dossierSummary('  A place where the marsh meets the sea!  '), 'A place where the marsh meets the sea!');
     });
 
     test('dossierSummary reads through the markdown', () {
       expect(
-        dossierSummary('## Overview\n\n**Dr. Kellas** is the _village_ physician and its *only* sceptic. He arrives late.'),
+        dossierSummary(
+          '## Overview\n\n**Dr. Kellas** is the _village_ physician and its *only* sceptic. He arrives late.',
+        ),
         'Dr. Kellas is the village physician and its only sceptic.',
       );
       expect(
@@ -201,7 +205,10 @@ void main() {
     });
 
     test('stripMarkdown keeps the words and drops the marks', () {
-      expect(stripMarkdown('> quoted **bold**\n1. first\n* [a link](https://x.y) and `code`'), 'quoted bold first a link and code');
+      expect(
+        stripMarkdown('> quoted **bold**\n1. first\n* [a link](https://x.y) and `code`'),
+        'quoted bold first a link and code',
+      );
     });
 
     test('chapterLabel strips the extension, chapterCount agrees in number', () {
@@ -212,13 +219,12 @@ void main() {
     });
 
     test('bibleStats counts visible entities, characters, dossiers and portraits', () {
-      final withPortrait = BibleEntity.fromJson({
-        ..._entity('Ada', mentions: 1).raw,
-        'image_asset_id': 'asset-1',
-      });
+      final withPortrait = BibleEntity.fromJson({..._entity('Ada', mentions: 1).raw, 'image_asset_id': 'asset-1'});
       final stats = bibleStats(
         [withPortrait, _entity('Keep', type: BibleEntityType.place), _entity('Ghost', hidden: true)],
-        {'ada': Dossier.fromJson({'key': 'ada'})},
+        {
+          'ada': Dossier.fromJson({'key': 'ada'}),
+        },
       );
       expect(stats.entities, 2);
       expect(stats.characters, 1);

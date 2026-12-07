@@ -4,8 +4,7 @@ import 'package:ghostkey/dictation/room_meter.dart';
 
 void main() {
   /// A window of [ms] at [db], sampled at the recorder's cadence.
-  List<double> room(double db, int ms) =>
-      List.filled(ms ~/ DictationPolicy.pollIntervalMs, db);
+  List<double> room(double db, int ms) => List.filled(ms ~/ DictationPolicy.pollIntervalMs, db);
 
   test('an empty window answers with the fixed line', () {
     expect(thresholdFrom([]), fallbackThresholdDb);

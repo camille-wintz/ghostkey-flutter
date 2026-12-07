@@ -17,24 +17,28 @@ class EntityBooks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => VeilSection(
-        title: 'Across the series',
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Column(
-            children: [
-              for (final (i, book) in entity.books.indexed)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  decoration: i == 0 ? null : BoxDecoration(border: Border(top: BorderSide(color: Ds.edge))),
-                  child: _BookRow(book: book, here: book.projectId == projectId),
-                ),
-            ],
-          ),
-        ),
-      );
+    title: 'Across the series',
+    child: Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Column(
+        children: [
+          for (final (i, book) in entity.books.indexed)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: i == 0
+                  ? null
+                  : BoxDecoration(
+                      border: Border(top: BorderSide(color: Ds.edge)),
+                    ),
+              child: _BookRow(book: book, here: book.projectId == projectId),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _BookRow extends StatelessWidget {
@@ -59,7 +63,11 @@ class _BookRow extends StatelessWidget {
               style: DsStyle.ui(DsText.body, color: here ? Ds.ink : Ds.mid),
               children: [
                 TextSpan(text: book.title),
-                if (here) TextSpan(text: ' · this book', style: DsStyle.ui(DsText.ui, color: Ds.faint)),
+                if (here)
+                  TextSpan(
+                    text: ' · this book',
+                    style: DsStyle.ui(DsText.ui, color: Ds.faint),
+                  ),
               ],
             ),
             maxLines: 2,

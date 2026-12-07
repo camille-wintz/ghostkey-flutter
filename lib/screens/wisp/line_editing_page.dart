@@ -48,8 +48,10 @@ class LineEditingPage extends ConsumerWidget {
     }
 
     void open(DocumentSummary chapter) => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => LineEditChapterScreen(projectId: projectId, chapter: chapter)),
-        );
+      MaterialPageRoute<void>(
+        builder: (_) => LineEditChapterScreen(projectId: projectId, chapter: chapter),
+      ),
+    );
 
     return RefreshIndicator(
       color: Ds.accent,

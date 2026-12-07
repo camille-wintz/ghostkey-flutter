@@ -23,7 +23,8 @@ class EditReceipt extends StatelessWidget {
         e.created
             ? (LucideIcons.filePlus, Ds.attention, 'Wrote ', stripMd(e.filename), ' into the manuscript')
             : (LucideIcons.filePen, Ds.attention, 'Edited a passage of ', stripMd(e.filename), ' in the manuscript'),
-      for (final e in edits.bibleEdits) (LucideIcons.bookMarked, Ds.done, e.created ? 'Added ' : 'Updated ', e.name, ' in the world bible'),
+      for (final e in edits.bibleEdits)
+        (LucideIcons.bookMarked, Ds.done, e.created ? 'Added ' : 'Updated ', e.name, ' in the world bible'),
     ];
     return Padding(
       padding: const EdgeInsets.only(top: 10),
@@ -43,7 +44,10 @@ class EditReceipt extends StatelessWidget {
                       TextSpan(
                         text: rows[i].$3,
                         children: [
-                          TextSpan(text: rows[i].$4, style: TextStyle(color: Ds.hi)),
+                          TextSpan(
+                            text: rows[i].$4,
+                            style: TextStyle(color: Ds.hi),
+                          ),
                           TextSpan(text: rows[i].$5),
                         ],
                       ),
@@ -53,7 +57,8 @@ class EditReceipt extends StatelessWidget {
                 ],
               ),
             ),
-          for (final batch in edits.batches) BatchReceiptRow(key: ValueKey(batch.id), projectId: projectId, batch: batch),
+          for (final batch in edits.batches)
+            BatchReceiptRow(key: ValueKey(batch.id), projectId: projectId, batch: batch),
         ],
       ),
     );

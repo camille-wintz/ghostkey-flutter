@@ -68,12 +68,14 @@ http.BaseRequest _buildRequest({
     final multipart = http.MultipartRequest(method, url);
     if (fields != null) multipart.fields.addAll(fields);
     for (final file in files ?? const <ApiFilePart>[]) {
-      multipart.files.add(http.MultipartFile.fromBytes(
-        file.field,
-        file.bytes,
-        filename: file.filename,
-        contentType: _mediaType(file.contentType),
-      ));
+      multipart.files.add(
+        http.MultipartFile.fromBytes(
+          file.field,
+          file.bytes,
+          filename: file.filename,
+          contentType: _mediaType(file.contentType),
+        ),
+      );
     }
     request = multipart;
   } else {
@@ -191,15 +193,15 @@ Future<http.StreamedResponse> apiStream(
 }) async {
   final rid = _newRid();
   http.BaseRequest build() => _buildRequest(
-        method: method,
-        path: path,
-        body: body,
-        headers: headers,
-        fields: fields,
-        files: files,
-        auth: auth,
-        rid: rid,
-      );
+    method: method,
+    path: path,
+    body: body,
+    headers: headers,
+    fields: fields,
+    files: files,
+    auth: auth,
+    rid: rid,
+  );
 
   final first = build();
   final res = await _send(first, rid, timeout: timeout);

@@ -40,14 +40,11 @@ class Eyebrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: DsStyle.eyebrow(
-          color: color,
-          weight: semibold ? FontWeight.w600 : FontWeight.w400,
-        ),
-      );
+    text.toUpperCase(),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: DsStyle.eyebrow(color: color, weight: semibold ? FontWeight.w600 : FontWeight.w400),
+  );
 }
 
 /// A body line in the app's own words.
@@ -70,10 +67,10 @@ class UiText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text,
-        textAlign: align,
-        maxLines: maxLines,
-        overflow: maxLines == null ? null : TextOverflow.ellipsis,
-        style: DsStyle.ui(step, color: color, weight: weight),
-      );
+    text,
+    textAlign: align,
+    maxLines: maxLines,
+    overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    style: DsStyle.ui(step, color: color, weight: weight),
+  );
 }

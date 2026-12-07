@@ -4,12 +4,12 @@ import 'package:ghostkey/veil/gmc_draft.dart';
 
 void main() {
   GmcDraft draft() => GmcDraft(
-        authored: {'External goal': 'Keep the light lit'},
-        glance: const [
-          DossierGlanceItem(label: 'External goal', value: 'Hold the tower'),
-          DossierGlanceItem(label: 'Internal goal', value: ' Be forgiven '),
-        ],
-      );
+    authored: {'External goal': 'Keep the light lit'},
+    glance: const [
+      DossierGlanceItem(label: 'External goal', value: 'Hold the tower'),
+      DossierGlanceItem(label: 'Internal goal', value: ' Be forgiven '),
+    ],
+  );
 
   test('opens clean, with every cell and the dossier as suggestions', () {
     final gmc = draft();

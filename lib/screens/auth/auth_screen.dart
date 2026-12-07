@@ -61,9 +61,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   bool get _canSubmit =>
-      !_pending &&
-      _email.text.trim().isNotEmpty &&
-      _password.text.length >= (_mode == _Mode.signup ? 8 : 1);
+      !_pending && _email.text.trim().isNotEmpty && _password.text.length >= (_mode == _Mode.signup ? 8 : 1);
 
   Future<void> _submit() async {
     if (!_canSubmit) return;
@@ -74,10 +72,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final email = _email.text.trim();
     final password = _password.text;
     try {
-      final session = _mode == _Mode.signin
-          ? await postSignin(email, password)
-          : await postSignup(email, password);
-      await ref.read(sessionProvider.notifier).setSession(
+      final session = _mode == _Mode.signin ? await postSignin(email, password) : await postSignup(email, password);
+      await ref
+          .read(sessionProvider.notifier)
+          .setSession(
             session,
             credentials: StoredCredentials(email: email, password: password),
           );
@@ -110,9 +108,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (e.code == 'password_required') {
         setState(() => _mode = _Mode.googleLink);
       } else {
-        setState(() => _error = password != null && e.code == 'invalid_credentials'
-            ? "That isn't this account's password."
-            : messageFor(e));
+        setState(
+          () => _error = password != null && e.code == 'invalid_credentials'
+              ? "That isn't this account's password."
+              : messageFor(e),
+        );
       }
     } catch (e) {
       if (mounted) setState(() => _error = messageFor(e));
@@ -122,9 +122,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   void _switch(_Mode next) => setState(() {
-        _mode = next;
-        _error = null;
-      });
+    _mode = next;
+    _error = null;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -149,10 +149,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   onBack: () => _switch(_Mode.signin),
                 )
               else if (_mode == _Mode.forgot)
-                ForgotPasswordForm(
-                  email: _email,
-                  onBack: () => _switch(_Mode.signin),
-                )
+                ForgotPasswordForm(email: _email, onBack: () => _switch(_Mode.signin))
               else ...[
                 _ModeTabs(mode: _mode, onChange: _switch),
                 const SizedBox(height: 24),
@@ -176,9 +173,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         autocorrect: false,
                         textInputAction: TextInputAction.go,
                         onSubmitted: (_) => _submit(),
-                        autofillHints: [
-                          _mode == _Mode.signup ? AutofillHints.newPassword : AutofillHints.password,
-                        ],
+                        autofillHints: [_mode == _Mode.signup ? AutofillHints.newPassword : AutofillHints.password],
                       ),
                     ],
                   ),
@@ -231,19 +226,19 @@ class _ModeTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: Ds.panel,
-          border: Border.all(color: Ds.edge),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
-        child: Row(
-          children: [
-            _Tab(label: 'Sign In', active: mode == _Mode.signin, onPressed: () => onChange(_Mode.signin)),
-            _Tab(label: 'Sign Up', active: mode == _Mode.signup, onPressed: () => onChange(_Mode.signup)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: Ds.panel,
+      border: Border.all(color: Ds.edge),
+      borderRadius: BorderRadius.circular(DsGeom.radius),
+    ),
+    child: Row(
+      children: [
+        _Tab(label: 'Sign In', active: mode == _Mode.signin, onPressed: () => onChange(_Mode.signin)),
+        _Tab(label: 'Sign Up', active: mode == _Mode.signup, onPressed: () => onChange(_Mode.signup)),
+      ],
+    ),
+  );
 }
 
 class _Tab extends StatelessWidget {
@@ -254,25 +249,25 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Press(
-          onPressed: onPressed,
-          builder: (context, pressed) => AnimatedContainer(
-            duration: DsMotion.duration,
-            height: DsGeom.ctl,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: active ? Ds.accentMix(14) : (pressed ? Ds.veil : const Color(0x00000000)),
-              borderRadius: BorderRadius.circular(DsGeom.radius - 4),
-            ),
-            child: Text(
-              label,
-              style: DsStyle.ui(
-                DsText.ui,
-                color: active ? Ds.accent : Ds.mid,
-                weight: active ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
+    child: Press(
+      onPressed: onPressed,
+      builder: (context, pressed) => AnimatedContainer(
+        duration: DsMotion.duration,
+        height: DsGeom.ctl,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: active ? Ds.accentMix(14) : (pressed ? Ds.veil : const Color(0x00000000)),
+          borderRadius: BorderRadius.circular(DsGeom.radius - 4),
+        ),
+        child: Text(
+          label,
+          style: DsStyle.ui(
+            DsText.ui,
+            color: active ? Ds.accent : Ds.mid,
+            weight: active ? FontWeight.w600 : FontWeight.w400,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

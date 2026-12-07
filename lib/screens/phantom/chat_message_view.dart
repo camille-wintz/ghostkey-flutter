@@ -53,7 +53,10 @@ class ChatMessageView extends StatelessWidget {
           if (message.approvalLabel case final label? when onApprove != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Align(alignment: Alignment.centerLeft, child: GkButton(label: label, onPressed: onApprove)),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: GkButton(label: label, onPressed: onApprove),
+              ),
             ),
         ],
       ),

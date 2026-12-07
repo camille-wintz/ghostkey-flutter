@@ -70,12 +70,7 @@ Future<StoryMap> patchStoryCard(
   final res = await apiFetch(
     '${_board(projectId, mapId)}/cards/${Uri.encodeComponent(cardId)}',
     method: 'PATCH',
-    body: {
-      'title': ?title,
-      'description': ?description,
-      if (move) 'after_id': afterId,
-      'starts_chain': ?startsChain,
-    },
+    body: {'title': ?title, 'description': ?description, if (move) 'after_id': afterId, 'starts_chain': ?startsChain},
   );
   return _storyMap(res);
 }

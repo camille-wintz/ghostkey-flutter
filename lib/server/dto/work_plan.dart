@@ -26,14 +26,14 @@ class WorkPlan {
   final String updatedAt;
 
   static WorkPlan fromJson(Json json) => WorkPlan(
-        id: asString(json['id']),
-        projectId: asString(json['project_id']),
-        name: asString(json['name']),
-        text: asString(json['text']),
-        version: asInt(json['version']),
-        createdAt: asString(json['created_at']),
-        updatedAt: asString(json['updated_at']),
-      );
+    id: asString(json['id']),
+    projectId: asString(json['project_id']),
+    name: asString(json['name']),
+    text: asString(json['text']),
+    version: asInt(json['version']),
+    createdAt: asString(json['created_at']),
+    updatedAt: asString(json['updated_at']),
+  );
 }
 
 /// One conversation under a plan, as the plans listing names it.
@@ -44,10 +44,10 @@ class WorkPlanSessionRef {
   final String updatedAt;
 
   static WorkPlanSessionRef fromJson(Json json) => WorkPlanSessionRef(
-        id: asString(json['id']),
-        title: asString(json['title']),
-        updatedAt: asString(json['updated_at']),
-      );
+    id: asString(json['id']),
+    title: asString(json['title']),
+    updatedAt: asString(json['updated_at']),
+  );
 }
 
 /// A plan in the listing: its name, the line under its Goal, and the
@@ -69,11 +69,11 @@ class WorkPlanSummary {
   final List<WorkPlanSessionRef> sessions;
 
   static WorkPlanSummary fromJson(Json json) => WorkPlanSummary(
-        id: asString(json['id']),
-        name: asString(json['name']),
-        goal: asString(json['goal']),
-        version: asInt(json['version']),
-        updatedAt: asString(json['updated_at']),
-        sessions: asJsonList(json['sessions']).map(WorkPlanSessionRef.fromJson).toList(),
-      );
+    id: asString(json['id']),
+    name: asString(json['name']),
+    goal: asString(json['goal']),
+    version: asInt(json['version']),
+    updatedAt: asString(json['updated_at']),
+    sessions: asJsonList(json['sessions']).map(WorkPlanSessionRef.fromJson).toList(),
+  );
 }

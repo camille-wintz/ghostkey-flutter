@@ -37,7 +37,9 @@ class OutlineReview extends ConsumerWidget {
       ),
       data: (outline) => Column(
         children: [
-          Expanded(child: OutlineReviewEditor(projectId: projectId, initial: outline.text)),
+          Expanded(
+            child: OutlineReviewEditor(projectId: projectId, initial: outline.text),
+          ),
           PassStatus(subject: subject, job: job),
         ],
       ),

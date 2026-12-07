@@ -17,5 +17,6 @@ class HoldToDrag extends ReorderableDragStartListener {
   const HoldToDrag({super.key, required super.child, required super.index, super.enabled});
 
   @override
-  MultiDragGestureRecognizer createRecognizer() => DelayedMultiDragGestureRecognizer(delay: liftDelay, debugOwner: this);
+  MultiDragGestureRecognizer createRecognizer() =>
+      DelayedMultiDragGestureRecognizer(delay: liftDelay, debugOwner: this);
 }

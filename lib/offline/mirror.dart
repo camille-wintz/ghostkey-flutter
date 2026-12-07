@@ -40,9 +40,9 @@ class _Held {
 
 class Mirror {
   Mirror({Future<Directory> Function()? root, Future<String> Function()? buildStamp, String? Function()? userId})
-      : _root = root ?? _defaultRoot,
-        _buildStamp = buildStamp ?? _installedBuildStamp,
-        _userId = userId ?? getUserId;
+    : _root = root ?? _defaultRoot,
+      _buildStamp = buildStamp ?? _installedBuildStamp,
+      _userId = userId ?? getUserId;
 
   final Future<Directory> Function() _root;
   final Future<String> Function() _buildStamp;
@@ -137,15 +137,15 @@ class Mirror {
 
   /// Every account's copies. Sign-out.
   Future<void> wipe() => _ops = _ops.then((_) async {
-        try {
-          final root = await _dir();
-          await for (final entry in root.list()) {
-            if (entry is Directory) await entry.delete(recursive: true);
-          }
-        } catch (e) {
-          debugPrint('[mirror] wipe failed: $e');
-        }
-      });
+    try {
+      final root = await _dir();
+      await for (final entry in root.list()) {
+        if (entry is Directory) await entry.delete(recursive: true);
+      }
+    } catch (e) {
+      debugPrint('[mirror] wipe failed: $e');
+    }
+  });
 
   Future<_Held?> _read(String key) async {
     await _ops;

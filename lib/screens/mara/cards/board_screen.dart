@@ -64,7 +64,9 @@ class BoardScreen extends ConsumerWidget {
     Future<void> openCard(String? cardId) async {
       if (cardId == null || !context.mounted) return;
       await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => CardPage(board: _key, cardId: cardId)),
+        MaterialPageRoute<void>(
+          builder: (_) => CardPage(board: _key, cardId: cardId),
+        ),
       );
     }
 

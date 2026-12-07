@@ -14,7 +14,21 @@ import '../../ds/tokens.dart';
 
 final md.Document _document = md.Document(extensionSet: md.ExtensionSet.gitHubFlavored, encodeHtml: false);
 
-const Set<String> _blockTags = {'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'pre', 'hr', 'table'};
+const Set<String> _blockTags = {
+  'p',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'ul',
+  'ol',
+  'blockquote',
+  'pre',
+  'hr',
+  'table',
+};
 
 /// How big a text's headings are drawn.
 enum MarkdownHeadings {
@@ -87,27 +101,33 @@ class _ChatMarkdownState extends State<ChatMarkdown> {
     return switch (node.tag) {
       'p' => _paragraph(children, gap: gap),
       'h1' || 'h2' || 'h3' || 'h4' || 'h5' || 'h6' => Padding(
-          padding: EdgeInsets.only(top: first ? 0 : _headingAbove(node.tag), bottom: last ? 0 : _headingBelow(node.tag)),
-          child: Text.rich(TextSpan(children: _inlines(children, _heading(node.tag))), style: _heading(node.tag)),
-        ),
+        padding: EdgeInsets.only(top: first ? 0 : _headingAbove(node.tag), bottom: last ? 0 : _headingBelow(node.tag)),
+        child: Text.rich(TextSpan(children: _inlines(children, _heading(node.tag))), style: _heading(node.tag)),
+      ),
       'ul' || 'ol' => _list(node, gap: gap),
       'blockquote' => Container(
-          margin: EdgeInsets.only(bottom: gap),
-          padding: const EdgeInsets.only(left: 12),
-          decoration: BoxDecoration(border: Border(left: BorderSide(color: Ds.accentMix(55), width: 2))),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: _blocks(children, tight: false),
-          ),
+        margin: EdgeInsets.only(bottom: gap),
+        padding: const EdgeInsets.only(left: 12),
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: Ds.accentMix(55), width: 2)),
         ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: _blocks(children, tight: false),
+        ),
+      ),
       'pre' => Container(
-          margin: EdgeInsets.only(bottom: gap),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: Ds.raise, borderRadius: BorderRadius.circular(DsGeom.radius)),
-          child: Text(node.textContent.trimRight(), style: _mono),
-        ),
-      'hr' => Container(height: 1, color: Ds.edge, margin: EdgeInsets.symmetric(vertical: last ? 0 : 12)),
+        margin: EdgeInsets.only(bottom: gap),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: Ds.raise, borderRadius: BorderRadius.circular(DsGeom.radius)),
+        child: Text(node.textContent.trimRight(), style: _mono),
+      ),
+      'hr' => Container(
+        height: 1,
+        color: Ds.edge,
+        margin: EdgeInsets.symmetric(vertical: last ? 0 : 12),
+      ),
       // Tables, raw html — shown as their text rather than lost.
       'table' => _table(node, gap: gap),
       _ => _paragraph(children.isEmpty ? [node] : children, gap: gap),
@@ -115,9 +135,9 @@ class _ChatMarkdownState extends State<ChatMarkdown> {
   }
 
   Widget _paragraph(List<md.Node> inlines, {required double gap}) => Padding(
-        padding: EdgeInsets.only(bottom: gap),
-        child: Text.rich(TextSpan(children: _inlines(inlines, _prose)), style: _prose),
-      );
+    padding: EdgeInsets.only(bottom: gap),
+    child: Text.rich(TextSpan(children: _inlines(inlines, _prose)), style: _prose),
+  );
 
   Widget _list(md.Element list, {required double gap}) {
     final ordered = list.tag == 'ol';
@@ -221,7 +241,10 @@ class _ChatMarkdownState extends State<ChatMarkdown> {
         final style = base.copyWith(decoration: TextDecoration.lineThrough);
         return TextSpan(style: style, children: _inlines(children, style));
       case 'code':
-        return TextSpan(text: node.textContent, style: _mono.copyWith(backgroundColor: Ds.raise));
+        return TextSpan(
+          text: node.textContent,
+          style: _mono.copyWith(backgroundColor: Ds.raise),
+        );
       case 'a':
         final href = node.attributes['href'];
         final recognizer = href == null ? null : (TapGestureRecognizer()..onTap = () => _open(href));
@@ -261,23 +284,23 @@ class _ChatMarkdownState extends State<ChatMarkdown> {
   bool get _large => widget.headings == MarkdownHeadings.large;
 
   TextStyle _heading(String tag) => switch (tag) {
-        'h1' => DsStyle.prose(DsText.title, weight: FontWeight.w600),
-        'h2' => DsStyle.prose(_large ? DsText.title : DsText.prose, weight: FontWeight.w600),
-        'h3' when _large => DsStyle.prose(DsText.prose, color: Ds.hi, weight: FontWeight.w600),
-        _ => DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
-      };
+    'h1' => DsStyle.prose(DsText.title, weight: FontWeight.w600),
+    'h2' => DsStyle.prose(_large ? DsText.title : DsText.prose, weight: FontWeight.w600),
+    'h3' when _large => DsStyle.prose(DsText.prose, color: Ds.hi, weight: FontWeight.w600),
+    _ => DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
+  };
 
   // Large headings want 28px above them (20 for a third level), as the web
   // sets it; the block before already leaves its 10px gap below, which the
   // web's collapsing margins would absorb, so only the rest is added here.
   double _headingAbove(String tag) => switch (tag) {
-        'h1' || 'h2' when _large => 18,
-        'h3' when _large => 10,
-        _ => 6,
-      };
+    'h1' || 'h2' when _large => 18,
+    'h3' when _large => 10,
+    _ => 6,
+  };
 
   double _headingBelow(String tag) => switch (tag) {
-        'h1' || 'h2' when _large => 12,
-        _ => 8,
-      };
+    'h1' || 'h2' when _large => 12,
+    _ => 8,
+  };
 }

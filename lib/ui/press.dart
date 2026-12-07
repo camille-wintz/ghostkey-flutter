@@ -45,19 +45,11 @@ class _PressState extends State<Press> {
       onTapCancel: inert ? null : () => _set(false),
       onTap: inert ? null : widget.onPressed,
       onLongPress: inert ? null : widget.onLongPress,
-      child: Padding(
-        padding: EdgeInsets.all(widget.hitSlop),
-        child: widget.builder(context, _pressed && !inert),
-      ),
+      child: Padding(padding: EdgeInsets.all(widget.hitSlop), child: widget.builder(context, _pressed && !inert)),
     );
     if (widget.hitSlop > 0) {
       child = Transform.translate(offset: Offset.zero, child: child);
     }
-    return Semantics(
-      button: true,
-      enabled: !inert,
-      label: widget.semanticLabel,
-      child: child,
-    );
+    return Semantics(button: true, enabled: !inert, label: widget.semanticLabel, child: child);
   }
 }

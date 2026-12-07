@@ -16,24 +16,16 @@ import 'series/api.dart';
 // Nothing here is gated on sign-in by a flag: a read while signed out has no
 // caller, and the whole cache is dropped on sign-out (`clearServerCache`).
 
-final projectsProvider = FutureProvider.family<List<ProjectMeta>, String?>(
-  (ref, folderId) => listProjects(folderId),
-);
+final projectsProvider = FutureProvider.family<List<ProjectMeta>, String?>((ref, folderId) => listProjects(folderId));
 
-final projectProvider = FutureProvider.family<ProjectFull, String>(
-  (ref, id) => getProject(id),
-);
+final projectProvider = FutureProvider.family<ProjectFull, String>((ref, id) => getProject(id));
 
-final projectWordCountProvider = FutureProvider.family<int, String>(
-  (ref, id) => getProjectWordCount(id),
-);
+final projectWordCountProvider = FutureProvider.family<int, String>((ref, id) => getProjectWordCount(id));
 
 /// The open project's plan, or null when the writer has never opened the
 /// board. The chapter list's dots read it, and so does the manuscript band
 /// on Apparition's home.
-final projectPlanProvider = FutureProvider.family<ProjectPlan?, String>(
-  (ref, id) => getProjectPlan(id),
-);
+final projectPlanProvider = FutureProvider.family<ProjectPlan?, String>((ref, id) => getProjectPlan(id));
 
 final foldersProvider = FutureProvider<List<Folder>>((ref) async {
   final folders = await listFolders();

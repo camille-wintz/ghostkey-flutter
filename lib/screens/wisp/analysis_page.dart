@@ -27,25 +27,22 @@ import '../../ui/job_running.dart';
 
 /// The desk's words for each analysis, before its first run.
 ({String intro, String action, IconData icon}) _copyFor(AnalysisId analysis) => switch (analysis) {
-      AnalysisId.theme => (
-          intro:
-              "Reads the whole book's outline and its first two and last two chapters in full, then names every theme it carries — what it says, the machinery behind it, and how it moves from the opening to the close.",
-          action: 'Analyze theme',
-          icon: LucideIcons.sparkles,
-        ),
-      AnalysisId.pacing => (
-          intro:
-              "Reads the whole book's outline and charts how hard each chapter pulls the reader forward with a tension tied to the main plot. Then it reads the book, and each of its acts, for how soon the reader is caught, how soon the tension climbs, whether the ending grows out of the main plot, and how to keep the reader engaged.",
-          action: 'Analyze pacing',
-          icon: LucideIcons.activity,
-        ),
-      AnalysisId.genre => (
-          intro:
-              "Reads the whole book's outline, names the genres a reader will shelve it under, and lists each genre's expectations as met, subverted, or not addressed.",
-          action: 'Analyze genre expectations',
-          icon: LucideIcons.library,
-        ),
-    };
+  AnalysisId.theme => (
+    intro: "Reads the whole book's outline and its first two and last two chapters in full, then names every theme it carries — what it says, the machinery behind it, and how it moves from the opening to the close.",
+    action: 'Analyze theme',
+    icon: LucideIcons.sparkles,
+  ),
+  AnalysisId.pacing => (
+    intro: "Reads the whole book's outline and charts how hard each chapter pulls the reader forward with a tension tied to the main plot. Then it reads the book, and each of its acts, for how soon the reader is caught, how soon the tension climbs, whether the ending grows out of the main plot, and how to keep the reader engaged.",
+    action: 'Analyze pacing',
+    icon: LucideIcons.activity,
+  ),
+  AnalysisId.genre => (
+    intro: "Reads the whole book's outline, names the genres a reader will shelve it under, and lists each genre's expectations as met, subverted, or not addressed.",
+    action: 'Analyze genre expectations',
+    icon: LucideIcons.library,
+  ),
+};
 
 /// One book analysis's page, whichever analysis: the report once there is
 /// one, with Run again under it; otherwise what a run does and the button.

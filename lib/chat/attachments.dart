@@ -20,7 +20,7 @@ bool isLongPaste(String text) => countWords(text) >= pasteAttachmentMinWords;
 /// back, unique across the session because that is the server's scope.
 String mintAttachmentId(Iterable<String> used) {
   final taken = used.toSet();
-  for (var n = 1;; n++) {
+  for (var n = 1; ; n++) {
     final id = 'a$n';
     if (!taken.contains(id)) return id;
   }

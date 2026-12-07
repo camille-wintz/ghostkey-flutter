@@ -3,13 +3,13 @@ import 'package:ghostkey/server/dto/bible.dart';
 import 'package:ghostkey/veil/ties.dart';
 
 BibleEntity _entity(String name, {bool hidden = false, List<Map<String, String>>? ties}) => BibleEntity.fromJson({
-      'id': 'id-$name',
-      'key': name.toLowerCase(),
-      'type': 'character',
-      'name': name,
-      'hidden': hidden,
-      'ties': ?ties,
-    });
+  'id': 'id-$name',
+  'key': name.toLowerCase(),
+  'type': 'character',
+  'name': name,
+  'hidden': hidden,
+  'ties': ?ties,
+});
 
 DossierTie _dossierTie(String key, String relation) => DossierTie(key: key, name: key, relation: relation);
 
@@ -27,9 +27,12 @@ void main() {
     });
 
     test("the author's list, by id, replaces the dossier's", () {
-      final authored = _entity('Mara', ties: [
-        {'entity_id': 'id-Ilse', 'relation': ''},
-      ]);
+      final authored = _entity(
+        'Mara',
+        ties: [
+          {'entity_id': 'id-Ilse', 'relation': ''},
+        ],
+      );
       final ties = resolveTies(authored, [_dossierTie('osric', 'brother')], roster);
       expect([for (final t in ties) t.entity.id], ['id-Ilse']);
     });
@@ -51,9 +54,12 @@ void main() {
 
   test('tiesToWrite carries what is on screen, in order', () {
     final ties = resolveTies(mara, [_dossierTie('osric', 'brother'), _dossierTie('ilse', 'rival')], roster);
-    expect([for (final t in tiesToWrite(ties)) t.toJson()], [
-      {'entity_id': 'id-Osric', 'relation': 'brother'},
-      {'entity_id': 'id-Ilse', 'relation': 'rival'},
-    ]);
+    expect(
+      [for (final t in tiesToWrite(ties)) t.toJson()],
+      [
+        {'entity_id': 'id-Osric', 'relation': 'brother'},
+        {'entity_id': 'id-Ilse', 'relation': 'rival'},
+      ],
+    );
   });
 }

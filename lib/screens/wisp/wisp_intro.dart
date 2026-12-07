@@ -34,39 +34,51 @@ class WispIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-        decoration: BoxDecoration(
-          color: Ds.panel,
-          border: Border.all(color: Ds.edge),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
+    padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+    decoration: BoxDecoration(
+      color: Ds.panel,
+      border: Border.all(color: Ds.edge),
+      borderRadius: BorderRadius.circular(DsGeom.radius),
+    ),
+    child: Column(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: Ds.accentMix(12), borderRadius: BorderRadius.circular(DsGeom.radius)),
+          child: Icon(icon, size: 22, color: Ds.accent),
         ),
-        child: Column(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: Ds.accentMix(12), borderRadius: BorderRadius.circular(DsGeom.radius)),
-              child: Icon(icon, size: 22, color: Ds.accent),
-            ),
-            const SizedBox(height: 16),
-            Text(blurb, textAlign: TextAlign.center, style: DsStyle.prose(DsText.body, color: Ds.soft)),
-            const SizedBox(height: 20),
-            GkButton(
-              label: action,
-              onPressed: onRun,
-              disabled: disabled,
-              leading: locked ? Icon(LucideIcons.lock, size: 14, color: Ds.hi) : null,
-            ),
-            if (quota case final quota?) ...[
-              const SizedBox(height: 12),
-              Text(quota, textAlign: TextAlign.center, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-            ],
-            if (footnote case final footnote?) ...[
-              const SizedBox(height: 12),
-              Text(footnote, textAlign: TextAlign.center, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
-            ],
-          ],
+        const SizedBox(height: 16),
+        Text(
+          blurb,
+          textAlign: TextAlign.center,
+          style: DsStyle.prose(DsText.body, color: Ds.soft),
         ),
-      );
+        const SizedBox(height: 20),
+        GkButton(
+          label: action,
+          onPressed: onRun,
+          disabled: disabled,
+          leading: locked ? Icon(LucideIcons.lock, size: 14, color: Ds.hi) : null,
+        ),
+        if (quota case final quota?) ...[
+          const SizedBox(height: 12),
+          Text(
+            quota,
+            textAlign: TextAlign.center,
+            style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
+          ),
+        ],
+        if (footnote case final footnote?) ...[
+          const SizedBox(height: 12),
+          Text(
+            footnote,
+            textAlign: TextAlign.center,
+            style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
+          ),
+        ],
+      ],
+    ),
+  );
 }

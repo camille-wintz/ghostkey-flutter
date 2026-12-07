@@ -94,15 +94,15 @@ class _FallbackBloom extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.4),
-            radius: 1.2,
-            colors: [Color(0xFF151A30), Color(0xFF08070F), Color(0xFF08070F)],
-            stops: [0, 0.7, 1],
-          ),
-        ),
-      );
+    decoration: BoxDecoration(
+      gradient: RadialGradient(
+        center: Alignment(0, -0.4),
+        radius: 1.2,
+        colors: [Color(0xFF151A30), Color(0xFF08070F), Color(0xFF08070F)],
+        stops: [0, 0.7, 1],
+      ),
+    ),
+  );
 }
 
 /// The two ellipses that make a blurred paperback read as weather: a cool
@@ -113,28 +113,28 @@ class _Wash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Stack(
-        fit: StackFit.expand,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0.64, 0.84),
-                radius: 1.2,
-                colors: [Color(0x8C0D1026), Color(0xF006050E), Color(0xF006050E)],
-                stops: [0, 0.76, 1],
-              ),
-            ),
+    fit: StackFit.expand,
+    children: [
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0.64, 0.84),
+            radius: 1.2,
+            colors: [Color(0x8C0D1026), Color(0xF006050E), Color(0xF006050E)],
+            stops: [0, 0.76, 1],
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(-0.48, -0.52),
-                radius: 1.15,
-                colors: [Color(0x4D607ED6), Color(0x00607ED6)],
-                stops: [0, 0.58],
-              ),
-            ),
+        ),
+      ),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(-0.48, -0.52),
+            radius: 1.15,
+            colors: [Color(0x4D607ED6), Color(0x00607ED6)],
+            stops: [0, 0.58],
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }

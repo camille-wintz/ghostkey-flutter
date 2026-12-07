@@ -38,10 +38,7 @@ class VeilScreen extends StatelessWidget {
   static const route = '/veil';
 
   @override
-  Widget build(BuildContext context) => Entered(
-        room: roomFor(RoomKey.veil),
-        builder: (context) => const _VeilRoom(),
-      );
+  Widget build(BuildContext context) => Entered(room: roomFor(RoomKey.veil), builder: (context) => const _VeilRoom());
 }
 
 class _VeilRoom extends ConsumerWidget {
@@ -85,25 +82,27 @@ class _VeilRoom extends ConsumerWidget {
         await editEntity(ref, projectId, entity.id, hidden: false);
       } catch (e) {
         if (!context.mounted) return;
-        unawaited(showNoticeModal(
-          context,
-          eyebrow: 'Veil',
-          title: 'That did not save',
-          action: 'Got it',
-          children: [NoticeText(messageFor(e))],
-        ));
+        unawaited(
+          showNoticeModal(
+            context,
+            eyebrow: 'Veil',
+            title: 'That did not save',
+            action: 'Got it',
+            children: [NoticeText(messageFor(e))],
+          ),
+        );
       }
     }
 
     void openActions() => showVeilActions(
-          context,
-          onAdd: add,
-          hasExtraction: bible.value?.hasExtraction ?? false,
-          hasChapters: hasChapters,
-          locked: !generate.granted,
-          run: run,
-          onRun: start,
-        );
+      context,
+      onAdd: add,
+      hasExtraction: bible.value?.hasExtraction ?? false,
+      hasChapters: hasChapters,
+      locked: !generate.granted,
+      run: run,
+      onRun: start,
+    );
 
     final Widget body;
     if (bible.hasValue) {
@@ -139,11 +138,7 @@ class _VeilRoom extends ConsumerWidget {
               title: project?.project.displayTitle ?? 'Project',
               onBack: back,
               trailing: bible.hasValue
-                  ? RoomBarAction(
-                      icon: LucideIcons.ellipsisVertical,
-                      onPressed: openActions,
-                      semanticLabel: 'More',
-                    )
+                  ? RoomBarAction(icon: LucideIcons.ellipsisVertical, onPressed: openActions, semanticLabel: 'More')
                   : null,
             ),
             if (run.running || run.error != null)

@@ -8,14 +8,16 @@ Finder _button(String label) => find.byWidgetPredicate((w) => w is GkButton && w
 
 Future<Future<bool>> _open(WidgetTester tester) async {
   late Future<bool> answer;
-  await tester.pumpWidget(MaterialApp(
-    home: Builder(
-      builder: (context) => TextButton(
-        onPressed: () => answer = confirmDeleteAccount(context, email: 'a@b.c', hasLiveSubscription: true),
-        child: const Text('open'),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => answer = confirmDeleteAccount(context, email: 'a@b.c', hasLiveSubscription: true),
+          child: const Text('open'),
+        ),
       ),
     ),
-  ));
+  );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
   return answer;

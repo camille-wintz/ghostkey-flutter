@@ -5,13 +5,7 @@ import 'dto/media.dart';
 /// Extra fields a 403 `plan_insufficient` carries, so the message can name the
 /// feature and the plan that unlocks it rather than saying "went wrong".
 class PlanDenial {
-  const PlanDenial({
-    this.label,
-    this.requiredPlan,
-    this.currentPlan,
-    this.capability,
-    this.feature,
-  });
+  const PlanDenial({this.label, this.requiredPlan, this.currentPlan, this.capability, this.feature});
 
   final String? label;
   final String? requiredPlan;
@@ -20,12 +14,12 @@ class PlanDenial {
   final String? feature;
 
   static PlanDenial fromJson(Map<String, dynamic> json) => PlanDenial(
-        label: json['label'] as String?,
-        requiredPlan: json['required_plan'] as String?,
-        currentPlan: json['current_plan'] as String?,
-        capability: json['capability'] as String?,
-        feature: json['feature'] as String?,
-      );
+    label: json['label'] as String?,
+    requiredPlan: json['required_plan'] as String?,
+    currentPlan: json['current_plan'] as String?,
+    capability: json['capability'] as String?,
+    feature: json['feature'] as String?,
+  );
 }
 
 /// A refusal from the server, with its wire code lifted out of the body.
@@ -86,17 +80,14 @@ const Map<String, String> _messages = {
   'google_email_unverified':
       "Google hasn't verified that address yet. Verify it with Google, or sign up with a password.",
   'conflict': 'This item was changed elsewhere. Refresh and try again.',
-  'version_conflict':
-      'The chapter list changed elsewhere and has been refreshed. Try the move again.',
+  'version_conflict': 'The chapter list changed elsewhere and has been refreshed. Try the move again.',
   'invalid_chapters': 'The server could not read that chapter order.',
   'plan_insufficient': 'This feature is not part of your plan.',
   'rate_limited': 'Too many attempts. Wait a moment and try again.',
   'manuscript_too_short': 'This reads the whole book, so it opens at 500 words.',
-  'job_running':
-      'Something else is already running on this book. Try again in a moment.',
+  'job_running': 'Something else is already running on this book. Try again in a moment.',
   'already_verified': 'This address is already verified.',
-  'email_not_configured':
-      "This Ghostkey server can't send email. Get in touch and we'll verify you by hand.",
+  'email_not_configured': "This Ghostkey server can't send email. Get in touch and we'll verify you by hand.",
   'email_send_failed': "The mail didn't go out. Try again in a moment.",
   'network_error': 'Could not reach the server. Check your connection.',
   'upstream_error': 'The transcription service is unavailable right now.',
@@ -111,11 +102,12 @@ const Map<String, String> _messages = {
   'name_taken': 'Something else already goes by that name.',
   'unsupported_format': 'That is not a manuscript this can read. Import a .docx, an .epub, a .pdf or a .txt.',
   'scrivener_index': "That is Scrivener's .scrivx file, which only lists the project's documents. Import a .docx, an .epub, a .pdf or a .txt exported from Scrivener instead.",
-  'invalid_manuscript': 'That manuscript could not be read. Saving a fresh copy from the program you wrote it in usually fixes it.',
-  'no_text': 'There is no text in that file to import. A scanned PDF is pictures of pages — '
+  'invalid_manuscript':
+      'That manuscript could not be read. Saving a fresh copy from the program you wrote it in usually fixes it.',
+  'no_text':
+      'There is no text in that file to import. A scanned PDF is pictures of pages — '
       'export the manuscript from the program you wrote it in and import that.',
-  'turn_running':
-      'PhantomMemory is still answering your last message here. Reopen this conversation in a minute to read the answer, then send again.',
+  'turn_running': 'PhantomMemory is still answering your last message here. Reopen this conversation in a minute to read the answer, then send again.',
   'unknown': 'Something went wrong. Please try again.',
 };
 
@@ -139,7 +131,10 @@ String messageFor(Object? err) {
       final amount = quota.allowance == null ? '' : '${formatQuantity(quota.allowance!, quota.unit)} of ';
       return "You've used your $amount${quota.label.toLowerCase()}.";
     }
-    if (err.code == 'quota_exceeded' && quota != null && quota.feature != 'phantom_chat' && quota.feature != 'credits') {
+    if (err.code == 'quota_exceeded' &&
+        quota != null &&
+        quota.feature != 'phantom_chat' &&
+        quota.feature != 'credits') {
       return "${quota.label}: this period's allowance is used up.";
     }
     return _messages[err.code] ?? _messages['unknown']!;
@@ -154,10 +149,7 @@ String messageFor(Object? err) {
 String _planMessage(PlanDenial? denial) {
   final what = denial?.label ?? 'This feature';
   final plan = denial?.requiredPlan;
-  return plan != null
-      ? '$what is part of ${_titleCase(plan)}.'
-      : '$what is not part of your plan.';
+  return plan != null ? '$what is part of ${_titleCase(plan)}.' : '$what is not part of your plan.';
 }
 
-String _titleCase(String s) =>
-    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+String _titleCase(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);

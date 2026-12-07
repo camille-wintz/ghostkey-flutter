@@ -41,5 +41,6 @@ List<BibleEntity> tieCandidates(BibleEntity entity, List<ResolvedTie> ties, List
 }
 
 /// The list on screen as the wire's, ready to be edited and written whole.
-List<BibleEntityTie> tiesToWrite(List<ResolvedTie> ties) =>
-    [for (final t in ties) BibleEntityTie(entityId: t.entity.id, relation: t.relation)];
+List<BibleEntityTie> tiesToWrite(List<ResolvedTie> ties) => [
+  for (final t in ties) BibleEntityTie(entityId: t.entity.id, relation: t.relation),
+];

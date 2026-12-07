@@ -30,52 +30,55 @@ class PageRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onOpen,
-        semanticLabel: status == null ? label : '$label, $status',
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veil : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
+    onPressed: onOpen,
+    semanticLabel: status == null ? label : '$label, $status',
+    builder: (context, pressed) => AnimatedContainer(
+      duration: DsMotion.duration,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      decoration: BoxDecoration(
+        color: pressed ? Ds.veil : const Color(0x00000000),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Ds.surf,
+              border: Border.all(color: Ds.edge),
+              borderRadius: BorderRadius.circular(DsGeom.radius - 4),
+            ),
+            child: Icon(icon, size: 17, color: Ds.accent),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Ds.surf,
-                  border: Border.all(color: Ds.edge),
-                  borderRadius: BorderRadius.circular(DsGeom.radius - 4),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: DsStyle.prose(DsText.body, color: Ds.ink)),
+                const SizedBox(height: 1),
+                Text(
+                  status ?? description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DsStyle.ui(DsText.eyebrow, color: status != null ? Ds.accent : Ds.low),
                 ),
-                child: Icon(icon, size: 17, color: Ds.accent),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: DsStyle.prose(DsText.body, color: Ds.ink)),
-                    const SizedBox(height: 1),
-                    Text(
-                      status ?? description,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DsStyle.ui(DsText.eyebrow, color: status != null ? Ds.accent : Ds.low),
-                    ),
-                  ],
-                ),
-              ),
-              if (trailingLabel case final trailing?) ...[
-                const SizedBox(width: 8),
-                Text(trailing, style: DsStyle.ui(DsText.ui, color: Ds.accent, weight: FontWeight.w600)),
-                const SizedBox(width: 4),
               ],
-              Icon(LucideIcons.chevronRight, size: 16, color: Ds.faint),
-            ],
+            ),
           ),
-        ),
-      );
+          if (trailingLabel case final trailing?) ...[
+            const SizedBox(width: 8),
+            Text(
+              trailing,
+              style: DsStyle.ui(DsText.ui, color: Ds.accent, weight: FontWeight.w600),
+            ),
+            const SizedBox(width: 4),
+          ],
+          Icon(LucideIcons.chevronRight, size: 16, color: Ds.faint),
+        ],
+      ),
+    ),
+  );
 }

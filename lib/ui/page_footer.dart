@@ -10,10 +10,13 @@ class PageFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(color: Ds.panel, border: Border(top: BorderSide(color: Ds.edge))),
-        child: SafeArea(
-          top: false,
-          child: Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), child: child),
-        ),
-      );
+    decoration: BoxDecoration(
+      color: Ds.panel,
+      border: Border(top: BorderSide(color: Ds.edge)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), child: child),
+    ),
+  );
 }

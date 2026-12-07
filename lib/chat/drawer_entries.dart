@@ -31,7 +31,10 @@ class DrawerSession extends DrawerEntry {
 List<DrawerEntry> drawerEntries(List<WorkPlanSummary> plans, List<ChatSessionSummary> sessions) {
   if (plans.isEmpty) return [for (final s in sessions) DrawerSession(s)];
   final byId = {for (final s in sessions) s.id: s};
-  final nested = {for (final p in plans) for (final s in p.sessions) s.id};
+  final nested = {
+    for (final p in plans)
+      for (final s in p.sessions) s.id,
+  };
   final loose = sessions.where((s) => !nested.contains(s.id)).toList();
   return [
     const DrawerHeading('Plans'),
@@ -44,9 +47,6 @@ List<DrawerEntry> drawerEntries(List<WorkPlanSummary> plans, List<ChatSessionSum
           nested: true,
         ),
     ],
-    if (loose.isNotEmpty) ...[
-      const DrawerHeading('Chats'),
-      for (final s in loose) DrawerSession(s),
-    ],
+    if (loose.isNotEmpty) ...[const DrawerHeading('Chats'), for (final s in loose) DrawerSession(s)],
   ];
 }

@@ -68,14 +68,14 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   /// Folding the search away also drops the narrowing: a short list whose
   /// reason is now hidden reads as a bible that lost entities.
   void _toggleSearch() => setState(() {
-        if (_searchOpen) {
-          _query.clear();
-          _type = null;
-          _book = null;
-          FocusScope.of(context).unfocus();
-        }
-        _searchOpen = !_searchOpen;
-      });
+    if (_searchOpen) {
+      _query.clear();
+      _type = null;
+      _book = null;
+      FocusScope.of(context).unfocus();
+    }
+    _searchOpen = !_searchOpen;
+  });
 
   void _open(BibleEntity entity) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EntityScreen(entityKey: entity.key)));
@@ -97,7 +97,10 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
     final books = bookTabs(entities);
     final book = books.any((b) => b.id == _book) ? _book : null;
     final view = buildRoster(entities, query: _query.text, type: _type, book: book);
-    final present = {for (final e in entities) if (!e.hidden) e.type};
+    final present = {
+      for (final e in entities)
+        if (!e.hidden) e.type,
+    };
     final rows = _rows(view, dossiers);
 
     return Column(
@@ -150,19 +153,19 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   }
 
   List<_Row> _rows(RosterView view, Map<String, Dossier> dossiers) => [
-        if (widget.bible.hasExtraction) const _StatsRow() else const _CalloutRow(),
-        for (final group in view.groups) ...[
-          _HeaderRow(group.type, group.entities.length),
-          for (final entity in group.entities) _EntityRow(entity),
-        ],
-        if (view.groups.isEmpty) _EmptyRow(_emptyMessage(view), _addable()),
-        if (view.hidden.isNotEmpty) const _HiddenRow(),
-        _FooterRow(
-          view.shown == view.total
-              ? '${view.total} ${view.total == 1 ? 'entity' : 'entities'}'
-              : '${view.shown} of ${view.total} shown',
-        ),
-      ];
+    if (widget.bible.hasExtraction) const _StatsRow() else const _CalloutRow(),
+    for (final group in view.groups) ...[
+      _HeaderRow(group.type, group.entities.length),
+      for (final entity in group.entities) _EntityRow(entity),
+    ],
+    if (view.groups.isEmpty) _EmptyRow(_emptyMessage(view), _addable()),
+    if (view.hidden.isNotEmpty) const _HiddenRow(),
+    _FooterRow(
+      view.shown == view.total
+          ? '${view.total} ${view.total == 1 ? 'entity' : 'entities'}'
+          : '${view.shown} of ${view.total} shown',
+    ),
+  ];
 
   /// A search that finds nothing is usually a name the bible doesn't have
   /// yet, so the empty list offers it — unless a hidden card already answers
@@ -181,48 +184,52 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   }
 
   Widget _draw(_Row row, RosterView view, Map<String, Dossier> dossiers) => switch (row) {
-        _StatsRow() => VeilStatsLine(stats: bibleStats(widget.bible.entities, dossiers)),
-        _CalloutRow() => Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-            child: VeilGenerateCallout(
-              hasChapters: widget.hasChapters,
-              running: widget.running,
-              onGenerate: widget.onGenerate,
+    _StatsRow() => VeilStatsLine(stats: bibleStats(widget.bible.entities, dossiers)),
+    _CalloutRow() => Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+      child: VeilGenerateCallout(
+        hasChapters: widget.hasChapters,
+        running: widget.running,
+        onGenerate: widget.onGenerate,
+      ),
+    ),
+    _HeaderRow(:final type, :final count) => VeilGroupHeader(type: type, count: count),
+    _EntityRow(:final entity) => VeilEntityRow(
+      entity: entity,
+      seriesId: widget.bible.seriesId,
+      onOpen: () => _open(entity),
+    ),
+    _EmptyRow(:final message, :final addable) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
+      child: Column(
+        children: [
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: DsStyle.ui(DsText.body, color: Ds.low),
+          ),
+          if (addable != null) ...[
+            const SizedBox(height: 16),
+            GkButton(
+              label: 'Add “$addable”',
+              leading: Icon(LucideIcons.plus, size: 16, color: Ds.accent),
+              onPressed: () => widget.onAdd(_type, addable),
             ),
-          ),
-        _HeaderRow(:final type, :final count) => VeilGroupHeader(type: type, count: count),
-        _EntityRow(:final entity) => VeilEntityRow(
-            entity: entity,
-            seriesId: widget.bible.seriesId,
-            onOpen: () => _open(entity),
-          ),
-        _EmptyRow(:final message, :final addable) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
-            child: Column(
-              children: [
-                Text(message, textAlign: TextAlign.center, style: DsStyle.ui(DsText.body, color: Ds.low)),
-                if (addable != null) ...[
-                  const SizedBox(height: 16),
-                  GkButton(
-                    label: 'Add “$addable”',
-                    leading: Icon(LucideIcons.plus, size: 16, color: Ds.accent),
-                    onPressed: () => widget.onAdd(_type, addable),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        _HiddenRow() => VeilHiddenPile(
-            entities: view.hidden,
-            open: _hiddenOpen,
-            onToggle: () => setState(() => _hiddenOpen = !_hiddenOpen),
-            onUnhide: widget.onUnhide,
-          ),
-        _FooterRow(:final text) => Padding(
-            padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
-            child: Text(text, style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
-          ),
-      };
+          ],
+        ],
+      ),
+    ),
+    _HiddenRow() => VeilHiddenPile(
+      entities: view.hidden,
+      open: _hiddenOpen,
+      onToggle: () => setState(() => _hiddenOpen = !_hiddenOpen),
+      onUnhide: widget.onUnhide,
+    ),
+    _FooterRow(:final text) => Padding(
+      padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
+      child: Text(text, style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
+    ),
+  };
 }
 
 /// "▸ Search" — the hinge the search and the tabs fold away behind.
@@ -233,26 +240,26 @@ class _SearchToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onTap,
-        semanticLabel: open ? 'Close search' : 'Search',
-        builder: (context, pressed) {
-          final ink = pressed ? Ds.soft : Ds.low;
-          return Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(open ? LucideIcons.chevronDown : LucideIcons.chevronRight, size: 14, color: ink),
-                const SizedBox(width: 6),
-                Icon(LucideIcons.search, size: 14, color: ink),
-                const SizedBox(width: 6),
-                Text('Search', style: DsStyle.ui(DsText.ui, color: ink)),
-              ],
-            ),
-          );
-        },
+    onPressed: onTap,
+    semanticLabel: open ? 'Close search' : 'Search',
+    builder: (context, pressed) {
+      final ink = pressed ? Ds.soft : Ds.low;
+      return Container(
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(open ? LucideIcons.chevronDown : LucideIcons.chevronRight, size: 14, color: ink),
+            const SizedBox(width: 6),
+            Icon(LucideIcons.search, size: 14, color: ink),
+            const SizedBox(width: 6),
+            Text('Search', style: DsStyle.ui(DsText.ui, color: ink)),
+          ],
+        ),
       );
+    },
+  );
 }
 
 /// One row of the built list.

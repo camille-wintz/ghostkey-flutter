@@ -18,12 +18,11 @@ Future<DocumentSummary?> showChapterPickerSheet(
   required String projectId,
   required Set<String> attachedDocumentIds,
   String eyebrow = 'Attach a chapter',
-}) =>
-    showGkSheet<DocumentSummary>(
-      context,
-      header: SheetHeader(eyebrow: eyebrow, onClose: () => Navigator.of(context).pop()),
-      builder: (context) => _PickerList(projectId: projectId, attached: attachedDocumentIds),
-    );
+}) => showGkSheet<DocumentSummary>(
+  context,
+  header: SheetHeader(eyebrow: eyebrow, onClose: () => Navigator.of(context).pop()),
+  builder: (context) => _PickerList(projectId: projectId, attached: attachedDocumentIds),
+);
 
 /// One drawn row of the picker: a folder heading, or a chapter under one.
 sealed class _Item {
@@ -42,21 +41,18 @@ class _ChapterItem extends _Item {
 }
 
 List<_Item> _flatten(List<ChaptersListEntry> tree) => [
-      for (final entry in tree)
-        ...switch (entry) {
-          DocumentSummary() => [_ChapterItem(entry, indent: false)],
-          ChapterGroup() => [
-              _FolderItem(entry.name),
-              for (final doc in entry.chapters) _ChapterItem(doc, indent: true),
-            ],
-        },
-    ];
+  for (final entry in tree)
+    ...switch (entry) {
+      DocumentSummary() => [_ChapterItem(entry, indent: false)],
+      ChapterGroup() => [_FolderItem(entry.name), for (final doc in entry.chapters) _ChapterItem(doc, indent: true)],
+    },
+];
 
 String _wordsLabel(DocumentSummary doc) => switch (doc.wordCount) {
-      null => '',
-      0 => 'empty',
-      final n => '${formatWords(n)} words',
-    };
+  null => '',
+  0 => 'empty',
+  final n => '${formatWords(n)} words',
+};
 
 class _PickerList extends ConsumerWidget {
   const _PickerList({required this.projectId, required this.attached});
@@ -80,11 +76,11 @@ class _PickerList extends ConsumerWidget {
       itemBuilder: (context, i) => switch (items[i]) {
         _FolderItem(:final name) => _FolderHeading(name: name),
         _ChapterItem(:final doc, :final indent) => _ChapterRow(
-            doc: doc,
-            indent: indent,
-            attached: attached.contains(doc.id),
-            onPressed: () => Navigator.of(context).pop(doc),
-          ),
+          doc: doc,
+          indent: indent,
+          attached: attached.contains(doc.id),
+          onPressed: () => Navigator.of(context).pop(doc),
+        ),
       },
     );
   }
@@ -96,18 +92,20 @@ class _FolderHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 36,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Row(
-            children: [
-              Icon(LucideIcons.folder, size: 15, color: Ds.mid),
-              const SizedBox(width: 8),
-              Expanded(child: UiText(name, step: DsText.ui, color: Ds.mid, maxLines: 1)),
-            ],
+    height: 36,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Row(
+        children: [
+          Icon(LucideIcons.folder, size: 15, color: Ds.mid),
+          const SizedBox(width: 8),
+          Expanded(
+            child: UiText(name, step: DsText.ui, color: Ds.mid, maxLines: 1),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
 
 class _ChapterRow extends StatelessWidget {
@@ -121,24 +119,21 @@ class _ChapterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        enabled: !attached,
-        semanticLabel: doc.label,
-        builder: (context, pressed) => Container(
-          height: 44,
-          padding: EdgeInsets.only(left: indent ? 30 : 18, right: 18),
-          color: pressed ? Ds.veil : const Color(0x00000000),
-          child: Row(
-            children: [
-              Expanded(child: UiText(doc.label, color: attached ? Ds.faint : Ds.soft, maxLines: 1)),
-              const SizedBox(width: 10),
-              UiText(attached ? 'attached' : _wordsLabel(doc), step: DsText.eyebrow, color: Ds.faint),
-              if (attached) ...[
-                const SizedBox(width: 6),
-                Icon(LucideIcons.check, size: 14, color: Ds.faint),
-              ],
-            ],
-          ),
-        ),
-      );
+    onPressed: onPressed,
+    enabled: !attached,
+    semanticLabel: doc.label,
+    builder: (context, pressed) => Container(
+      height: 44,
+      padding: EdgeInsets.only(left: indent ? 30 : 18, right: 18),
+      color: pressed ? Ds.veil : const Color(0x00000000),
+      child: Row(
+        children: [
+          Expanded(child: UiText(doc.label, color: attached ? Ds.faint : Ds.soft, maxLines: 1)),
+          const SizedBox(width: 10),
+          UiText(attached ? 'attached' : _wordsLabel(doc), step: DsText.eyebrow, color: Ds.faint),
+          if (attached) ...[const SizedBox(width: 6), Icon(LucideIcons.check, size: 14, color: Ds.faint)],
+        ],
+      ),
+    ),
+  );
 }

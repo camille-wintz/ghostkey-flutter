@@ -7,45 +7,47 @@ import 'package:ghostkey/server/dto/media.dart';
 import 'package:ghostkey/server/dto/realtime.dart';
 
 Map<String, dynamic> row(Map<String, dynamic> fields) => {
-      'id': 'm1',
-      'session_id': 's1',
-      'seq': 1,
-      'role': 'assistant',
-      'status': 'done',
-      'text': '',
-      'reply_to': null,
-      'job_id': null,
-      'error': null,
-      'created_at': '2026-09-29T00:00:00Z',
-      'updated_at': '2026-09-29T00:00:00Z',
-      'finished_at': null,
-      ...fields,
-    };
+  'id': 'm1',
+  'session_id': 's1',
+  'seq': 1,
+  'role': 'assistant',
+  'status': 'done',
+  'text': '',
+  'reply_to': null,
+  'job_id': null,
+  'error': null,
+  'created_at': '2026-09-29T00:00:00Z',
+  'updated_at': '2026-09-29T00:00:00Z',
+  'finished_at': null,
+  ...fields,
+};
 
 void main() {
   group('ChatMessage.fromJson', () {
     test('reads an answer with its steps and receipts', () {
-      final m = ChatMessage.fromJson(row({
-        'text': 'Done.',
-        'job_id': 'j1',
-        'steps': [
-          {'tool': 'read_outline', 'summary': 'Reading the outline', 'status': 'done'},
-          'not a step',
-        ],
-        'result': {
-          'model': 'opus-5-5',
-          'switched_from': 'deepseek',
-          'savedNotes': [
-            {'documentId': 'n1', 'filename': 'Note.md'},
+      final m = ChatMessage.fromJson(
+        row({
+          'text': 'Done.',
+          'job_id': 'j1',
+          'steps': [
+            {'tool': 'read_outline', 'summary': 'Reading the outline', 'status': 'done'},
+            'not a step',
           ],
-          'chapterEdits': [
-            {'documentId': 'd1', 'filename': 'One.md', 'version': 3, 'created': true},
-          ],
-          'bibleEdits': <Object>[],
-          'planEdits': <Object>[],
-          'awaitingApproval': false,
-        },
-      }));
+          'result': {
+            'model': 'opus-5-5',
+            'switched_from': 'deepseek',
+            'savedNotes': [
+              {'documentId': 'n1', 'filename': 'Note.md'},
+            ],
+            'chapterEdits': [
+              {'documentId': 'd1', 'filename': 'One.md', 'version': 3, 'created': true},
+            ],
+            'bibleEdits': <Object>[],
+            'planEdits': <Object>[],
+            'awaitingApproval': false,
+          },
+        }),
+      );
       expect((m.role, m.status, m.jobId), (ChatRole.assistant, ChatMessageStatus.done, 'j1'));
       expect(m.steps.single.tool, 'read_outline');
       expect(m.result!.model, 'opus-5-5');
@@ -55,8 +57,13 @@ void main() {
     });
 
     test('reads a task with its label and summary', () {
-      final m = ChatMessage.fromJson(row({'role': 'task', 'status': 'running', 'label': 'Updating the outline', 'summary': null}));
-      expect((m.role, m.status, m.label, m.summary), (ChatRole.task, ChatMessageStatus.running, 'Updating the outline', null));
+      final m = ChatMessage.fromJson(
+        row({'role': 'task', 'status': 'running', 'label': 'Updating the outline', 'summary': null}),
+      );
+      expect(
+        (m.role, m.status, m.label, m.summary),
+        (ChatRole.task, ChatMessageStatus.running, 'Updating the outline', null),
+      );
     });
 
     test('an unknown role, status or result shape reads quietly', () {
@@ -74,13 +81,22 @@ void main() {
     final read = ChatConversation.fromJson({
       'session': session,
       'status': 'thinking-hard',
-      'messages': [row({'status': 'running'})],
+      'messages': [
+        row({'status': 'running'}),
+      ],
     });
     expect(read.status, ConversationStatus.idle);
     expect(read.messages.single.isRunningAnswer, isTrue);
-    expect(ChatConversation.fromJson({'session': session, 'status': 'queued', 'messages': <Object>[]}).status, ConversationStatus.queued);
+    expect(
+      ChatConversation.fromJson({'session': session, 'status': 'queued', 'messages': <Object>[]}).status,
+      ConversationStatus.queued,
+    );
 
-    final sent = ChatSendResult.fromJson({'status': 'answering', 'message': row({'role': 'user', 'status': 'queued'}), 'session': session});
+    final sent = ChatSendResult.fromJson({
+      'status': 'answering',
+      'message': row({'role': 'user', 'status': 'queued'}),
+      'session': session,
+    });
     expect((sent.status, sent.session?.id), (ChatSendStatus.answering, 's1'));
     final odd = ChatSendResult.fromJson({'status': 'teleported', 'message': row({}), 'session': null});
     expect((odd.status, odd.session), (ChatSendStatus.unknown, null));
@@ -108,20 +124,34 @@ void main() {
     });
 
     test('a chat_message event reads without its text', () {
-      final e = ChatMessageEvent.fromJson({'session_id': 's1', 'id': 'm1', 'role': 'assistant', 'status': 'done', 'kind': 'update'});
+      final e = ChatMessageEvent.fromJson({
+        'session_id': 's1',
+        'id': 'm1',
+        'role': 'assistant',
+        'status': 'done',
+        'kind': 'update',
+      });
       expect((e.sessionId, e.role, e.status), ('s1', ChatRole.assistant, ChatMessageStatus.done));
     });
 
     test('chat_stream frames read by their one content field', () {
-      ChatStreamFrame frame(Map<String, dynamic> f) => ChatStreamFrame.fromJson({'session_id': 's1', 'id': 'a1', 'n': 4, ...f});
+      ChatStreamFrame frame(Map<String, dynamic> f) =>
+          ChatStreamFrame.fromJson({'session_id': 's1', 'id': 'a1', 'n': 4, ...f});
       expect(frame({'text': 'Hi', 'at': 7}), isA<StreamText>().having((f) => f.at, 'at', 7).having((f) => f.n, 'n', 4));
       expect(frame({'text': 'Hi'}), isA<StreamText>().having((f) => f.at, 'at', null));
       expect(frame({'discard': true}), isA<StreamDiscard>());
       expect(
-        frame({'step': {'tool': 'save_note', 'summary': 'Saving', 'status': 'weird'}}),
+        frame({
+          'step': {'tool': 'save_note', 'summary': 'Saving', 'status': 'weird'},
+        }),
         isA<StreamStep>().having((f) => f.step.status, 'status', ChatToolStepStatus.running),
       );
-      expect(frame({'view': {'kind': 'hologram'}}), isA<StreamView>().having((f) => f.view, 'view', null));
+      expect(
+        frame({
+          'view': {'kind': 'hologram'},
+        }),
+        isA<StreamView>().having((f) => f.view, 'view', null),
+      );
       expect(
         frame({'phase': 'daydreaming', 'elapsed_ms': 10000, 'steps': 2, 'text_length': 40}),
         isA<StreamBeat>().having((f) => f.phase, 'phase', AnswerPhase.unknown).having((f) => f.textLength, 'text', 40),
@@ -153,11 +183,13 @@ void main() {
     });
 
     test('a turn that stopped at the several-chapters wall names the plan', () {
-      final walled = ChatMessage.fromJson(row({
-        'status': 'error',
-        'error': 'plan_insufficient',
-        'wall': {'capability': 'phantom.batch_book', 'required_plan': 'standard'},
-      }));
+      final walled = ChatMessage.fromJson(
+        row({
+          'status': 'error',
+          'error': 'plan_insufficient',
+          'wall': {'capability': 'phantom.batch_book', 'required_plan': 'standard'},
+        }),
+      );
       expect(walled.wallRequiredPlan, 'standard');
       expect(answerEndLine(walled), contains('Standard'));
       expect(answerEndLine(walled), contains('one chapter a message'));
@@ -191,6 +223,9 @@ void main() {
       'origin': 'author',
     });
     expect((item.seriesId, item.assetId, item.previewAssetId, item.isImage), ('s', 'a', 'p', true));
-    expect(MediaItem.fromJson({'id': 'i', 'kind': 'text', 'asset_id': null, 'meta': <String, dynamic>{}}).assetId, isNull);
+    expect(
+      MediaItem.fromJson({'id': 'i', 'kind': 'text', 'asset_id': null, 'meta': <String, dynamic>{}}).assetId,
+      isNull,
+    );
   });
 }

@@ -11,19 +11,11 @@ import '../server/dto/json.dart';
 // on the server's side: an absent or foreign id means no spellings, never an
 // error.
 
-Future<String> ocrImage({
-  required String base64,
-  required String mimeType,
-  String? projectId,
-}) async {
+Future<String> ocrImage({required String base64, required String mimeType, String? projectId}) async {
   final res = await apiFetch(
     '/api/ocr',
     method: 'POST',
-    body: {
-      'image_base64': base64,
-      'media_type': mimeType,
-      'project_id': ?projectId,
-    },
+    body: {'image_base64': base64, 'media_type': mimeType, 'project_id': ?projectId},
   );
   return asString(res.jsonObject()['text']).trim();
 }

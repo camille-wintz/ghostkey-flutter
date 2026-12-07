@@ -70,7 +70,12 @@ void main() {
 
   group('folders', () {
     final library = MediaLibrary(
-      items: [_pic('a'), _pic('b', folderId: 'f1'), _pic('t', kind: 'text'), _pic('c', folderId: 'f2')],
+      items: [
+        _pic('a'),
+        _pic('b', folderId: 'f1'),
+        _pic('t', kind: 'text'),
+        _pic('c', folderId: 'f2'),
+      ],
       folders: const [
         MediaFolder(id: 'f2', name: 'b-side', sortIndex: 1),
         MediaFolder(id: 'f1', name: 'Places', sortIndex: 0),
@@ -105,7 +110,8 @@ void main() {
 
   group('photos', () {
     Uint8List bytes(List<int> head) => Uint8List.fromList([...head, ...List.filled(16, 0)]);
-    Uint8List ftyp(String brand) => Uint8List.fromList([0, 0, 0, 24, ...'ftyp'.codeUnits, ...brand.codeUnits, 0, 0, 0, 0]);
+    Uint8List ftyp(String brand) =>
+        Uint8List.fromList([0, 0, 0, 24, ...'ftyp'.codeUnits, ...brand.codeUnits, 0, 0, 0, 0]);
 
     test('a re-encoded HEIC is named for what it is', () {
       expect(uploadFilename('IMG_1234.HEIC', bytes([0xFF, 0xD8, 0xFF, 0xE0])), 'IMG_1234.jpg');

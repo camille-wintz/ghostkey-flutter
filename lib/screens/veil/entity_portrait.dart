@@ -37,9 +37,7 @@ class EntityPortrait extends StatelessWidget {
         borderRadius: BorderRadius.circular(size / 4.5),
       ),
       clipBehavior: Clip.antiAlias,
-      child: url == null
-          ? letter
-          : Image.network(url, fit: BoxFit.cover, errorBuilder: (context, _, _) => letter),
+      child: url == null ? letter : Image.network(url, fit: BoxFit.cover, errorBuilder: (context, _, _) => letter),
     );
   }
 }

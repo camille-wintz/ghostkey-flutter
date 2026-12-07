@@ -49,13 +49,13 @@ class CatTile extends ConsumerWidget {
           child: switch ((latest, placeholder)) {
             (final cat?, _) => SizedBox.square(dimension: 50, child: CatPicture(cat)),
             (null, final shape?) => SizedBox.square(
-                dimension: 45,
-                child: SvgPicture.string(
-                  shape.silhouette,
-                  colorFilter: ColorFilter.mode(Ds.raise, BlendMode.srcIn),
-                  semanticsLabel: 'A cat still to earn',
-                ),
+              dimension: 45,
+              child: SvgPicture.string(
+                shape.silhouette,
+                colorFilter: ColorFilter.mode(Ds.raise, BlendMode.srcIn),
+                semanticsLabel: 'A cat still to earn',
               ),
+            ),
             _ => null,
           },
         ),

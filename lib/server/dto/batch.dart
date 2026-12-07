@@ -22,7 +22,8 @@ class BatchOpenNote {
   final String quote;
   final String note;
 
-  static BatchOpenNote fromJson(Json json) => BatchOpenNote(quote: asString(json['quote']), note: asString(json['note']));
+  static BatchOpenNote fromJson(Json json) =>
+      BatchOpenNote(quote: asString(json['quote']), note: asString(json['note']));
 }
 
 class BatchItem {
@@ -120,20 +121,20 @@ class BatchPage {
   bool get live => status == BatchStatus.running || status == BatchStatus.reviewing;
 
   BatchPage withItems(List<BatchItem> all) => BatchPage(
-        id: id,
-        label: label,
-        status: status,
-        applies: applies,
-        pauseReason: pauseReason,
-        jobId: jobId,
-        total: total,
-        finished: finished,
-        failed: failed,
-        items: all,
-        next: null,
-        runningLine: runningLine,
-        doneLine: doneLine,
-      );
+    id: id,
+    label: label,
+    status: status,
+    applies: applies,
+    pauseReason: pauseReason,
+    jobId: jobId,
+    total: total,
+    finished: finished,
+    failed: failed,
+    items: all,
+    next: null,
+    runningLine: runningLine,
+    doneLine: doneLine,
+  );
 
   static BatchPage fromJson(Json json) {
     final batch = asJson(json['batch']);

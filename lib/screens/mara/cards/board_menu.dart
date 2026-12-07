@@ -13,14 +13,18 @@ Future<BoardAction?> showBoardMenu(
   required String title,
   required bool fillOffered,
   required bool fillEnabled,
-}) =>
-    showMenuSheet<BoardAction>(
-      context,
-      title: title,
-      entries: [
-        const MenuEntry(icon: LucideIcons.pencil, label: 'Rename board', value: BoardAction.rename),
-        if (fillOffered)
-          MenuEntry(icon: LucideIcons.bookOpen, label: 'Fill from your book', value: BoardAction.fill, enabled: fillEnabled),
-        const MenuEntry(icon: LucideIcons.trash2, label: 'Delete board', value: BoardAction.delete, destructive: true),
-      ],
-    );
+}) => showMenuSheet<BoardAction>(
+  context,
+  title: title,
+  entries: [
+    const MenuEntry(icon: LucideIcons.pencil, label: 'Rename board', value: BoardAction.rename),
+    if (fillOffered)
+      MenuEntry(
+        icon: LucideIcons.bookOpen,
+        label: 'Fill from your book',
+        value: BoardAction.fill,
+        enabled: fillEnabled,
+      ),
+    const MenuEntry(icon: LucideIcons.trash2, label: 'Delete board', value: BoardAction.delete, destructive: true),
+  ],
+);

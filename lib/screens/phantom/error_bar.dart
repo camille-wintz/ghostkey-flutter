@@ -12,17 +12,17 @@ class ErrorBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onDismiss,
-        semanticLabel: 'Dismiss error',
-        builder: (context, pressed) => Container(
-          margin: const EdgeInsets.only(left: 12, right: 12, bottom: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: Ds.destructive.withValues(alpha: pressed ? 0.14 : 0.08),
-            border: Border.all(color: Ds.destructive.withValues(alpha: 0.3)),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: UiText(message, step: DsText.ui, color: Ds.destructive),
-        ),
-      );
+    onPressed: onDismiss,
+    semanticLabel: 'Dismiss error',
+    builder: (context, pressed) => Container(
+      margin: const EdgeInsets.only(left: 12, right: 12, bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Ds.destructive.withValues(alpha: pressed ? 0.14 : 0.08),
+        border: Border.all(color: Ds.destructive.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: UiText(message, step: DsText.ui, color: Ds.destructive),
+    ),
+  );
 }

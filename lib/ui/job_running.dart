@@ -15,25 +15,25 @@ class JobRunning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 12),
-        child: Column(
-          children: [
-            SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(strokeWidth: 2.4, color: Ds.accent),
-            ),
-            const SizedBox(height: 18),
-            Text(jobProgressLine(progress, starting), textAlign: TextAlign.center, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
-            const SizedBox(height: 8),
-            Text(
-              note ?? 'You can leave this page — the result is kept.',
-              textAlign: TextAlign.center,
-              style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 12),
+    child: Column(
+      children: [
+        SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.4, color: Ds.accent)),
+        const SizedBox(height: 18),
+        Text(
+          jobProgressLine(progress, starting),
+          textAlign: TextAlign.center,
+          style: DsStyle.ui(DsText.ui, color: Ds.mid),
         ),
-      );
+        const SizedBox(height: 8),
+        Text(
+          note ?? 'You can leave this page — the result is kept.',
+          textAlign: TextAlign.center,
+          style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
+        ),
+      ],
+    ),
+  );
 }
 
 /// "Reading chapter…  3/12", or the caller's own word before the job has said

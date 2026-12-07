@@ -72,17 +72,16 @@ class ChapterPlanState {
     bool clearError = false,
     CommitReceipt? committed,
     bool clearCommitted = false,
-  }) =>
-      ChapterPlanState(
-        filter: clearFilter ? null : (filter ?? this.filter),
-        dropped: dropped ?? this.dropped,
-        saving: saving ?? this.saving,
-        committing: committing ?? this.committing,
-        dismissing: dismissing ?? this.dismissing,
-        applying: applying ?? this.applying,
-        error: clearError ? null : (error ?? this.error),
-        committed: clearCommitted ? null : (committed ?? this.committed),
-      );
+  }) => ChapterPlanState(
+    filter: clearFilter ? null : (filter ?? this.filter),
+    dropped: dropped ?? this.dropped,
+    saving: saving ?? this.saving,
+    committing: committing ?? this.committing,
+    dismissing: dismissing ?? this.dismissing,
+    applying: applying ?? this.applying,
+    error: clearError ? null : (error ?? this.error),
+    committed: clearCommitted ? null : (committed ?? this.committed),
+  );
 }
 
 /// The Outline row's proposal and changeset, as the Chapters page writes
@@ -225,5 +224,6 @@ class ChapterPlanWrites extends Notifier<ChapterPlanState> {
   }
 }
 
-final chapterPlanWritesProvider =
-    NotifierProvider.autoDispose.family<ChapterPlanWrites, ChapterPlanState, String>(ChapterPlanWrites.new);
+final chapterPlanWritesProvider = NotifierProvider.autoDispose.family<ChapterPlanWrites, ChapterPlanState, String>(
+  ChapterPlanWrites.new,
+);

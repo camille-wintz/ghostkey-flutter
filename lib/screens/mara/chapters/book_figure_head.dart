@@ -11,20 +11,20 @@ class BookFigureHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(10, 4, 10, 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text('${figure.chapters}', style: DsStyle.prose(DsText.display, color: Ds.accent200)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                bookFigureLine(figure),
-                style: DsStyle.prose(const DsStep(17, 22), color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.fromLTRB(10, 4, 10, 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text('${figure.chapters}', style: DsStyle.prose(DsText.display, color: Ds.accent200)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            bookFigureLine(figure),
+            style: DsStyle.prose(const DsStep(17, 22), color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }

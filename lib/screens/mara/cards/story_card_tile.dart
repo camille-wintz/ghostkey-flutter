@@ -162,17 +162,17 @@ class _MenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: 'More',
-        builder: (context, pressed) => Container(
-          width: 36,
-          height: 30,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veil : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Icon(LucideIcons.ellipsis, size: 16, color: Ds.mid),
-        ),
-      );
+    onPressed: onPressed,
+    semanticLabel: 'More',
+    builder: (context, pressed) => Container(
+      width: 36,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: pressed ? Ds.veil : const Color(0x00000000),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Icon(LucideIcons.ellipsis, size: 16, color: Ds.mid),
+    ),
+  );
 }

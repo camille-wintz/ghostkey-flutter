@@ -13,12 +13,11 @@ Future<String?> showRenameSheet(
   required String title,
   String heading = 'Rename chat',
   String placeholder = 'Chat title',
-}) =>
-    showDialog<String>(
-      context: context,
-      barrierColor: const Color(0xC708060D),
-      builder: (context) => _RenameCard(title: title, heading: heading, placeholder: placeholder),
-    );
+}) => showDialog<String>(
+  context: context,
+  barrierColor: const Color(0xC708060D),
+  builder: (context) => _RenameCard(title: title, heading: heading, placeholder: placeholder),
+);
 
 class _RenameCard extends StatefulWidget {
   const _RenameCard({required this.title, required this.heading, required this.placeholder});
@@ -49,40 +48,40 @@ class _RenameCardState extends State<_RenameCard> {
 
   @override
   Widget build(BuildContext context) => Dialog(
-        backgroundColor: const Color(0x00000000),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Ds.panel,
-            border: Border.all(color: Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
+    backgroundColor: const Color(0x00000000),
+    insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+    child: Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Ds.panel,
+        border: Border.all(color: Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BrandTitle(widget.heading, size: BrandTitleSize.chrome),
+          const SizedBox(height: 12),
+          GkField(
+            controller: _controller,
+            placeholder: widget.placeholder,
+            autofocus: true,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+            onChanged: (_) => setState(() {}),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              BrandTitle(widget.heading, size: BrandTitleSize.chrome),
-              const SizedBox(height: 12),
-              GkField(
-                controller: _controller,
-                placeholder: widget.placeholder,
-                autofocus: true,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  GkButton(label: 'Cancel', variant: ButtonVariant.outline, onPressed: () => Navigator.of(context).pop()),
-                  const SizedBox(width: 8),
-                  GkButton(label: 'Save', disabled: _trimmed.isEmpty, onPressed: _submit),
-                ],
-              ),
+              GkButton(label: 'Cancel', variant: ButtonVariant.outline, onPressed: () => Navigator.of(context).pop()),
+              const SizedBox(width: 8),
+              GkButton(label: 'Save', disabled: _trimmed.isEmpty, onPressed: _submit),
             ],
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }

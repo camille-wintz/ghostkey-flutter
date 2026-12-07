@@ -16,13 +16,8 @@ import '../../ui/press.dart';
 /// and extras; `refused` is the 402 body when the server refused, whose
 /// numbers beat the snapshot's — the snapshot may be the stale one that let
 /// the call through.
-Future<void> showQuotaNotice(
-  BuildContext context, {
-  required FeatureQuota? snapshot,
-  required QuotaExceeded? refused,
-}) {
-  final label = (refused?.label ?? snapshot?.label ?? 'this feature')
-      .toLowerCase();
+Future<void> showQuotaNotice(BuildContext context, {required FeatureQuota? snapshot, required QuotaExceeded? refused}) {
+  final label = (refused?.label ?? snapshot?.label ?? 'this feature').toLowerCase();
   final unit = refused?.unit ?? snapshot?.unit ?? QuotaUnit.runs;
   final allowance = refused?.allowance ?? snapshot?.allowance;
   final used = refused?.used ?? snapshot?.used;
@@ -48,14 +43,12 @@ Future<void> showQuotaNotice(
         _QuotaFacts(
           label: refused?.label ?? snapshot?.label ?? 'Allowance',
           usage: formatUsage(used, allowance, unit, false),
-          extras: (snapshot?.extras ?? 0) > 0
-              ? formatQuantity(snapshot!.extras, unit)
-              : null,
+          extras: (snapshot?.extras ?? 0) > 0 ? formatQuantity(snapshot!.extras, unit) : null,
           resets: cadence == QuotaCadence.lifetime
               ? "Doesn't reset"
               : resets.isEmpty
-                  ? null
-                  : 'Resets on $resets',
+              ? null
+              : 'Resets on $resets',
         ),
       const _ManageLink(),
     ],
@@ -65,12 +58,7 @@ Future<void> showQuotaNotice(
 /// The counter as the account screen meters it: name, used of included, a
 /// full bar, and the day it resets.
 class _QuotaFacts extends StatelessWidget {
-  const _QuotaFacts({
-    required this.label,
-    required this.usage,
-    required this.extras,
-    required this.resets,
-  });
+  const _QuotaFacts({required this.label, required this.usage, required this.extras, required this.resets});
 
   final String label;
 
@@ -149,5 +137,4 @@ class _ManageLink extends StatelessWidget {
   }
 }
 
-String _capitalize(String s) =>
-    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+String _capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);

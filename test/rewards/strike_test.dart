@@ -4,22 +4,22 @@ import 'package:ghostkey/rewards/strikes.dart';
 import 'package:ghostkey/server/dto/rewards.dart';
 
 RewardClaim claim({int written = 120, int? target, bool met = false, int ticked = 0}) => RewardClaim(
-      writtenToday: written,
-      target: target,
-      metToday: met,
-      week: RewardWeek(start: '2026-09-14', ticked: ticked, required: 5, catEarned: false),
-      awarded: const [],
-    );
+  writtenToday: written,
+  target: target,
+  metToday: met,
+  week: RewardWeek(start: '2026-09-14', ticked: ticked, required: 5, catEarned: false),
+  awarded: const [],
+);
 
 Cat cat({CatReason reason = CatReason.week}) => Cat(
-      id: 'c1',
-      catId: 'peony',
-      name: 'Peony',
-      svg: '<svg></svg>',
-      reason: reason,
-      earnedAt: '2026-09-20T10:00:00Z',
-      weekStart: '2026-09-14',
-    );
+  id: 'c1',
+  catId: 'peony',
+  name: 'Peony',
+  svg: '<svg></svg>',
+  reason: reason,
+  earnedAt: '2026-09-20T10:00:00Z',
+  weekStart: '2026-09-14',
+);
 
 void main() {
   group('strikeFor', () {
@@ -38,8 +38,10 @@ void main() {
       expect(s.sub, "100 words written today! You're on your way. 1,380 more to your daily goal.");
       expect(s.ticked, 2);
       // Met already: nothing to count down to.
-      expect(strikeFor(const WordsReward(500), claim(written: 520, target: 300, met: true)).sub,
-          "500 words written already. You're doing amazing!");
+      expect(
+        strikeFor(const WordsReward(500), claim(written: 520, target: 300, met: true)).sub,
+        "500 words written already. You're doing amazing!",
+      );
     });
     test('the last word mark is kept, and the ring is full', () {
       final s = strikeFor(const WordsReward(500), claim(written: 520));
@@ -49,13 +51,20 @@ void main() {
     test('the day counts the week', () {
       final s = strikeFor(const DayReward(daysToCat: 2), claim(written: 320, target: 300, met: true, ticked: 3));
       expect(s.headline, 'Day 3');
-      expect(s.sub, "Congratulations! You've completed your daily goal. Keep writing for two more days and you'll get a cat.");
-      expect(strikeFor(const DayReward(daysToCat: 1), claim(target: 300, ticked: 4)).sub,
-          "Congratulations! You've completed your daily goal. Keep writing for one more day and you'll get a cat.");
+      expect(
+        s.sub,
+        "Congratulations! You've completed your daily goal. Keep writing for two more days and you'll get a cat.",
+      );
+      expect(
+        strikeFor(const DayReward(daysToCat: 1), claim(target: 300, ticked: 4)).sub,
+        "Congratulations! You've completed your daily goal. Keep writing for one more day and you'll get a cat.",
+      );
       // No cat in the same claim and nothing left to count: the week's is
       // already on the shelf.
-      expect(strikeFor(const DayReward(daysToCat: 0), claim(target: 300, ticked: 6)).sub,
-          "Congratulations! You've completed your daily goal. This week's cat is already yours.");
+      expect(
+        strikeFor(const DayReward(daysToCat: 0), claim(target: 300, ticked: 6)).sub,
+        "Congratulations! You've completed your daily goal. This week's cat is already yours.",
+      );
       expect(s.ring, 1);
       expect(s.ticked, 3);
     });

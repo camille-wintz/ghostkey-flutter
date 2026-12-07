@@ -88,12 +88,7 @@ class _TitleBlockState extends State<TitleBlock> {
             const countRow = 8 + 14.0;
             final countHeight = lerp(countRow, 0);
             return Container(
-              padding: EdgeInsets.fromLTRB(
-                8,
-                MediaQuery.paddingOf(context).top + lerp(12, 6),
-                8,
-                lerp(18, 0),
-              ),
+              padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + lerp(12, 6), 8, lerp(18, 0)),
               decoration: BoxDecoration(
                 color: Ds.void_,
                 border: Border(bottom: BorderSide(color: collapsed ? Ds.edge : const Color(0x00000000))),
@@ -178,29 +173,28 @@ class _CountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(width: _markSlot),
-          ValueListenableBuilder<int>(
-            valueListenable: words,
-            builder: (context, count, _) => Text(
-              '${formatWords(count)} WORDS',
-              maxLines: 1,
-              style: DsStyle.eyebrow(),
-            ),
-          ),
-          SizedBox(
-            width: _markSlot,
-            child: ValueListenableBuilder<bool>(
-              valueListenable: saved,
-              builder: (context, isSaved, _) => isSaved
-                  ? Align(
-                      alignment: Alignment.centerRight,
-                      child: Semantics(label: 'saved', child: Icon(LucideIcons.check, size: _markSize, color: Ds.low)),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      const SizedBox(width: _markSlot),
+      ValueListenableBuilder<int>(
+        valueListenable: words,
+        builder: (context, count, _) => Text('${formatWords(count)} WORDS', maxLines: 1, style: DsStyle.eyebrow()),
+      ),
+      SizedBox(
+        width: _markSlot,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: saved,
+          builder: (context, isSaved, _) => isSaved
+              ? Align(
+                  alignment: Alignment.centerRight,
+                  child: Semantics(
+                    label: 'saved',
+                    child: Icon(LucideIcons.check, size: _markSize, color: Ds.low),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ),
+    ],
+  );
 }

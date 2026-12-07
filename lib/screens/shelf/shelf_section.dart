@@ -41,8 +41,7 @@ class ShelfSection extends ConsumerWidget {
     // as a book here: the shelf lists the root only, and the books are in it.
     final another = ref.watch(capabilityProvider('projects.more'));
     void newBook() {
-      if (!another.granted &&
-          (projectList.isNotEmpty || folderList.isNotEmpty)) {
+      if (!another.granted && (projectList.isNotEmpty || folderList.isNotEmpty)) {
         explainLock(
           context,
           another,
@@ -58,18 +57,10 @@ class ShelfSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(bottom: 12),
-          child: Eyebrow('Cloud'),
-        ),
+        const Padding(padding: EdgeInsets.only(bottom: 12), child: Eyebrow('Cloud')),
         if (error != null) ...[
           _Notice(messageFor(error)),
-          _Grid(
-            projects: const [],
-            series: null,
-            onOpen: (_) {},
-            onNew: newBook,
-          ),
+          _Grid(projects: const [], series: null, onOpen: (_) {}, onNew: newBook),
         ] else if (loading && folderList.isEmpty && projectList.isEmpty)
           Row(
             children: [
@@ -97,8 +88,7 @@ class ShelfSection extends ConsumerWidget {
           _Grid(
             projects: projectList,
             series: series,
-            onOpen: (project) =>
-                ref.read(activeProjectProvider.notifier).open(project),
+            onOpen: (project) => ref.read(activeProjectProvider.notifier).open(project),
             onNew: newBook,
           ),
         ],
@@ -108,12 +98,7 @@ class ShelfSection extends ConsumerWidget {
 }
 
 class _Grid extends StatelessWidget {
-  const _Grid({
-    required this.projects,
-    required this.series,
-    required this.onOpen,
-    required this.onNew,
-  });
+  const _Grid({required this.projects, required this.series, required this.onOpen, required this.onNew});
   final List<ProjectMeta> projects;
   final Map<String, Series>? series;
   final ValueChanged<ProjectMeta> onOpen;
@@ -154,11 +139,6 @@ class _Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    child: UiText(
-      text,
-      step: DsText.ui,
-      color: Ds.mid,
-      align: TextAlign.center,
-    ),
+    child: UiText(text, step: DsText.ui, color: Ds.mid, align: TextAlign.center),
   );
 }

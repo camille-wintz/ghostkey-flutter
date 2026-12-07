@@ -48,7 +48,10 @@ class ProposalLedge extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: what, style: DsStyle.ui(DsText.ui, color: Ds.hi, weight: FontWeight.w600)),
+                TextSpan(
+                  text: what,
+                  style: DsStyle.ui(DsText.ui, color: Ds.hi, weight: FontWeight.w600),
+                ),
                 TextSpan(text: madeFrom == null ? '.' : ' from $madeFrom.'),
               ],
             ),
@@ -59,7 +62,11 @@ class ProposalLedge extends StatelessWidget {
             children: [
               _LedgeLink(label: 'Review', color: Ds.accent, onPressed: onReview),
               const SizedBox(width: 18),
-              _LedgeLink(label: dismissing ? 'Dismissing…' : 'Dismiss', color: Ds.low, onPressed: dismissing ? null : onDismiss),
+              _LedgeLink(
+                label: dismissing ? 'Dismissing…' : 'Dismiss',
+                color: Ds.low,
+                onPressed: dismissing ? null : onDismiss,
+              ),
             ],
           ),
         ],
@@ -76,12 +83,15 @@ class _LedgeLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        hitSlop: 6,
-        semanticLabel: label,
-        builder: (context, pressed) => Opacity(
-          opacity: pressed ? 0.7 : 1,
-          child: Text(label, style: DsStyle.ui(DsText.ui, color: color, weight: FontWeight.w600)),
-        ),
-      );
+    onPressed: onPressed,
+    hitSlop: 6,
+    semanticLabel: label,
+    builder: (context, pressed) => Opacity(
+      opacity: pressed ? 0.7 : 1,
+      child: Text(
+        label,
+        style: DsStyle.ui(DsText.ui, color: color, weight: FontWeight.w600),
+      ),
+    ),
+  );
 }

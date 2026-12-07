@@ -13,17 +13,17 @@ class VeilSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: Eyebrow(title)),
-              ?trailing,
-            ],
-          ),
-          const SizedBox(height: 10),
-          child,
+          Expanded(child: Eyebrow(title)),
+          ?trailing,
         ],
-      );
+      ),
+      const SizedBox(height: 10),
+      child,
+    ],
+  );
 }

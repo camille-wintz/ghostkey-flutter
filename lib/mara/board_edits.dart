@@ -82,8 +82,7 @@ class BoardEdits extends Notifier<BoardEditState> {
   }
 }
 
-final boardEditsProvider =
-    NotifierProvider.autoDispose.family<BoardEdits, BoardEditState, BoardKey>(BoardEdits.new);
+final boardEditsProvider = NotifierProvider.autoDispose.family<BoardEdits, BoardEditState, BoardKey>(BoardEdits.new);
 
 /// One card's words, written as typed: its title or its description. Takes
 /// the container rather than a ref because the last keystroke is flushed as

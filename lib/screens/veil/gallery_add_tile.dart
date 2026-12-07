@@ -14,27 +14,30 @@ class GalleryAddTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: busy ? null : onPressed,
-        semanticLabel: 'Add pictures',
-        builder: (context, pressed) => Container(
-          width: height * 0.75,
-          height: height,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veil : Ds.surf,
-            border: Border.all(color: Ds.edgeHi),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: busy
-              ? SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent))
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(LucideIcons.plus, size: 20, color: Ds.accent),
-                    const SizedBox(height: 6),
-                    Text('Add', style: DsStyle.ui(DsText.ui, color: Ds.mid, weight: FontWeight.w600)),
-                  ],
+    onPressed: busy ? null : onPressed,
+    semanticLabel: 'Add pictures',
+    builder: (context, pressed) => Container(
+      width: height * 0.75,
+      height: height,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: pressed ? Ds.veil : Ds.surf,
+        border: Border.all(color: Ds.edgeHi),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: busy
+          ? SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent))
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.plus, size: 20, color: Ds.accent),
+                const SizedBox(height: 6),
+                Text(
+                  'Add',
+                  style: DsStyle.ui(DsText.ui, color: Ds.mid, weight: FontWeight.w600),
                 ),
-        ),
-      );
+              ],
+            ),
+    ),
+  );
 }

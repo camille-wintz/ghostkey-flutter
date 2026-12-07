@@ -95,13 +95,12 @@ class _RecordDockState extends State<RecordDock> {
                     onPressed: () => s.isRecording ? s.pause() : s.resume(),
                   ),
                   const SizedBox(width: 14),
-                  Expanded(child: GkButton(label: 'Done', wide: true, onPressed: widget.onDone)),
+                  Expanded(
+                    child: GkButton(label: 'Done', wide: true, onPressed: widget.onDone),
+                  ),
                 ],
               ),
-              if (notice != null) ...[
-                const SizedBox(height: 14),
-                DockNoticeView(notice),
-              ],
+              if (notice != null) ...[const SizedBox(height: 14), DockNoticeView(notice)],
             ],
           ),
         );
@@ -123,13 +122,13 @@ class _StatusDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-        duration: DsMotion.duration,
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: live ? Ds.accent : Ds.faint,
-          boxShadow: live ? [BoxShadow(color: Ds.accentMix(90), blurRadius: 5)] : const [],
-        ),
-      );
+    duration: DsMotion.duration,
+    width: 8,
+    height: 8,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: live ? Ds.accent : Ds.faint,
+      boxShadow: live ? [BoxShadow(color: Ds.accentMix(90), blurRadius: 5)] : const [],
+    ),
+  );
 }

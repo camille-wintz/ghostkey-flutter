@@ -30,10 +30,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onHide: () => _hiddenAt = DateTime.now(),
-      onShow: _onShow,
-    );
+    _lifecycle = AppLifecycleListener(onHide: () => _hiddenAt = DateTime.now(), onShow: _onShow);
     // A shelf already read means a book was just closed; a cold start's
     // first read is the one ShelfSection is about to make.
     if (ref.exists(projectsProvider(null))) {
@@ -82,9 +79,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Align(
                           alignment: Alignment.centerRight,
-                          child: AccountPill(
-                            onPressed: () => Navigator.of(context).pushNamed(AccountScreen.route),
-                          ),
+                          child: AccountPill(onPressed: () => Navigator.of(context).pushNamed(AccountScreen.route)),
                         ),
                       ),
                     ),
@@ -98,10 +93,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ],
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 30, 16, 0),
-                      child: ShelfSection(),
-                    ),
+                    const Padding(padding: EdgeInsets.fromLTRB(16, 30, 16, 0), child: ShelfSection()),
                   ],
                 ),
               ),

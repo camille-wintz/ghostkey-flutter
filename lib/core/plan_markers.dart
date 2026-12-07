@@ -16,13 +16,13 @@ class PlanMarker {
 }
 
 Color planColor(PlanActionKind kind) => switch (kind) {
-      PlanActionKind.write => Ds.planWrite,
-      PlanActionKind.rewrite => Ds.planRewrite,
-      PlanActionKind.lineEdit => Ds.planLine,
-      // No hue: moving a chapter doesn't change a word of it.
-      PlanActionKind.move => Ds.mid,
-      PlanActionKind.delete => Ds.destructive,
-    };
+  PlanActionKind.write => Ds.planWrite,
+  PlanActionKind.rewrite => Ds.planRewrite,
+  PlanActionKind.lineEdit => Ds.planLine,
+  // No hue: moving a chapter doesn't change a word of it.
+  PlanActionKind.move => Ds.mid,
+  PlanActionKind.delete => Ds.destructive,
+};
 
 /// document id → marker. Work owed outranks the finished mark. A row with
 /// neither, or one the plan has never linked to a document, gets nothing.

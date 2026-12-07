@@ -75,10 +75,7 @@ class CameraSession extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) throw StateError('This phone has no camera.');
-      final lens = cameras.firstWhere(
-        (c) => c.lensDirection == CameraLensDirection.back,
-        orElse: () => cameras.first,
-      );
+      final lens = cameras.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cameras.first);
       // `max` is the sensor's highest still resolution; audio off so no
       // microphone permission rides along with the camera's.
       controller = CameraController(lens, ResolutionPreset.max, enableAudio: false);

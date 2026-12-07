@@ -3,22 +3,23 @@ import 'package:ghostkey/server/dto/bible.dart';
 import 'package:ghostkey/server/dto/media.dart';
 
 Map<String, dynamic> _item({String id = 'i1', String kind = 'image', String? folderId, Map<String, dynamic>? meta}) => {
-      'id': id,
-      'series_id': 's1',
-      'folder_id': folderId,
-      'kind': kind,
-      'title': 'The mill',
-      'body': 'A mill at dusk.',
-      'body_chars': 15,
-      'asset_id': 'a1',
-      'url': null,
-      'meta': meta ??
-          {'width': 1200, 'height': 800, 'preview_asset_id': 'p1', 'caption_by': 'prompt', 'prompt': 'A mill at dusk.'},
-      'origin': 'author',
-      'version': 3,
-      'created_at': '2026-09-28T10:00:00.000Z',
-      'updated_at': '2026-09-28T11:00:00.000Z',
-    };
+  'id': id,
+  'series_id': 's1',
+  'folder_id': folderId,
+  'kind': kind,
+  'title': 'The mill',
+  'body': 'A mill at dusk.',
+  'body_chars': 15,
+  'asset_id': 'a1',
+  'url': null,
+  'meta':
+      meta ??
+      {'width': 1200, 'height': 800, 'preview_asset_id': 'p1', 'caption_by': 'prompt', 'prompt': 'A mill at dusk.'},
+  'origin': 'author',
+  'version': 3,
+  'created_at': '2026-09-28T10:00:00.000Z',
+  'updated_at': '2026-09-28T11:00:00.000Z',
+};
 
 void main() {
   group('MediaItem', () {
@@ -107,7 +108,10 @@ void main() {
       ('i3', RefusedImageReason.itemNotFound),
       ('i4', RefusedImageReason.other),
     ]);
-    expect(BibleEntityWriteResponse.fromJson({'id': 'e1', 'entities': <Map<String, dynamic>>[]}).refusedImages, isEmpty);
+    expect(
+      BibleEntityWriteResponse.fromJson({'id': 'e1', 'entities': <Map<String, dynamic>>[]}).refusedImages,
+      isEmpty,
+    );
   });
 
   group('series notes', () {

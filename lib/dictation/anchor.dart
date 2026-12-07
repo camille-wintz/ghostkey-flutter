@@ -36,8 +36,7 @@ int mapAnchor(String prev, String next, int anchor) {
   }
   var suffix = 0;
   final maxSuffix = max - prefix;
-  while (suffix < maxSuffix &&
-      prev.codeUnitAt(prev.length - 1 - suffix) == next.codeUnitAt(next.length - 1 - suffix)) {
+  while (suffix < maxSuffix && prev.codeUnitAt(prev.length - 1 - suffix) == next.codeUnitAt(next.length - 1 - suffix)) {
     suffix++;
   }
   final removedEnd = prev.length - suffix;
@@ -94,8 +93,7 @@ LandingPlan planLanding(String text, int at, String chunk, TypographyMode typogr
   // before a handed-forward ? or !.
   final mark = split.mark.isEmpty ? '' : applyTypography(split.mark, head, typography);
   final before = head + mark + gap;
-  final leading =
-      before.isNotEmpty && !_endsInSpace.hasMatch(before) && !split.body.startsWith('\n') ? ' ' : '';
+  final leading = before.isNotEmpty && !_endsInSpace.hasMatch(before) && !split.body.startsWith('\n') ? ' ' : '';
   final insert = leading + applyTypography(split.body, before + leading, typography);
   return LandingPlan(
     markAt: head.length,

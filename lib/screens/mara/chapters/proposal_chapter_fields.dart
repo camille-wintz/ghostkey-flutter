@@ -30,14 +30,14 @@ class _ProposalChapterFieldsState extends ConsumerState<ProposalChapterFields> {
   late final FieldAutosave _notes = _field(widget.chapter.notes, (c, text) => c.copyWith(notes: text));
 
   FieldAutosave _field(String initial, ProposalChapter Function(ProposalChapter, String) apply) => FieldAutosave(
-        initial: initial,
-        save: (text) async {
-          final landed = await _container
-              .read(chapterPlanWritesProvider(widget.projectId).notifier)
-              .edit((entries) => patchChapter(entries, widget.chapter.id, (c) => apply(c, text)));
-          if (!landed) throw StateError("The proposal didn't save");
-        },
-      );
+    initial: initial,
+    save: (text) async {
+      final landed = await _container
+          .read(chapterPlanWritesProvider(widget.projectId).notifier)
+          .edit((entries) => patchChapter(entries, widget.chapter.id, (c) => apply(c, text)));
+      if (!landed) throw StateError("The proposal didn't save");
+    },
+  );
 
   @override
   void dispose() {
@@ -61,7 +61,11 @@ class _ProposalChapterFieldsState extends ConsumerState<ProposalChapterFields> {
       children: [
         Row(
           children: [
-            Container(width: 6, height: 6, decoration: BoxDecoration(color: statusColor(status), shape: BoxShape.circle)),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: statusColor(status), shape: BoxShape.circle),
+            ),
             const SizedBox(width: 8),
             Eyebrow(status.label, color: Ds.mid),
             if (chapter.words case final words?) ...[
@@ -110,7 +114,9 @@ class _ProposalChapterFieldsState extends ConsumerState<ProposalChapterFields> {
           const SizedBox(height: 6),
           Row(
             children: [
-              Expanded(child: UiText(match.filename.replaceAll(RegExp(r'\.md$', caseSensitive: false), ''), color: Ds.soft)),
+              Expanded(
+                child: UiText(match.filename.replaceAll(RegExp(r'\.md$', caseSensitive: false), ''), color: Ds.soft),
+              ),
               UiText(wordLabel(match.words), step: DsText.ui, color: Ds.low),
             ],
           ),
@@ -118,7 +124,9 @@ class _ProposalChapterFieldsState extends ConsumerState<ProposalChapterFields> {
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.only(left: 12),
-              decoration: BoxDecoration(border: Border(left: BorderSide(color: statusColor(status).withValues(alpha: 0.5), width: 2))),
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: statusColor(status).withValues(alpha: 0.5), width: 2)),
+              ),
               child: Text(match.reason, style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(height: 1.5)),
             ),
           ],

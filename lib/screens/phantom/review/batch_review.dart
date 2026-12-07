@@ -55,13 +55,13 @@ class _BatchReviewState extends ConsumerState<BatchReview> {
   }
 
   void _openChapter(BatchItem item) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ReviewScreen(
-            projectId: widget.projectId,
-            view: ChatView(kind: ChatViewKind.chapter, id: item.opens ?? item.subject, title: item.label),
-          ),
-        ),
-      );
+    MaterialPageRoute<void>(
+      builder: (_) => ReviewScreen(
+        projectId: widget.projectId,
+        view: ChatView(kind: ChatViewKind.chapter, id: item.opens ?? item.subject, title: item.label),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -81,15 +81,28 @@ class _BatchReviewState extends ConsumerState<BatchReview> {
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       children: [
         if (inProgress)
-          Center(child: ProgressMoon(beads: [for (final item in page.items) _beadFor(item)], label: '${page.finished} of ${page.total}')),
+          Center(
+            child: ProgressMoon(
+              beads: [for (final item in page.items) _beadFor(item)],
+              label: '${page.finished} of ${page.total}',
+            ),
+          ),
         BrandTitle(count, align: textAlign),
         const SizedBox(height: 6),
-        Text(_line(page, stopping), textAlign: textAlign, style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontStyle: FontStyle.italic)),
+        Text(
+          _line(page, stopping),
+          textAlign: textAlign,
+          style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
+        ),
         if (page.failed > 0) ...[
           const SizedBox(height: 4),
           Align(
             alignment: alignment,
-            child: UiText('${page.failed} failed, and ${page.failed == 1 ? "wasn't" : "weren't"} charged.', step: DsText.ui, color: Ds.low),
+            child: UiText(
+              '${page.failed} failed, and ${page.failed == 1 ? "wasn't" : "weren't"} charged.',
+              step: DsText.ui,
+              color: Ds.low,
+            ),
           ),
         ],
         if (_error case final error?) ...[
@@ -101,7 +114,12 @@ class _BatchReviewState extends ConsumerState<BatchReview> {
         if (page.status == BatchStatus.running && !stopping && page.jobId != null)
           Align(
             alignment: alignment,
-            child: GkButton(label: 'Stop', variant: ButtonVariant.outline, disabled: _busy, onPressed: () => _stop(page.jobId!)),
+            child: GkButton(
+              label: 'Stop',
+              variant: ButtonVariant.outline,
+              disabled: _busy,
+              onPressed: () => _stop(page.jobId!),
+            ),
           ),
         if (page.status == BatchStatus.paused && page.pauseReason != 'draft_changed')
           Align(
@@ -125,12 +143,12 @@ class _BatchReviewState extends ConsumerState<BatchReview> {
   }
 
   static MoonBead _beadFor(BatchItem item) => switch (item.status) {
-        'pending' => MoonBead.waiting,
-        'running' => MoonBead.working,
-        'failed' => MoonBead.failed,
-        'skipped' => MoonBead.quiet,
-        _ => MoonBead.lit,
-      };
+    'pending' => MoonBead.waiting,
+    'running' => MoonBead.working,
+    'failed' => MoonBead.failed,
+    'skipped' => MoonBead.quiet,
+    _ => MoonBead.lit,
+  };
 
   /// What is in hand this moment, by name, and how many wait behind it.
   static List<Widget> _nowOn(BatchPage page) {
@@ -168,17 +186,25 @@ class _BatchReviewState extends ConsumerState<BatchReview> {
     if (stopping) return "Stopping after what's in progress. It's paid for, so it lands.";
     return switch (page.status) {
       BatchStatus.waiting => "It starts when you've said how the changes should land.",
-      BatchStatus.running => page.runningLine ?? (page.applies == true ? 'Going through them now, and writing the fixes in.' : 'Going through them now, and leaving notes.'),
+      BatchStatus.running =>
+        page.runningLine ??
+            (page.applies == true
+                ? 'Going through them now, and writing the fixes in.'
+                : 'Going through them now, and leaving notes.'),
       BatchStatus.reviewing => 'All through. The chat is reading what it did.',
-      BatchStatus.done => page.doneLine ?? (page.applies == true ? 'All through, and written in.' : 'All through. Your text is unchanged, and the notes wait under each chapter.'),
+      BatchStatus.done =>
+        page.doneLine ??
+            (page.applies == true
+                ? 'All through, and written in.'
+                : 'All through. Your text is unchanged, and the notes wait under each chapter.'),
       BatchStatus.paused => switch (page.pauseReason) {
-          'credits' => "You're out of credits. The rest are untouched, and this picks up where it stopped.",
-          'draft_changed' => "The book moved to another draft, so this can't go on.",
-          'review_missed' => "Finished, but the chat hasn't read it through yet.",
-          'item_failed' => 'One failed, and the ones after it depend on it.',
-          'interrupted' => 'It was interrupted. The rest are untouched.',
-          _ => 'Stopped. The rest are untouched.',
-        },
+        'credits' => "You're out of credits. The rest are untouched, and this picks up where it stopped.",
+        'draft_changed' => "The book moved to another draft, so this can't go on.",
+        'review_missed' => "Finished, but the chat hasn't read it through yet.",
+        'item_failed' => 'One failed, and the ones after it depend on it.',
+        'interrupted' => 'It was interrupted. The rest are untouched.',
+        _ => 'Stopped. The rest are untouched.',
+      },
       BatchStatus.unknown => '',
     };
   }
@@ -208,7 +234,12 @@ class _ItemRow extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsStyle.ui(DsText.body, color: Ds.hi)),
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DsStyle.ui(DsText.body, color: Ds.hi),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Text(detail, style: DsStyle.ui(DsText.ui, color: failed ? Ds.destructive : Ds.mid)),
@@ -219,7 +250,10 @@ class _ItemRow extends StatelessWidget {
           for (final note in item.open)
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 6, 0, 0),
-              child: Text(note.quote.isEmpty ? note.note : '«${note.quote}» ${note.note}', style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+              child: Text(
+                note.quote.isEmpty ? note.note : '«${note.quote}» ${note.note}',
+                style: DsStyle.ui(DsText.ui, color: Ds.mid),
+              ),
             ),
           if (item.canUndo)
             Press(

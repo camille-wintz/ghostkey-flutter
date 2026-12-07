@@ -49,51 +49,46 @@ class _VeilNightscapeState extends State<VeilNightscape> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ExcludeSemantics(
+        child: Container(
+          height: 248,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: Ds.void_, borderRadius: BorderRadius.circular(DsGeom.radius)),
+          // In front, or the nearest ridge paints over the frame's bottom edge.
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(color: Ds.edge),
+            borderRadius: BorderRadius.circular(DsGeom.radius),
+          ),
+          child: LayoutBuilder(
+            builder: (context, box) =>
+                CustomPaint(size: box.biggest, painter: _NightscapePainter(_sceneFor(box.biggest), _time)),
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Row(
         children: [
-          ExcludeSemantics(
-            child: Container(
-              height: 248,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: Ds.void_, borderRadius: BorderRadius.circular(DsGeom.radius)),
-              // In front, or the nearest ridge paints over the frame's bottom edge.
-              foregroundDecoration: BoxDecoration(
-                border: Border.all(color: Ds.edge),
-                borderRadius: BorderRadius.circular(DsGeom.radius),
-              ),
-              child: LayoutBuilder(
-                builder: (context, box) => CustomPaint(
-                  size: box.biggest,
-                  painter: _NightscapePainter(_sceneFor(box.biggest), _time),
-                ),
-              ),
+          Text('UNNAMED LAND', style: DsStyle.eyebrow()),
+          const SizedBox(width: 12),
+          Text(nightscapeLabel(_seed), style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
+          const Spacer(),
+          Press(
+            onPressed: () => setState(() {
+              _seed = math.Random().nextInt(65536);
+              _scene = null;
+            }),
+            semanticLabel: 'Draw another',
+            builder: (context, pressed) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text('Draw another', style: DsStyle.ui(DsText.ui, color: pressed ? Ds.accent300 : Ds.accent)),
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Text('UNNAMED LAND', style: DsStyle.eyebrow()),
-              const SizedBox(width: 12),
-              Text(nightscapeLabel(_seed), style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
-              const Spacer(),
-              Press(
-                onPressed: () => setState(() {
-                  _seed = math.Random().nextInt(65536);
-                  _scene = null;
-                }),
-                semanticLabel: 'Draw another',
-                builder: (context, pressed) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    'Draw another',
-                    style: DsStyle.ui(DsText.ui, color: pressed ? Ds.accent300 : Ds.accent),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
-      );
+      ),
+    ],
+  );
 }
 
 class _NightscapePainter extends CustomPainter {

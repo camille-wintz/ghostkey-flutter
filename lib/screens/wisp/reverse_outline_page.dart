@@ -25,25 +25,22 @@ import 'wisp_page_loading.dart';
 import '../../ui/job_running.dart';
 
 ({String blurb, String action, String title}) _copyFor(OutlineLength length) => switch (length) {
-      OutlineLength.synopsis => (
-          blurb:
-              "The whole story in 800–1,000 words, from setup to resolution — condensed from the detailed outline, which is read first if there isn't one yet.",
-          action: 'Write the synopsis',
-          title: 'synopsis',
-        ),
-      OutlineLength.extended => (
-          blurb:
-              'The story in 2,000–5,000 words, setup to resolution, with its subplots woven through the main line — condensed from the detailed outline.',
-          action: 'Write the extended outline',
-          title: 'extended outline',
-        ),
-      OutlineLength.detailed => (
-          blurb:
-              'A summary of every chapter as it is written now, each read with the whole book in view — to see the shape of what you have before you change it.',
-          action: 'Outline the book',
-          title: 'detailed outline',
-        ),
-    };
+  OutlineLength.synopsis => (
+    blurb: "The whole story in 800–1,000 words, from setup to resolution — condensed from the detailed outline, which is read first if there isn't one yet.",
+    action: 'Write the synopsis',
+    title: 'synopsis',
+  ),
+  OutlineLength.extended => (
+    blurb: 'The story in 2,000–5,000 words, setup to resolution, with its subplots woven through the main line — condensed from the detailed outline.',
+    action: 'Write the extended outline',
+    title: 'extended outline',
+  ),
+  OutlineLength.detailed => (
+    blurb: 'A summary of every chapter as it is written now, each read with the whole book in view — to see the shape of what you have before you change it.',
+    action: 'Outline the book',
+    title: 'detailed outline',
+  ),
+};
 
 /// The manuscript read back at the length the author picks: a synopsis, an
 /// extended outline, or chapter by chapter. Every length shares one job slot,
@@ -144,8 +141,8 @@ class _ReverseOutlinePageState extends ConsumerState<ReverseOutlinePage> {
         footnote: runningElsewhere
             ? "Another length is being written — this one can start when it's done."
             : tooShort
-                ? wholeBookTooShort
-                : null,
+            ? wholeBookTooShort
+            : null,
       );
     }
 

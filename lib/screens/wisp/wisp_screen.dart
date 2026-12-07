@@ -12,8 +12,5 @@ class WispScreen extends StatelessWidget {
   static const route = '/wisp';
 
   @override
-  Widget build(BuildContext context) => Entered(
-        room: roomFor(RoomKey.wisp),
-        builder: (context) => const WispRoom(),
-      );
+  Widget build(BuildContext context) => Entered(room: roomFor(RoomKey.wisp), builder: (context) => const WispRoom());
 }

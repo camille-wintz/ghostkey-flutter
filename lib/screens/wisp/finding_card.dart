@@ -18,10 +18,10 @@ class FindingCard extends StatelessWidget {
   final ReportAnswer? onAnswer;
 
   static String _resolution(ContinuityResolution r) => switch (r.choice) {
-        'prior' => 'Resolved — the earlier chapter is right',
-        'current' => 'Resolved — the newer chapter is right',
-        _ => 'Resolved — intentional change',
-      };
+    'prior' => 'Resolved — the earlier chapter is right',
+    'current' => 'Resolved — the newer chapter is right',
+    _ => 'Resolved — intentional change',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -56,17 +56,24 @@ class FindingCard extends StatelessWidget {
           ],
           if (f.claim case final claim?) ...[
             const SizedBox(height: 10),
-            Text(claim, style: DsStyle.ui(DsText.ui, color: Ds.hi, weight: FontWeight.w600)),
+            Text(
+              claim,
+              style: DsStyle.ui(DsText.ui, color: Ds.hi, weight: FontWeight.w600),
+            ),
           ],
           if (f.quote case final quote?) _Quote(text: quote, source: chapterLabel(f.chapter)),
-          if (f.priorQuote case final quote?) _Quote(text: quote, source: prior != null ? chapterLabel(prior) : 'earlier'),
+          if (f.priorQuote case final quote?)
+            _Quote(text: quote, source: prior != null ? chapterLabel(prior) : 'earlier'),
           if (f.explanation case final explanation?) ...[
             const SizedBox(height: 10),
             Text(explanation, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
           ],
           if (f.resolution?.note case final note? when note.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('“$note”', style: DsStyle.ui(DsText.ui, color: Ds.mid).copyWith(fontStyle: FontStyle.italic)),
+            Text(
+              '“$note”',
+              style: DsStyle.ui(DsText.ui, color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
+            ),
           ],
           if ((f.question, onAnswer) case (final question?, final answer?) when f.resolution == null) ...[
             const SizedBox(height: 12),
@@ -93,19 +100,21 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(DsGeom.radius)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[Icon(icon, size: 11, color: color), const SizedBox(width: 4)],
+        Flexible(
+          child: Text(
+            label,
+            style: DsStyle.ui(DsText.eyebrow, color: color, weight: FontWeight.w600),
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[Icon(icon, size: 11, color: color), const SizedBox(width: 4)],
-            Flexible(child: Text(label, style: DsStyle.ui(DsText.eyebrow, color: color, weight: FontWeight.w600))),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 }
 
 class _Quote extends StatelessWidget {
@@ -115,16 +124,21 @@ class _Quote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 10),
-        padding: const EdgeInsets.only(left: 10),
-        decoration: BoxDecoration(border: Border(left: BorderSide(color: Ds.faint, width: 2))),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('“$text”', style: DsStyle.prose(DsText.body, color: Ds.soft)),
-            const SizedBox(height: 2),
-            Text(source, style: DsStyle.ui(DsText.eyebrow, color: Ds.low).copyWith(fontStyle: FontStyle.italic)),
-          ],
+    margin: const EdgeInsets.only(top: 10),
+    padding: const EdgeInsets.only(left: 10),
+    decoration: BoxDecoration(
+      border: Border(left: BorderSide(color: Ds.faint, width: 2)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('“$text”', style: DsStyle.prose(DsText.body, color: Ds.soft)),
+        const SizedBox(height: 2),
+        Text(
+          source,
+          style: DsStyle.ui(DsText.eyebrow, color: Ds.low).copyWith(fontStyle: FontStyle.italic),
         ),
-      );
+      ],
+    ),
+  );
 }

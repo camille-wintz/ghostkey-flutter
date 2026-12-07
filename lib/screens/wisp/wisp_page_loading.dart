@@ -9,14 +9,14 @@ class WispPageLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
-            const SizedBox(width: 12),
-            Text(label, style: DsStyle.ui(DsText.ui, color: Ds.low)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 48),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
+        const SizedBox(width: 12),
+        Text(label, style: DsStyle.ui(DsText.ui, color: Ds.low)),
+      ],
+    ),
+  );
 }

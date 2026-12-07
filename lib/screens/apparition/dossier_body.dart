@@ -27,14 +27,8 @@ class DossierBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (dossier.glance.isNotEmpty) ...[
-          _GlanceGrid(cells: dossier.glance),
-          const SizedBox(height: 22),
-        ],
-        if (notes.trim().isNotEmpty) ...[
-          ChatMarkdown(notes.trim()),
-          const SizedBox(height: 22),
-        ],
+        if (dossier.glance.isNotEmpty) ...[_GlanceGrid(cells: dossier.glance), const SizedBox(height: 22)],
+        if (notes.trim().isNotEmpty) ...[ChatMarkdown(notes.trim()), const SizedBox(height: 22)],
         if (dossier.appearance.isNotEmpty) ...[
           _Band(title: 'Appearance', child: _Prose(dossier.appearance)),
           const SizedBox(height: 22),
@@ -57,7 +51,10 @@ class DossierBody extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(tie.name, style: DsStyle.ui(DsText.ui, color: Ds.hi, weight: FontWeight.w600)),
+                        Text(
+                          tie.name,
+                          style: DsStyle.ui(DsText.ui, color: Ds.hi, weight: FontWeight.w600),
+                        ),
                         const SizedBox(height: 2),
                         Text(tie.relation, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
                       ],
@@ -117,13 +114,13 @@ class _Band extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title.toUpperCase(), style: DsStyle.eyebrow()),
-          const SizedBox(height: 8),
-          child,
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(title.toUpperCase(), style: DsStyle.eyebrow()),
+      const SizedBox(height: 8),
+      child,
+    ],
+  );
 }
 
 /// Model-written prose, one paragraph per blank line.
@@ -165,31 +162,33 @@ class _GlanceGrid extends StatelessWidget {
     for (var i = 0; i < cells.length; i += 2) {
       final left = cells[i];
       final right = i + 1 < cells.length ? cells[i + 1] : null;
-      rows.add(IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: _GlanceCell(left)),
-            if (right != null) ...[const SizedBox(width: 1), Expanded(child: _GlanceCell(right))],
-          ],
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _GlanceCell(left)),
+              if (right != null) ...[const SizedBox(width: 1), Expanded(child: _GlanceCell(right))],
+            ],
+          ),
         ),
-      ));
+      );
       if (i + 2 < cells.length) rows.add(const SizedBox(height: 1));
     }
     return _glanceFrame(rows);
   }
 
   Widget _glanceFrame(List<Widget> rows) => ClipRRect(
+    borderRadius: BorderRadius.circular(DsGeom.radius),
+    child: Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Ds.edge),
         borderRadius: BorderRadius.circular(DsGeom.radius),
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-            color: Ds.edge,
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
-        ),
-      );
+        color: Ds.edge,
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+    ),
+  );
 }
 
 class _GlanceCell extends StatelessWidget {
@@ -198,15 +197,15 @@ class _GlanceCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        color: Ds.surf,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(cell.label.toUpperCase(), style: DsStyle.eyebrow()),
-            const SizedBox(height: 4),
-            Text(cell.value, style: DsStyle.ui(DsText.body, color: Ds.hi)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    color: Ds.surf,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(cell.label.toUpperCase(), style: DsStyle.eyebrow()),
+        const SizedBox(height: 4),
+        Text(cell.value, style: DsStyle.ui(DsText.body, color: Ds.hi)),
+      ],
+    ),
+  );
 }

@@ -13,18 +13,18 @@ class VeilSectionLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onTap,
-        semanticLabel: label,
-        builder: (context, pressed) => Opacity(
-          opacity: pressed ? 0.7 : 1,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 12, color: Ds.low),
-              const SizedBox(width: 5),
-              Text(label, style: DsStyle.ui(DsText.ui, color: Ds.low)),
-            ],
-          ),
-        ),
-      );
+    onPressed: onTap,
+    semanticLabel: label,
+    builder: (context, pressed) => Opacity(
+      opacity: pressed ? 0.7 : 1,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: Ds.low),
+          const SizedBox(width: 5),
+          Text(label, style: DsStyle.ui(DsText.ui, color: Ds.low)),
+        ],
+      ),
+    ),
+  );
 }

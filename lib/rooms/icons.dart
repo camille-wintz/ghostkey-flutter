@@ -67,13 +67,13 @@ const String _wisp = '''
 </svg>''';
 
 String _markupFor(RoomMark mark) => switch (mark) {
-      RoomMark.apparition => _apparition,
-      RoomMark.phantom => _phantom,
-      RoomMark.veil => _veil,
-      RoomMark.poltergeist => _poltergeist,
-      RoomMark.mara => _mara,
-      RoomMark.wisp => _wisp,
-    };
+  RoomMark.apparition => _apparition,
+  RoomMark.phantom => _phantom,
+  RoomMark.veil => _veil,
+  RoomMark.poltergeist => _poltergeist,
+  RoomMark.mara => _mara,
+  RoomMark.wisp => _wisp,
+};
 
 /// One room's mark at the size of its neighbours, in one ink.
 class RoomIcon extends StatelessWidget {
@@ -84,9 +84,9 @@ class RoomIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SvgPicture.string(
-        _markupFor(mark),
-        width: size,
-        height: size,
-        colorFilter: color == const Color(0xFFFFFFFF) ? null : ColorFilter.mode(color, BlendMode.srcIn),
-      );
+    _markupFor(mark),
+    width: size,
+    height: size,
+    colorFilter: color == const Color(0xFFFFFFFF) ? null : ColorFilter.mode(color, BlendMode.srcIn),
+  );
 }

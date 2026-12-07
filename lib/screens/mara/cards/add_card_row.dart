@@ -12,14 +12,14 @@ class AddCardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 20, top: 18),
-        child: Wrap(
-          spacing: 22,
-          runSpacing: 12,
-          children: [
-            AddLink(icon: LucideIcons.plus, label: 'Add card', onPressed: enabled ? onAddCard : null),
-            AddLink(icon: LucideIcons.heading, label: 'Add label', onPressed: enabled ? onAddLabel : null),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(left: 20, top: 18),
+    child: Wrap(
+      spacing: 22,
+      runSpacing: 12,
+      children: [
+        AddLink(icon: LucideIcons.plus, label: 'Add card', onPressed: enabled ? onAddCard : null),
+        AddLink(icon: LucideIcons.heading, label: 'Add label', onPressed: enabled ? onAddLabel : null),
+      ],
+    ),
+  );
 }

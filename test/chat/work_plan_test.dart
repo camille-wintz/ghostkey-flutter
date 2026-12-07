@@ -68,8 +68,14 @@ void main() {
       expect(first['work_plan_id'], 'p1');
       expect(first['view'], {'kind': 'work_plan', 'id': 'p1', 'title': 'Act two'});
       expect(first.containsKey('session_id'), isFalse);
-      final later =
-          sendMessageBody(id: 'm2', sessionId: 's', text: 'Go', manuscript: 'write', view: view, workPlanId: 'p1');
+      final later = sendMessageBody(
+        id: 'm2',
+        sessionId: 's',
+        text: 'Go',
+        manuscript: 'write',
+        view: view,
+        workPlanId: 'p1',
+      );
       expect(later.keys, containsAll(['id', 'session_id', 'text', 'manuscript', 'views']));
       expect(later.containsKey('work_plan_id'), isFalse);
       expect(later.containsKey('view'), isFalse);
@@ -95,11 +101,16 @@ void main() {
         sessions: [WorkPlanSessionRef(id: 'a', title: 'a', updatedAt: '')],
       );
       final entries = drawerEntries(const [plan], [session('a', plan: 'p1'), session('b')]);
-      expect(entries.map((e) => switch (e) {
+      expect(
+        entries.map(
+          (e) => switch (e) {
             DrawerHeading(:final label) => 'h:$label',
             DrawerPlan(:final plan) => 'p:${plan.id}',
             DrawerSession(:final session, :final nested) => '${nested ? 'n' : 's'}:${session.id}',
-          }), ['h:Plans', 'p:p1', 'n:a', 'h:Chats', 's:b']);
+          },
+        ),
+        ['h:Plans', 'p:p1', 'n:a', 'h:Chats', 's:b'],
+      );
     });
   });
 }

@@ -17,7 +17,7 @@ enum FieldSaveStatus { saved, dirty, saving, failed }
 /// replaces theirs, for a caller that knows it should.
 class FieldAutosave extends ChangeNotifier {
   FieldAutosave({required String initial, required this.save, this.debounce = fieldSaveDebounce})
-      : text = TextEditingController(text: initial) {
+    : text = TextEditingController(text: initial) {
     _saved = initial;
     text.addListener(_onText);
   }

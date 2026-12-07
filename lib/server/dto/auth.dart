@@ -1,11 +1,7 @@
 import 'json.dart';
 
 class AuthUser {
-  const AuthUser({
-    required this.id,
-    required this.email,
-    required this.emailVerified,
-  });
+  const AuthUser({required this.id, required this.email, required this.emailVerified});
 
   final String id;
   final String email;
@@ -14,11 +10,8 @@ class AuthUser {
   /// accounts in like any other; Account just badges them.
   final bool emailVerified;
 
-  static AuthUser fromJson(Json json) => AuthUser(
-        id: asString(json['id']),
-        email: asString(json['email']),
-        emailVerified: asBool(json['email_verified']),
-      );
+  static AuthUser fromJson(Json json) =>
+      AuthUser(id: asString(json['id']), email: asString(json['email']), emailVerified: asBool(json['email_verified']));
 
   Json toJson() => {'id': id, 'email': email, 'email_verified': emailVerified};
 }
@@ -42,12 +35,12 @@ class AuthSession {
   final bool created;
 
   static AuthSession fromJson(Json json) => AuthSession(
-        accessToken: asString(json['access_token']),
-        refreshToken: asString(json['refresh_token']),
-        expiresAt: asString(json['expires_at']),
-        user: AuthUser.fromJson(asJson(json['user'])),
-        created: json['created'] == true,
-      );
+    accessToken: asString(json['access_token']),
+    refreshToken: asString(json['refresh_token']),
+    expiresAt: asString(json['expires_at']),
+    user: AuthUser.fromJson(asJson(json['user'])),
+    created: json['created'] == true,
+  );
 }
 
 /// The ways into an account: `GET /api/me/password`.
@@ -57,8 +50,6 @@ class SignInMethods {
   final bool hasPassword;
   final bool googleLinked;
 
-  static SignInMethods fromJson(Json json) => SignInMethods(
-        hasPassword: asBool(json['has_password']),
-        googleLinked: asBool(json['google_linked']),
-      );
+  static SignInMethods fromJson(Json json) =>
+      SignInMethods(hasPassword: asBool(json['has_password']), googleLinked: asBool(json['google_linked']));
 }

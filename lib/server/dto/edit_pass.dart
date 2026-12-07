@@ -14,11 +14,11 @@ class EditNote {
   final String category;
 
   static EditNote fromJson(Json json) => EditNote(
-        quote: asString(json['quote']),
-        note: asString(json['note']),
-        suggestion: json['suggestion'] as String?,
-        category: asString(json['category'], 'other'),
-      );
+    quote: asString(json['quote']),
+    note: asString(json['note']),
+    suggestion: json['suggestion'] as String?,
+    category: asString(json['category'], 'other'),
+  );
 }
 
 class EditPassResult {

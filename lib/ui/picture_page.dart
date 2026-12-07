@@ -62,10 +62,7 @@ class _PicturePageState extends State<PicturePage> {
                   fit: BoxFit.contain,
                   loadingBuilder: (context, child, progress) => progress == null
                       ? child
-                      : SizedBox.square(
-                          dimension: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Ds.low),
-                        ),
+                      : SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.low)),
                   errorBuilder: (context, _, _) =>
                       Text('This picture would not load', style: DsStyle.ui(DsText.ui, color: Ds.low)),
                 ),
@@ -81,7 +78,11 @@ class _PicturePageState extends State<PicturePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (title.isNotEmpty) Text(title, style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600)),
+                  if (title.isNotEmpty)
+                    Text(
+                      title,
+                      style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
+                    ),
                   if (title.isNotEmpty && caption.isNotEmpty) const SizedBox(height: 4),
                   if (caption.isNotEmpty) Text(caption, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
                 ],

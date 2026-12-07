@@ -59,17 +59,17 @@ class _EntityGalleryState extends State<EntityGallery> {
   List<EntityImage> get _shown => _dropped ?? widget.images;
 
   void _open(int index) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => ImageViewerScreen(
-            images: _shown,
-            seriesId: widget.seriesId,
-            initialIndex: index,
-            onSetPortrait: widget.onSetPortrait,
-            onRemove: widget.onRemove,
-          ),
-        ),
-      );
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => ImageViewerScreen(
+        images: _shown,
+        seriesId: widget.seriesId,
+        initialIndex: index,
+        onSetPortrait: widget.onSetPortrait,
+        onRemove: widget.onRemove,
+      ),
+    ),
+  );
 
   Future<void> _drop(int from, int to) async {
     final shown = _shown;
@@ -162,11 +162,7 @@ class _Thumb extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: url == null
               ? null
-              : Image.network(
-                  url,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, _, _) => const SizedBox.shrink(),
-                ),
+              : Image.network(url, fit: BoxFit.cover, errorBuilder: (context, _, _) => const SizedBox.shrink()),
         ),
       ),
     );

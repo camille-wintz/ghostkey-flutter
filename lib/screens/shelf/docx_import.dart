@@ -147,12 +147,7 @@ Future<DocxImport> importDocxAsProject({
 
   try {
     onProgress('Sending $name…');
-    final started = await importProjectDocx(
-      project.id,
-      bytes,
-      name,
-      mimeType: _mimeTypes[extension]!,
-    );
+    final started = await importProjectDocx(project.id, bytes, name, mimeType: _mimeTypes[extension]!);
     onProgress(_lineFor(started.job) ?? 'Reading the document…');
 
     final outcome = await awaitJob(

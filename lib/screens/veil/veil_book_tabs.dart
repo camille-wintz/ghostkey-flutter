@@ -27,23 +27,20 @@ class VeilBookTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(right: 2),
-            child: Eyebrow('Book', semibold: false),
-          ),
-          _Pill(label: 'All', active: value == null, onTap: () => onChange(null)),
-          for (final book in books)
-            _Pill(
-              label: book.id == projectId ? 'This one' : book.label,
-              active: value == book.id,
-              onTap: () => onChange(book.id),
-            ),
-        ],
-      );
+    spacing: 6,
+    runSpacing: 6,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      const Padding(padding: EdgeInsets.only(right: 2), child: Eyebrow('Book', semibold: false)),
+      _Pill(label: 'All', active: value == null, onTap: () => onChange(null)),
+      for (final book in books)
+        _Pill(
+          label: book.id == projectId ? 'This one' : book.label,
+          active: value == book.id,
+          onTap: () => onChange(book.id),
+        ),
+    ],
+  );
 }
 
 class _Pill extends StatelessWidget {
@@ -54,23 +51,23 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onTap,
-        semanticLabel: label,
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          constraints: const BoxConstraints(maxWidth: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: active ? Ds.accentMix(12) : (pressed ? Ds.veil : const Color(0x00000000)),
-            border: Border.all(color: active ? Ds.accentMix(25) : (pressed ? Ds.edgeHi : Ds.edge)),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: DsStyle.ui(DsText.ui, color: active ? Ds.accent200 : Ds.low),
-          ),
-        ),
-      );
+    onPressed: onTap,
+    semanticLabel: label,
+    builder: (context, pressed) => AnimatedContainer(
+      duration: DsMotion.duration,
+      constraints: const BoxConstraints(maxWidth: 150),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: active ? Ds.accentMix(12) : (pressed ? Ds.veil : const Color(0x00000000)),
+        border: Border.all(color: active ? Ds.accentMix(25) : (pressed ? Ds.edgeHi : Ds.edge)),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: DsStyle.ui(DsText.ui, color: active ? Ds.accent200 : Ds.low),
+      ),
+    ),
+  );
 }

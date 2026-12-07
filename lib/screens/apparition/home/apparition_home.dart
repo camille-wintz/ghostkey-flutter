@@ -14,14 +14,14 @@ class ApparitionHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LeftOff(onOpen: onOpen),
-            const SizedBox(height: 32),
-            const WordsSection(),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LeftOff(onOpen: onOpen),
+        const SizedBox(height: 32),
+        const WordsSection(),
+      ],
+    ),
+  );
 }

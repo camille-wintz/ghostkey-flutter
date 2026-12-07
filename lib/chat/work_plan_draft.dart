@@ -16,9 +16,7 @@ import 'providers.dart';
 /// the plan is the chat's working notes, and a stale copy saved over them
 /// would undo a turn the author just read.
 class WorkPlanDraft {
-  WorkPlanDraft(this._container, this.projectId, WorkPlan plan)
-      : planId = plan.id,
-        _version = plan.version {
+  WorkPlanDraft(this._container, this.projectId, WorkPlan plan) : planId = plan.id, _version = plan.version {
     autosave = FieldAutosave(initial: plan.text, save: _save);
   }
 

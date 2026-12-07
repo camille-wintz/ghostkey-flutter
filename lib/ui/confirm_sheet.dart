@@ -38,7 +38,12 @@ Future<bool> showConfirmSheet(
             onPressed: () => Navigator.of(sheet).pop(true),
           ),
           const SizedBox(height: 10),
-          GkButton(label: cancelLabel, variant: ButtonVariant.outline, wide: true, onPressed: () => Navigator.of(sheet).pop(false)),
+          GkButton(
+            label: cancelLabel,
+            variant: ButtonVariant.outline,
+            wide: true,
+            onPressed: () => Navigator.of(sheet).pop(false),
+          ),
         ],
       ),
     ),

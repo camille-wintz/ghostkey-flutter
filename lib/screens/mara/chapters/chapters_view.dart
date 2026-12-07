@@ -47,10 +47,7 @@ class _ChaptersViewState extends ConsumerState<ChaptersView> {
   void _acceptMatches(AuthoredOutline? outline) {
     if (_accepting || outline == null || !hasUnacceptedMatches(outline.chapters)) return;
     _accepting = true;
-    ref
-        .read(chapterPlanWritesProvider(_projectId).notifier)
-        .edit(acceptMatches)
-        .whenComplete(() => _accepting = false);
+    ref.read(chapterPlanWritesProvider(_projectId).notifier).edit(acceptMatches).whenComplete(() => _accepting = false);
   }
 
   @override
@@ -62,7 +59,9 @@ class _ChaptersViewState extends ConsumerState<ChaptersView> {
 
     final outline = ref.watch(authoredOutlineProvider(_projectId));
     final project = ref.watch(projectProvider(_projectId));
-    final error = outline.hasError && !outline.hasValue ? outline.error : (project.hasError && !project.hasValue ? project.error : null);
+    final error = outline.hasError && !outline.hasValue
+        ? outline.error
+        : (project.hasError && !project.hasValue ? project.error : null);
     if (error != null) {
       return StateScreen(
         message: "Couldn't read the plan",

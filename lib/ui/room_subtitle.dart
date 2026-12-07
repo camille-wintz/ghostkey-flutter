@@ -9,10 +9,10 @@ class RoomSubtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style: DsStyle.eyebrow().copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-      );
+    text.toUpperCase(),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    textAlign: TextAlign.center,
+    style: DsStyle.eyebrow().copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+  );
 }

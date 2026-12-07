@@ -187,10 +187,7 @@ class _RewardStrikeCardState extends State<RewardStrikeCard> with TickerProvider
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(DsGeom.radiusRound),
-                gradient: RadialGradient(
-                  colors: [Ds.accentMix(34), Ds.accentMix(0)],
-                  stops: const [0, 0.78],
-                ),
+                gradient: RadialGradient(colors: [Ds.accentMix(34), Ds.accentMix(0)], stops: const [0, 0.78]),
               ),
             ),
           ),
@@ -273,9 +270,7 @@ class _RewardStrikeCardState extends State<RewardStrikeCard> with TickerProvider
                 transform: Matrix4.skewX(-16 * math.pi / 180),
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0x00E2ECFF), Color(0x1AE2ECFF), Color(0x00E2ECFF)],
-                    ),
+                    gradient: LinearGradient(colors: [Color(0x00E2ECFF), Color(0x1AE2ECFF), Color(0x00E2ECFF)]),
                   ),
                 ),
               ),
@@ -428,7 +423,9 @@ class _RewardStrikeCardState extends State<RewardStrikeCard> with TickerProvider
             start: 320,
             child: Container(
               padding: const EdgeInsets.only(top: 14),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: Ds.edge))),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: Ds.edge)),
+              ),
               child: Row(
                 children: [
                   if (ticked != null)
@@ -465,14 +462,14 @@ class _RewardStrikeCardState extends State<RewardStrikeCard> with TickerProvider
   }
 
   Widget _dot({required bool on, double size = 9}) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: on ? Ds.accent : null,
-          border: on ? null : Border.all(color: Ds.edgeHi),
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: on ? Ds.accent : null,
+      border: on ? null : Border.all(color: Ds.edgeHi),
+    ),
+  );
 
   /// A block that fades up into place — the words, then the chain.
   Widget _rise({required int start, required Widget child}) {

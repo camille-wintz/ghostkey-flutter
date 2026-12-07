@@ -20,10 +20,7 @@ class ModelSwitchNote extends ConsumerWidget {
     final picked = modelName(catalog, modelSwitch.from);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Text(
-        "$answered answered — $picked can't see pictures.",
-        style: DsStyle.ui(DsText.ui, color: Ds.low),
-      ),
+      child: Text("$answered answered — $picked can't see pictures.", style: DsStyle.ui(DsText.ui, color: Ds.low)),
     );
   }
 }

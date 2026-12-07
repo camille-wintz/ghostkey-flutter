@@ -28,7 +28,9 @@ class TaskMessageRow extends StatelessWidget {
         children: [
           Icon(LucideIcons.scrollText, size: 13, color: color),
           const SizedBox(width: 6),
-          Expanded(child: Text(line, style: DsStyle.ui(DsText.ui, color: Ds.mid))),
+          Expanded(
+            child: Text(line, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+          ),
         ],
       ),
     );

@@ -12,37 +12,36 @@ Future<void> showEntityActions(
   required String name,
   required VoidCallback onRename,
   required VoidCallback onHide,
-}) =>
-    showGkSheet<void>(
-      context,
-      header: SheetHeader(eyebrow: name, onClose: () => Navigator.of(context).pop()),
-      builder: (sheet) {
-        void pick(VoidCallback action) {
-          Navigator.of(sheet).pop();
-          action();
-        }
+}) => showGkSheet<void>(
+  context,
+  header: SheetHeader(eyebrow: name, onClose: () => Navigator.of(context).pop()),
+  builder: (sheet) {
+    void pick(VoidCallback action) {
+      Navigator.of(sheet).pop();
+      action();
+    }
 
-        return ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
-          children: [
-            VeilActionRow(
-              icon: LucideIcons.pencil,
-              title: 'Rename',
-              subtitle: 'The new name sticks through every re-read of the manuscript.',
-              enabled: true,
-              locked: false,
-              onTap: () => pick(onRename),
-            ),
-            VeilActionRow(
-              icon: LucideIcons.eyeOff,
-              title: 'Hide',
-              subtitle: 'Not part of the world. It stays in the hidden pile, and can come back.',
-              enabled: true,
-              locked: false,
-              onTap: () => pick(onHide),
-            ),
-          ],
-        );
-      },
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+      children: [
+        VeilActionRow(
+          icon: LucideIcons.pencil,
+          title: 'Rename',
+          subtitle: 'The new name sticks through every re-read of the manuscript.',
+          enabled: true,
+          locked: false,
+          onTap: () => pick(onRename),
+        ),
+        VeilActionRow(
+          icon: LucideIcons.eyeOff,
+          title: 'Hide',
+          subtitle: 'Not part of the world. It stays in the hidden pile, and can come back.',
+          enabled: true,
+          locked: false,
+          onTap: () => pick(onHide),
+        ),
+      ],
     );
+  },
+);

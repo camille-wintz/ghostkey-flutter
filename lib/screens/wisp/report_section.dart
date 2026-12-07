@@ -17,7 +17,10 @@ class ReportSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: DsStyle.ui(DsText.ui, color: Ds.ink, weight: FontWeight.w600)),
+          Text(
+            title,
+            style: DsStyle.ui(DsText.ui, color: Ds.ink, weight: FontWeight.w600),
+          ),
           const SizedBox(height: 4),
           Text(text, style: DsStyle.prose(DsText.body, color: Ds.soft)),
         ],

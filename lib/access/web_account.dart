@@ -8,8 +8,7 @@ const String webAccountUrl = 'https://ghost-key.app/';
 
 /// Open the web app in the browser, or say where to go when no browser will.
 Future<void> openWebAccount(BuildContext context) async {
-  final ok = await launchUrl(Uri.parse(webAccountUrl), mode: LaunchMode.externalApplication)
-      .catchError((_) => false);
+  final ok = await launchUrl(Uri.parse(webAccountUrl), mode: LaunchMode.externalApplication).catchError((_) => false);
   if (ok || !context.mounted) return;
   await showDialog<void>(
     context: context,

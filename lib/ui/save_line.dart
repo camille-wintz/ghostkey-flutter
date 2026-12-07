@@ -15,16 +15,16 @@ class SaveLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge(saves),
-        builder: (context, _) {
-          final failed = saves.where((s) => s.status == FieldSaveStatus.failed).firstOrNull;
-          final busy = saves.any((s) => s.status == FieldSaveStatus.dirty || s.status == FieldSaveStatus.saving);
-          final line = note ?? (failed != null ? 'Not saved. ${failed.error ?? ''}' : (busy ? 'Saving…' : null));
-          if (line == null) return const SizedBox.shrink();
-          return Padding(
-            padding: padding,
-            child: UiText(line, step: DsText.ui, color: note == null && failed != null ? Ds.destructive : Ds.low),
-          );
-        },
+    listenable: Listenable.merge(saves),
+    builder: (context, _) {
+      final failed = saves.where((s) => s.status == FieldSaveStatus.failed).firstOrNull;
+      final busy = saves.any((s) => s.status == FieldSaveStatus.dirty || s.status == FieldSaveStatus.saving);
+      final line = note ?? (failed != null ? 'Not saved. ${failed.error ?? ''}' : (busy ? 'Saving…' : null));
+      if (line == null) return const SizedBox.shrink();
+      return Padding(
+        padding: padding,
+        child: UiText(line, step: DsText.ui, color: note == null && failed != null ? Ds.destructive : Ds.low),
       );
+    },
+  );
 }

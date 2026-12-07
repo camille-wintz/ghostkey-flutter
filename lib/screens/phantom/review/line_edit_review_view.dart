@@ -45,7 +45,9 @@ class LineEditReviewView extends ConsumerWidget {
         }
         return Column(
           children: [
-            Expanded(child: ReviewText(text: state.text, highlight: state.currentRange)),
+            Expanded(
+              child: ReviewText(text: state.text, highlight: state.currentRange),
+            ),
             NotePanel(
               state: state,
               locked: turnRunning,

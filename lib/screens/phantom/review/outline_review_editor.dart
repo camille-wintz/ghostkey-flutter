@@ -20,8 +20,11 @@ class OutlineReviewEditor extends ConsumerStatefulWidget {
 }
 
 class _OutlineReviewEditorState extends ConsumerState<OutlineReviewEditor> {
-  late final FieldAutosave _autosave =
-      outlineAutosave(ProviderScope.containerOf(context, listen: false), widget.projectId, widget.initial);
+  late final FieldAutosave _autosave = outlineAutosave(
+    ProviderScope.containerOf(context, listen: false),
+    widget.projectId,
+    widget.initial,
+  );
 
   @override
   void dispose() {

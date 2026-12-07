@@ -20,9 +20,7 @@ Int16List _concat(List<Int16List> parts) {
 Int16List _room(int ms, int amplitude, [int seed = 1]) {
   final rnd = Random(seed);
   final n = ms * rate ~/ 1000;
-  return Int16List.fromList([
-    for (var i = 0; i < n; i++) (rnd.nextDouble() * 2 - 1) * amplitude ~/ 1,
-  ]);
+  return Int16List.fromList([for (var i = 0; i < n; i++) (rnd.nextDouble() * 2 - 1) * amplitude ~/ 1]);
 }
 
 /// A pulse train at a speaking pitch under a syllabic envelope, with a little
@@ -50,9 +48,7 @@ Int16List _rustle(int ms, int amplitude, [int seed = 2]) {
   const syllableMs = 80;
   return Int16List.fromList([
     for (var i = 0; i < n; i++)
-      ((rnd.nextDouble() * 2 - 1) *
-              ((i ~/ (syllableMs * rate ~/ 1000)).isEven ? amplitude : amplitude ~/ 20)) ~/
-          1,
+      ((rnd.nextDouble() * 2 - 1) * ((i ~/ (syllableMs * rate ~/ 1000)).isEven ? amplitude : amplitude ~/ 20)) ~/ 1,
   ]);
 }
 
@@ -155,11 +151,7 @@ void main() {
   });
 
   test('a chunk recorded above 16 kHz is decimated, not refused', () {
-    final at48k = _concat([
-      _speech(1200, 6000).let48k(),
-      _room(3000, 120).let48k(),
-      _speech(1200, 6000).let48k(),
-    ]);
+    final at48k = _concat([_speech(1200, 6000).let48k(), _room(3000, 120).let48k(), _speech(1200, 6000).let48k()]);
     final verdict = eraseSilence(at48k, 48000);
     expect(verdict.speech, isTrue);
     expect(verdict.wav, isNotNull);

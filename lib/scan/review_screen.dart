@@ -100,7 +100,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
             ),
             Container(
               padding: EdgeInsets.fromLTRB(18, 14, 18, math.max(bottomInset, keyboard) + 18),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: Ds.edge))),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: Ds.edge)),
+              ),
               child: ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _edited,
                 builder: (context, value, _) {
@@ -131,11 +133,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Widget _body() {
     if (_ocr.busy) {
       return Center(
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent),
-        ),
+        child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
       );
     }
     final error = _ocr.error;
@@ -201,7 +199,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 56,
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Ds.edge))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ds.edge)),
+      ),
       child: Row(
         children: [
           const SizedBox(width: 8),
@@ -279,8 +279,8 @@ class _Status extends StatelessWidget {
                       final line = error != null
                           ? messageFor(error)
                           : ocr.busy
-                              ? 'Reading the page with Claude…'
-                              : '${countWords(value.text)} words · edit any line before inserting.';
+                          ? 'Reading the page with Claude…'
+                          : '${countWords(value.text)} words · edit any line before inserting.';
                       return Text(line, style: DsStyle.ui(DsText.eyebrow, color: Ds.mid));
                     },
                   ),
@@ -300,18 +300,18 @@ class _Retake extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: 'Retake photo',
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          width: 52,
-          height: 44,
-          decoration: BoxDecoration(
-            color: pressed ? Ds.surf : Ds.raise,
-            border: Border.all(color: pressed ? Ds.edgeHi : Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Icon(LucideIcons.rotateCcw, size: 20, color: Ds.mid),
-        ),
-      );
+    onPressed: onPressed,
+    semanticLabel: 'Retake photo',
+    builder: (context, pressed) => AnimatedContainer(
+      duration: DsMotion.duration,
+      width: 52,
+      height: 44,
+      decoration: BoxDecoration(
+        color: pressed ? Ds.surf : Ds.raise,
+        border: Border.all(color: pressed ? Ds.edgeHi : Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Icon(LucideIcons.rotateCcw, size: 20, color: Ds.mid),
+    ),
+  );
 }

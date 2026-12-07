@@ -66,8 +66,7 @@ class Motes extends StatelessWidget {
             fit: StackFit.expand,
             clipBehavior: Clip.hardEdge,
             children: [
-              for (final spec in _motes)
-                _Mote(spec: spec, width: constraints.maxWidth, height: constraints.maxHeight),
+              for (final spec in _motes) _Mote(spec: spec, width: constraints.maxWidth, height: constraints.maxHeight),
             ],
           ),
         ),

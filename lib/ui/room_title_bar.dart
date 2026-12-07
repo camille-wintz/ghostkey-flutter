@@ -69,7 +69,9 @@ class _RoomTitleBarState extends State<RoomTitleBar> {
     return Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Ds.edge))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ds.edge)),
+      ),
       child: Row(
         children: [
           RoomBackButton(onPressed: widget.onBack, semanticLabel: 'Back to the book'),

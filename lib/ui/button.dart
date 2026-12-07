@@ -49,7 +49,11 @@ class GkButton extends StatelessWidget {
     final inert = disabled || busy;
     final outline = variant == ButtonVariant.outline;
     final destructive = variant == ButtonVariant.destructive;
-    final ink = outline ? Ds.soft : destructive ? Ds.destructive : Ds.accent;
+    final ink = outline
+        ? Ds.soft
+        : destructive
+        ? Ds.destructive
+        : Ds.accent;
 
     return Press(
       onPressed: onPressed,
@@ -65,24 +69,20 @@ class GkButton extends StatelessWidget {
             color: outline
                 ? (pressed ? Ds.edgeHi : Ds.edge)
                 : destructive
-                    ? Ds.destructive.withValues(alpha: pressed ? 1 : 0.55)
-                    : (pressed ? Ds.accent : Ds.accentMix(55)),
+                ? Ds.destructive.withValues(alpha: pressed ? 1 : 0.55)
+                : (pressed ? Ds.accent : Ds.accentMix(55)),
           ),
           color: outline
               ? (pressed ? Ds.veil : const Color(0x00000000))
               : destructive
-                  ? Ds.destructive.withValues(alpha: pressed ? 0.2 : 0.12)
-                  : Ds.accentMix(pressed ? 20 : 12),
+              ? Ds.destructive.withValues(alpha: pressed ? 0.2 : 0.12)
+              : Ds.accentMix(pressed ? 20 : 12),
         ),
         child: Opacity(
           opacity: disabled ? 0.45 : 1,
           child: Center(
             child: busy
-                ? SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: ink),
-                  )
+                ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: ink))
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

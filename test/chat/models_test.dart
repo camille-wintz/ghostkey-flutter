@@ -65,10 +65,18 @@ void main() {
   });
 
   group('modelAccess', () {
-    AccessSnapshot access(bool premium) => AccessSnapshot(plan: Plan.basic, capabilities: [
-          Capability.fromJson({'id': 'models.advanced', 'label': 'Advanced models', 'granted': true}),
-          Capability.fromJson({'id': 'models.premium', 'label': 'Premium models', 'granted': premium, 'required_plan': 'pro'}),
-        ]);
+    AccessSnapshot access(bool premium) => AccessSnapshot(
+      plan: Plan.basic,
+      capabilities: [
+        Capability.fromJson({'id': 'models.advanced', 'label': 'Advanced models', 'granted': true}),
+        Capability.fromJson({
+          'id': 'models.premium',
+          'label': 'Premium models',
+          'granted': premium,
+          'required_plan': 'pro',
+        }),
+      ],
+    );
     test("reads the row's capability from the snapshot", () {
       expect(modelAccess(access(false), chat.model('fable-5')!).granted, isFalse);
       expect(modelAccess(access(true), chat.model('fable-5')!).granted, isTrue);

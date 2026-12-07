@@ -39,11 +39,9 @@ class CommitReceiptBanner extends ConsumerWidget {
               label: 'Open chapter one',
               onPressed: () {
                 ref.read(chapterPlanWritesProvider(projectId).notifier).forgetCommit();
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  routeForRoom(RoomKey.apparition),
-                  (route) => route.isFirst,
-                  arguments: first,
-                );
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(routeForRoom(RoomKey.apparition), (route) => route.isFirst, arguments: first);
               },
             ),
           ],

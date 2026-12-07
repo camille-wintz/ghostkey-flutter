@@ -32,9 +32,9 @@ class BookChapterPage extends ConsumerWidget {
         (final doc?, final row?) => BookChapterFields(key: ValueKey(row.id), projectId: projectId, doc: doc, row: row),
         (_, null) when board.isLoading => const StateScreen(spinner: true, message: 'Reading the plan…'),
         (_, null) => const StateScreen(
-            message: "This chapter's plan row is on its way",
-            detail: 'It joins the plan the next time the plan is read against the book.',
-          ),
+          message: "This chapter's plan row is on its way",
+          detail: 'It joins the plan the next time the plan is read against the book.',
+        ),
       },
     );
   }

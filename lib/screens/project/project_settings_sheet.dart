@@ -24,15 +24,15 @@ import '../../ui/text.dart';
 /// author save when the sheet goes away, however it goes — typing is not a
 /// commit until the author is done with it.
 Future<void> showProjectSettings(BuildContext context, WidgetRef ref, ProjectMeta project) => showGkSheet<void>(
-      context,
-      maxHeightFraction: 0.92,
-      header: SheetHeader(eyebrow: 'Project settings', onClose: () => Navigator.of(context).pop()),
-      builder: (_) => ProjectSettingsSheet(
-        project: project,
-        onSaved: () => _refresh(ref, project.id),
-        onDone: (title, author) => _saveNames(context, ref, project, title: title, author: author),
-      ),
-    );
+  context,
+  maxHeightFraction: 0.92,
+  header: SheetHeader(eyebrow: 'Project settings', onClose: () => Navigator.of(context).pop()),
+  builder: (_) => ProjectSettingsSheet(
+    project: project,
+    onSaved: () => _refresh(ref, project.id),
+    onDone: (title, author) => _saveNames(context, ref, project, title: title, author: author),
+  ),
+);
 
 Future<void> _saveNames(
   BuildContext context,
@@ -326,12 +326,7 @@ class _CoverSlot extends StatelessWidget {
               ),
               if (onRemove != null) ...[
                 const SizedBox(height: 8),
-                GkButton(
-                  label: 'Remove',
-                  variant: ButtonVariant.outline,
-                  disabled: busy != null,
-                  onPressed: onRemove,
-                ),
+                GkButton(label: 'Remove', variant: ButtonVariant.outline, disabled: busy != null, onPressed: onRemove),
               ],
             ],
           ),
@@ -350,32 +345,32 @@ class _TypographyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
-        onPressed: onPressed,
-        semanticLabel: title,
-        builder: (context, pressed) => Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veilHi : (selected ? Ds.veil : const Color(0x00000000)),
-            border: Border.all(color: selected ? Ds.accentMix(55) : Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
+    onPressed: onPressed,
+    semanticLabel: title,
+    builder: (context, pressed) => Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: pressed ? Ds.veilHi : (selected ? Ds.veil : const Color(0x00000000)),
+        border: Border.all(color: selected ? Ds.accentMix(55) : Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UiText(title, color: selected ? Ds.hi : Ds.soft),
+                UiText(detail, step: DsText.ui, color: Ds.low),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    UiText(title, color: selected ? Ds.hi : Ds.soft),
-                    UiText(detail, step: DsText.ui, color: Ds.low),
-                  ],
-                ),
-              ),
-              if (selected) Icon(LucideIcons.check, size: 17, color: Ds.accent),
-            ],
-          ),
-        ),
-      );
+          if (selected) Icon(LucideIcons.check, size: 17, color: Ds.accent),
+        ],
+      ),
+    ),
+  );
 }

@@ -12,17 +12,19 @@ class AnswerEndNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(LucideIcons.circleSlash, size: 13, color: Ds.destructive),
-            ),
-            const SizedBox(width: 6),
-            Expanded(child: Text(line, style: DsStyle.ui(DsText.ui, color: Ds.destructive))),
-          ],
+    padding: const EdgeInsets.only(top: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(LucideIcons.circleSlash, size: 13, color: Ds.destructive),
         ),
-      );
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(line, style: DsStyle.ui(DsText.ui, color: Ds.destructive)),
+        ),
+      ],
+    ),
+  );
 }

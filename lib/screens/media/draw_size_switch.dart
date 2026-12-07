@@ -12,47 +12,43 @@ class DrawSizeSwitch extends StatelessWidget {
   final bool enabled;
 
   static String labelFor(DrawSize size) => switch (size) {
-        DrawSize.square => 'Square',
-        DrawSize.portrait => 'Portrait',
-        DrawSize.landscape => 'Landscape',
-      };
+    DrawSize.square => 'Square',
+    DrawSize.portrait => 'Portrait',
+    DrawSize.landscape => 'Landscape',
+  };
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 40,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: Ds.surf,
-          border: Border.all(color: Ds.edge),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
-        child: Row(
-          children: [
-            for (final size in DrawSize.values)
-              Expanded(
-                child: Press(
-                  onPressed: () => onChanged(size),
-                  enabled: enabled,
-                  semanticLabel: labelFor(size),
-                  builder: (context, pressed) => AnimatedContainer(
-                    duration: DsMotion.duration,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: size == value ? Ds.accentMix(12) : (pressed ? Ds.veil : const Color(0x00000000)),
-                      borderRadius: BorderRadius.circular(DsGeom.radius - 3),
-                    ),
-                    child: Text(
-                      labelFor(size),
-                      style: DsStyle.ui(
-                        DsText.ui,
-                        color: size == value ? Ds.accent200 : Ds.mid,
-                        weight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+    height: 40,
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: Ds.surf,
+      border: Border.all(color: Ds.edge),
+      borderRadius: BorderRadius.circular(DsGeom.radius),
+    ),
+    child: Row(
+      children: [
+        for (final size in DrawSize.values)
+          Expanded(
+            child: Press(
+              onPressed: () => onChanged(size),
+              enabled: enabled,
+              semanticLabel: labelFor(size),
+              builder: (context, pressed) => AnimatedContainer(
+                duration: DsMotion.duration,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: size == value ? Ds.accentMix(12) : (pressed ? Ds.veil : const Color(0x00000000)),
+                  borderRadius: BorderRadius.circular(DsGeom.radius - 3),
+                ),
+                child: Text(
+                  labelFor(size),
+                  style: DsStyle.ui(DsText.ui, color: size == value ? Ds.accent200 : Ds.mid, weight: FontWeight.w600),
                 ),
               ),
-          ],
-        ),
-      );
+            ),
+          ),
+      ],
+    ),
+  );
 }

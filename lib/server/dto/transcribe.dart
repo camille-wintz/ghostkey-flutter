@@ -24,11 +24,11 @@ class TranscribeResponse {
   final bool quotaRead;
 
   static TranscribeResponse fromJson(Json json) => TranscribeResponse(
-        text: asString(json['text']),
-        verbatim: json['verbatim'] as String?,
-        quotaRemaining: (json['quota_remaining'] as num?)?.toInt(),
-        quotaRead: json.containsKey('quota_remaining'),
-      );
+    text: asString(json['text']),
+    verbatim: json['verbatim'] as String?,
+    quotaRemaining: (json['quota_remaining'] as num?)?.toInt(),
+    quotaRead: json.containsKey('quota_remaining'),
+  );
 }
 
 /// POST /api/transcribe/paragraph response: the paragraph to write back,

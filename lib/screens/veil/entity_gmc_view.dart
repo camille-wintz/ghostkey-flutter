@@ -17,8 +17,7 @@ class EntityGmcView extends StatelessWidget {
   final List<DossierGlanceItem> glance;
 
   /// Whether any question has an answer to show; nothing is drawn otherwise.
-  static bool hasContent(BibleEntity entity, List<DossierGlanceItem> glance) =>
-      _rows(entity, glance).isNotEmpty;
+  static bool hasContent(BibleEntity entity, List<DossierGlanceItem> glance) => _rows(entity, glance).isNotEmpty;
 
   static List<(String, List<(String, String, bool)>)> _rows(BibleEntity entity, List<DossierGlanceItem> glance) {
     final suggested = {for (final cell in glance) cell.label: cell.value.trim()};
@@ -28,7 +27,8 @@ class EntityGmcView extends StatelessWidget {
           question,
           [
             for (final side in glanceGmcSides)
-              if (_answer(entity, suggested, gmcLabel(side, question)) case (final text, final dim) when text.isNotEmpty)
+              if (_answer(entity, suggested, gmcLabel(side, question)) case (final text, final dim)
+                  when text.isNotEmpty)
                 (side, text, dim),
           ],
         ),
@@ -43,25 +43,27 @@ class EntityGmcView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => VeilSection(
-        title: 'Goal, motivation, conflict',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, (question, sides)) in _rows(entity, glance).indexed) ...[
-              if (i > 0) const SizedBox(height: 18),
-              Text(question, style: DsStyle.prose(DsText.body, color: Ds.accent200)),
-              for (final (side, text, dim) in sides) ...[
-                const SizedBox(height: 8),
-                Eyebrow(side, semibold: false),
-                const SizedBox(height: 2),
-                Text(
-                  text,
-                  style: DsStyle.prose(DsText.body, color: dim ? Ds.low : Ds.ink)
-                      .copyWith(fontStyle: dim ? FontStyle.italic : null),
-                ),
-              ],
-            ],
+    title: 'Goal, motivation, conflict',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, (question, sides)) in _rows(entity, glance).indexed) ...[
+          if (i > 0) const SizedBox(height: 18),
+          Text(question, style: DsStyle.prose(DsText.body, color: Ds.accent200)),
+          for (final (side, text, dim) in sides) ...[
+            const SizedBox(height: 8),
+            Eyebrow(side, semibold: false),
+            const SizedBox(height: 2),
+            Text(
+              text,
+              style: DsStyle.prose(
+                DsText.body,
+                color: dim ? Ds.low : Ds.ink,
+              ).copyWith(fontStyle: dim ? FontStyle.italic : null),
+            ),
           ],
-        ),
-      );
+        ],
+      ],
+    ),
+  );
 }

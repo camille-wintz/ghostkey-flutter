@@ -54,7 +54,11 @@ class OverlayOp extends OverlayRow {
   final bool orphan;
 }
 
-List<OverlayRow> overlayChangeset(List<ChaptersListEntry> tree, List<ChangesetOp> ops, bool Function(String opId) skipped) {
+List<OverlayRow> overlayChangeset(
+  List<ChaptersListEntry> tree,
+  List<ChangesetOp> ops,
+  bool Function(String opId) skipped,
+) {
   final docs = chaptersInTree(tree);
   final order = {for (final (i, d) in docs.indexed) d.id: i};
   final atHead = <ChangesetOp>[];
@@ -159,7 +163,10 @@ List<OverlayRow> overlayChangeset(List<ChaptersListEntry> tree, List<ChangesetOp
         named.addAll(chapters.map((c) => c.documentId));
         // The first card falls back to the first old chapter; the rest
         // reference only the chapter they name.
-        rewritten += [for (final (i, w) in written.indexed) if (i == 0 || w.from != null) w].length;
+        rewritten += [
+          for (final (i, w) in written.indexed)
+            if (i == 0 || w.from != null) w,
+        ].length;
     }
   }
   final kept = chaptersInTree(tree).where((d) => !named.contains(d.id)).length;
@@ -200,7 +207,9 @@ String ledgerLine(ChangesetLedger ledger) {
   if (change.isNotEmpty) parts.add(change.join(', '));
   final leaving = ledger.charactersLeaving;
   if (leaving.isNotEmpty) {
-    parts.add('${leaving.length} ${leaving.length == 1 ? 'character leaves' : 'characters leave'} the book: ${leaving.join(', ')}');
+    parts.add(
+      '${leaving.length} ${leaving.length == 1 ? 'character leaves' : 'characters leave'} the book: ${leaving.join(', ')}',
+    );
   }
   return parts.join(' · ');
 }

@@ -22,25 +22,25 @@ class ReviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Ds.void_,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              RoomTitleBar(title: reviewTitle(view), onBack: () => Navigator.of(context).pop()),
-              Expanded(
-                child: switch (view.kind) {
-                  ChatViewKind.board => BoardReview(projectId: projectId, boardId: view.id!),
-                  ChatViewKind.outline => OutlineReview(projectId: projectId),
-                  ChatViewKind.chapter => ChapterReview(projectId: projectId, documentId: view.id!),
-                  ChatViewKind.chapters => ChaptersView(projectId: projectId),
-                  ChatViewKind.image => ImageReview(projectId: projectId, itemId: view.id!, headerTitle: reviewTitle(view)),
-                  ChatViewKind.workPlan => WorkPlanReview(projectId: projectId, planId: view.id!),
-                  ChatViewKind.batch => BatchReview(projectId: projectId, batchId: view.id!),
-                },
-              ),
-            ],
+    backgroundColor: Ds.void_,
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          RoomTitleBar(title: reviewTitle(view), onBack: () => Navigator.of(context).pop()),
+          Expanded(
+            child: switch (view.kind) {
+              ChatViewKind.board => BoardReview(projectId: projectId, boardId: view.id!),
+              ChatViewKind.outline => OutlineReview(projectId: projectId),
+              ChatViewKind.chapter => ChapterReview(projectId: projectId, documentId: view.id!),
+              ChatViewKind.chapters => ChaptersView(projectId: projectId),
+              ChatViewKind.image => ImageReview(projectId: projectId, itemId: view.id!, headerTitle: reviewTitle(view)),
+              ChatViewKind.workPlan => WorkPlanReview(projectId: projectId, planId: view.id!),
+              ChatViewKind.batch => BatchReview(projectId: projectId, batchId: view.id!),
+            },
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }

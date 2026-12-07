@@ -53,7 +53,7 @@ Future<({LibraryTab? tab, String? folder})> readPickerPlace(String projectId) as
 Future<void> rememberPickedTab(LibraryTab tab) => _update((all) => all['tab'] = tab.name);
 
 Future<void> rememberFolder(String projectId, String wire) => _update((all) {
-      final folders = all['folders'] is Map<String, dynamic> ? all['folders'] as Map<String, dynamic> : <String, dynamic>{};
-      folders[projectId] = wire;
-      all['folders'] = folders;
-    });
+  final folders = all['folders'] is Map<String, dynamic> ? all['folders'] as Map<String, dynamic> : <String, dynamic>{};
+  folders[projectId] = wire;
+  all['folders'] = folders;
+});

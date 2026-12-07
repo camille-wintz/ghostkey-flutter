@@ -10,8 +10,8 @@
   final lead = before.isEmpty || before.endsWith('\n\n')
       ? ''
       : before.endsWith('\n')
-          ? '\n'
-          : '\n\n';
+      ? '\n'
+      : '\n\n';
   final insert = '$lead## ';
   final tail = after.isEmpty || after.startsWith('\n') ? after : '\n\n$after';
   return (text: before + insert + tail, caret: before.length + insert.length);

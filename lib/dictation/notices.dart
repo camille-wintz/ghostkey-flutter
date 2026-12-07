@@ -16,16 +16,13 @@ class DockNotice {
 /// The session ended itself. The dock stays, paused, and says why: a dock
 /// that had vanished by the time the phone was unlocked read as "the mic was
 /// on and dropped what I said". Play resumes.
-DockNotice autoStopNotice(AutoStopReason reason) => DockNotice(
-      NoticeKind.warning,
-      switch (reason) {
-        AutoStopReason.idle => 'Paused: nothing was heard for five minutes. Tap play to keep dictating.',
-        AutoStopReason.ceiling => 'Paused at the one-hour limit. Tap play to keep dictating.',
-        AutoStopReason.locked =>
-          'Paused when the screen locked. Allow notifications for Ghostkey to keep dictating with the screen off.',
-        AutoStopReason.stopped => 'Stopped from the notification. Tap play to keep dictating.',
-      },
-    );
+DockNotice autoStopNotice(AutoStopReason reason) => DockNotice(NoticeKind.warning, switch (reason) {
+  AutoStopReason.idle => 'Paused: nothing was heard for five minutes. Tap play to keep dictating.',
+  AutoStopReason.ceiling => 'Paused at the one-hour limit. Tap play to keep dictating.',
+  AutoStopReason.locked =>
+    'Paused when the screen locked. Allow notifications for Ghostkey to keep dictating with the screen off.',
+  AutoStopReason.stopped => 'Stopped from the notification. Tap play to keep dictating.',
+});
 
 /// A chunk that could not be transcribed after its retries. One notice, the
 /// latest — an alert per chunk stacked a modal for every chunk a dead network
@@ -43,11 +40,15 @@ const DockNotice connectionDownNotice = DockNotice(
 );
 
 /// A chunk lost because the network never came back within its retries.
-const DockNotice lostToConnectionNotice =
-    DockNotice(NoticeKind.error, "Your internet connection dropped, so a passage couldn't be sent and was lost.");
+const DockNotice lostToConnectionNotice = DockNotice(
+  NoticeKind.error,
+  "Your internet connection dropped, so a passage couldn't be sent and was lost.",
+);
 
-const DockNotice microphoneDeniedNotice =
-    DockNotice(NoticeKind.error, 'Ghostkey needs the microphone to dictate. Allow it in Settings and tap play.');
+const DockNotice microphoneDeniedNotice = DockNotice(
+  NoticeKind.error,
+  'Ghostkey needs the microphone to dictate. Allow it in Settings and tap play.',
+);
 
 DockNotice recorderFailedNotice(String why) =>
     DockNotice(NoticeKind.error, 'The recorder stopped. $why Tap play to try again.');

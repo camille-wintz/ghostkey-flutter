@@ -3,13 +3,13 @@ import 'package:ghostkey/rewards/week_line.dart';
 import 'package:ghostkey/server/dto/rewards.dart';
 
 Rewards rewards({int? target, int ticked = 0, bool catEarned = false, int catsEarned = 0}) => Rewards(
-      target: target,
-      writtenToday: 0,
-      days: const [],
-      metDays: const [],
-      week: RewardWeek(start: '2026-09-14', ticked: ticked, required: 5, catEarned: catEarned),
-      catsEarned: catsEarned,
-    );
+  target: target,
+  writtenToday: 0,
+  days: const [],
+  metDays: const [],
+  week: RewardWeek(start: '2026-09-14', ticked: ticked, required: 5, catEarned: catEarned),
+  catsEarned: catsEarned,
+);
 
 void main() {
   group('weekLine', () {

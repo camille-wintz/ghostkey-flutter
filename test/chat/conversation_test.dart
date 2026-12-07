@@ -17,21 +17,21 @@ const _answer = 'a1';
 ChatStreamFrame text(int n, String words, int at) =>
     StreamText(sessionId: _session, id: _answer, n: n, text: words, at: at);
 ChatStreamFrame step(int n, String summary, ChatToolStepStatus status) => StreamStep(
-      sessionId: _session,
-      id: _answer,
-      n: n,
-      step: ChatToolStep(tool: 'read_chapter', summary: summary, status: status),
-    );
+  sessionId: _session,
+  id: _answer,
+  n: n,
+  step: ChatToolStep(tool: 'read_chapter', summary: summary, status: status),
+);
 ChatStreamFrame discard(int n) => StreamDiscard(sessionId: _session, id: _answer, n: n);
 ChatStreamFrame beat(int n, int textLength) => StreamBeat(
-      sessionId: _session,
-      id: _answer,
-      n: n,
-      phase: AnswerPhase.writing,
-      elapsedMs: 10000,
-      steps: 0,
-      textLength: textLength,
-    );
+  sessionId: _session,
+  id: _answer,
+  n: n,
+  phase: AnswerPhase.writing,
+  elapsedMs: 10000,
+  steps: 0,
+  textLength: textLength,
+);
 
 ChatMessage message(
   String id,
@@ -41,31 +41,39 @@ ChatMessage message(
   int seq = 1,
   List<ChatToolStep> steps = const [],
   String? jobId,
-}) =>
-    ChatMessage(id: id, sessionId: _session, seq: seq, role: role, status: status, text: text, steps: steps, jobId: jobId);
+}) => ChatMessage(
+  id: id,
+  sessionId: _session,
+  seq: seq,
+  role: role,
+  status: status,
+  text: text,
+  steps: steps,
+  jobId: jobId,
+);
 
 ChatMessage running(String text, {List<ChatToolStep> steps = const []}) =>
     message(_answer, ChatRole.assistant, ChatMessageStatus.running, text: text, seq: 2, steps: steps, jobId: 'job1');
 
 /// The frames a server would send for [id] as a project change.
 Map<String, dynamic> wire(ChatStreamFrame frame) => {
-      'type': 'project_changes',
-      'kind': 'stream',
-      'entity': 'chat_stream',
-      'project_id': 'p',
-      'session_id': frame.sessionId,
-      'id': frame.id,
-      'n': frame.n,
-      ...switch (frame) {
-        StreamText(:final text, :final at) => {'text': text, 'at': at},
-        StreamDiscard() => {'discard': true},
-        StreamStep(:final step) => {
-            'step': {'tool': step.tool, 'summary': step.summary, 'status': step.status.name},
-          },
-        StreamBeat(:final textLength) => {'phase': 'writing', 'elapsed_ms': 10000, 'steps': 0, 'text_length': textLength},
-        _ => <String, dynamic>{},
-      },
-    };
+  'type': 'project_changes',
+  'kind': 'stream',
+  'entity': 'chat_stream',
+  'project_id': 'p',
+  'session_id': frame.sessionId,
+  'id': frame.id,
+  'n': frame.n,
+  ...switch (frame) {
+    StreamText(:final text, :final at) => {'text': text, 'at': at},
+    StreamDiscard() => {'discard': true},
+    StreamStep(:final step) => {
+      'step': {'tool': step.tool, 'summary': step.summary, 'status': step.status.name},
+    },
+    StreamBeat(:final textLength) => {'phase': 'writing', 'elapsed_ms': 10000, 'steps': 0, 'text_length': textLength},
+    _ => <String, dynamic>{},
+  },
+};
 
 class FakeFeed implements RealtimeFeed {
   final events = StreamController<ProjectChangeEvent>.broadcast(sync: true);
@@ -87,10 +95,7 @@ class FakeApi extends ConversationApi {
   FakeApi();
 
   ConversationStatus status = ConversationStatus.running;
-  List<ChatMessage> messages = [
-    message('u1', ChatRole.user, ChatMessageStatus.answered, text: 'Hello'),
-    running(''),
-  ];
+  List<ChatMessage> messages = [message('u1', ChatRole.user, ChatMessageStatus.answered, text: 'Hello'), running('')];
   int reads = 0;
   final List<String> sentIds = [];
   Object? sendError;
@@ -100,7 +105,14 @@ class FakeApi extends ConversationApi {
   Future<ChatConversation> read(String projectId, String sessionId) async {
     reads++;
     return ChatConversation(
-      session: ChatSession(id: sessionId, title: 'Hello', version: 1, updatedAt: '', projectId: projectId, createdAt: ''),
+      session: ChatSession(
+        id: sessionId,
+        title: 'Hello',
+        version: 1,
+        updatedAt: '',
+        projectId: projectId,
+        createdAt: '',
+      ),
       status: status,
       messages: messages,
     );
@@ -191,13 +203,21 @@ void main() {
 
     test('a read lays the frames heard over the row it returns', () {
       final live = LiveAnswer(id: _answer);
-      final heard = [text(1, 'Hello', 0), text(2, ' there', 5), step(3, 'Reading', ChatToolStepStatus.done), text(4, ', you', 11)];
+      final heard = [
+        text(1, 'Hello', 0),
+        text(2, ' there', 5),
+        step(3, 'Reading', ChatToolStepStatus.done),
+        text(4, ', you', 11),
+      ];
       for (final f in heard) {
         live.apply(f);
       }
       // The row was flushed after frame 2: behind the frames, and its step still running.
       final verdict = live.settle(
-        running('Hello there', steps: const [ChatToolStep(tool: 'read_chapter', summary: 'Reading', status: ChatToolStepStatus.running)]),
+        running(
+          'Hello there',
+          steps: const [ChatToolStep(tool: 'read_chapter', summary: 'Reading', status: ChatToolStepStatus.running)],
+        ),
         heard,
       );
       expect(verdict, FrameVerdict.applied);
@@ -220,10 +240,9 @@ void main() {
     Future<void> open(WidgetTester tester) async {
       api = FakeApi();
       feed = FakeFeed();
-      container = ProviderContainer(overrides: [
-        conversationApiProvider.overrideWithValue(api),
-        realtimeProvider.overrideWithValue(feed),
-      ]);
+      container = ProviderContainer(
+        overrides: [conversationApiProvider.overrideWithValue(api), realtimeProvider.overrideWithValue(feed)],
+      );
       container.listen(conversationProvider('p'), (_, _) {});
       await notifier().selectSession(_session);
       await tester.pump();
@@ -277,7 +296,9 @@ void main() {
       expect(api.reads, 2);
     });
 
-    conversationTest('a message event for the open conversation re-reads it; an answer landing ends the live one', (tester) async {
+    conversationTest('a message event for the open conversation re-reads it; an answer landing ends the live one', (
+      tester,
+    ) async {
       api
         ..status = ConversationStatus.idle
         ..messages = [

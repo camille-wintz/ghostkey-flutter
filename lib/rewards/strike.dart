@@ -68,9 +68,7 @@ Strike strikeFor(Reward reward, RewardClaim claim) {
     case WordsReward(:final words):
       final next = _wordMilestones.where((mark) => mark > words).firstOrNull;
       final target = claim.target;
-      final toGoal = target != null && !claim.metToday
-          ? target - claim.writtenToday
-          : 0;
+      final toGoal = target != null && !claim.metToday ? target - claim.writtenToday : 0;
       final sub = [
         words >= 500
             ? "${_grouped(words)} words written already. You're doing amazing!"
@@ -84,12 +82,8 @@ Strike strikeFor(Reward reward, RewardClaim claim) {
         short: toGoal > 0
             ? '${_grouped(toGoal)} more to your daily goal.'
             : (words >= 500 ? "You're doing amazing!" : "You're on your way."),
-        footnote: next != null
-            ? 'Next at ${_grouped(next)}'
-            : 'Kept in Apparition',
-        ring: next != null
-            ? (claim.writtenToday / next).clamp(0, 1).toDouble()
-            : 1,
+        footnote: next != null ? 'Next at ${_grouped(next)}' : 'Kept in Apparition',
+        ring: next != null ? (claim.writtenToday / next).clamp(0, 1).toDouble() : 1,
         ticked: ticked,
       );
     case DayReward(:final daysToCat):
@@ -120,9 +114,7 @@ Strike strikeFor(Reward reward, RewardClaim claim) {
         sub: first
             ? "You've reached your daily goal for the first time! Here is a cat as a well-earned reward."
             : "You've completed your weekly goal! Here is a cat for your trouble.",
-        short: first
-            ? 'Your first daily goal, and a cat for it.'
-            : 'A full week of writing, and a cat for it.',
+        short: first ? 'Your first daily goal, and a cat for it.' : 'A full week of writing, and a cat for it.',
         footnote: 'Added to your cats',
         ring: 1,
         ticked: ticked,

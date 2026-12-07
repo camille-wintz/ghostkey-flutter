@@ -24,13 +24,7 @@ import 'nav/document_menu.dart';
 /// Deleting the open document from its own menu empties the selection, and
 /// the page goes back to the list with it.
 class ChapterScreen extends ConsumerWidget {
-  const ChapterScreen({
-    super.key,
-    required this.nav,
-    required this.rename,
-    this.onDictate,
-    this.onScan,
-  });
+  const ChapterScreen({super.key, required this.nav, required this.rename, this.onDictate, this.onScan});
 
   final ChapterNavState nav;
   final RecentRename rename;

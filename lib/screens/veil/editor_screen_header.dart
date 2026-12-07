@@ -28,29 +28,29 @@ class EditorScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(6, 10, 16, 4),
-        child: Row(
-          children: [
-            RoomBackButton(onPressed: onBack, semanticLabel: 'Back to the card'),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Eyebrow(eyebrow),
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DsStyle.prose(DsText.body, color: Ds.hi),
-                  ),
-                ],
+    padding: const EdgeInsets.fromLTRB(6, 10, 16, 4),
+    child: Row(
+      children: [
+        RoomBackButton(onPressed: onBack, semanticLabel: 'Back to the card'),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Eyebrow(eyebrow),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DsStyle.prose(DsText.body, color: Ds.hi),
               ),
-            ),
-            const SizedBox(width: 12),
-            GkButton(label: 'Save', busy: saving, disabled: !canSave, onPressed: onSave),
-          ],
+            ],
+          ),
         ),
-      );
+        const SizedBox(width: 12),
+        GkButton(label: 'Save', busy: saving, disabled: !canSave, onPressed: onSave),
+      ],
+    ),
+  );
 }

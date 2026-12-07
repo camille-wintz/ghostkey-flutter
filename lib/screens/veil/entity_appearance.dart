@@ -45,7 +45,9 @@ class EntityAppearance extends StatelessWidget {
     final suggested = own.isEmpty && suggestion.isNotEmpty;
     return VeilSection(
       title: 'Physical description',
-      trailing: suggested ? VeilSectionLink(icon: LucideIcons.sparkles, label: "Keep the dossier's", onTap: onKeep) : null,
+      trailing: suggested
+          ? VeilSectionLink(icon: LucideIcons.sparkles, label: "Keep the dossier's", onTap: onKeep)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -64,7 +66,11 @@ class EntityAppearance extends StatelessWidget {
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
+                        SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent),
+                        ),
                         const SizedBox(width: 8),
                         Text('Looking at the portrait…', style: DsStyle.ui(DsText.ui, color: Ds.low)),
                       ],

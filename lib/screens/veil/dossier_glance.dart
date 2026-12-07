@@ -65,15 +65,15 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: Ds.surf,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Eyebrow(cell.label, semibold: false),
-            const SizedBox(height: 4),
-            Text(cell.value, style: DsStyle.ui(DsText.body, color: Ds.hi)),
-          ],
-        ),
-      );
+    color: Ds.surf,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Eyebrow(cell.label, semibold: false),
+        const SizedBox(height: 4),
+        Text(cell.value, style: DsStyle.ui(DsText.body, color: Ds.hi)),
+      ],
+    ),
+  );
 }
