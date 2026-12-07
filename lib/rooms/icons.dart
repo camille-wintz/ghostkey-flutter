@@ -8,7 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// [poltergeist] outlived its room (removed 2026-10-02): it is the glyph a
 /// reward's medallion strikes when the reward is not a cat.
-enum RoomMark { apparition, phantom, veil, poltergeist, mara, wisp }
+enum RoomMark { apparition, phantom, veil, poltergeist, mara, wisp, revenant }
 
 const String _apparition = '''
 <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="miter">
@@ -66,6 +66,17 @@ const String _wisp = '''
   <circle cx="12" cy="16.4" r="1.15" fill="#fff" stroke="none"/>
 </svg>''';
 
+const String _revenant = '''
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.8 17H18.8" stroke-linejoin="miter"/>
+  <path d="M20.6 17H21.6" stroke-opacity="0.5"/>
+  <path d="M18 14.8V19.2"/>
+  <path d="M11.6 15.4V18.6" stroke-opacity="0.5"/>
+  <path d="M18 14.8C18.6 7.4 15.6 3.6 11.6 4 8 4.4 5.8 8.6 5.6 13.4"/>
+  <path d="M3.8 11.6 5.6 13.6 7.4 11.6" stroke-linejoin="miter"/>
+  <circle cx="5.6" cy="17" r="1.25" fill="#fff" stroke="none"/>
+</svg>''';
+
 String _markupFor(RoomMark mark) => switch (mark) {
   RoomMark.apparition => _apparition,
   RoomMark.phantom => _phantom,
@@ -73,6 +84,7 @@ String _markupFor(RoomMark mark) => switch (mark) {
   RoomMark.poltergeist => _poltergeist,
   RoomMark.mara => _mara,
   RoomMark.wisp => _wisp,
+  RoomMark.revenant => _revenant,
 };
 
 /// One room's mark at the size of its neighbours, in one ink.

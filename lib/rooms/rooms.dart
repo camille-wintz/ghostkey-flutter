@@ -7,7 +7,7 @@ import 'icons.dart';
 // desktop's `RoomKey`s, which are also what the server's plan-access table
 // names a whole room by (`room.<key>`).
 
-enum RoomKey { apparition, veil, phantom, mara, wisp }
+enum RoomKey { apparition, phantom, mara, wisp, veil, revenant }
 
 /// Tile backgrounds for the room icons, as `[start, end]` pairs — the
 /// desktop's `linear-gradient(151deg, …)`, whose vector is (0,0) → (0.55,1).
@@ -35,6 +35,7 @@ class Room {
   String get capability => 'room.${key.name}';
 }
 
+/// Menu order, the desk's `ROOMS` (ghost-key/src/shared/rooms.ts).
 const List<Room> rooms = [
   Room(
     key: RoomKey.apparition,
@@ -42,13 +43,6 @@ const List<Room> rooms = [
     subtitle: 'Write your story',
     mark: RoomMark.apparition,
     tile: TileGradient(Color(0xFF3F63CF), Color(0xFF1F3283)),
-  ),
-  Room(
-    key: RoomKey.veil,
-    title: 'Veil',
-    subtitle: 'Worldbuild',
-    mark: RoomMark.veil,
-    tile: TileGradient(Color(0xFF2E86B8), Color(0xFF123F66)),
   ),
   Room(
     key: RoomKey.phantom,
@@ -70,6 +64,20 @@ const List<Room> rooms = [
     subtitle: 'Editing',
     mark: RoomMark.wisp,
     tile: TileGradient(Color(0xFFD0714F), Color(0xFF87391F)),
+  ),
+  Room(
+    key: RoomKey.veil,
+    title: 'Veil',
+    subtitle: 'Worldbuild',
+    mark: RoomMark.veil,
+    tile: TileGradient(Color(0xFF2E86B8), Color(0xFF123F66)),
+  ),
+  Room(
+    key: RoomKey.revenant,
+    title: 'Revenant',
+    subtitle: 'Timelines',
+    mark: RoomMark.revenant,
+    tile: TileGradient(Color(0xFF8A9A2C), Color(0xFF45531A)),
   ),
 ];
 

@@ -63,6 +63,20 @@ abstract final class Ds {
   static final Color planRewrite = _hex(0xd9a441);
   static final Color planLine = _hex(0xb98cff);
 
+  /// Revenant's timeline lanes, in stack order (`--color-track-1…6`): a
+  /// picture, not a state, so the one place hue names a thing rather than
+  /// what is happening to it.
+  static final List<Color> tracks = [
+    _hex(0xb98cff),
+    _hex(0xf0a6c0),
+    _hex(0x5ee0c8),
+    _hex(0x6ed6a3),
+    _hex(0xf4b58a),
+    _hex(0x9fc2ff),
+  ];
+
+  static Color track(int index) => tracks[index % tracks.length];
+
   /// The accent blended with the window behind it — the system's
   /// `color-mix(in srgb, var(--accent) N%, transparent)`.
   static Color accentMix(int percent) => Color.fromRGBO(122, 162, 255, percent / 100);
