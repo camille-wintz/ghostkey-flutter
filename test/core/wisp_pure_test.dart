@@ -34,4 +34,9 @@ void main() {
       expect(chapterLabel('1. Opening.MD'), '1. Opening');
     });
   });
+
+  test('a chapter title drops the colon after its number', () {
+    expect(chapterTitle('Chapter 3: The Bonding Ceremony.md', 2).title, 'The Bonding Ceremony');
+    expect(chapterTitle('03 — The Ferry.md', 2).title, 'The Ferry');
+  });
 }

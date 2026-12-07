@@ -14,6 +14,7 @@ String chapterLabel(String filename) => filename.replaceAll(_extension, '');
   final readable = source
       .replaceFirst(RegExp(r'^[\d._\-\s]+'), '')
       .replaceFirst(RegExp(r'^chapter[\s._-]*\d*[\s._-]*', caseSensitive: false), '')
+      .replaceFirst(RegExp(r'^[\s:.\-–—]+'), '')
       .replaceAll(RegExp(r'[_-]+'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
