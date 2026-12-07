@@ -104,6 +104,13 @@ Future<SignInMethods> getSignInMethods() async {
   return SignInMethods.fromJson(res.jsonObject());
 }
 
+/// `GET /api/me/preferences` — the account's choices that follow it across
+/// devices.
+Future<Preferences> getPreferences() async {
+  final res = await apiFetch('/api/me/preferences');
+  return Preferences.fromJson(res.jsonObject());
+}
+
 /// `DELETE /api/me/password` — leaves Google as the account's only way in.
 /// `no_other_sign_in` when no Google identity is linked.
 Future<void> deletePassword() async {

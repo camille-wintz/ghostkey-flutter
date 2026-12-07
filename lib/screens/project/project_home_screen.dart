@@ -18,8 +18,8 @@ import 'room_row.dart';
 /// The project home — the launcher's project page on a phone. The whole
 /// screen is one statement about which book is open: its own cover lights the
 /// backdrop, is held above the fold, and names itself before anything else
-/// is offered. Then the rooms, as rows — Apparition first and larger, and the
-/// cover itself a door to it, as on the desktop.
+/// is offered. Then the rooms, as rows — the account's highlighted room first and
+/// larger (Apparition by default), and the cover a door to Apparition.
 ///
 /// One way out, not two: the header's "Home" closes the project, and the
 /// footer link that said the same thing at the other end of the scroll is
@@ -35,10 +35,18 @@ class ProjectHomeScreen extends ConsumerWidget {
     final project = data?.project;
     final cover = project != null ? projectCoverUrl(project, data?.assets ?? const []) : null;
 
-    // Apparition is the room the house is for — where the book is — so it is
-    // the one wide door, and the book itself opens it too.
-    final featured = roomFor(RoomKey.apparition);
-    final apparition = capabilityFrom(access, featured.capability);
+    // The wide door is the room the account highlights (`featured_room`,
+    // chosen in the desk's Apps menu), so the home leads the same way on every
+    // device. Apparition until it loads, when never chosen, and when the pick
+    // is a desk room this app does not carry. The book itself always opens
+    // Apparition — it is where the book is.
+    final featuredKey = ref.watch(preferencesProvider).value?.featuredRoom;
+    final featured = rooms.firstWhere(
+      (room) => room.key.name == featuredKey,
+      orElse: () => roomFor(RoomKey.apparition),
+    );
+    final apparitionRoom = roomFor(RoomKey.apparition);
+    final apparition = capabilityFrom(access, apparitionRoom.capability);
 
     return ProjectStage(
       project: project,
@@ -46,7 +54,7 @@ class ProjectHomeScreen extends ConsumerWidget {
       onHome: () => ref.read(activeProjectProvider.notifier).close(),
       onSettings: project != null ? () => showProjectSettings(context, ref, project) : null,
       onExport: project != null ? () => showProjectExport(context, project) : null,
-      onOpenBook: apparition.granted ? () => Navigator.of(context).pushNamed(routeForRoom(featured.key)) : null,
+      onOpenBook: apparition.granted ? () => Navigator.of(context).pushNamed(routeForRoom(apparitionRoom.key)) : null,
       below: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

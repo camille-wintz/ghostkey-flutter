@@ -53,3 +53,18 @@ class SignInMethods {
   static SignInMethods fromJson(Json json) =>
       SignInMethods(hasPassword: asBool(json['has_password']), googleLinked: asBool(json['google_linked']));
 }
+
+/// `GET /api/me/preferences`, the one field this app reads. The other
+/// fields (theme, locale, genres…) are the desk's for now; add them here
+/// when the phone starts honouring them.
+class Preferences {
+  const Preferences({required this.featuredRoom});
+
+  /// The room the project home leads with, a desk room key (`phantom`,
+  /// `mara`…) or null when the account never chose. Checked by shape only on
+  /// the server, so it can name a room this app does not carry.
+  final String? featuredRoom;
+
+  static Preferences fromJson(Json json) =>
+      Preferences(featuredRoom: json['featured_room'] is String ? json['featured_room'] as String : null);
+}

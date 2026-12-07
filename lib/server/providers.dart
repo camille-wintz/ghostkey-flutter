@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'auth/api.dart';
 import 'billing/api.dart';
+import 'dto/auth.dart';
 import 'dto/billing.dart';
 import 'dto/models.dart';
 import 'dto/projects.dart';
@@ -45,6 +47,7 @@ Future<void> refreshShelf(WidgetRef ref) {
   ref.invalidate(foldersProvider);
   ref.invalidate(seriesByIdProvider);
   ref.invalidate(projectsProvider);
+  ref.invalidate(preferencesProvider);
   return ref.read(projectsProvider(null).future).then((_) {}, onError: (_) {});
 }
 
@@ -61,6 +64,10 @@ final subscriptionProvider = FutureProvider<SubscriptionSnapshot>((ref) => getSu
 /// The plan-access table. `capabilityFrom` reads an absent snapshot as
 /// "granted", so a room never locks because a fetch was slow.
 final accessProvider = FutureProvider<AccessSnapshot>((ref) => getAccess());
+
+/// The account's preferences. The project home reads `featured_room` from
+/// it; the desk's Apps menu is where it changes.
+final preferencesProvider = FutureProvider<Preferences>((ref) => getPreferences());
 
 final quotaProvider = FutureProvider<QuotaSnapshot>((ref) => getQuota());
 
@@ -83,4 +90,5 @@ void clearServerCache(WidgetRef ref) {
   ref.invalidate(subscriptionProvider);
   ref.invalidate(accessProvider);
   ref.invalidate(quotaProvider);
+  ref.invalidate(preferencesProvider);
 }
