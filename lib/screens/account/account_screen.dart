@@ -100,7 +100,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final user = ref.watch(sessionProvider.select((s) => s.user));
     final snapshot = ref.watch(subscriptionProvider).value;
     final quota = ref.watch(quotaProvider).value;
-    final catalog = ref.watch(planCatalogProvider).value;
     final plan = snapshot?.plan;
     final initial = (user?.email ?? '?').trim().isEmpty ? '?' : (user?.email ?? '?').trim()[0].toUpperCase();
 
@@ -238,14 +237,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   ),
                   const SizedBox(height: 20),
                   GkButton(label: 'Manage plan', wide: true, variant: ButtonVariant.outline, onPressed: _manage),
-                  const SizedBox(height: 20),
-                  const Eyebrow('Plans'),
-                  const SizedBox(height: 8),
-                  for (final rung in (catalog?.plans ?? const <PlanPrice>[]).where((r) => r.plan != Plan.free))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _Rung(rung: rung, current: rung.plan == plan),
-                    ),
                   const SizedBox(height: 12),
                   Press(
                     onPressed: _password,
@@ -268,11 +259,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Container(
+                  Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: Ds.edge)),
-                    ),
                     child: Press(
                       onPressed: _signOut,
                       enabled: !_signingOut,
@@ -308,134 +296,163 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 }
 
-class _Rung extends StatelessWidget {
-  const _Rung({required this.rung, required this.current});
-  final PlanPrice rung;
-  final bool current;
-
-  @override
-  Widget build(BuildContext context) {
-    final price = formatPrice(rung.amount, rung.currency);
-    return Opacity(
-      // The rung already in force is dimmed rather than removed: where you
-      // are on the ladder is part of what it says.
-      opacity: current ? 0.45 : 1,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 52),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: Ds.surf,
-          border: Border.all(color: Ds.edge),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
-        child: Row(
-          children: [
-            Expanded(child: Eyebrow(planName(rung.plan), color: Ds.soft)),
-            if (price != null) ...[
-              UiText(price, color: Ds.hi, weight: FontWeight.w600),
-              if (rung.interval != null) ...[
-                const SizedBox(width: 4),
-                UiText('/ ${rung.interval}', step: DsText.ui, color: Ds.mid),
-              ],
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One counted feature and what is left of it.
+/// One counted feature and what is left of it — the web's `QuotaMeter` with
+/// `showTotal`: the name and everything left added up, then two balances as
+/// two named bars, each saying what is LEFT of it. The plan's allowance and the
+/// bought credits never share a bar: bought ones belong to the account, not to
+/// this window.
 class _QuotaMeter extends StatelessWidget {
   const _QuotaMeter({required this.feature, required this.asShare});
   final FeatureQuota feature;
 
   /// A paid plan reads as a share ("60% left"), Free as a count ("18 of 30
-  /// credits left") — the desk's `formatLeft`.
+  /// credits left") — the desk's `formatLeft`. A share also drops the total,
+  /// so the allowance stays a picture rather than a budget to count down.
   final bool asShare;
+
+  static const _tabular = [FontFeature.tabularFigures()];
 
   @override
   Widget build(BuildContext context) {
     final allowance = feature.allowance ?? 0;
-    // Free's credits since 2026-10-31: none a week, only the signup's and
-    // what was bought — a count with no window to fill a bar against.
-    final startedOnly = allowance == 0 && feature.unit == QuotaUnit.credits;
-    // What is LEFT, and a bar that drains — "0 / 30 credits" read as spent
-    // or left depending on who looked.
-    final fraction = allowance > 0 ? ((allowance - feature.used) / allowance).clamp(0.0, 1.0) : 0.0;
+    final remaining = feature.remaining ?? 0;
+    final label = UiText(feature.label, step: DsText.ui, color: Ds.mid, maxLines: 1);
+
+    // Free's credits since 2026-10-31: none a week, only what the account
+    // started with and bought. No window to fill a bar against and no day it
+    // comes back, so the count is the whole reading.
+    if (allowance == 0 && feature.unit == QuotaUnit.credits) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          label,
+          const SizedBox(height: 8),
+          Text(
+            '${formatQuantity(remaining, feature.unit)} left',
+            style: DsStyle.ui(DsText.ui, color: remaining > 0 ? Ds.low : Ds.attention).copyWith(fontFeatures: _tabular),
+          ),
+        ],
+      );
+    }
+
+    // `used` can pass the allowance briefly (a refund landing, extras in
+    // play); the bar is a picture, so it clamps rather than overflows.
+    final included = allowance > 0 ? ((allowance - feature.used) / allowance).clamp(0.0, 1.0) : 0.0;
     final lastTopUp = feature.extrasLastTopup ?? 0;
-    final boughtFraction = lastTopUp > 0 ? (feature.extras / lastTopUp).clamp(0.0, 1.0) : 1.0;
-    final usage = startedOnly
-        ? '${formatQuantity(feature.remaining ?? 0, feature.unit)} left'
-        : formatLeft(feature.used, allowance, feature.unit, asShare);
-    final resets = switch (feature.cadence) {
-      QuotaCadence.lifetime => "Doesn't reset",
-      QuotaCadence.weekly => 'Resets weekly — next on ${formatBillingDate(feature.periodEnd)}',
-      _ => 'Resets on ${formatBillingDate(feature.periodEnd)}',
-    };
+    // Full against the newest pack; two overlapping packs clamp at full.
+    final bought = lastTopUp > 0 ? (feature.extras / lastTopUp).clamp(0.0, 1.0) : 1.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        label,
+        if (!asShare) ...[
+          const SizedBox(height: 2),
+          Text(
+            '${formatQuantity(remaining, feature.unit)} left',
+            style: DsStyle.prose(DsText.title, color: Ds.hi, weight: FontWeight.w600).copyWith(fontFeatures: _tabular),
+          ),
+        ],
+        const SizedBox(height: 16),
+        _QuotaBar(
+          name: _windowName(feature.cadence),
+          reading: formatLeft(feature.used, allowance, feature.unit, asShare),
+          left: included,
+          note: _resetLine(feature.cadence, feature.periodEnd),
+        ),
+        if (feature.extras > 0) ...[
+          const SizedBox(height: 16),
+          _QuotaBar(name: 'Bought', reading: '${formatQuantity(feature.extras, feature.unit)} left', left: bought),
+        ],
+      ],
+    );
+  }
+
+  /// What the included bar is a measure of — the window it refills in.
+  static String _windowName(QuotaCadence cadence) => switch (cadence) {
+    QuotaCadence.weekly => 'This week',
+    QuotaCadence.daily => 'Today',
+    QuotaCadence.billing => 'This billing period',
+    _ => 'Included',
+  };
+
+  /// "Resets on 31 August" — the feature's own clock, which for a weekly
+  /// counter is not the billing month.
+  static String _resetLine(QuotaCadence cadence, String periodEnd) {
+    if (cadence == QuotaCadence.daily) return 'Resets every day';
+    if (cadence == QuotaCadence.lifetime) return "Doesn't reset";
+    final day = formatBillingDate(periodEnd);
+    if (day.isEmpty) {
+      return cadence == QuotaCadence.weekly ? 'Resets weekly' : 'Resets with your billing period';
+    }
+    return cadence == QuotaCadence.weekly ? 'Resets weekly — next on $day' : 'Resets on $day';
+  }
+}
+
+/// One balance as a named, draining bar (the web's `QuotaBar`): a lit dot and
+/// its name, what is left at the row's end, the bar under it. An empty one
+/// turns gold and keeps a lit stub, so "this one is gone" is a thing on the
+/// page rather than a missing fill.
+class _QuotaBar extends StatelessWidget {
+  const _QuotaBar({required this.name, required this.reading, required this.left, this.note});
+
+  final String name;
+  final String reading;
+
+  /// How much is left, 0–1.
+  final double left;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = left <= 0;
+    final tone = empty ? Ds.attention : Ds.accent;
+    final glow = [BoxShadow(color: tone.withValues(alpha: 0.55), blurRadius: 8)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Expanded(
-              child: UiText(feature.label, step: DsText.ui, color: Ds.soft, maxLines: 1),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: tone, shape: BoxShape.circle, boxShadow: glow),
             ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: UiText(name, step: DsText.ui, color: Ds.hi, weight: FontWeight.w500, maxLines: 1),
+            ),
+            const SizedBox(width: 12),
             Text(
-              usage,
+              reading,
               style: DsStyle.ui(
                 DsText.ui,
-                color: fraction > 0 || startedOnly ? Ds.mid : Ds.attention,
+                color: empty ? Ds.attention300 : Ds.soft,
               ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ],
         ),
-        if (!startedOnly) ...[const SizedBox(height: 7), _MeterTrack(left: fraction)],
-        const SizedBox(height: 7),
-        Text(resets, style: DsStyle.ui(DsText.eyebrow, color: Ds.low, tracking: 0.6)),
-        // Bought runs get a bar of their own and never share the window's:
-        // they belong to the account, not to this week. Full against the
-        // newest pack; two overlapping packs clamp at full.
-        if (feature.extras > 0 && !startedOnly) ...[
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: UiText('Bought', step: DsText.ui, color: Ds.soft, maxLines: 1),
+        const SizedBox(height: 8),
+        // No clip on the track: the fill glows, and the halo has to reach
+        // past the track to be seen.
+        Container(
+          height: 4,
+          decoration: BoxDecoration(color: Ds.veilHi, borderRadius: BorderRadius.circular(DsGeom.radiusRound)),
+          alignment: Alignment.centerLeft,
+          child: LayoutBuilder(
+            builder: (context, box) => AnimatedContainer(
+              duration: DsMotion.duration,
+              width: empty ? 4 : box.maxWidth * left.clamp(0.0, 1.0),
+              decoration: BoxDecoration(
+                color: tone,
+                borderRadius: BorderRadius.circular(DsGeom.radiusRound),
+                boxShadow: glow,
               ),
-              Text(
-                '${formatQuantity(feature.extras, feature.unit)} left',
-                style: DsStyle.ui(
-                  DsText.ui,
-                  color: Ds.mid,
-                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 7),
-          _MeterTrack(left: boughtFraction),
-        ],
+        ),
+        if (note != null) ...[const SizedBox(height: 8), UiText(note!, step: DsText.ui, color: Ds.low)],
       ],
-    );
-  }
-}
-
-/// A meter's 3px bar, filled with what is left (0–1). Empty, it is gold from
-/// end to end: "this one is gone" drawn, rather than a fill gone missing.
-class _MeterTrack extends StatelessWidget {
-  const _MeterTrack({required this.left});
-  final double left;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(DsGeom.radiusRound),
-      child: LinearProgressIndicator(
-        value: left,
-        minHeight: 3,
-        backgroundColor: left <= 0 ? Ds.attention.withValues(alpha: 0.35) : Ds.edge,
-        color: Ds.accent,
-      ),
     );
   }
 }
