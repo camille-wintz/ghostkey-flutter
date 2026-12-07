@@ -215,12 +215,17 @@ class DocumentSummary implements ChaptersListEntry {
     required this.version,
     required this.wordCount,
     required this.updatedAt,
+    this.element,
   });
 
   final String id;
   final DocumentKind kind;
   final String filename;
   final int version;
+
+  /// What this page is when it isn't a numbered chapter (a dedication, a
+  /// Part title, a prologue…); null is a chapter.
+  final String? element;
 
   /// Words in the content, maintained server-side. Null on a locally built
   /// summary that has no count yet.
@@ -237,6 +242,7 @@ class DocumentSummary implements ChaptersListEntry {
     version: asInt(json['version']),
     wordCount: json['word_count'] as int?,
     updatedAt: asString(json['updated_at']),
+    element: json['element'] is String ? json['element'] as String : null,
   );
 
   DocumentSummary copyWith({String? filename}) => DocumentSummary(
@@ -246,6 +252,7 @@ class DocumentSummary implements ChaptersListEntry {
     version: version,
     wordCount: wordCount,
     updatedAt: updatedAt,
+    element: element,
   );
 
   @override
@@ -256,6 +263,7 @@ class DocumentSummary implements ChaptersListEntry {
     'version': version,
     if (wordCount != null) 'word_count': wordCount,
     'updated_at': updatedAt,
+    'element': element,
   };
 }
 

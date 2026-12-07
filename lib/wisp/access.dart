@@ -6,6 +6,16 @@ import '../server/dto/wisp.dart';
 // `billing/quota/policy.ts`); the desk reads the same ones.
 
 const String analysisCapability = 'wisp.book_analysis';
+
+/// One chapter read by an editor (every plan, paid at spend).
+const String chapterCritiqueCapability = 'wisp.chapter_critique';
+
+/// The developmental edit: the whole book read as one (Standard).
+const String devEditCapability = 'wisp.dev_edit_book';
+
+/// The wire ids of the two critiques.
+const String chapterCritiqueAnalysis = 'chapter';
+const String devEditAnalysis = 'dev_edit';
 const String outlineCapability = 'phantom.reverse_outline';
 
 /// One chapter checked against everything before it (Basic).

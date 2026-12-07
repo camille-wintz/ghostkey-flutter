@@ -6,22 +6,37 @@ import '../../access/plans.dart';
 import '../../ds/tokens.dart';
 import '../../rooms/rooms.dart';
 import '../../server/providers.dart';
+import '../../ui/room_tab_bar.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
-import '../../wisp/providers.dart';
-import '../project/project_root.dart';
 import '../../wisp/pages.dart';
-import 'wisp_page_screen.dart';
-import '../../ui/page_row.dart';
+import '../project/project_root.dart';
+import 'critique/chapter_critique_tab.dart';
+import 'critique/dev_edit_tab.dart';
+import 'critique/outline_tab.dart';
+import 'critique/reports_tab.dart';
 
-/// The room once it has arrived: the book in the bar, and every task as a
-/// row — the list IS the room, as Veil's roster is. A task opens as a page
-/// pushed on top.
-class WispRoom extends ConsumerWidget {
+/// The room once it has arrived: the book in the bar, and four tabs under a
+/// bottom bar — the chapter critique first, where Wisp opens, then the
+/// reports, the reverse outline and the developmental edit. Each tab keeps
+/// its place while another is shown.
+class WispRoom extends ConsumerStatefulWidget {
   const WispRoom({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WispRoom> createState() => _WispRoomState();
+}
+
+class _WispRoomState extends ConsumerState<WispRoom> {
+  WispTab _tab = WispTab.chapters;
+
+  void _select(WispTab tab) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _tab = tab);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final projectId = ProjectScope.of(context);
     final room = roomFor(RoomKey.wisp);
     void back() => Navigator.of(context).pop();
@@ -33,11 +48,6 @@ class WispRoom extends ConsumerWidget {
     }
 
     final bookTitle = ref.watch(projectProvider(projectId)).value?.project.displayTitle;
-    final running = ref.watch(wispRunningTasksProvider(projectId));
-    final questions = ref.watch(continuityQuestionsProvider(projectId)).length;
-
-    void open(WispPage page) =>
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WispPageScreen(page: page)));
 
     return Scaffold(
       backgroundColor: Ds.void_,
@@ -47,32 +57,23 @@ class WispRoom extends ConsumerWidget {
           children: [
             RoomTitleBar(title: bookTitle ?? 'Project', onBack: back),
             Expanded(
-              child: RefreshIndicator(
-                color: Ds.accent,
-                backgroundColor: Ds.panel,
-                onRefresh: () => ref.refresh(wispJobsProvider(projectId).future),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(8, 12, 8, 40),
-                  children: [
-                    for (final page in WispPage.values)
-                      PageRow(
-                        icon: page.icon,
-                        label: page.label,
-                        description: page.description,
-                        status: switch (page) {
-                          WispPage.continuity when questions > 0 =>
-                            '$questions ${questions == 1 ? 'question' : 'questions'} waiting',
-                          _ when running.contains(page) => 'Running…',
-                          _ => null,
-                        },
-                        onOpen: () => open(page),
-                      ),
-                  ],
-                ),
+              child: IndexedStack(
+                index: _tab.index,
+                children: [
+                  ChapterCritiqueTab(onWholeBook: () => _select(WispTab.devEdit)),
+                  const ReportsTab(),
+                  const OutlineTab(),
+                  const DevEditTab(),
+                ],
               ),
             ),
           ],
         ),
+      ),
+      bottomNavigationBar: RoomTabBar(
+        tabs: [for (final t in WispTab.values) (label: t.label, icon: t.icon)],
+        current: _tab.index,
+        onSelect: (i) => _select(WispTab.values[i]),
       ),
     );
   }

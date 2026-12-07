@@ -39,6 +39,10 @@ class WispRun extends JobRun {
         if (key.subject case final analysis?) {
           ref.invalidate(analysisProvider((projectId: key.projectId, analysis: analysis)));
         }
+        // The critiques are read per chapter; which one landed, the job
+        // snapshot does not say, so every scope is read again.
+        ref.invalidate(critiqueProvider);
+        ref.invalidate(critiqueEstimateProvider);
       case 'reverse_outline':
         ref.invalidate(outlineProvider(key.projectId));
       case 'continuity':

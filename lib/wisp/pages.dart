@@ -16,3 +16,26 @@ enum WispPage {
   final String description;
   final IconData icon;
 }
+
+/// The room's bottom bar, in its order: the chapter critique (where Wisp
+/// opens), the book's reports, the reverse outline, the developmental edit.
+enum WispTab {
+  chapters('Chapters', LucideIcons.listOrdered),
+  reports('Reports', LucideIcons.fileChartColumn),
+  outline('Outline', LucideIcons.listTree),
+  devEdit('Dev edit', LucideIcons.bookOpen);
+
+  const WispTab(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+/// The reports tab's list: every task with a page of its own, the reverse
+/// outline aside — it is a tab.
+const List<WispPage> reportPages = [
+  WispPage.lineEditing,
+  WispPage.continuity,
+  WispPage.pacing,
+  WispPage.theme,
+  WispPage.genre,
+];

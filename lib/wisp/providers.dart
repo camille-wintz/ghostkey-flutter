@@ -22,6 +22,22 @@ final analysisProvider = FutureProvider.autoDispose.family<AnalysisRead, Analysi
   (ref, key) => getAnalysis(key.projectId, key.analysis),
 );
 
+/// A critique's scope: the developmental edit reads the whole book
+/// ([chapter] null); the chapter critique one chapter (a document id).
+/// [analysis] is the wire id: `chapter` or `dev_edit`.
+typedef CritiqueKey = ({String projectId, String analysis, String? chapter});
+
+/// The stored critique for that scope, cut to a preview below
+/// `wisp.full_reports`.
+final critiqueProvider = FutureProvider.autoDispose.family<AnalysisRead, CritiqueKey>(
+  (ref, key) => getAnalysis(key.projectId, key.analysis, chapter: key.chapter),
+);
+
+/// What a run of that critique would cost.
+final critiqueEstimateProvider = FutureProvider.autoDispose.family<AnalysisEstimate, CritiqueKey>(
+  (ref, key) => getAnalysisEstimate(key.projectId, key.analysis, chapter: key.chapter),
+);
+
 final outlineProvider = FutureProvider.autoDispose.family<OutlineResult, String>(
   (ref, projectId) => getOutline(projectId),
 );

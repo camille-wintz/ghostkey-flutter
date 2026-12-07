@@ -4,9 +4,25 @@ import '../dto/wisp.dart';
 /// GET /api/projects/{id}/analyses/{analysis} — the last run's report (null
 /// when none has run, or it is from an older format), cut to a preview below
 /// `wisp.full_reports`. [analysis] is the wire id: an [AnalysisId]'s.
-Future<AnalysisRead> getAnalysis(String projectId, String analysis) async {
-  final res = await apiFetch('/api/projects/$projectId/analyses/$analysis');
+///
+/// [chapter] (a document id) reads that one chapter's report — the chapter
+/// critique's range, whose ends are the same chapter.
+Future<AnalysisRead> getAnalysis(String projectId, String analysis, {String? chapter}) async {
+  final res = await apiFetch('/api/projects/$projectId/analyses/$analysis${_range(chapter)}');
   return AnalysisRead.fromJson(res.jsonObject());
+}
+
+/// GET /api/projects/{id}/analyses/{analysis}/estimate — the credits one run
+/// over the whole book, or over [chapter] alone, is expected to spend.
+Future<AnalysisEstimate> getAnalysisEstimate(String projectId, String analysis, {String? chapter}) async {
+  final res = await apiFetch('/api/projects/$projectId/analyses/$analysis/estimate${_range(chapter)}');
+  return AnalysisEstimate.fromJson(res.jsonObject());
+}
+
+String _range(String? chapter) {
+  if (chapter == null) return '';
+  final id = Uri.encodeQueryComponent(chapter);
+  return '?from=$id&to=$id';
 }
 
 /// GET /api/projects/{id}/outline — every length of the reverse outline.

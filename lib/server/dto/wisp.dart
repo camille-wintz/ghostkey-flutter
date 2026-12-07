@@ -234,6 +234,13 @@ class AnalysisReport {
     required this.reading,
     required this.acts,
     required this.genres,
+    this.isOpening = false,
+    this.intent,
+    this.shelf = '',
+    this.sections = const [],
+    this.marginNotes = const [],
+    this.chapters = const [],
+    this.words,
   });
   final String analysis;
   final String generatedAt;
@@ -252,6 +259,30 @@ class AnalysisReport {
   final List<PacingAct> acts;
   final List<GenreEntry> genres;
 
+  /// Chapter critique: the chapter opens a story, so it was read for the
+  /// opening's points too.
+  final bool isOpening;
+
+  /// Developmental edit: commercial, upmarket or literary.
+  final String? intent;
+
+  /// Developmental edit: the shelf it was read against.
+  final String shelf;
+
+  /// Developmental edit and chapter critique: one per focus, in the
+  /// server's order. A preview keeps none.
+  final List<CritiqueSection> sections;
+
+  /// Developmental edit and chapter critique: the notes in the margin, in
+  /// reading order. A preview keeps the first.
+  final List<CritiqueNote> marginNotes;
+
+  /// Developmental edit and chapter critique: the chapters it read.
+  final List<String> chapters;
+
+  /// Developmental edit: the book's words, counted server-side.
+  final int? words;
+
   static AnalysisReport fromJson(Json json) => AnalysisReport(
     analysis: asString(json['analysis']),
     generatedAt: asString(json['generated_at']),
@@ -263,6 +294,13 @@ class AnalysisReport {
     reading: PacingReading.fromJson(json),
     acts: asJsonList(json['acts']).map(PacingAct.fromJson).toList(),
     genres: asJsonList(json['genres']).map(GenreEntry.fromJson).toList(),
+    isOpening: asBool(json['is_opening']),
+    intent: json['intent'] is String ? json['intent'] as String : null,
+    shelf: asString(json['shelf']),
+    sections: asJsonList(json['sections']).map(CritiqueSection.fromJson).toList(),
+    marginNotes: asJsonList(json['margin_notes']).map(CritiqueNote.fromJson).toList(),
+    chapters: asStringList(json['chapters']),
+    words: json['measures'] is Map ? (asJson(json['measures'])['words'] is num ? asInt(asJson(json['measures'])['words']) : null) : null,
   );
 }
 
@@ -271,6 +309,101 @@ class AnalysisReport {
 /// ever being sent the rest. `hiddenUnits` counts blocks — chapters for the
 /// detailed outline, paragraphs for condensed prose, paragraphs and sections
 /// for an analysis.
+/// How a critique's measured point reads: what fits, what is worth a
+/// thought, and what to look at first. Hue is state (done, attention, danger).
+enum CheckStatus {
+  flag,
+  consider,
+  fits;
+
+  static CheckStatus fromWire(String value) => switch (value) {
+    'flag' => CheckStatus.flag,
+    'consider' => CheckStatus.consider,
+    _ => CheckStatus.fits,
+  };
+}
+
+/// One measured point inside a critique's section.
+class CritiqueCheck {
+  const CritiqueCheck({required this.label, required this.finding, required this.status});
+  final String label;
+  final String finding;
+  final CheckStatus status;
+
+  static CritiqueCheck fromJson(Json json) => CritiqueCheck(
+    label: asString(json['label']),
+    finding: asString(json['finding']),
+    status: CheckStatus.fromWire(asString(json['status'])),
+  );
+}
+
+/// One focus of a developmental edit or a chapter critique: the reading
+/// (paragraphs split by blank lines), what already works, the checks, and
+/// what to try.
+class CritiqueSection {
+  const CritiqueSection({
+    required this.focus,
+    required this.reading,
+    required this.works,
+    required this.checks,
+    required this.suggestions,
+  });
+
+  /// The wire `DevEditFocus`.
+  final String focus;
+  final String reading;
+  final List<String> works;
+  final List<CritiqueCheck> checks;
+  final List<String> suggestions;
+
+  /// A section reads as its worst check; one with no checks fits.
+  CheckStatus get state => checks.fold(
+    CheckStatus.fits,
+    (worst, c) => c.status.index < worst.index ? c.status : worst,
+  );
+
+  static CritiqueSection fromJson(Json json) => CritiqueSection(
+    focus: asString(json['focus']),
+    reading: asString(json['reading']),
+    works: asStringList(json['works']),
+    checks: asJsonList(json['checks']).map(CritiqueCheck.fromJson).toList(),
+    suggestions: asStringList(json['suggestions']),
+  );
+}
+
+/// A note in the margin: [quote] is the passage it is pinned to, null when
+/// it is about the chapter as a whole.
+class CritiqueNote {
+  const CritiqueNote({required this.chapter, required this.focus, required this.note, required this.quote});
+  final String chapter;
+  final String focus;
+  final String note;
+  final String? quote;
+
+  static CritiqueNote fromJson(Json json) => CritiqueNote(
+    chapter: asString(json['chapter']),
+    focus: asString(json['focus']),
+    note: asString(json['note']),
+    quote: json['quote'] is String && (json['quote'] as String).trim().isNotEmpty ? json['quote'] as String : null,
+  );
+}
+
+/// What one run of an analysis is expected to cost, before it runs
+/// (GET /analyses/{analysis}/estimate). Null `credits` when the analysis has
+/// no estimate.
+class AnalysisEstimate {
+  const AnalysisEstimate({required this.credits, required this.words});
+  final int? credits;
+  final int? words;
+
+  static AnalysisEstimate fromJson(Json json) {
+    final e = json['estimate'];
+    if (e is! Map) return const AnalysisEstimate(credits: null, words: null);
+    final m = asJson(e);
+    return AnalysisEstimate(credits: asInt(m['credits']), words: asInt(m['words']));
+  }
+}
+
 class PreviewCut {
   const PreviewCut({required this.hiddenWords, required this.hiddenUnits});
   final int hiddenWords;
