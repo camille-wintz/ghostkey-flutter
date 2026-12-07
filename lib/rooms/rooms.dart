@@ -7,7 +7,7 @@ import 'icons.dart';
 // desktop's `RoomKey`s, which are also what the server's plan-access table
 // names a whole room by (`room.<key>`).
 
-enum RoomKey { apparition, phantom, mara, wisp, veil, revenant }
+enum RoomKey { apparition, phantom, mara, wisp, veil, corkboard, revenant }
 
 /// Tile backgrounds for the room icons, as `[start, end]` pairs — the
 /// desktop's `linear-gradient(151deg, …)`, whose vector is (0,0) → (0.55,1).
@@ -71,6 +71,13 @@ const List<Room> rooms = [
     subtitle: 'Worldbuild',
     mark: RoomMark.veil,
     tile: TileGradient(Color(0xFF2E86B8), Color(0xFF123F66)),
+  ),
+  Room(
+    key: RoomKey.corkboard,
+    title: 'Ouija Board',
+    subtitle: 'Corkboard',
+    mark: RoomMark.corkboard,
+    tile: TileGradient(Color(0xFF25AB97), Color(0xFF0F7A6D)),
   ),
   Room(
     key: RoomKey.revenant,

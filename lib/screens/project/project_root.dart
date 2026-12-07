@@ -13,6 +13,7 @@ import '../apparition/apparition_screen.dart';
 import '../mara/mara_screen.dart';
 import '../../chat/arrival.dart';
 import '../phantom/phantom_screen.dart';
+import '../corkboard/corkboard_screen.dart';
 import '../revenant/revenant_screen.dart';
 import '../veil/veil_screen.dart';
 import '../wisp/wisp_screen.dart';
@@ -113,6 +114,7 @@ class _ProjectRootState extends ConsumerState<ProjectRoot> {
               MaraScreen.route => const MaraScreen(),
               WispScreen.route => const WispScreen(),
               RevenantScreen.route => const RevenantScreen(),
+              CorkboardScreen.route => const CorkboardScreen(),
               _ => const ProjectHomeScreen(),
             },
           ),
@@ -159,4 +161,5 @@ String routeForRoom(RoomKey key) => switch (key) {
   RoomKey.mara => MaraScreen.route,
   RoomKey.wisp => WispScreen.route,
   RoomKey.revenant => RevenantScreen.route,
+  RoomKey.corkboard => CorkboardScreen.route,
 };

@@ -31,10 +31,14 @@ notes and targets; since 2026-09-24, spec `../ghost-key/docs/mara-phone-plan.md`
 pacing / genre analyses, the reverse outline — its chapter review is
 PhantomMemory's; a line edit from the chat over several chapters is a batch,
 `screens/phantom/review/batch_review.dart`, `../ghostkey-server/docs/batch-jobs-plan.md`),
-plus dictation and scan landing in the editor. Séance and
-Glamour are desk rooms and never come here. The chat's review views mount
+**Ouija Board** (corkboards: a board drawn as the desk's mind map, read
+again as an outline; ideas grow from the picked one with the plus and are
+wired by picking, never dragged; and research — a question, the sources to
+keep, a board drawn from them; since 2026-12-07), plus dictation and scan
+landing in the editor. Glamour is a desk room and never comes here. The chat's review views mount
 Mara's own components (the card list, the outline editor, the Chapters view);
-a board's writes are the server's one-card routes, never a whole-map PUT.
+a Mara board's writes are the server's one-card routes, never a whole-map PUT
+(an Ouija board is one block list, saved whole — that is its contract).
 
 ## Stack
 
@@ -129,6 +133,10 @@ lib/
                             seam ledger · anchors | camera · OCR · insert
   chat/ veil/ mara/ wisp/   the logic half of those rooms (see below); mara/ also owns the
                             plan board (plan_rules, plan_board, planBoardProvider)
+  corkboard/                Ouija Board's logic: board_math (the desk's tidy, grow and fan
+                            rules, pure, tested), board_editor (the open board, one debounced
+                            whole-list save), block_face (what a block shows and how tall it
+                            is — measured, never stored), the research job runs
   share/                    shareFile — the one way a file the app made leaves it (share_plus)
   media/                    the series' media library, reached only as a picker (no room): the
                             listing + writes + drawPicture (both gates), photo picks (always JPEG,
@@ -140,7 +148,7 @@ lib/
     auth/                   sign-in
     shelf/ account/         the shelf (home, cards, the new-novel sheet, notices) · account
     project/                project_root · project_home · cover · backdrop · room_row · room_entering
-    apparition/ veil/ phantom/ mara/ wisp/   the rooms (apparition/home/: the home's sections
+    apparition/ veil/ phantom/ mara/ wisp/ corkboard/   the rooms (apparition/home/: the home's sections
                             and the pushed cats screen)
     media/                  the library picker (openLibraryPicker): Veil's portrait and gallery
                             and the chat's picture door open it

@@ -49,3 +49,15 @@ Future<void> answerJobQuestion(
     body: {'question_id': questionId, 'option_id': optionId, if (text != null && text.isNotEmpty) 'text': text},
   );
 }
+
+/// GET /api/projects/{id}/jobs/estimate — the credits a start of [kind] is
+/// expected to spend, for any kind priced by what it spends. Null for a kind
+/// with no estimate.
+/// `params` are the start's, as the server would parse its body — a kind that
+/// needs one to price a run refuses the estimate without it.
+Future<int?> getJobEstimate(String projectId, String kind, [Map<String, String> params = const {}]) async {
+  final query = Uri(queryParameters: {'kind': kind, ...params}).query;
+  final res = await apiFetch('/api/projects/$projectId/jobs/estimate?$query');
+  final credits = res.jsonObject()['credits'];
+  return credits is num ? credits.round() : null;
+}
