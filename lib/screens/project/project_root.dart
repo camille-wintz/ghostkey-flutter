@@ -98,7 +98,8 @@ class _ProjectRootState extends ConsumerState<ProjectRoot> {
         onBack: () {
           final nav = _nav.currentState;
           if (nav != null && nav.canPop()) {
-            nav.pop();
+            // maybePop, so a route's PopScope (an edit mode, a leave guard) gets its say.
+            nav.maybePop();
           } else {
             _close();
           }

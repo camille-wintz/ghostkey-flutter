@@ -42,7 +42,7 @@ class EntityPresence extends StatelessWidget {
             ],
           ),
           if (runs.isNotEmpty) const SizedBox(height: 12),
-          for (final (i, run) in runs.indexed) ...[if (i > 0) const SizedBox(height: 4), ChapterRunRow(run: run)],
+          for (final (i, run) in runs.indexed) ...[if (i > 0) const SizedBox(height: 4), ChapterRunRow(run: run, last: i == runs.length - 1)],
         ],
       ),
     );

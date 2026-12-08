@@ -124,6 +124,19 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
     final glance = dossier?.glance ?? const <DossierGlanceItem>[];
     final dossierTies = dossier?.ties ?? const <DossierTie>[];
     final editing = _editing;
+    final dossierSection = EntityDossier(
+      projectId: projectId,
+      entity: entity,
+      dossier: dossier,
+      hasChapters: chapters.isNotEmpty,
+      editing: editing,
+      onEdit: () => _editDossier(projectId, entity),
+      onCreate: () {
+        setState(() => _editing = true);
+        _editDossier(projectId, entity);
+      },
+      onInterview: () => openEntityInterview(context, projectId: projectId, entity: entity),
+    );
     final sections = <Widget>[
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,7 +162,7 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
           EntityHeader(entity: entity, editing: editing),
         ],
       ),
-      EntityFacts(entity: entity),
+      if (EntityFacts.hasContent(entity)) EntityFacts(entity: entity),
       if (!editing && EntityAppearanceLede.hasContent(entity)) EntityAppearanceLede(entity: entity),
       if (!editing && chapters.isNotEmpty) EntityPresence(entity: entity, chapters: chapters),
       if (entity.type == BibleEntityType.character)
@@ -171,6 +184,8 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
           const SizedBox.shrink()
       else if (glance.isNotEmpty)
         DossierGlance(glance: glance),
+      // While editing, what the author writes comes first.
+      if (editing) dossierSection,
       if (editing)
         EntityAppearance(
           entity: entity,
@@ -213,57 +228,54 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
           editing: editing,
           seriesId: seriesId,
         ),
-      EntityDossier(
-        projectId: projectId,
-        entity: entity,
-        dossier: dossier,
-        hasChapters: chapters.isNotEmpty,
-        editing: editing,
-        onEdit: () => _editDossier(projectId, entity),
-        onCreate: () {
-          setState(() => _editing = true);
-          _editDossier(projectId, entity);
-        },
-        onInterview: () => openEntityInterview(context, projectId: projectId, entity: entity),
-      ),
+      if (!editing) dossierSection,
       if (entity.books.length >= 2) EntityBooks(entity: entity, projectId: projectId),
     ].where((w) => w is! SizedBox).toList();
 
-    return Scaffold(
-      backgroundColor: Ds.void_,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            VeilHeader(
-              onBack: () => Navigator.of(context).pop(),
-              editing: editing,
-              onEdit: () => setState(() => _editing = true),
-              onDone: () => setState(() => _editing = false),
-              onMore: () => showEntityActions(
-                context,
-                name: titleCase(entity.name),
-                onRename: () => _rename(projectId, entity),
-                onHide: () => _write(projectId, entity, hidden: true),
+    // Back while editing returns to the page in view mode, not to the roster.
+    return PopScope(
+      canPop: !editing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _editing = false);
+      },
+      child: Scaffold(
+        backgroundColor: Ds.void_,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              VeilHeader(
+                onBack: () => Navigator.of(context).maybePop(),
+                editing: editing,
+                onEdit: () => setState(() => _editing = true),
+                onDone: () => setState(() => _editing = false),
+                onMore: () => showEntityActions(
+                  context,
+                  name: titleCase(entity.name),
+                  onRename: () => _rename(projectId, entity),
+                  onHide: () => _write(projectId, entity, hidden: true),
+                ),
+                besideEdit: entity.type == BibleEntityType.character && !editing
+                    ? GkButton(
+                        label: 'ID card',
+                        variant: ButtonVariant.outline,
+                        leading: Icon(LucideIcons.idCard, size: 15, color: Ds.soft),
+                        onPressed: () => _openIdCard(projectId, seriesId, entity),
+                      )
+                    : null,
               ),
-              besideEdit: entity.type == BibleEntityType.character && !editing
-                  ? GkButton(
-                      label: 'ID card',
-                      variant: ButtonVariant.outline,
-                      leading: Icon(LucideIcons.idCard, size: 15, color: Ds.soft),
-                      onPressed: () => _openIdCard(projectId, seriesId, entity),
-                    )
-                  : null,
-            ),
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 48),
-                itemCount: sections.length,
-                separatorBuilder: (context, i) => const SizedBox(height: 32),
-                itemBuilder: (context, i) => sections[i],
+              Expanded(
+                child: ListView.separated(
+                  // Room past the last section to scroll it clear of the
+                  // gesture bar, which the page runs under.
+                  padding: EdgeInsets.fromLTRB(20, 8, 20, 96 + MediaQuery.paddingOf(context).bottom),
+                  itemCount: sections.length,
+                  separatorBuilder: (context, i) => const SizedBox(height: 32),
+                  itemBuilder: (context, i) => sections[i],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

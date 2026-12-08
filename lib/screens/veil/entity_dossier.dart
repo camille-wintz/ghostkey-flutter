@@ -159,9 +159,10 @@ class _EntityDossierState extends ConsumerState<EntityDossier> {
               // Held until the probe settles, as the desk's button is.
               onFill: canRun && probed && build.error == null ? _fill : null,
               onCreate: widget.onCreate,
+              onInterview: widget.onInterview,
               // No page names the card: nothing to read, so the interview
-              // fills it rather than an empty form.
-              onInterview: canRun ? null : widget.onInterview,
+              // is how it fills.
+              unread: !canRun,
               spaced: !capability.granted,
             ),
         ],
@@ -227,12 +228,16 @@ class _Empty extends StatelessWidget {
     required this.onFill,
     required this.onCreate,
     required this.onInterview,
+    required this.unread,
     required this.spaced,
   });
   final String name;
   final VoidCallback? onFill;
   final VoidCallback onCreate;
   final VoidCallback? onInterview;
+
+  /// No page names them, so there is nothing to fill from.
+  final bool unread;
 
   /// A status line sits above it.
   final bool spaced;
@@ -243,7 +248,7 @@ class _Empty extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (onInterview != null) ...[
+        if (unread && onInterview != null) ...[
           Text(
             'No page names $name yet. Answer a few questions and the card fills itself in.',
             style: DsStyle.prose(DsText.body, color: Ds.mid),
@@ -253,30 +258,31 @@ class _Empty extends StatelessWidget {
           Text('Nothing written about $name yet.', style: DsStyle.prose(DsText.body, color: Ds.mid)),
           const SizedBox(height: 14),
         ],
+        if (onInterview case final onInterview?) ...[
+          GkButton(
+            label: 'Answer questions',
+            leading: Icon(LucideIcons.messagesSquare, size: 16, color: Ds.accent),
+            onPressed: onInterview,
+          ),
+          const SizedBox(height: 8),
+        ],
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (onInterview case final onInterview?)
+            if (onFill case final onFill?)
               GkButton(
-                label: 'Answer questions',
-                leading: Icon(LucideIcons.messagesSquare, size: 16, color: Ds.accent),
-                onPressed: onInterview,
-              )
-            else ...[
-              if (onFill case final onFill?)
-                GkButton(
-                  label: 'Fill from the book',
-                  leading: Icon(LucideIcons.bookOpenText, size: 16, color: Ds.accent),
-                  onPressed: onFill,
-                ),
-              GkButton(
-                label: 'Create dossier',
-                variant: ButtonVariant.outline,
-                leading: Icon(LucideIcons.penLine, size: 16, color: Ds.soft),
-                onPressed: onCreate,
+                label: 'Fill from the book',
+                variant: onInterview == null ? ButtonVariant.primary : ButtonVariant.outline,
+                leading: Icon(LucideIcons.bookOpenText, size: 16, color: Ds.accent),
+                onPressed: onFill,
               ),
-            ],
+            GkButton(
+              label: 'Create dossier',
+              variant: ButtonVariant.outline,
+              leading: Icon(LucideIcons.penLine, size: 16, color: Ds.soft),
+              onPressed: onCreate,
+            ),
           ],
         ),
       ],

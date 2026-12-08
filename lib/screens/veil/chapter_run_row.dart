@@ -13,8 +13,11 @@ import '../../veil/chapter_runs.dart';
 /// On the phone the numbers are a mark, not a button: no other room opens a
 /// chapter in Apparition from outside it yet.
 class ChapterRunRow extends StatelessWidget {
-  const ChapterRunRow({super.key, required this.run});
+  const ChapterRunRow({super.key, required this.run, this.last = false});
   final ChapterRun run;
+
+  /// The line's end: no stretch of line runs on under it.
+  final bool last;
 
   static const double _rail = 72;
 
@@ -81,16 +84,18 @@ class ChapterRunRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Container(
-                    width: 2,
-                    height: lit ? math.min(24 + run.length * 8, 96).toDouble() : 8,
-                    decoration: BoxDecoration(
-                      color: lit ? Ds.accent : Ds.edgeHi,
-                      borderRadius: BorderRadius.circular(1),
-                      boxShadow: lit ? [BoxShadow(color: Ds.accentMix(42), blurRadius: 8)] : null,
+                  if (!last) ...[
+                    const SizedBox(height: 4),
+                    Container(
+                      width: 2,
+                      height: lit ? math.min(24 + run.length * 8, 96).toDouble() : 8,
+                      decoration: BoxDecoration(
+                        color: lit ? Ds.accent : Ds.edgeHi,
+                        borderRadius: BorderRadius.circular(1),
+                        boxShadow: lit ? [BoxShadow(color: Ds.accentMix(42), blurRadius: 8)] : null,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
