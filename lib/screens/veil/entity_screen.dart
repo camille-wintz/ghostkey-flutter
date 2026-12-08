@@ -41,9 +41,9 @@ import 'id_card_sheet.dart';
 import 'veil_header.dart';
 import 'veil_section.dart';
 
-/// One entity as a page, pushed on the project navigator: the desktop's
-/// right column under its left column, in the desktop's order — header,
-/// portrait, facts, presence, glance, appearance, pictures, dossier, ties,
+/// One entity as a page, pushed on the project navigator: the desktop's two
+/// columns stacked in reading order — the portrait and the name centred
+/// under it, facts, appearance, presence, glance, pictures, ties, dossier,
 /// books. Everything is derived from the two cached reads; the dossier is
 /// the one thing the page will build, and the author's own fields — the
 /// name, the GMC, the appearance, the dossier text, hidden, the portrait and
@@ -57,7 +57,7 @@ import 'veil_section.dart';
 /// Two modes, as on the desk. READING (the page opens on it) shows the card
 /// as a dossier: the description as a lede, the GMC answers alone, the
 /// dossier text as prose, the strip through the book — nothing on it changes
-/// the card. EDITING drops what only reads (aliases, source, the strip) and
+/// the card. EDITING drops what only reads (aliases, the strip) and
 /// puts the writable things in the same places: the portrait as its own
 /// door, the GMC and the dossier as buttons onto their own screens, the
 /// description (which can be written from the portrait), the gallery with
@@ -125,26 +125,32 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
     final dossierTies = dossier?.ties ?? const <DossierTie>[];
     final editing = _editing;
     final sections = <Widget>[
-      if (EntityHeader.hasContent(entity, editing: editing)) EntityHeader(entity: entity, editing: editing),
-      if (entity.imageAssetId != null || editing)
-        EntityHeroPortrait(
-          seriesId: seriesId,
-          assetId: entity.imageAssetId,
-          busy: _portraitBusy,
-          onEdit: editing
-              ? () => editPortrait(
-                  context,
-                  ref,
-                  projectId: projectId,
-                  entity: entity,
-                  name: titleCase(entity.name),
-                  prompt: entity.description.trim().isNotEmpty ? entity.description : (dossier?.appearance ?? ''),
-                  onBusy: (busy) => mounted ? setState(() => _portraitBusy = busy) : null,
-                )
-              : null,
-        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          EntityHeroPortrait(
+            seriesId: seriesId,
+            assetId: entity.imageAssetId,
+            name: titleCase(entity.name),
+            busy: _portraitBusy,
+            onEdit: editing
+                ? () => editPortrait(
+                    context,
+                    ref,
+                    projectId: projectId,
+                    entity: entity,
+                    name: titleCase(entity.name),
+                    prompt: entity.description.trim().isNotEmpty ? entity.description : (dossier?.appearance ?? ''),
+                    onBusy: (busy) => mounted ? setState(() => _portraitBusy = busy) : null,
+                  )
+                : null,
+          ),
+          const SizedBox(height: 28),
+          EntityHeader(entity: entity, editing: editing),
+        ],
+      ),
+      EntityFacts(entity: entity),
       if (!editing && EntityAppearanceLede.hasContent(entity)) EntityAppearanceLede(entity: entity),
-      if (EntityFacts.hasContent(entity, editing: editing)) EntityFacts(entity: entity, editing: editing),
       if (!editing && chapters.isNotEmpty) EntityPresence(entity: entity, chapters: chapters),
       if (entity.type == BibleEntityType.character)
         if (editing)
@@ -198,6 +204,15 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
               ? (image) => removeFromCard(context, ref, projectId: projectId, entityId: entity.id, image: image)
               : null,
         ),
+      if (EntityTies.hasContent(entity, dossierTies, entities, editing: editing))
+        EntityTies(
+          projectId: projectId,
+          entity: entity,
+          entities: entities,
+          dossierTies: dossierTies,
+          editing: editing,
+          seriesId: seriesId,
+        ),
       EntityDossier(
         projectId: projectId,
         entity: entity,
@@ -211,15 +226,6 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
         },
         onInterview: () => openEntityInterview(context, projectId: projectId, entity: entity),
       ),
-      if (EntityTies.hasContent(entity, dossierTies, entities, editing: editing))
-        EntityTies(
-          projectId: projectId,
-          entity: entity,
-          entities: entities,
-          dossierTies: dossierTies,
-          editing: editing,
-          seriesId: seriesId,
-        ),
       if (entity.books.length >= 2) EntityBooks(entity: entity, projectId: projectId),
     ].where((w) => w is! SizedBox).toList();
 
@@ -230,7 +236,6 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
         child: Column(
           children: [
             VeilHeader(
-              entity: entity,
               onBack: () => Navigator.of(context).pop(),
               editing: editing,
               onEdit: () => setState(() => _editing = true),
@@ -252,9 +257,9 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
             ),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 48),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 48),
                 itemCount: sections.length,
-                separatorBuilder: (context, i) => const SizedBox(height: 28),
+                separatorBuilder: (context, i) => const SizedBox(height: 32),
                 itemBuilder: (context, i) => sections[i],
               ),
             ),

@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
 import '../../ui/text.dart';
-import 'veil_section.dart';
 
 /// A character's GMC as the page shows it while reading — the desk's
-/// `BibleGlanceView` in a phone's width: the answers alone, a question with
+/// `BibleGlanceView` in a phone's width: one panel, a question per row with
+/// its External and Internal answers under it rather than in two columns;
+/// the answers alone, a question with
 /// nothing on either side left out rather than drawn as empty boxes. The
 /// dossier's answer where the author has written none is set dimmer and in
 /// italic; edit mode writes them on `GmcEditorScreen`.
@@ -42,28 +43,59 @@ class EntityGmcView extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => VeilSection(
-    title: 'Goal, motivation, conflict',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, (question, sides)) in _rows(entity, glance).indexed) ...[
-          if (i > 0) const SizedBox(height: 18),
-          Text(question, style: DsStyle.prose(DsText.body, color: Ds.accent200)),
-          for (final (side, text, dim) in sides) ...[
-            const SizedBox(height: 8),
-            Eyebrow(side, semibold: false),
-            const SizedBox(height: 2),
-            Text(
-              text,
-              style: DsStyle.prose(
-                DsText.body,
-                color: dim ? Ds.low : Ds.ink,
-              ).copyWith(fontStyle: dim ? FontStyle.italic : null),
+  Widget build(BuildContext context) {
+    final rows = _rows(entity, glance);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Ds.panel,
+        border: Border.all(color: Ds.edge),
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, (question, sides)) in rows.indexed)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(
+                border: i == 0 ? null : Border(top: BorderSide(color: Ds.edge)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(question, style: DsStyle.prose(const DsStep(17, 24), color: Ds.accent200)),
+                  for (final (side, text, dim) in sides) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 80,
+                          child: Padding(
+                            // Drops the small label onto the answer's first line.
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Eyebrow(side, semibold: true),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            text,
+                            style: DsStyle.prose(
+                              const DsStep(16, 24),
+                              color: dim ? Ds.low : Ds.ink,
+                            ).copyWith(fontStyle: dim ? FontStyle.italic : null),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

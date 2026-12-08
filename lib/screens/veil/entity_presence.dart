@@ -3,15 +3,14 @@ import 'package:flutter/material.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
 import '../../server/dto/projects.dart';
-import '../../veil/tone.dart';
-import 'veil_section.dart';
+import '../../veil/chapter_runs.dart';
+import 'chapter_run_row.dart';
 
-/// Where in the book this entity actually is: one tick per chapter, in
-/// manuscript order, lit where the extraction found it and dimmer where it
-/// is only expected — planned by the author (DOCUMENT ID) or named in the
-/// chapter's note (FILENAME). The three sets are the desktop's, kept
-/// distinct; planned and noted share a shade on purpose, because to the eye
-/// scanning the strip both mean "meant to be here, not here yet".
+/// Where in the book this entity actually is, down the page — the desk's
+/// `BibleEntityPresence`: how many chapters it is in, as a figure with soft
+/// words beside it, then each unbroken stretch of chapters as one entry on a
+/// line, a long absence said in words. The question behind it is "does he
+/// vanish for the whole middle act".
 class EntityPresence extends StatelessWidget {
   const EntityPresence({super.key, required this.entity, required this.chapters});
   final BibleEntity entity;
@@ -21,35 +20,30 @@ class EntityPresence extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appears = entity.chapters.toSet();
-    final planned = entity.plannedChapters.toSet();
-    final noted = entity.notedChapters.toSet();
-    final lit = typeTone(entity.type);
-
-    return VeilSection(
-      title: 'Through the book',
-      trailing: Text('${entity.mentionCount}/${chapters.length}', style: DsStyle.ui(DsText.eyebrow, color: Ds.faint)),
-      child: Semantics(
-        label: 'Appears in ${entity.mentionCount} of ${chapters.length} chapters',
-        child: Row(
-          children: [
-            for (final chapter in chapters)
-              Expanded(
-                child: Container(
-                  height: 14,
-                  margin: const EdgeInsets.symmetric(horizontal: 0.5),
-                  decoration: BoxDecoration(
-                    color: appears.contains(chapter.filename)
-                        ? lit
-                        : (planned.contains(chapter.id) || noted.contains(chapter.filename))
-                        ? Ds.accentMix(25)
-                        : Ds.veilHi,
-                    borderRadius: BorderRadius.circular(1),
-                  ),
-                ),
+    final (:runs, :total, :appearing) = chapterRuns(chapters, entity.chapters);
+    return Semantics(
+      label: 'Appears in $appearing of $total chapters',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '$appearing',
+                style: DsStyle.prose(DsText.title, weight: FontWeight.w600, color: Ds.hi),
               ),
-          ],
-        ),
+              const SizedBox(width: 8),
+              Text(
+                total == 1 ? 'of 1 chapter' : 'of $total chapters',
+                style: DsStyle.prose(DsText.prose, color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
+              ),
+            ],
+          ),
+          if (runs.isNotEmpty) const SizedBox(height: 12),
+          for (final (i, run) in runs.indexed) ...[if (i > 0) const SizedBox(height: 4), ChapterRunRow(run: run)],
+        ],
       ),
     );
   }

@@ -11,22 +11,22 @@ import '../../veil/providers.dart';
 import '../../veil/roster.dart';
 import 'entity_screen.dart';
 import 'veil_book_tabs.dart';
+import 'veil_cast_card.dart';
 import 'veil_empty_state.dart';
 import 'veil_entity_row.dart';
 import 'veil_generate_callout.dart';
-import 'veil_group_header.dart';
 import 'veil_hidden_pile.dart';
 import 'veil_stats_line.dart';
-import 'veil_type_tabs.dart';
 
-/// The roster: a fold-away search with the type and book tabs, every matching
-/// entity grouped by type, the hidden pile, and the count. The list is built, not
+/// The roster: a fold-away search with the book tabs, every matching entity
+/// of the bottom bar's type, the hidden pile, and the count. The list is built, not
 /// laid out — one row per item, so a 400-card bible costs what is on screen.
 class VeilRoster extends ConsumerStatefulWidget {
   const VeilRoster({
     super.key,
     required this.projectId,
     required this.bible,
+    required this.type,
     required this.hasChapters,
     required this.running,
     required this.onGenerate,
@@ -36,11 +36,14 @@ class VeilRoster extends ConsumerStatefulWidget {
 
   final String projectId;
   final BibleResponse bible;
+
+  /// The bottom bar's choice: the roster shows one kind of entry at a time.
+  final BibleEntityType type;
   final bool hasChapters;
   final bool running;
   final VoidCallback onGenerate;
 
-  /// Add an entry by hand, of the type the tabs are narrowed to if they are —
+  /// Add an entry by hand, of the type the bar is on —
   /// named after the search, when it is the search that came up empty.
   final void Function(BibleEntityType? type, [String name]) onAdd;
   final Future<void> Function(BibleEntity entity) onUnhide;
@@ -51,7 +54,6 @@ class VeilRoster extends ConsumerStatefulWidget {
 
 class _VeilRosterState extends ConsumerState<VeilRoster> {
   final _query = TextEditingController();
-  BibleEntityType? _type;
   String? _book;
   bool _hiddenOpen = false;
 
@@ -70,7 +72,6 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   void _toggleSearch() => setState(() {
     if (_searchOpen) {
       _query.clear();
-      _type = null;
       _book = null;
       FocusScope.of(context).unfocus();
     }
@@ -96,11 +97,7 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
     final dossiers = ref.watch(dossiersProvider(widget.projectId)).value ?? const <String, Dossier>{};
     final books = bookTabs(entities);
     final book = books.any((b) => b.id == _book) ? _book : null;
-    final view = buildRoster(entities, query: _query.text, type: _type, book: book);
-    final present = {
-      for (final e in entities)
-        if (!e.hidden) e.type,
-    };
+    final view = buildRoster(entities, query: _query.text, type: widget.type, book: book);
     final rows = _rows(view, dossiers);
 
     return Column(
@@ -123,10 +120,6 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
               textInputAction: TextInputAction.search,
               onChanged: (_) => setState(() {}),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: VeilTypeTabs(value: _type, present: present, onChange: (t) => setState(() => _type = t)),
           ),
           if (books.isNotEmpty)
             Padding(
@@ -155,16 +148,16 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   List<_Row> _rows(RosterView view, Map<String, Dossier> dossiers) => [
     if (widget.bible.hasExtraction) const _StatsRow() else const _CalloutRow(),
     for (final group in view.groups) ...[
-      _HeaderRow(group.type, group.entities.length),
-      for (final entity in group.entities) _EntityRow(entity),
+      // Characters are the desk's wall of portraits, two to a row; places and
+      // terms stay the list of names they are in the desk's menu.
+      if (group.type == BibleEntityType.character)
+        for (var i = 0; i < group.entities.length; i += 2) _CastRow(group.entities.skip(i).take(2).toList())
+      else
+        for (final entity in group.entities) _EntityRow(entity),
     ],
     if (view.groups.isEmpty) _EmptyRow(_emptyMessage(view), _addable()),
     if (view.hidden.isNotEmpty) const _HiddenRow(),
-    _FooterRow(
-      view.shown == view.total
-          ? '${view.total} ${view.total == 1 ? 'entity' : 'entities'}'
-          : '${view.shown} of ${view.total} shown',
-    ),
+    _FooterRow(_count(view.groups.fold(0, (n, g) => n + g.entities.length))),
   ];
 
   /// A search that finds nothing is usually a name the bible doesn't have
@@ -179,9 +172,17 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   String _emptyMessage(RosterView view) {
     final query = _query.text.trim();
     if (query.isNotEmpty) return 'Nothing matches “$query”.';
-    if (_book != null) return 'Nothing from the series appears in that book yet.';
-    return 'No entities yet. Generate from the manuscript, or add one on the desktop.';
+    if (_book != null) return 'No ${_plural(2)} from the series appear in that book yet.';
+    return 'No ${_plural(2)} yet.';
   }
+
+  String _plural(int n) => switch (widget.type) {
+    BibleEntityType.character => n == 1 ? 'character' : 'characters',
+    BibleEntityType.place => n == 1 ? 'place' : 'places',
+    BibleEntityType.term => n == 1 ? 'term' : 'terms',
+  };
+
+  String _count(int n) => '$n ${_plural(n)}';
 
   Widget _draw(_Row row, RosterView view, Map<String, Dossier> dossiers) => switch (row) {
     _StatsRow() => VeilStatsLine(stats: bibleStats(widget.bible.entities, dossiers)),
@@ -193,11 +194,24 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
         onGenerate: widget.onGenerate,
       ),
     ),
-    _HeaderRow(:final type, :final count) => VeilGroupHeader(type: type, count: count),
     _EntityRow(:final entity) => VeilEntityRow(
       entity: entity,
       seriesId: widget.bible.seriesId,
       onOpen: () => _open(entity),
+    ),
+    _CastRow(:final pair) => Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 18),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          for (final entity in pair)
+            Expanded(
+              child: VeilCastCard(entity: entity, seriesId: widget.bible.seriesId, onOpen: () => _open(entity)),
+            ),
+          if (pair.length == 1) const Expanded(child: SizedBox.shrink()),
+        ],
+      ),
     ),
     _EmptyRow(:final message, :final addable) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
@@ -213,7 +227,7 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
             GkButton(
               label: 'Add “$addable”',
               leading: Icon(LucideIcons.plus, size: 16, color: Ds.accent),
-              onPressed: () => widget.onAdd(_type, addable),
+              onPressed: () => widget.onAdd(widget.type, addable),
             ),
           ],
         ],
@@ -275,15 +289,15 @@ class _CalloutRow extends _Row {
   const _CalloutRow();
 }
 
-class _HeaderRow extends _Row {
-  const _HeaderRow(this.type, this.count);
-  final BibleEntityType type;
-  final int count;
-}
-
 class _EntityRow extends _Row {
   const _EntityRow(this.entity);
   final BibleEntity entity;
+}
+
+/// Two characters side by side — or one, the last of an odd cast.
+class _CastRow extends _Row {
+  const _CastRow(this.pair);
+  final List<BibleEntity> pair;
 }
 
 class _EmptyRow extends _Row {

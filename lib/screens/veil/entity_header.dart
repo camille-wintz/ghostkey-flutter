@@ -2,50 +2,56 @@ import 'package:flutter/material.dart';
 
 import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
+import '../../veil/roster.dart';
 
-/// What the entity answers to besides its name: its aliases, and the
-/// manuscript's own spelling when the author corrected it. The name itself,
-/// its type and its presence ride in the [VeilHeader] above the page. The
-/// aliases are a reading fact and the corrected spelling an editing one, so
-/// each shows only in its own mode.
+/// The entity's identity under its portrait, centred: the name as the page's
+/// title and, as tags, the other names it answers to — the desk's
+/// `BibleEntityHeader`. While editing, the aliases (a reading fact) give way
+/// to the manuscript's own spelling when the author corrected it.
 ///
-/// No one-line summary, though the desktop's roster once carried one: the
-/// dossier's own opening paragraph is a few centimetres below, and the
-/// summary is its first sentence.
+/// No one-line summary, though the roster's card carries one: the dossier's
+/// own opening paragraph is further down this page, and the summary is its
+/// first sentence.
 class EntityHeader extends StatelessWidget {
   const EntityHeader({super.key, required this.entity, this.editing = false});
   final BibleEntity entity;
   final bool editing;
-
-  /// Whether there is anything for this block to say at all.
-  static bool hasContent(BibleEntity entity, {bool editing = false}) =>
-      editing ? _renamed(entity) : entity.aliases.isNotEmpty;
 
   static bool _renamed(BibleEntity entity) =>
       !entity.isUser && entity.extractedName.isNotEmpty && entity.name != entity.extractedName;
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (!editing && entity.aliases.isNotEmpty)
+      Semantics(
+        header: true,
+        child: Text(
+          titleCase(entity.name),
+          textAlign: TextAlign.center,
+          style: DsStyle.prose(DsText.display, weight: FontWeight.w600, color: Ds.hi),
+        ),
+      ),
+      if (!editing && entity.aliases.isNotEmpty) ...[
+        const SizedBox(height: 12),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final alias in entity.aliases)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Ds.edge),
-                  borderRadius: BorderRadius.circular(DsGeom.radius),
-                ),
-                child: Text(alias, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(color: Ds.surf, borderRadius: BorderRadius.circular(DsGeom.radius)),
+                child: Text(alias, style: DsStyle.ui(DsText.ui, color: Ds.soft)),
               ),
           ],
         ),
-      if (editing && _renamed(entity))
+      ],
+      if (editing && _renamed(entity)) ...[
+        const SizedBox(height: 12),
         Text.rich(
+          textAlign: TextAlign.center,
           TextSpan(
             style: DsStyle.ui(DsText.ui, color: Ds.low),
             children: [
@@ -58,6 +64,7 @@ class EntityHeader extends StatelessWidget {
             ],
           ),
         ),
+      ],
     ],
   );
 }

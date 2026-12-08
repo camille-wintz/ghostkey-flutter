@@ -16,6 +16,6 @@ class EntityAppearanceLede extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     entity.description.trim(),
-    style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontStyle: FontStyle.italic, height: 1.55),
+    style: DsStyle.prose(const DsStep(18, 30.6), color: Ds.soft).copyWith(fontStyle: FontStyle.italic),
   );
 }

@@ -14,6 +14,7 @@ import '../../server/errors.dart';
 import '../../server/providers.dart';
 import '../../ui/notice_modal.dart';
 import '../../ui/room_bar_action.dart';
+import '../../ui/room_tab_bar.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
 import '../../veil/entity_writes.dart';
@@ -23,6 +24,7 @@ import '../project/project_root.dart';
 import '../project/room_entering.dart';
 import 'add_entity_sheet.dart';
 import 'veil_actions_sheet.dart';
+import 'veil_maps_list.dart';
 import 'veil_roster.dart';
 import 'veil_run_banner.dart';
 
@@ -30,9 +32,10 @@ import 'veil_run_banner.dart';
 /// hand are never gated here; the server gates them at basic anyway.
 const String _generateCapability = 'mara.world_bible_generate';
 
-/// Veil: the world bible, and only that. The roster IS the room — no drawer,
-/// no landing page — because hiding the bible behind an icon is exactly what
-/// buried it inside Mara on the desktop. One entity is a page pushed on top.
+/// Veil: the world bible and the series' maps. The roster IS the room — no
+/// drawer, no landing page — because hiding the bible behind an icon is
+/// exactly what buried it inside Mara on the desktop; a bottom bar picks the
+/// characters, places, terms or maps. One entity is a page pushed on top.
 class VeilScreen extends StatelessWidget {
   const VeilScreen({super.key});
   static const route = '/veil';
@@ -41,11 +44,26 @@ class VeilScreen extends StatelessWidget {
   Widget build(BuildContext context) => Entered(room: roomFor(RoomKey.veil), builder: (context) => const _VeilRoom());
 }
 
-class _VeilRoom extends ConsumerWidget {
+class _VeilRoom extends ConsumerStatefulWidget {
   const _VeilRoom();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_VeilRoom> createState() => _VeilRoomState();
+}
+
+/// The bottom bar's doors: the bible's three kinds of entry, then the maps.
+const _tabs = <RoomTab>[
+  (label: 'Characters', icon: LucideIcons.users),
+  (label: 'Places', icon: LucideIcons.mapPin),
+  (label: 'Terms', icon: LucideIcons.bookA),
+  (label: 'Maps', icon: LucideIcons.map),
+];
+
+class _VeilRoomState extends ConsumerState<_VeilRoom> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final projectId = ProjectScope.of(context);
     final room = roomFor(RoomKey.veil);
     void back() => Navigator.of(context).pop();
@@ -105,10 +123,14 @@ class _VeilRoom extends ConsumerWidget {
     );
 
     final Widget body;
-    if (bible.hasValue) {
+    if (_tab == _tabs.length - 1) {
+      body = VeilMapsList(projectId: projectId);
+    } else if (bible.hasValue) {
       body = VeilRoster(
+        key: ValueKey(_tab),
         projectId: projectId,
         bible: bible.value!,
+        type: BibleEntityType.values[_tab],
         hasChapters: hasChapters,
         running: run.running,
         onGenerate: () => start(false),
@@ -150,6 +172,7 @@ class _VeilRoom extends ConsumerWidget {
           ],
         ),
       ),
+      bottomNavigationBar: RoomTabBar(tabs: _tabs, current: _tab, onSelect: (i) => setState(() => _tab = i)),
     );
   }
 }
