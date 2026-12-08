@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/chapter_numbers.dart';
 import '../../../core/chapter_search.dart';
 import '../../../core/plan_markers.dart';
 import '../../../core/words.dart';
@@ -27,6 +28,9 @@ import 'chapter_tile.dart';
 import 'document_menu.dart';
 import 'nav_items.dart';
 import 'folder_tile.dart';
+import 'nav_extents.dart';
+import 'note_tile.dart';
+import 'open_chapter_card.dart';
 import '../../../ui/hold_to_drag.dart';
 import 'section_header.dart';
 import 'start_writing.dart';
@@ -141,7 +145,12 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
         final state = widget.state;
         final project = data?.project;
         final title = project?.displayTitle ?? 'Project';
-        final chapterCount = data == null ? 0 : chaptersInTree(state.chaptersOf(data)).length;
+        final tree = data == null ? const <ChaptersListEntry>[] : state.chaptersOf(data);
+        final inBook = chaptersInTree(tree);
+        final chapterCount = inBook.length;
+        final heads = chapterHeads(tree);
+        final sizes = folderSizes(tree);
+        final done = inBook.where((d) => markers[d.id]?.done ?? false).length;
         final layout = data == null ? layoutNav(const [], const [], state.query) : _layout(data);
         final shownSeries = [
           for (final item in seriesNotes)
@@ -196,6 +205,7 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
                             PinnedHeaderSliver(
                               child: SectionHeader(
                                 label: 'Chapters',
+                                reading: done > 0 && !searching ? '$done of $chapterCount done' : null,
                                 onAdd: data == null ? null : () => _createChapter(data),
                               ),
                             ),
@@ -204,7 +214,13 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
                             else
                               SliverReorderableList(
                                 itemCount: layout.chapterRows.length,
-                                itemExtent: DsGeom.row,
+                                itemExtentBuilder: (i, _) => i >= layout.chapterRows.length
+                                    ? null
+                                    : switch (layout.chapterRows[i]) {
+                                        FolderRow() => folderRowHeight,
+                                        ChapterRow(:final doc) =>
+                                          doc.filename == active ? openChapterHeight : chapterRowHeight,
+                                      },
                                 proxyDecorator: _carried,
                                 onReorderStart: (i) => _lift(() => _liftedChapter = i),
                                 onReorderEnd: (i) {
@@ -225,6 +241,7 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
                                     FolderRow(:final id, :final name) => FolderTile(
                                       key: ValueKey('g-$id'),
                                       name: name,
+                                      size: sizes[id] ?? 0,
                                       open: !state.isCollapsed(id),
                                       onToggle: () => state.toggleFolder(id),
                                       onAdd: data == null ? null : () => _createChapter(data, inFolder: id),
@@ -233,14 +250,30 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
                                       key: ValueKey('c-${doc.id}'),
                                       index: i,
                                       enabled: canReorder,
-                                      child: ChapterTile(
-                                        label: doc.label,
-                                        active: doc.filename == active,
-                                        nested: nested,
-                                        marker: markers[doc.id],
-                                        onTap: () => _select(doc.filename),
-                                        onLongPress: !searching || data == null ? null : () => _rowMenu(data, doc),
-                                      ),
+                                      child: doc.filename == active
+                                          ? OpenChapterCard(
+                                              label: heads[doc.id]?.title ?? doc.label,
+                                              number: heads[doc.id]?.number,
+                                              words: doc.wordCount,
+                                              updatedAt: doc.updatedAt,
+                                              nested: nested,
+                                              marker: markers[doc.id],
+                                              onTap: () => _select(doc.filename),
+                                              onLongPress: !searching || data == null
+                                                  ? null
+                                                  : () => _rowMenu(data, doc),
+                                            )
+                                          : ChapterTile(
+                                              label: heads[doc.id]?.title ?? doc.label,
+                                              number: heads[doc.id]?.number,
+                                              words: doc.wordCount,
+                                              nested: nested,
+                                              marker: markers[doc.id],
+                                              onTap: () => _select(doc.filename),
+                                              onLongPress: !searching || data == null
+                                                  ? null
+                                                  : () => _rowMenu(data, doc),
+                                            ),
                                     ),
                                   };
                                 },
@@ -260,7 +293,7 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
                             ),
                             SliverReorderableList(
                               itemCount: layout.notes.length,
-                              itemExtent: DsGeom.row,
+                              itemExtent: noteRowHeight,
                               proxyDecorator: _carried,
                               onReorderStart: (i) => _lift(() => _liftedNote = i),
                               onReorderEnd: (i) {
@@ -277,10 +310,9 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
                                   key: ValueKey('n-${doc.id}'),
                                   index: i,
                                   enabled: canReorder,
-                                  child: ChapterTile(
+                                  child: NoteTile(
                                     label: doc.label,
                                     active: doc.filename == active,
-                                    nested: false,
                                     onTap: () => _select(doc.filename),
                                     onLongPress: !searching || data == null ? null : () => _rowMenu(data, doc),
                                   ),
@@ -290,16 +322,15 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
                             // After the book's own notes, and not draggable: the
                             // book's note order holds only its own.
                             SliverFixedExtentList.builder(
-                              itemExtent: DsGeom.row,
+                              itemExtent: noteRowHeight,
                               itemCount: shownSeries.length,
                               itemBuilder: (context, i) {
                                 final item = shownSeries[i];
-                                return ChapterTile(
+                                return NoteTile(
                                   key: ValueKey('s-${item.id}'),
                                   label: _seriesLabel(item),
-                                  tag: 'Series',
+                                  series: true,
                                   active: false,
-                                  nested: false,
                                   onTap: () => widget.onOpenSeriesNote(item),
                                 );
                               },
@@ -325,13 +356,13 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
     unawaited(HapticFeedback.selectionClick());
   }
 
-  /// The carried row: the row it lifted, raised a surface step and edged.
+  /// The carried row: the row it lifted, raised a surface step.
   ///
   /// Front-loaded against Flutter's 250ms proxy animation, which is what
   /// drives this: eased out, the raise has arrived in about 80ms, so the row
   /// looks picked up when the hold ends rather than a quarter second later —
-  /// and lets go as promptly on the drop. A shadow would say it louder, and
-  /// the system separates surfaces by a hairline and never by one.
+  /// and lets go as promptly on the drop. No shadow and no edge: the house
+  /// parts surfaces by a step, and the list draws no lines.
   static Widget _carried(Widget child, int index, Animation<double> animation) => AnimatedBuilder(
     animation: animation,
     builder: (context, _) {
@@ -339,9 +370,7 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
       return DecoratedBox(
         decoration: BoxDecoration(
           color: Color.lerp(Ds.void_, Ds.raise, lift),
-          border: Border.symmetric(
-            horizontal: BorderSide(color: Ds.edgeHi.withValues(alpha: lift)),
-          ),
+          borderRadius: BorderRadius.circular(DsGeom.radius * lift),
         ),
         child: child,
       );
@@ -358,45 +387,52 @@ class _SearchRow extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: DsGeom.row,
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: Ds.edge)),
-    ),
-    child: Row(
-      children: [
-        Icon(LucideIcons.search, size: 15, color: Ds.faint),
-        const SizedBox(width: 10),
-        Expanded(
-          child: TextField(
-            controller: controller,
-            onChanged: onChanged,
-            autocorrect: false,
-            textCapitalization: TextCapitalization.none,
-            textInputAction: TextInputAction.search,
-            cursorColor: Ds.accent,
-            style: DsStyle.ui(DsText.body, color: Ds.hi),
-            decoration: InputDecoration(
-              isDense: true,
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-              hintText: 'Search chapters',
-              hintStyle: DsStyle.ui(DsText.body, color: Ds.low),
+  // The house field: a surf well with its rim, the one line on this page —
+  // a control has to read as one.
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+    child: Container(
+      height: DsGeom.ctl + 6,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: Ds.surf,
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+        border: Border.all(color: Ds.edgeHi),
+      ),
+      child: Row(
+        children: [
+          Icon(LucideIcons.search, size: 15, color: Ds.faint),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              autocorrect: false,
+              textCapitalization: TextCapitalization.none,
+              textInputAction: TextInputAction.search,
+              cursorColor: Ds.accent,
+              style: DsStyle.ui(DsText.body, color: Ds.hi),
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                hintText: 'Search chapters and notes',
+                hintStyle: DsStyle.ui(DsText.body, color: Ds.low),
+              ),
             ),
           ),
-        ),
-        if (query.isNotEmpty)
-          Press(
-            onPressed: () {
-              controller.clear();
-              onChanged('');
-            },
-            semanticLabel: 'Clear search',
-            hitSlop: 10,
-            builder: (context, pressed) => Icon(LucideIcons.x, size: 15, color: Ds.mid),
-          ),
-      ],
+          if (query.isNotEmpty)
+            Press(
+              onPressed: () {
+                controller.clear();
+                onChanged('');
+              },
+              semanticLabel: 'Clear search',
+              hitSlop: 10,
+              builder: (context, pressed) => Icon(LucideIcons.x, size: 15, color: Ds.mid),
+            ),
+        ],
+      ),
     ),
   );
 }

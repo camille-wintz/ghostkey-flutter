@@ -1,26 +1,33 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/plan_markers.dart';
+import '../../../core/words.dart';
 import '../../../ds/tokens.dart';
 import '../../../ui/press.dart';
+import 'nav_extents.dart';
+import 'plan_tag.dart';
 
-/// One chapter (or note) in the panel: its title, the plan's dot, and the
-/// 2px rule when it is the one open. Every row is `DsGeom.row` tall — the
-/// drag is slot arithmetic on it, as is the reveal.
+/// One chapter in the list: its number in the display face, faint, then its
+/// title over its word count, and the plan's dot with its word. No rule
+/// under it — the rows part by their own air. The open chapter is not this
+/// row but [OpenChapterCard].
 class ChapterTile extends StatelessWidget {
   const ChapterTile({
     super.key,
     required this.label,
-    required this.active,
+    required this.number,
+    required this.words,
     required this.nested,
     required this.onTap,
     this.marker,
     this.onLongPress,
-    this.tag,
   });
 
   final String label;
-  final bool active;
+
+  /// Null for a book element (a dedication, a Part title), which takes none.
+  final int? number;
+  final int? words;
   final bool nested;
   final PlanMarker? marker;
   final VoidCallback onTap;
@@ -29,65 +36,50 @@ class ChapterTile extends StatelessWidget {
   /// and nothing lifts. Never while a move is saving: that hold was a lift.
   final VoidCallback? onLongPress;
 
-  /// A small caps word after the label — "Series" on a note every book of the
-  /// series shares.
-  final String? tag;
-
   @override
   Widget build(BuildContext context) {
-    // The active row's 2px rule is drawn inside its own box, so its label has
-    // to give back the 2px or every active row shifts right as it is selected.
-    final indent = (nested ? 34.0 : 20.0) - (active ? 2 : 0);
-    final dot = marker;
+    final count = words ?? 0;
+    final plan = marker;
     return Semantics(
-      selected: active,
       hint: 'Hold and drag to move',
       child: Press(
         onPressed: onTap,
         onLongPress: onLongPress,
-        semanticLabel: [label, ?tag, ?dot?.label].join(', '),
+        semanticLabel: [if (number != null) 'Chapter $number', label, ?plan?.label].join(', '),
         builder: (context, pressed) => Container(
-          height: DsGeom.row,
-          padding: EdgeInsets.only(left: indent, right: 20),
-          decoration: BoxDecoration(
-            // The hairline under every row says "tap me" without a chevron;
-            // it sits inside the box, so the row stays `DsGeom.row` tall.
-            border: Border(
-              left: active ? BorderSide(color: Ds.accent, width: 2) : BorderSide.none,
-              bottom: BorderSide(color: Ds.edge),
-            ),
-            color: active
-                ? Ds.accentMix(10)
-                : pressed
-                ? Ds.veil
-                : const Color(0x00000000),
-          ),
+          height: chapterRowHeight,
+          padding: EdgeInsets.only(left: nested ? 28 : 16, right: 20),
+          color: pressed ? Ds.veil : const Color(0x00000000),
           child: Row(
             children: [
-              Expanded(
+              SizedBox(
+                width: chapterNumberWidth,
                 child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DsStyle.ui(DsText.body, color: active ? Ds.hi : Ds.soft),
+                  number?.toString() ?? '',
+                  textAlign: TextAlign.right,
+                  style: DsStyle.prose(const DsStep(24, 28), color: Ds.faint),
                 ),
               ),
-              if (tag case final tag?) ...[
-                const SizedBox(width: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: Ds.veil, borderRadius: BorderRadius.circular(DsGeom.radius)),
-                  child: Text(tag.toUpperCase(), style: DsStyle.eyebrow(color: Ds.low)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DsStyle.ui(DsText.body, color: Ds.soft),
+                    ),
+                    Text(
+                      count > 0 ? '${formatWords(count)} words' : 'Not started',
+                      style: DsStyle.ui(const DsStep(12, 16), color: Ds.low),
+                    ),
+                  ],
                 ),
-              ],
-              if (dot != null) ...[
-                const SizedBox(width: 10),
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(color: dot.color, shape: BoxShape.circle),
-                ),
-              ],
+              ),
+              if (plan != null) ...[const SizedBox(width: 10), PlanTag(marker: plan)],
             ],
           ),
         ),

@@ -8,8 +8,11 @@ import '../server/dto/projects.dart';
 /// manuscript band on Apparition's home and Apparition's list. A new kind the desktop adds reads here as no dot
 /// rather than a wrong one.
 class PlanMarker {
-  const PlanMarker({required this.color, required this.label});
+  const PlanMarker({required this.color, required this.label, this.done = false});
   final Color color;
+
+  /// The plan marks the chapter finished, with nothing owed.
+  final bool done;
 
   /// What the dot means, for the row's accessibility label.
   final String label;
@@ -35,7 +38,7 @@ Map<String, PlanMarker> planMarkers(ProjectPlan? plan) {
     if (kind != null) {
       markers[documentId] = PlanMarker(color: planColor(kind), label: kind.label);
     } else if (chapter.done) {
-      markers[documentId] = PlanMarker(color: Ds.done, label: 'Done');
+      markers[documentId] = PlanMarker(color: Ds.done, label: 'Done', done: true);
     }
   }
   return markers;
