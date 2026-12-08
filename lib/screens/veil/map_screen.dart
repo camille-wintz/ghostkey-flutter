@@ -4,31 +4,90 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/maps.dart';
 import '../../server/errors.dart';
+import '../../server/jobs/job_run.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
-import '../../veil/map_lettering.dart';
+import '../../veil/map_marks.dart';
 import '../../veil/maps.dart';
 import '../../veil/providers.dart';
-import 'map_names_painter.dart';
+import '../../veil/trip_draft.dart';
+import '../../veil/who_is_where.dart';
+import '../../veil/whereabouts.dart';
+import 'map_stage.dart';
+import 'map_tab_switch.dart';
+import 'plan_trip_panel.dart';
+import 'trips_panel.dart';
+import 'who_is_where_panel.dart';
 
-/// One drawn map, to read: its picture with the names lettered over it,
-/// pinched to zoom. Drawing it, its scale and its trips stay on the desk.
-class MapScreen extends ConsumerWidget {
+/// One drawn map: its picture on top, pinched to zoom, and a panel under it
+/// that is either who is where (a chapter at a time, rings on the map) or
+/// the trips (the one in view drawn on the map, its card in the panel), or
+/// the form that plans one. Drawing the map stays on the desk.
+class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key, required this.projectId, required this.summary});
   final String projectId;
   final MapSummary summary;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final key = (projectId: projectId, mapId: summary.id);
-    final map = ref.watch(mapProvider(key));
+  ConsumerState<MapScreen> createState() => _MapScreenState();
+}
+
+class _MapScreenState extends ConsumerState<MapScreen> {
+  late final MapKey _key = (projectId: widget.projectId, mapId: widget.summary.id);
+  MapTab _tab = MapTab.whoIsWhere;
+  bool _planning = false;
+  String? _shownTrip;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bringIndexUpToDate());
+  }
+
+  /// Once the book has an index, opening a map reads the chapters edited
+  /// since — cheap, and what is drawn stays up meanwhile.
+  Future<void> _bringIndexUpToDate() async {
+    final index = await ref.read(placeIndexProvider(widget.projectId).future).catchError((_) => null);
+    if (index == null || !mounted) return;
+    final run = ref.read(placeIndexRunProvider(widget.projectId));
+    if (!run.running) await ref.read(placeIndexRunProvider(widget.projectId).notifier).read();
+  }
+
+  void _show(String tripId) => setState(() => _shownTrip = tripId);
+
+  void _setTab(MapTab tab) => setState(() {
+    _tab = tab;
+    _planning = false;
+    ref.read(tripDraftProvider(_key).notifier).reset();
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // A trip planned from here lands in view, its card open.
+    ref.listen<JobRunState>(mapTripRunProvider(_key), (prev, next) {
+      if (prev?.running != true || next.running || next.error != null) return;
+      final kept = ref.read(mapTripRunProvider(_key).notifier).keptTrip;
+      if (kept == null) return;
+      ref.read(tripDraftProvider(_key).notifier).reset();
+      setState(() {
+        _shownTrip = kept;
+        _planning = false;
+        _tab = MapTab.trips;
+      });
+    });
+
+    // Held here, not in the panel: a reading goes on while the trips are in
+    // front, and its end has to be seen.
+    ref.listen<JobRunState>(placeIndexRunProvider(widget.projectId), (_, _) {});
+
+    final map = ref.watch(mapProvider(_key));
     final Widget body = switch (map) {
-      AsyncData(:final value) => _body(value),
+      AsyncValue(:final value?) => _body(value),
       AsyncError(:final error) => StateScreen(
         message: 'Could not open this map.',
         detail: messageFor(error),
         actionLabel: 'Try Again',
-        onAction: () => ref.invalidate(mapProvider(key)),
+        onAction: () => ref.invalidate(mapProvider(_key)),
       ),
       _ => const StateScreen(spinner: true, message: 'Unrolling the map…'),
     };
@@ -37,7 +96,7 @@ class MapScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            RoomTitleBar(title: summary.name, onBack: () => Navigator.of(context).pop()),
+            RoomTitleBar(title: widget.summary.name, onBack: () => Navigator.of(context).pop()),
             Expanded(child: body),
           ],
         ),
@@ -53,32 +112,83 @@ class MapScreen extends ConsumerWidget {
     if (url == null) {
       return const StateScreen(message: 'This map has no picture yet.', detail: 'Draw it again on the desktop.');
     }
-    final drawing = map.drawing;
+    final shown = _shownTripOf(map);
+    final draft = ref.watch(tripDraftProvider(_key));
+
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth;
-        final height = width * drawing.height / drawing.width;
-        final names = letterMap(drawing, width / drawing.width);
-        return InteractiveViewer(
-          maxScale: 5,
-          boundaryMargin: const EdgeInsets.all(40),
-          child: Center(
-            child: SizedBox(
-              width: width,
-              height: height,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.network(url, fit: BoxFit.fill),
-                  CustomPaint(
-                    painter: MapNamesPainter(names: names, drawingWidth: drawing.width),
-                  ),
-                ],
+        final mapHeight = box.maxHeight * (_planning ? 0.4 : 0.46);
+        return Stack(
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: mapHeight + 24,
+              child: MapStage(
+                url: url,
+                drawing: map.drawing,
+                marks: _marks(map, shown, draft),
+                onTap: _planning && draft.placing != null
+                    ? (point) => ref.read(tripDraftProvider(_key).notifier).pick(map.drawing.places, point)
+                    : null,
               ),
             ),
-          ),
+            if (!_planning)
+              Positioned(
+                top: 10,
+                left: 0,
+                right: 0,
+                child: Center(child: MapTabSwitch(tab: _tab, onTab: _setTab)),
+              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: mapHeight,
+              bottom: 0,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Ds.panel,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+                  child: _panel(map, shown),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
+  }
+
+  Widget _panel(MapDetail map, MapTrip? shown) {
+    if (_planning) return PlanTripPanel(mapKey: _key, map: map, onClose: () => _setTab(MapTab.trips));
+    return switch (_tab) {
+      MapTab.whoIsWhere => WhoIsWherePanel(mapKey: _key, map: map),
+      MapTab.trips => TripsPanel(
+        mapKey: _key,
+        map: map,
+        shown: shown,
+        onShow: _show,
+        onPlan: () => setState(() => _planning = true),
+      ),
+    };
+  }
+
+  /// The trip in view: the one picked, else the newest that is planned.
+  MapTrip? _shownTripOf(MapDetail map) =>
+      map.trips.where((t) => t.id == _shownTrip).firstOrNull ??
+      map.trips.where((t) => t.result.status == TripStatus.routed).lastOrNull ??
+      map.trips.lastOrNull;
+
+  MapMarks _marks(MapDetail map, MapTrip? shown, TripDraftState draft) {
+    if (_planning) return draftMarks(draftDots(draft, map.drawing.places), placingEnd: draft.placing == TripSide.to);
+    if (_tab == MapTab.trips) return shown == null ? MapMarks.none : tripMarks(shown);
+    final index = ref.watch(placeIndexProvider(widget.projectId)).value;
+    if (index == null) return MapMarks.none;
+    final positions = positionsFor(map.drawing, index, ref.watch(whoIsWhereProvider(_key)));
+    return positions == null ? MapMarks.none : whereaboutsMarks(positions, castOf(index));
   }
 }
