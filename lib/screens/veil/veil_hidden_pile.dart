@@ -5,6 +5,7 @@ import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
 import '../../ui/press.dart';
 import '../../veil/roster.dart';
+import '../../ui/surface.dart';
 
 /// The collapsed pile of hidden entities at the end of the roster. Hides
 /// must stay reversible, so the cards never just vanish: each one here can
@@ -50,40 +51,39 @@ class VeilHiddenPile extends StatelessWidget {
           ),
           if (open)
             for (final entity in entities)
-              Container(
-                margin: const EdgeInsets.only(top: 6),
-                padding: const EdgeInsets.only(left: 12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Ds.edge),
-                  borderRadius: BorderRadius.circular(DsGeom.radius),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        titleCase(entity.name),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DsStyle.ui(DsText.ui, color: Ds.low),
-                      ),
-                    ),
-                    Press(
-                      onPressed: () => onUnhide(entity),
-                      semanticLabel: 'Unhide ${titleCase(entity.name)}',
-                      builder: (context, pressed) => Container(
-                        height: DsGeom.row,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        color: pressed ? Ds.veil : const Color(0x00000000),
-                        child: Row(
-                          children: [
-                            Icon(LucideIcons.eye, size: 14, color: Ds.low),
-                            const SizedBox(width: 6),
-                            Text('Unhide', style: DsStyle.ui(DsText.ui, color: Ds.low)),
-                          ],
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Surface(
+                  padding: const EdgeInsets.only(left: 12),
+                  clip: true,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          titleCase(entity.name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DsStyle.ui(DsText.ui, color: Ds.low),
                         ),
                       ),
-                    ),
-                  ],
+                      Press(
+                        onPressed: () => onUnhide(entity),
+                        semanticLabel: 'Unhide ${titleCase(entity.name)}',
+                        builder: (context, pressed) => Container(
+                          height: DsGeom.row,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          color: pressed ? Ds.veil : const Color(0x00000000),
+                          child: Row(
+                            children: [
+                              Icon(LucideIcons.eye, size: 14, color: Ds.low),
+                              const SizedBox(width: 6),
+                              Text('Unhide', style: DsStyle.ui(DsText.ui, color: Ds.low)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
         ],

@@ -3,7 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../ds/tokens.dart';
 import '../../rooms/rooms.dart';
-import '../../ui/press.dart';
+import '../../ui/surface.dart';
 
 /// What the shelf shows when there is no shelf (the desk's `EmptyShelfCard`):
 /// an author with no books gets one door, drawn the way a room's row is — a
@@ -18,17 +18,12 @@ class EmptyShelfCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Apparition's plate, as the desk draws it: where a new book is written.
     final tile = rooms.firstWhere((r) => r.key == RoomKey.apparition).tile;
-    return Press(
+    return LitSurface(
       onPressed: onPressed,
       semanticLabel: 'Import or write your novel',
-      builder: (context, pressed) => Container(
-        constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
-        decoration: BoxDecoration(
-          color: pressed ? Ds.veilHi : Ds.veil,
-          border: Border.all(color: pressed ? Ds.edgeHi : Ds.edge),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
+      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
         child: Row(
           children: [
             Container(
@@ -67,7 +62,7 @@ class EmptyShelfCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            Icon(LucideIcons.arrowRight, size: 16, color: pressed ? Ds.hi : Ds.low),
+            Icon(LucideIcons.arrowRight, size: 16, color: Ds.mid),
           ],
         ),
       ),

@@ -4,6 +4,7 @@ import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
 import '../../veil/roster.dart';
 import 'veil_section.dart';
+import '../../ui/surface.dart';
 
 /// Where this entity stands across the series, one line per book. Only for
 /// an actual series — for a standalone it would restate the chapter count
@@ -18,11 +19,8 @@ class EntityBooks extends StatelessWidget {
   @override
   Widget build(BuildContext context) => VeilSection(
     title: 'Across the series',
-    child: Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Ds.edge),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-      ),
+    child: Surface(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           for (final (i, book) in entity.books.indexed)

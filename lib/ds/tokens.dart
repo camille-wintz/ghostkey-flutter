@@ -23,6 +23,15 @@ abstract final class Ds {
   static final Color panel = _hex(0x0c0d15);
   static final Color surf = _hex(0x11131c);
   static final Color raise = _hex(0x191c27);
+  // a lead card lit from inside: raise with 14% of the accent in it, so the
+  // fill agrees with the accent glow around it (plain raise read as a haze)
+  static final Color raiseLit = _hex(0x272f45);
+  // the card washes (lib/ui/surface.dart): translucent, so a backdrop glows
+  // through; over the bare window they come out at raise and near raiseLit
+  static const Color cardWash = Color.fromRGBO(206, 220, 255, 0.06);
+  static const Color cardWashHi = Color.fromRGBO(206, 220, 255, 0.10);
+  static const Color litWash = Color.fromRGBO(140, 165, 255, 0.13);
+  static const Color litWashHi = Color.fromRGBO(140, 165, 255, 0.18);
   // a band cut into the page — the list's section headers (the desk's --color-sunk)
   static final Color sunk = _hex(0x040507);
 

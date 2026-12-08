@@ -6,6 +6,7 @@ import '../../server/dto/bible.dart';
 import '../../ui/press.dart';
 import '../../veil/roster.dart';
 import 'entity_portrait.dart';
+import '../../ui/surface.dart';
 
 /// One tie on the entity page: the tied card's portrait and name, how they
 /// are tied under it. Reading, the whole card opens that entity; editing
@@ -64,28 +65,15 @@ class TieCard extends StatelessWidget {
 
     final onRemove = this.onRemove;
     if (onRemove == null) {
-      return Press(
+      return Surface(
         onPressed: onOpen,
         semanticLabel: relation.isEmpty ? name : '$name, $relation',
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: pressed ? Ds.raise : Ds.surf,
-            border: Border.all(color: pressed ? Ds.accentMix(25) : Ds.edge),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Row(children: body),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(children: body),
       );
     }
-    return Container(
+    return Surface(
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      decoration: BoxDecoration(
-        color: Ds.surf,
-        border: Border.all(color: Ds.edge),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-      ),
       child: Row(
         children: [
           ...body,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../ds/tokens.dart';
+import '../../ui/surface.dart';
 
 /// The panel a report's parts sit on.
 class ReportCard extends StatelessWidget {
@@ -9,14 +9,8 @@ class ReportCard extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    padding: padding,
-    decoration: BoxDecoration(
-      color: Ds.panel,
-      border: Border.all(color: Ds.edge),
-      borderRadius: BorderRadius.circular(DsGeom.radius),
-    ),
-    child: child,
+    child: Surface(padding: padding, child: child),
   );
 }

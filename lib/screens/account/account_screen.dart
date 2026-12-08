@@ -6,6 +6,7 @@ import '../../access/plans.dart';
 import '../../access/web_account.dart';
 import '../../auth/session.dart';
 import '../../ds/tokens.dart';
+import '../../ui/surface.dart';
 import '../../server/auth/api.dart';
 import '../../server/dto/billing.dart';
 import '../../server/errors.dart';
@@ -197,13 +198,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     VerifyEmailNotice(email: user.email),
                     const SizedBox(height: 20),
                   ],
-                  Container(
+                  Surface(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Ds.surf,
-                      border: Border.all(color: Ds.edge),
-                      borderRadius: BorderRadius.circular(DsGeom.radius),
-                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../ds/tokens.dart';
 import '../../ui/button.dart';
+import '../../ui/surface.dart';
 
 /// A page before its first run: what the run reads and says, and the button
 /// that starts it — padlocked when the plan does not open it.
@@ -33,13 +34,8 @@ class WispIntro extends StatelessWidget {
   final String? footnote;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => LitSurface(
     padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-    decoration: BoxDecoration(
-      color: Ds.panel,
-      border: Border.all(color: Ds.edge),
-      borderRadius: BorderRadius.circular(DsGeom.radius),
-    ),
     child: Column(
       children: [
         Container(

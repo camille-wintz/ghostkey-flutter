@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../ds/tokens.dart';
 import '../../../ui/press.dart';
+import '../../../ui/surface.dart';
 import 'status_dot.dart';
 
 /// One chapter in a Chapters list — the book's, a proposal's, or a changeset
@@ -51,76 +52,82 @@ class ChapterRowTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final named = title.trim().isNotEmpty;
     final badgeTone = badgeColor ?? Ds.mid;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(nested ? 14 : 0, 3, 0, 3),
-      child: Press(
-        onPressed: onTap,
-        semanticLabel: [if (number != null) 'Chapter $number', named ? title : 'Untitled chapter', ?badge].join(', '),
-        builder: (context, pressed) => Opacity(
-          opacity: dimmed ? 0.55 : 1,
-          child: AnimatedContainer(
-            duration: DsMotion.duration,
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-            decoration: BoxDecoration(
-              color: pressed ? Ds.veilHi : (tint ?? Ds.veil),
-              borderRadius: BorderRadius.circular(DsGeom.radius),
+    final label = [if (number != null) 'Chapter $number', named ? title : 'Untitled chapter', ?badge].join(', ');
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 40),
+      child: Row(
+        children: [
+          if (dot case final dot?) ...[StatusDot(dot, glow: !dimmed), const SizedBox(width: 12)],
+          if (number != null) ...[
+            SizedBox(
+              width: 28,
+              child: Text(
+                '$number',
+                textAlign: TextAlign.right,
+                style: DsStyle.prose(
+                  const DsStep(22, 28),
+                  color: Ds.low,
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
             ),
-            child: Row(
-              children: [
-                if (dot case final dot?) ...[StatusDot(dot, glow: !dimmed), const SizedBox(width: 12)],
-                if (number != null) ...[
-                  SizedBox(
-                    width: 28,
-                    child: Text(
-                      '$number',
-                      textAlign: TextAlign.right,
-                      style: DsStyle.prose(
-                        const DsStep(22, 28),
-                        color: Ds.low,
-                      ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Text(
-                    named ? title : 'Untitled chapter',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: named
-                        ? DsStyle.prose(const DsStep(17, 22), color: Ds.hi, weight: FontWeight.w500)
-                        : DsStyle.prose(const DsStep(17, 22), color: Ds.low).copyWith(fontStyle: FontStyle.italic),
-                  ),
-                ),
-                if (badge case final badge?) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: badgeTone.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(DsGeom.radiusRound),
-                    ),
-                    child: Text(
-                      badge,
-                      style: DsStyle.ui(const DsStep(12, 16), color: badgeTone, weight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-                if (measure case final measure?) ...[
-                  const SizedBox(width: 10),
-                  Text(
-                    measure,
-                    style: DsStyle.ui(
-                      DsText.ui,
-                      color: Ds.mid,
-                    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-                  ),
-                ],
-              ],
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Text(
+              named ? title : 'Untitled chapter',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: named
+                  ? DsStyle.prose(const DsStep(17, 22), color: Ds.hi, weight: FontWeight.w500)
+                  : DsStyle.prose(const DsStep(17, 22), color: Ds.low).copyWith(fontStyle: FontStyle.italic),
             ),
           ),
-        ),
+          if (badge case final badge?) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: badgeTone.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(DsGeom.radiusRound),
+              ),
+              child: Text(
+                badge,
+                style: DsStyle.ui(const DsStep(12, 16), color: badgeTone, weight: FontWeight.w600),
+              ),
+            ),
+          ],
+          if (measure case final measure?) ...[
+            const SizedBox(width: 10),
+            Text(
+              measure,
+              style: DsStyle.ui(DsText.ui, color: Ds.mid).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ],
+        ],
+      ),
+    );
+    const padding = EdgeInsets.fromLTRB(14, 8, 14, 8);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(nested ? 14 : 0, 3, 0, 3),
+      child: Opacity(
+        opacity: dimmed ? 0.55 : 1,
+        // A tint says the book does not have this row yet: meaning, so it
+        // keeps its own wash instead of the house card.
+        child: tint == null
+            ? Surface(onPressed: onTap, semanticLabel: label, padding: padding, child: content)
+            : Press(
+                onPressed: onTap,
+                semanticLabel: label,
+                builder: (context, pressed) => AnimatedContainer(
+                  duration: DsMotion.duration,
+                  padding: padding,
+                  decoration: BoxDecoration(
+                    color: pressed ? Ds.veilHi : tint,
+                    borderRadius: BorderRadius.circular(DsGeom.radius),
+                  ),
+                  child: content,
+                ),
+              ),
       ),
     );
   }

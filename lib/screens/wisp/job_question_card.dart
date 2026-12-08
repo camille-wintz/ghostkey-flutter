@@ -6,6 +6,7 @@ import '../../server/dto/jobs.dart';
 import '../../server/errors.dart';
 import '../../ui/button.dart';
 import '../../ui/field.dart';
+import '../../ui/surface.dart';
 
 /// Answers [question] with the picked option and the typed text (trimmed,
 /// null when the option has no input). Throws to show the card's error line.
@@ -55,13 +56,8 @@ class _JobQuestionCardState extends State<JobQuestionCard> {
   Widget build(BuildContext context) {
     final q = widget.question;
     final input = _inputFor;
-    return Container(
+    return Surface(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Ds.accentMix(5),
-        border: Border.all(color: Ds.accent.withValues(alpha: 0.28)),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

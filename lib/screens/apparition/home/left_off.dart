@@ -6,7 +6,7 @@ import '../../../core/words.dart';
 import '../../../ds/tokens.dart';
 import '../../../server/dto/projects.dart';
 import '../../../server/providers.dart';
-import '../../../ui/press.dart';
+import '../../../ui/surface.dart';
 import '../../project/project_root.dart';
 import 'cat_tile.dart';
 import 'home_section.dart';
@@ -69,39 +69,26 @@ class _Card extends StatelessWidget {
       color: Ds.low,
       tracking: 11 * 0.10,
     ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-    return Press(
+    return LitSurface(
       onPressed: onOpen,
       semanticLabel: 'Open ${chapter.label}',
-      builder: (context, pressed) => AnimatedContainer(
-        duration: DsMotion.duration,
-        decoration: BoxDecoration(
-          color: pressed ? Ds.raise : Ds.panel,
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-          border: Border.all(color: pressed ? Ds.edgeHi : Ds.edge),
-        ),
-        padding: const EdgeInsets.fromLTRB(18, 14, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              chapter.label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: DsStyle.prose(const DsStep(19, 26)),
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 12,
-              runSpacing: 6,
-              children: [
-                Text('CH. $position', style: metaStyle),
-                if (chapter.wordCount != null) Text('${formatWords(chapter.wordCount!)} WORDS', style: metaStyle),
-                Text(relativeTime(chapter.updatedAt).toUpperCase(), style: metaStyle),
-              ],
-            ),
-          ],
-        ),
+      padding: const EdgeInsets.fromLTRB(18, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(chapter.label, maxLines: 2, overflow: TextOverflow.ellipsis, style: DsStyle.prose(const DsStep(19, 26))),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: [
+              Text('CH. $position', style: metaStyle),
+              if (chapter.wordCount != null) Text('${formatWords(chapter.wordCount!)} WORDS', style: metaStyle),
+              Text(relativeTime(chapter.updatedAt).toUpperCase(), style: metaStyle),
+            ],
+          ),
+        ],
       ),
     );
   }

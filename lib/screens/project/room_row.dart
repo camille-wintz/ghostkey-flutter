@@ -6,7 +6,7 @@ import '../../ds/tokens.dart';
 import '../../rooms/room_tile.dart';
 import '../../rooms/rooms.dart';
 import '../../server/dto/billing.dart';
-import '../../ui/press.dart';
+import '../../ui/surface.dart';
 
 /// One room on the project home: its mark, what it is for, and its name.
 /// Drawn as a card with an arrow, as the desktop's AppCard is: bare words
@@ -40,65 +40,50 @@ class RoomRow extends StatelessWidget {
     final lockedLabel = requiredPlan != null
         ? '${room.title}, locked, needs ${planName(requiredPlan!)}'
         : '${room.title}, locked';
-    return Press(
-      onPressed: onOpen,
-      semanticLabel: granted ? 'Open ${room.title}' : lockedLabel,
-      builder: (context, pressed) => Opacity(
-        opacity: granted ? 1 : 0.55,
-        child: Container(
-          constraints: BoxConstraints(minHeight: primary ? 92 : 64),
-          padding: primary ? const EdgeInsets.fromLTRB(14, 14, 18, 14) : const EdgeInsets.fromLTRB(10, 10, 14, 10),
-          decoration: BoxDecoration(
-            color: primary ? null : (pressed ? Ds.veilHi : Ds.veil),
-            gradient: primary
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Ds.accentMix(pressed ? 22 : 14), pressed ? Ds.veilHi : Ds.veil],
-                    stops: const [0, 0.7],
-                  )
-                : null,
-            border: Border.all(color: primary ? Ds.accentMix(pressed ? 70 : 40) : (pressed ? Ds.edgeHi : Ds.edge)),
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Row(
+    final row = Row(
+      children: [
+        RoomTile(tile: room.tile, mark: room.mark, size: primary ? 64 : 52, iconSize: primary ? 31 : 25),
+        SizedBox(width: primary ? 16 : 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              RoomTile(tile: room.tile, mark: room.mark, size: primary ? 64 : 52, iconSize: primary ? 31 : 25),
-              SizedBox(width: primary ? 16 : 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      room.subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: primary
-                          ? DsStyle.prose(const DsStep(22, 27), weight: FontWeight.w600)
-                          : DsStyle.ui(const DsStep(17, 23), color: Ds.hi, weight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      room.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DsStyle.ui(DsText.body, color: Ds.mid),
-                    ),
-                  ],
-                ),
+              Text(
+                room.subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: primary
+                    ? DsStyle.prose(const DsStep(22, 27), weight: FontWeight.w600)
+                    : DsStyle.ui(const DsStep(17, 23), color: Ds.hi, weight: FontWeight.w600),
               ),
-              const SizedBox(width: 10),
-              granted
-                  ? Icon(
-                      LucideIcons.arrowRight,
-                      size: primary ? 20 : 16,
-                      color: primary ? (pressed ? Ds.accent200 : Ds.accent) : (pressed ? Ds.hi : Ds.low),
-                    )
-                  : Icon(LucideIcons.lock, size: 15, color: Ds.faint),
+              const SizedBox(height: 4),
+              Text(
+                room.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DsStyle.ui(DsText.body, color: Ds.mid),
+              ),
             ],
           ),
         ),
-      ),
+        const SizedBox(width: 10),
+        granted
+            ? Icon(LucideIcons.arrowRight, size: primary ? 20 : 16, color: primary ? Ds.accent : Ds.low)
+            : Icon(LucideIcons.lock, size: 15, color: Ds.faint),
+      ],
+    );
+    final label = granted ? 'Open ${room.title}' : lockedLabel;
+    final padding = primary ? const EdgeInsets.fromLTRB(14, 14, 18, 14) : const EdgeInsets.fromLTRB(10, 10, 14, 10);
+    // minHeight 92 / 64 less the vertical padding
+    final body = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: primary ? 64 : 44),
+      child: row,
+    );
+    return Opacity(
+      opacity: granted ? 1 : 0.55,
+      child: primary
+          ? LitSurface(onPressed: onOpen, semanticLabel: label, padding: padding, child: body)
+          : Surface(onPressed: onOpen, semanticLabel: label, padding: padding, child: body),
     );
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../ds/tokens.dart';
 import '../../../server/dto/wisp.dart';
 import '../../../ui/dot.dart';
-import '../../../ui/press.dart';
+import '../../../ui/surface.dart';
 import '../../../ui/text.dart';
 import '../../../wisp/critique.dart';
 import 'critique_note_view.dart';
@@ -51,39 +51,35 @@ class _CritiqueSectionViewState extends State<CritiqueSectionView> {
         BrandTitle(focusTitle(section.focus), size: BrandTitleSize.chrome),
         if (line != null) ...[
           const SizedBox(height: 2),
-          Text(line, style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontStyle: FontStyle.italic)),
+          Text(
+            line,
+            style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
+          ),
         ],
       ],
     );
 
     if (!_open) {
-      return Press(
+      return Surface(
         onPressed: () => setState(() => _open = true),
         semanticLabel: '${focusTitle(section.focus)}, ${sectionEyebrow(state)}. Open',
-        builder: (context, pressed) => AnimatedContainer(
-          duration: DsMotion.duration,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veilHi : Ds.veil,
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              head,
-              if (paragraphs.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  paragraphs.first,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: DsStyle.prose(DsText.body, color: Ds.soft),
-                ),
-              ],
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            head,
+            if (paragraphs.isNotEmpty) ...[
               const SizedBox(height: 10),
-              UiText('Read it all', step: DsText.ui, color: Ds.accent300, weight: FontWeight.w600),
+              Text(
+                paragraphs.first,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: DsStyle.prose(DsText.body, color: Ds.soft),
+              ),
             ],
-          ),
+            const SizedBox(height: 10),
+            UiText('Read it all', step: DsText.ui, color: Ds.accent300, weight: FontWeight.w600),
+          ],
         ),
       );
     }
@@ -123,10 +119,7 @@ class _CritiqueSectionViewState extends State<CritiqueSectionView> {
               ),
             ),
         ],
-        if (widget.note case final note?) ...[
-          const SizedBox(height: 8),
-          CritiqueNoteView(note: note),
-        ],
+        if (widget.note case final note?) ...[const SizedBox(height: 8), CritiqueNoteView(note: note)],
         if (section.works.isNotEmpty) _list('What works', section.works),
         if (section.suggestions.isNotEmpty) _list('To try', section.suggestions),
       ],
@@ -146,7 +139,10 @@ class _CritiqueSectionViewState extends State<CritiqueSectionView> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(padding: const EdgeInsets.only(top: 8), child: Dot(color: Ds.mid, size: 4)),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Dot(color: Ds.mid, size: 4),
+                ),
                 const SizedBox(width: 10),
                 Expanded(child: UiText(item, color: Ds.soft)),
               ],

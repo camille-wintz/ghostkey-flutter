@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
 import '../../ui/text.dart';
+import '../../ui/surface.dart';
 
 /// A character's GMC as the page shows it while reading — the desk's
 /// `BibleGlanceView` in a phone's width: one panel, a question per row with
@@ -45,13 +46,8 @@ class EntityGmcView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = _rows(entity, glance);
-    return Container(
+    return Surface(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Ds.panel,
-        border: Border.all(color: Ds.edge),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

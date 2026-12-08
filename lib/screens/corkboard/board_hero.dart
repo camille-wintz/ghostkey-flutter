@@ -9,7 +9,7 @@ import '../../media/library.dart';
 import '../../server/dto/corkboard.dart';
 import '../../server/dto/media.dart';
 import '../../ui/button.dart';
-import '../../ui/press.dart';
+import '../../ui/surface.dart';
 import '../../ui/text.dart';
 import 'board_scene.dart';
 
@@ -36,17 +36,14 @@ class BoardHero extends ConsumerWidget {
       children: [
         Eyebrow('Where you left off', color: Ds.accent),
         const SizedBox(height: 14),
-        Press(
+        LitSurface(
           onPressed: onOpen,
           semanticLabel: 'Open ${board.name}',
-          builder: (context, pressed) => Container(
-            height: 210,
-            decoration: BoxDecoration(
-              color: pressed ? Ds.veilHi : Ds.veil,
-              borderRadius: BorderRadius.circular(DsGeom.radius),
-            ),
-            clipBehavior: Clip.antiAlias,
-            padding: const EdgeInsets.all(12),
+          clip: true,
+          padding: const EdgeInsets.all(12),
+          child: SizedBox(
+            // 210 tall with the padding
+            height: 186,
             child: blocks.isEmpty
                 ? const SizedBox.shrink()
                 : IgnorePointer(

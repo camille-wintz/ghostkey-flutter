@@ -9,6 +9,7 @@ import '../../server/dto/batch.dart';
 import '../../server/dto/chat.dart';
 import '../../ui/press.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surface.dart';
 import 'review/review_screen.dart';
 
 /// A batch an answer started, read off the server: it outlives the answer, and
@@ -125,19 +126,16 @@ class _ApplyOption extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Press(
+  Widget build(BuildContext context) => Surface(
     onPressed: onPressed,
-    builder: (_, _) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: Ds.panel, borderRadius: BorderRadius.circular(DsGeom.radius)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: DsStyle.ui(DsText.body, color: Ds.hi)),
-          const SizedBox(height: 2),
-          Text(detail, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
-        ],
-      ),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: DsStyle.ui(DsText.body, color: Ds.hi)),
+        const SizedBox(height: 2),
+        Text(detail, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+      ],
     ),
   );
 }

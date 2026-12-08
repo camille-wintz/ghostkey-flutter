@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../ds/tokens.dart';
-import '../../ui/press.dart';
+import '../../ui/surface.dart';
 import '../mara/chapters/status_dot.dart';
 
 /// One board, or one research waiting, in the room's list: a dot in its
@@ -53,16 +53,13 @@ class _BoardRowState extends State<BoardRow> with SingleTickerProviderStateMixin
   }
 
   @override
-  Widget build(BuildContext context) => Press(
+  Widget build(BuildContext context) => Surface(
     onPressed: widget.onOpen,
     semanticLabel: widget.title,
-    builder: (context, pressed) => Container(
-      constraints: const BoxConstraints(minHeight: 60),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: pressed ? Ds.veilHi : Ds.veil,
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-      ),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    child: ConstrainedBox(
+      // 60 tall with the padding
+      constraints: const BoxConstraints(minHeight: 36),
       child: Row(
         children: [
           FadeTransition(opacity: _breath, child: StatusDot(widget.tone)),

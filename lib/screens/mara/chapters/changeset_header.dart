@@ -4,6 +4,7 @@ import '../../../ds/tokens.dart';
 import '../../../mara/changeset.dart';
 import '../../../server/dto/plan.dart';
 import '../../../ui/page_notice.dart';
+import '../../../ui/surface.dart';
 import '../../../ui/text.dart';
 
 /// What the changeset is, before the changes: the request it answers, what
@@ -28,9 +29,7 @@ class ChangesetHeader extends StatelessWidget {
           const PageNotice(
             "These changes were read against a different draft — they name chapters you're no longer writing in. Ask the chat again to compare the request with this one.",
           ),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: Ds.veil, borderRadius: BorderRadius.circular(DsGeom.radius)),
+        Surface(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

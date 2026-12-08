@@ -8,6 +8,7 @@ import '../../server/dto/media.dart';
 import '../../ui/button.dart';
 import '../../ui/press.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surface.dart';
 import '../../ui/text.dart';
 
 /// What the author chose to do with a block from its sheet. Writing a note's
@@ -166,24 +167,28 @@ class _WiredRow extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 6),
-    constraints: const BoxConstraints(minHeight: 44),
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-    decoration: BoxDecoration(color: Ds.veil, borderRadius: BorderRadius.circular(DsGeom.radius)),
-    child: Row(
-      children: [
-        Icon(icon, size: 16, color: Ds.low),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: DsStyle.ui(DsText.body, color: Ds.ink),
-          ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Surface(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: ConstrainedBox(
+        // 44 tall with the padding
+        constraints: const BoxConstraints(minHeight: 24),
+        child: Row(
+          children: [
+            Icon(icon, size: 16, color: Ds.low),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: DsStyle.ui(DsText.body, color: Ds.ink),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     ),
   );
 }

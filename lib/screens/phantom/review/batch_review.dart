@@ -12,6 +12,7 @@ import '../../../ui/button.dart';
 import '../../../ui/press.dart';
 import '../../../ui/progress_moon.dart';
 import '../../../ui/state_screen.dart';
+import '../../../ui/surface.dart';
 import '../../../ui/text.dart';
 import 'review_screen.dart';
 
@@ -226,25 +227,22 @@ class _ItemRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Press(
+          Surface(
             onPressed: failed ? null : onOpen,
-            builder: (_, _) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(color: Ds.panel, borderRadius: BorderRadius.circular(DsGeom.radius)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DsStyle.ui(DsText.body, color: Ds.hi),
-                    ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DsStyle.ui(DsText.body, color: Ds.hi),
                   ),
-                  const SizedBox(width: 8),
-                  Text(detail, style: DsStyle.ui(DsText.ui, color: failed ? Ds.destructive : Ds.mid)),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+                Text(detail, style: DsStyle.ui(DsText.ui, color: failed ? Ds.destructive : Ds.mid)),
+              ],
             ),
           ),
           for (final note in item.open)

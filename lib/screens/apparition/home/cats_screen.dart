@@ -11,6 +11,7 @@ import '../../../server/errors.dart';
 import '../../../ui/room_subtitle.dart';
 import '../../../ui/room_title_bar.dart';
 import '../../../ui/state_screen.dart';
+import '../../../ui/surface.dart';
 
 /// The author's cats, newest first — one card each, the design's collectible
 /// frame — pushed from the home's latest cat. The shelf is the author's, not
@@ -93,18 +94,7 @@ class _CatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      AspectRatio(
-        aspectRatio: 1,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Ds.panel,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Ds.edge),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: CatPicture(cat),
-        ),
-      ),
+      AspectRatio(aspectRatio: 1, child: Surface(child: CatPicture(cat))),
       const SizedBox(height: 10),
       Text('COLLECTIBLE', style: DsStyle.eyebrow()),
       const SizedBox(height: 4),

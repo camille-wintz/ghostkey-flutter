@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../ds/tokens.dart';
 import '../../../server/dto/plan.dart';
 import '../../../ui/press.dart';
+import '../../../ui/surface.dart';
 import '../../../ui/text.dart';
 import 'changeset_badges.dart';
 import 'status_dot.dart';
@@ -36,18 +37,14 @@ class ChangesetOpCard extends StatelessWidget {
       ChangesetRemove(:final chapters) || ChangesetRewrite(:final chapters) => chapters.map((c) => c.filename).toList(),
       ChangesetAdd(:final written) => written.map((c) => c.title).toList(),
     };
-    return Press(
-      onPressed: onOpen,
-      semanticLabel: '${badge.label} change${skipped ? ', skipped' : ''}',
-      builder: (context, pressed) => Opacity(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 3, 0, 3),
+      child: Opacity(
         opacity: skipped ? 0.5 : 1,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(14, 3, 0, 3),
+        child: Surface(
+          onPressed: onOpen,
+          semanticLabel: '${badge.label} change${skipped ? ', skipped' : ''}',
           padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-          decoration: BoxDecoration(
-            color: pressed ? Ds.veilHi : Ds.veil,
-            borderRadius: BorderRadius.circular(DsGeom.radius),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

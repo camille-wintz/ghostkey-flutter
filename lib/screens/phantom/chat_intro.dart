@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../chat/work_modes.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/chat.dart';
-import '../../ui/press.dart';
+import '../../ui/surface.dart';
 import '../../ui/text.dart';
 import 'work_mode_switch.dart';
 
@@ -109,21 +109,12 @@ class ChatIntro extends StatelessWidget {
       for (final (i, text) in suggestions.indexed)
         Padding(
           padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
-          child: Press(
-            onPressed: () => onPick(text),
-            enabled: !disabled,
-            builder: (context, pressed) => AnimatedContainer(
-              duration: DsMotion.duration,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              decoration: BoxDecoration(
-                color: pressed ? Ds.accentMix(12) : Ds.panel,
-                border: Border.all(color: pressed ? Ds.edgeHi : Ds.edge),
-                borderRadius: BorderRadius.circular(DsGeom.radius),
-              ),
-              child: Opacity(
-                opacity: disabled ? 0.5 : 1,
-                child: UiText(text, step: DsText.ui, color: Ds.soft),
-              ),
+          child: Surface(
+            onPressed: disabled ? null : () => onPick(text),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Opacity(
+              opacity: disabled ? 0.5 : 1,
+              child: UiText(text, step: DsText.ui, color: Ds.soft),
             ),
           ),
         ),
@@ -140,42 +131,38 @@ class _ModeDoor extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Press(
-    onPressed: onPressed,
-    enabled: enabled,
-    semanticLabel: door.label,
-    builder: (context, pressed) => AnimatedContainer(
-      duration: DsMotion.duration,
-      padding: lead ? const EdgeInsets.all(16) : const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: lead ? Ds.accentMix(pressed ? 20 : 12) : (pressed ? Ds.accentMix(12) : Ds.panel),
-        border: lead ? Border.all(color: Ds.accentMix(55)) : null,
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-        boxShadow: lead ? [BoxShadow(color: Ds.accentMix(30), blurRadius: 18)] : null,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(door.icon, size: lead ? 22 : 18, color: Ds.accent),
+  Widget build(BuildContext context) {
+    final content = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(door.icon, size: lead ? 22 : 18, color: Ds.accent),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (lead)
+                Text(door.label, style: DsStyle.prose(const DsStep(19, 24), weight: FontWeight.w600))
+              else
+                UiText(door.label, color: Ds.hi, weight: FontWeight.w600),
+              const SizedBox(height: 2),
+              UiText(door.hint, step: DsText.ui, color: Ds.mid),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (lead)
-                  Text(door.label, style: DsStyle.prose(const DsStep(19, 24), weight: FontWeight.w600))
-                else
-                  UiText(door.label, color: Ds.hi, weight: FontWeight.w600),
-                const SizedBox(height: 2),
-                UiText(door.hint, step: DsText.ui, color: Ds.mid),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      ],
+    );
+    final onTap = enabled ? onPressed : null;
+    return lead
+        ? LitSurface(onPressed: onTap, semanticLabel: door.label, child: content)
+        : Surface(
+            onPressed: onTap,
+            semanticLabel: door.label,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: content,
+          );
+  }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../access/web_account.dart';
 import '../../core/dates.dart';
 import '../../ds/tokens.dart';
+import '../../ui/surface.dart';
 import '../../server/dto/billing.dart';
 import '../../ui/notice_modal.dart';
 import '../../ui/press.dart';
@@ -69,13 +70,8 @@ class _QuotaFacts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Surface(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Ds.void_,
-        border: Border.all(color: Ds.edge),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

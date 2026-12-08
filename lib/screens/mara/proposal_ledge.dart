@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../ds/tokens.dart';
 import '../../ui/press.dart';
+import '../../ui/surface.dart';
 
 /// A proposal is pending and lives on the Chapters page — one line over the
 /// plan saying so, with the two ways out.
@@ -33,43 +34,42 @@ class ProposalLedge extends StatelessWidget {
     final what = changeset
         ? '$count ${count == 1 ? 'change' : 'changes'} proposed'
         : '$count ${count == 1 ? 'chapter' : 'chapters'} proposed';
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: Ds.accentMix(8),
-        border: Border.all(color: Ds.accentMix(30)),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: what,
-                  style: DsStyle.ui(DsText.ui, color: Ds.hi, weight: FontWeight.w600),
-                ),
-                TextSpan(text: madeFrom == null ? '.' : ' from $madeFrom.'),
-              ],
-            ),
-            style: DsStyle.ui(DsText.ui, color: Ds.soft),
-          ),
-          const SizedBox(height: 8),
-          Row(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: LitSurface(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _LedgeLink(label: 'Review', color: Ds.accent, onPressed: onReview),
-              const SizedBox(width: 18),
-              _LedgeLink(
-                label: dismissing ? 'Dismissing…' : 'Dismiss',
-                color: Ds.low,
-                onPressed: dismissing ? null : onDismiss,
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: what,
+                      style: DsStyle.ui(DsText.ui, color: Ds.hi, weight: FontWeight.w600),
+                    ),
+                    TextSpan(text: madeFrom == null ? '.' : ' from $madeFrom.'),
+                  ],
+                ),
+                style: DsStyle.ui(DsText.ui, color: Ds.soft),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _LedgeLink(label: 'Review', color: Ds.accent, onPressed: onReview),
+                  const SizedBox(width: 18),
+                  _LedgeLink(
+                    label: dismissing ? 'Dismissing…' : 'Dismiss',
+                    color: Ds.low,
+                    onPressed: dismissing ? null : onDismiss,
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

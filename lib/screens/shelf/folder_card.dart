@@ -8,6 +8,7 @@ import '../../server/providers.dart';
 import '../../store/active_project.dart';
 import '../../ui/press.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surface.dart';
 import '../../ui/text.dart';
 
 /// A folder above the shelf. It borrows the design's list row rather than
@@ -19,21 +20,16 @@ class FolderCard extends ConsumerWidget {
   final Folder folder;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Press(
-    onPressed: () => showGkSheet<void>(
-      context,
-      header: SheetHeader(eyebrow: folder.name, onClose: () => Navigator.of(context).pop()),
-      builder: (context) => _FolderBooks(folderId: folder.id),
-    ),
-    builder: (context, pressed) => AnimatedContainer(
-      duration: DsMotion.duration,
-      height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: pressed ? Ds.surf : Ds.panel,
-        border: Border.all(color: Ds.edge),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
+  Widget build(BuildContext context, WidgetRef ref) => SizedBox(
+    height: 72,
+    child: Surface(
+      onPressed: () => showGkSheet<void>(
+        context,
+        header: SheetHeader(eyebrow: folder.name, onClose: () => Navigator.of(context).pop()),
+        builder: (context) => _FolderBooks(folderId: folder.id),
       ),
+      semanticLabel: folder.name,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         children: [
           Container(

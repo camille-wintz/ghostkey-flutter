@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../ds/tokens.dart';
 import '../../ui/button.dart';
+import '../../ui/surface.dart';
 
 /// The "no bible yet" state: one button and one sentence about what it
 /// reads. Disabled with a hint when the book has no chapters — the outline
@@ -14,13 +15,7 @@ class VeilGenerateCallout extends StatelessWidget {
   final VoidCallback onGenerate;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: Ds.surf,
-      border: Border.all(color: Ds.edge),
-      borderRadius: BorderRadius.circular(DsGeom.radius),
-    ),
+  Widget build(BuildContext context) => Surface(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

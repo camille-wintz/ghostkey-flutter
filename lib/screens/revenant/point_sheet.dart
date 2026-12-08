@@ -5,6 +5,7 @@ import '../../core/story_time.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/timelines.dart';
 import '../../ui/sheet.dart';
+import '../../ui/surface.dart';
 
 /// One event, read: its name, when it happens, why that time when it was
 /// worked out, the chapter that tells it and the other timelines it is on.
@@ -68,9 +69,8 @@ class _PointBody extends StatelessWidget {
             ),
           if (point.workedOut case final why? when why.isNotEmpty) ...[
             const SizedBox(height: 14),
-            Container(
+            Surface(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(color: Ds.veil, borderRadius: BorderRadius.circular(DsGeom.radius)),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -151,19 +151,22 @@ class _Fact extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 6),
-    constraints: const BoxConstraints(minHeight: DsGeom.row),
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-    decoration: BoxDecoration(color: Ds.surf, borderRadius: BorderRadius.circular(DsGeom.radius)),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 68,
-          child: Text(label, style: DsStyle.ui(DsText.ui, color: Ds.low)),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: DsGeom.row),
+      child: Surface(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 68,
+              child: Text(label, style: DsStyle.ui(DsText.ui, color: Ds.low)),
+            ),
+            Expanded(child: child),
+          ],
         ),
-        Expanded(child: child),
-      ],
+      ),
     ),
   );
 }

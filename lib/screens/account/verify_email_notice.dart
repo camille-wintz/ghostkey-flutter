@@ -8,6 +8,7 @@ import '../../ds/tokens.dart';
 import '../../server/auth/api.dart';
 import '../../server/errors.dart';
 import '../../ui/press.dart';
+import '../../ui/surface.dart';
 import '../../ui/text.dart';
 
 /// What to do about an unverified address. The verification email carries a
@@ -97,13 +98,8 @@ class _VerifyEmailNoticeState extends ConsumerState<VerifyEmailNotice> {
         ? 'Send another'
         : 'Send it again';
 
-    return Container(
+    return Surface(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Ds.panel,
-        border: Border.all(color: Ds.edge),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

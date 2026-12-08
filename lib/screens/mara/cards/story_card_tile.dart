@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../ds/tokens.dart';
 import '../../../mara/chains.dart';
 import '../../../ui/press.dart';
+import '../../../ui/surface.dart';
 import 'chain_painter.dart';
 
 /// The gutter the chains are drawn in.
@@ -116,41 +117,33 @@ class StoryCardTile extends StatelessWidget {
     final title = card.title.trim();
     final description = card.description.trim();
     final hint = this.hint;
-    return Press(
+    return Surface(
       onPressed: onOpen,
       semanticLabel: title.isEmpty ? 'Untitled card' : title,
-      builder: (context, pressed) => AnimatedContainer(
-        duration: DsMotion.duration,
-        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
-        decoration: BoxDecoration(
-          color: pressed ? Ds.raise : Ds.surf,
-          border: Border.all(color: Ds.edge),
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    (title.isEmpty ? 'Untitled card' : title).toUpperCase(),
-                    style: DsStyle.eyebrow(color: title.isEmpty ? Ds.faint : Ds.accent300, weight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    description.isNotEmpty ? description : (hint ?? 'What happens here?'),
-                    maxLines: 6,
-                    overflow: TextOverflow.ellipsis,
-                    style: DsStyle.prose(DsText.body, color: description.isNotEmpty ? Ds.ink : Ds.faint),
-                  ),
-                ],
-              ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  (title.isEmpty ? 'Untitled card' : title).toUpperCase(),
+                  style: DsStyle.eyebrow(color: title.isEmpty ? Ds.faint : Ds.accent300, weight: FontWeight.w600),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  description.isNotEmpty ? description : (hint ?? 'What happens here?'),
+                  maxLines: 6,
+                  overflow: TextOverflow.ellipsis,
+                  style: DsStyle.prose(DsText.body, color: description.isNotEmpty ? Ds.ink : Ds.faint),
+                ),
+              ],
             ),
-            if (onMenu case final onMenu?) _MenuButton(onPressed: onMenu),
-          ],
-        ),
+          ),
+          if (onMenu case final onMenu?) _MenuButton(onPressed: onMenu),
+        ],
       ),
     );
   }
