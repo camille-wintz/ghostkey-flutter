@@ -4,14 +4,20 @@ final RegExp _token = RegExp(r'[^\s—]+');
 /// `src/lib/text/words.ts` and the desktop's `countWords` — edit them
 /// together. French spacing is why: its no-break spaces set « » and ; : ! ?
 /// apart, and a plain whitespace split counts each of them as a word.
-final Set<int> _punctuation = "!\"#\$%&'()*+,-./:;<=>?@[\\]^_`{|}~«»‹›“”‘’„‚—–…¡¿•·".runes.toSet();
+final Set<int> _punctuation = "!\"#\$%&'()*+,-./:;<=>?@[\\]^_`{|}~«»‹›“”‘’„‚—–…¡¿•·。，、；：？！（）《》〈〉【】「」『』～".runes.toSet();
+
+/// Chinese and Japanese write without spaces: each of their characters is a
+/// word of its own (the 字 a Chinese count is in), spaced apart before the
+/// split. Mirrors the server's words.ts and its app.count_words (0242).
+final RegExp _cjk = RegExp(r'([\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff])');
 
 /// Words in a manuscript string: tokens between whitespace or em dashes
 /// holding something other than punctuation — l'homme and dit-il are one word
 /// each, stopped—then is two, a lone « or — is none.
 int countWords(String? text) {
   if (text == null || text.isEmpty) return 0;
-  return _token.allMatches(text).where((m) => m[0]!.runes.any((r) => !_punctuation.contains(r))).length;
+  final spaced = text.replaceAllMapped(_cjk, (m) => ' ${m[1]} ');
+  return _token.allMatches(spaced).where((m) => m[0]!.runes.any((r) => !_punctuation.contains(r))).length;
 }
 
 /// Space-grouped display form ("12 345"), matching the editor's title block.

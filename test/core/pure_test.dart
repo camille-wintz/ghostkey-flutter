@@ -14,6 +14,8 @@ void main() {
       expect(countWords(null), 0);
       expect(countWords('  '), 0);
       expect(countWords('one two  three\nfour'), 4);
+      expect(countWords('她走进房间，看见了他。'), 9);
+      expect(countWords('我用Claude写了3章。'), 7);
     });
     test('punctuation alone is not a word', () {
       expect(countWords('\u00ab\u202fViens\u202f!\u202f\u00bb \u2014 dit-il.'), 2);
