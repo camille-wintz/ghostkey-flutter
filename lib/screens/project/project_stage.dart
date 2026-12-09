@@ -120,33 +120,6 @@ class ProjectStage extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              // Amber means attention, and what this row is drawing
-                              // attention to is which of an author's books they are inside.
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: Ds.attention,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [BoxShadow(color: Ds.attention, blurRadius: 10)],
-                                ),
-                              ),
-                              const SizedBox(width: 9),
-                              Text(
-                                'CURRENT PROJECT',
-                                style: DsStyle.ui(
-                                  DsText.eyebrow,
-                                  color: Ds.mid,
-                                  weight: FontWeight.w600,
-                                  tracking: 11 * 0.32,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 13),
                           Text(
                             title,
                             maxLines: 3,
@@ -157,7 +130,7 @@ class ProjectStage extends StatelessWidget {
                               weight: FontWeight.w600,
                             ).copyWith(letterSpacing: -0.15),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 6),
                           Text(
                             project?.author.isNotEmpty == true ? project!.author : 'Unassigned author',
                             maxLines: 1,
@@ -167,7 +140,7 @@ class ProjectStage extends StatelessWidget {
                           ),
                           if (edited.isNotEmpty)
                             Padding(
-                              padding: const EdgeInsets.only(top: 18),
+                              padding: const EdgeInsets.only(top: 14),
                               child: Center(child: _Chip('Last edited $edited')),
                             ),
                           const SizedBox(height: 30),
