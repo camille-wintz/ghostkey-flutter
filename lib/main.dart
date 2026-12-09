@@ -9,9 +9,11 @@ import 'dictation/dictation_flow.dart';
 import 'dictation/orphan_sweep.dart';
 import 'editor/capture_launchers.dart';
 import 'scan/scan_flow.dart';
+import 'server/faults/report.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  installFaultReports();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Color(0x00000000),
