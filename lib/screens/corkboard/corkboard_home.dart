@@ -15,6 +15,7 @@ import '../../ui/name_sheet.dart';
 import '../../ui/notice_modal.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
+import '../../ui/surface.dart';
 import '../../ui/text.dart';
 import 'board_hero.dart';
 import 'board_row.dart';
@@ -114,7 +115,7 @@ class CorkboardHome extends ConsumerWidget {
             ),
           if (gathering || waiting.isNotEmpty) const SizedBox(height: 20),
           if (list.isEmpty)
-            const _Empty()
+            _Empty(onResearch: () => _research(context, ref), onCreate: () => _newBoard(context, ref))
           else ...[
             BoardHero(projectId: projectId, board: list.first, onOpen: () => _openBoard(context, list.first.id)),
             if (list.length > 1) ...[
@@ -150,32 +151,34 @@ class CorkboardHome extends ConsumerWidget {
               onBack: () => Navigator.of(context).pop(),
             ),
             Expanded(child: body),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(DsGeom.panelPad, 8, DsGeom.panelPad, 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GkButton(
-                      label: 'New board',
-                      variant: ButtonVariant.outline,
-                      wide: true,
-                      leading: Icon(LucideIcons.plus, size: 16, color: Ds.soft),
-                      onPressed: () => _newBoard(context, ref),
+            // An empty room's two doors are the page itself; the bar would repeat them.
+            if (boards.value?.isEmpty != true)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DsGeom.panelPad, 8, DsGeom.panelPad, 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GkButton(
+                        label: 'New board',
+                        variant: ButtonVariant.outline,
+                        wide: true,
+                        leading: Icon(LucideIcons.plus, size: 16, color: Ds.soft),
+                        onPressed: () => _newBoard(context, ref),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: GkButton(
-                      label: 'Research',
-                      variant: ButtonVariant.outline,
-                      wide: true,
-                      leading: Icon(LucideIcons.search, size: 16, color: Ds.soft),
-                      onPressed: () => _research(context, ref),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: GkButton(
+                        label: 'Research',
+                        variant: ButtonVariant.outline,
+                        wide: true,
+                        leading: Icon(LucideIcons.search, size: 16, color: Ds.soft),
+                        onPressed: () => _research(context, ref),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -185,22 +188,83 @@ class CorkboardHome extends ConsumerWidget {
 
 bool _researched(List<ResearchRun> runs, String boardId) => runs.any((r) => r.boardId == boardId);
 
+/// A room with no boards yet: its two ways in, as doors. Research leads — it
+/// is the room's big thing — and a plain board follows.
 class _Empty extends StatelessWidget {
-  const _Empty();
+  const _Empty({required this.onResearch, required this.onCreate});
+  final VoidCallback onResearch;
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 48),
+    padding: const EdgeInsets.only(top: 12),
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const BrandTitle('No boards yet', align: TextAlign.center),
+        _Door(
+          lead: true,
+          icon: LucideIcons.search,
+          title: 'Research',
+          line: 'Ask a question; get the sources worth trusting, drawn into a board.',
+          onOpen: onResearch,
+        ),
         const SizedBox(height: 10),
-        Text(
-          'Pictures, stray lines, and the ideas wired between them.',
-          textAlign: TextAlign.center,
-          style: DsStyle.prose(const DsStep(17, 24), color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
+        _Door(
+          icon: LucideIcons.plus,
+          title: 'Create a board',
+          line: 'Pictures, stray lines, and the ideas wired between them.',
+          onOpen: onCreate,
         ),
       ],
     ),
   );
+}
+
+/// One way in: a mark on a plate, what it is, a soft line, an arrow — the
+/// project home's room card (room_row.dart), for an action instead of a room.
+class _Door extends StatelessWidget {
+  const _Door({required this.icon, required this.title, required this.line, required this.onOpen, this.lead = false});
+  final IconData icon;
+  final String title;
+  final String line;
+  final VoidCallback onOpen;
+  final bool lead;
+
+  @override
+  Widget build(BuildContext context) {
+    final plate = lead ? 64.0 : 52.0;
+    final row = Row(
+      children: [
+        Container(
+          width: plate,
+          height: plate,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: Ds.veilHi, borderRadius: BorderRadius.circular(17 / 60 * plate)),
+          child: Icon(icon, size: lead ? 28 : 22, color: lead ? Ds.accent : Ds.soft),
+        ),
+        SizedBox(width: lead ? 16 : 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: lead
+                    ? DsStyle.prose(const DsStep(22, 27), weight: FontWeight.w600)
+                    : DsStyle.ui(const DsStep(17, 23), color: Ds.hi, weight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              Text(line, style: DsStyle.ui(DsText.body, color: Ds.mid)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        Icon(LucideIcons.arrowRight, size: lead ? 20 : 16, color: lead ? Ds.accent : Ds.low),
+      ],
+    );
+    final padding = lead ? const EdgeInsets.fromLTRB(14, 16, 18, 16) : const EdgeInsets.fromLTRB(10, 12, 14, 12);
+    return lead
+        ? LitSurface(onPressed: onOpen, semanticLabel: title, padding: padding, child: row)
+        : Surface(onPressed: onOpen, semanticLabel: title, padding: padding, child: row);
+  }
 }
