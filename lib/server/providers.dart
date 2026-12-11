@@ -73,8 +73,8 @@ final quotaProvider = FutureProvider<QuotaSnapshot>((ref) => getQuota());
 
 final planCatalogProvider = FutureProvider<PlanCatalog>((ref) => getPlanCatalog());
 
-/// The model pickers (GET /api/models). The same for every account, so it
-/// survives sign-out like the plan catalog. No fallback list: until it lands
+/// The model pickers (GET /api/models), as the server offers them to this
+/// account, so it is dropped on sign-out. No fallback list: until it lands
 /// the chat picker offers nothing and a turn sends no model.
 final modelCatalogProvider = FutureProvider<ModelCatalog>((ref) => getModelCatalog());
 
@@ -89,6 +89,7 @@ void clearServerCache(WidgetRef ref) {
   ref.invalidate(seriesByIdProvider);
   ref.invalidate(subscriptionProvider);
   ref.invalidate(accessProvider);
+  ref.invalidate(modelCatalogProvider);
   ref.invalidate(quotaProvider);
   ref.invalidate(preferencesProvider);
 }
