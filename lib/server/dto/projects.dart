@@ -73,11 +73,15 @@ class CoverThumbnail {
 enum TypographyMode {
   curly,
   guillemets,
+  guillemetsTight,
+  guillemetsReversed,
   german,
   none;
 
   static TypographyMode fromWire(String? value) => switch (value) {
     'guillemets' => TypographyMode.guillemets,
+    'guillemetsTight' => TypographyMode.guillemetsTight,
+    'guillemetsReversed' => TypographyMode.guillemetsReversed,
     'german' => TypographyMode.german,
     'none' => TypographyMode.none,
     _ => TypographyMode.curly,

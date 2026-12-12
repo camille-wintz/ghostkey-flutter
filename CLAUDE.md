@@ -85,8 +85,11 @@ a Mara board's writes are the server's one-card routes, never a whole-map PUT
   room subclasses it with its patience and what a landing makes stale) and
   `autosave/field_autosave.dart` (`FieldAutosave` — a typed field that is not
   a manuscript document, debounced and flushed on dispose).
-- **Pure logic** in `lib/core/`: `typography` (smart quotes — one text in
-  four repos, edit all together), `chapter_search`, `chapter_reorder`,
+- **Pure logic** in `lib/core/`: `typography` (smart quotes; `typography/` holds the
+  style table — the server's `styles.json`, copied with the shared
+  `cases.json` by `dart run tool/typography_sync.dart`, which also writes
+  `styles.g.dart` — and the Dart engine, type-time edit and fold that read
+  it; no file there names a style), `chapter_search`, `chapter_reorder`,
   `plan_markers`, `dictation_join`, `words`, `dates`, `ids`. Testable without a
   device; put tests in `test/core/`.
 
@@ -224,9 +227,12 @@ The two rules that bite from here:
 - **Push the server first** when a change spans both. A client calling a
   route the deployed server lacks is a broken app; the reverse is harmless.
 
-Also worth knowing: `lib/core/typography.dart` (smart quotes) is one text
-living in more than one repo. Edit every copy together or they disagree
-about the same manuscript.
+Also worth knowing: the typography's style table and case list
+(`lib/core/typography/styles.json`, `cases.json`) are the server's, copied
+here by `dart run tool/typography_sync.dart` — a new style is added there,
+never here. The Dart engine beside them is a port of the server's
+TypeScript, and `test/core/typography_test.dart` runs the shared cases
+against it and fails when the copy has drifted.
 
 ## Code style
 

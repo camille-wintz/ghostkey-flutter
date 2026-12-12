@@ -187,7 +187,7 @@ class LineEditReview extends AsyncNotifier<LineEditState> {
     final resolved = resolveNote(subject.text, note.quote, note.suggestion);
     if (resolved is! Applicable) return null;
     final before = subject.text.substring(0, resolved.range.from);
-    final mode = ref.read(projectProvider(key.projectId)).value?.project.typography ?? TypographyMode.curly;
+    final mode = ref.read(projectProvider(key.projectId)).value?.project.typography ?? defaultTypography;
     final replaced =
         before + applyTypography(resolved.proposed, before, mode) + subject.text.substring(resolved.range.to);
     return _write(replaced, subject.version);

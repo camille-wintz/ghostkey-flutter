@@ -1,0 +1,1312 @@
+{
+  "apply": [
+    {
+      "name": "curly #0",
+      "mode": "curly",
+      "text": "\"Hello,\" she said.",
+      "before": "",
+      "expect": "“Hello,” she said."
+    },
+    {
+      "name": "curly #1",
+      "mode": "curly",
+      "text": "It's a dog's life",
+      "before": "",
+      "expect": "It’s a dog’s life"
+    },
+    {
+      "name": "curly #2",
+      "mode": "curly",
+      "text": "'Quoted' word",
+      "before": "",
+      "expect": "‘Quoted’ word"
+    },
+    {
+      "name": "curly #3",
+      "mode": "curly",
+      "text": "Wait -- what...",
+      "before": "",
+      "expect": "Wait — what…"
+    },
+    {
+      "name": "curly #4",
+      "mode": "curly",
+      "text": "Bonjour ! Ça va ? Oui : non ; bien.",
+      "before": "",
+      "expect": "Bonjour ! Ça va ? Oui : non ; bien."
+    },
+    {
+      "name": "curly #5",
+      "mode": "curly",
+      "text": "\"Bonjour\" dit-il",
+      "before": "",
+      "expect": "“Bonjour” dit-il"
+    },
+    {
+      "name": "curly #6",
+      "mode": "curly",
+      "text": "« Salut » dit-elle",
+      "before": "",
+      "expect": "« Salut » dit-elle"
+    },
+    {
+      "name": "curly #7",
+      "mode": "curly",
+      "text": "She said \"hi",
+      "before": "He said \"",
+      "expect": "She said ”hi"
+    },
+    {
+      "name": "curly #8",
+      "mode": "curly",
+      "text": "rock 'n' roll",
+      "before": "",
+      "expect": "rock ‘n’ roll"
+    },
+    {
+      "name": "curly #9",
+      "mode": "curly",
+      "text": "end.\"",
+      "before": "She said \"the ",
+      "expect": "end.”"
+    },
+    {
+      "name": "curly #10",
+      "mode": "curly",
+      "text": "1990's",
+      "before": "",
+      "expect": "1990’s"
+    },
+    {
+      "name": "curly #11",
+      "mode": "curly",
+      "text": "\"Nested 'inner' quote\"",
+      "before": "",
+      "expect": "“Nested ‘inner’ quote”"
+    },
+    {
+      "name": "guillemets #12",
+      "mode": "guillemets",
+      "text": "\"Hello,\" she said.",
+      "before": "",
+      "expect": "«\u202FHello,\u202F» she said."
+    },
+    {
+      "name": "guillemets #13",
+      "mode": "guillemets",
+      "text": "It's a dog's life",
+      "before": "",
+      "expect": "It’s a dog’s life"
+    },
+    {
+      "name": "guillemets #14",
+      "mode": "guillemets",
+      "text": "'Quoted' word",
+      "before": "",
+      "expect": "‘Quoted’ word"
+    },
+    {
+      "name": "guillemets #15",
+      "mode": "guillemets",
+      "text": "Wait -- what...",
+      "before": "",
+      "expect": "Wait — what…"
+    },
+    {
+      "name": "guillemets #16",
+      "mode": "guillemets",
+      "text": "Bonjour ! Ça va ? Oui : non ; bien.",
+      "before": "",
+      "expect": "Bonjour\u202F! Ça va\u202F? Oui\u00A0: non\u202F; bien."
+    },
+    {
+      "name": "guillemets #17",
+      "mode": "guillemets",
+      "text": "\"Bonjour\" dit-il",
+      "before": "",
+      "expect": "«\u202FBonjour\u202F» dit-il"
+    },
+    {
+      "name": "guillemets #18",
+      "mode": "guillemets",
+      "text": "« Salut » dit-elle",
+      "before": "",
+      "expect": "«\u202FSalut\u202F» dit-elle"
+    },
+    {
+      "name": "guillemets #19",
+      "mode": "guillemets",
+      "text": "She said \"hi",
+      "before": "He said \"",
+      "expect": "She said\u202F»hi"
+    },
+    {
+      "name": "guillemets #20",
+      "mode": "guillemets",
+      "text": "rock 'n' roll",
+      "before": "",
+      "expect": "rock ‘n’ roll"
+    },
+    {
+      "name": "guillemets #21",
+      "mode": "guillemets",
+      "text": "end.\"",
+      "before": "She said \"the ",
+      "expect": "end.\u202F»"
+    },
+    {
+      "name": "guillemets #22",
+      "mode": "guillemets",
+      "text": "1990's",
+      "before": "",
+      "expect": "1990’s"
+    },
+    {
+      "name": "guillemets #23",
+      "mode": "guillemets",
+      "text": "\"Nested 'inner' quote\"",
+      "before": "",
+      "expect": "«\u202FNested ‘inner’ quote\u202F»"
+    },
+    {
+      "name": "german #24",
+      "mode": "german",
+      "text": "\"Hello,\" she said.",
+      "before": "",
+      "expect": "„Hello,“ she said."
+    },
+    {
+      "name": "german #25",
+      "mode": "german",
+      "text": "It's a dog's life",
+      "before": "",
+      "expect": "It’s a dog’s life"
+    },
+    {
+      "name": "german #26",
+      "mode": "german",
+      "text": "'Quoted' word",
+      "before": "",
+      "expect": "‚Quoted‘ word"
+    },
+    {
+      "name": "german #27",
+      "mode": "german",
+      "text": "Wait -- what...",
+      "before": "",
+      "expect": "Wait – what…"
+    },
+    {
+      "name": "german #28",
+      "mode": "german",
+      "text": "Bonjour ! Ça va ? Oui : non ; bien.",
+      "before": "",
+      "expect": "Bonjour ! Ça va ? Oui : non ; bien."
+    },
+    {
+      "name": "german #29",
+      "mode": "german",
+      "text": "\"Bonjour\" dit-il",
+      "before": "",
+      "expect": "„Bonjour“ dit-il"
+    },
+    {
+      "name": "german #30",
+      "mode": "german",
+      "text": "« Salut » dit-elle",
+      "before": "",
+      "expect": "« Salut » dit-elle"
+    },
+    {
+      "name": "german #31",
+      "mode": "german",
+      "text": "She said \"hi",
+      "before": "He said \"",
+      "expect": "She said “hi"
+    },
+    {
+      "name": "german #32",
+      "mode": "german",
+      "text": "rock 'n' roll",
+      "before": "",
+      "expect": "rock ‚n‘ roll"
+    },
+    {
+      "name": "german #33",
+      "mode": "german",
+      "text": "end.\"",
+      "before": "She said \"the ",
+      "expect": "end.“"
+    },
+    {
+      "name": "german #34",
+      "mode": "german",
+      "text": "1990's",
+      "before": "",
+      "expect": "1990’s"
+    },
+    {
+      "name": "german #35",
+      "mode": "german",
+      "text": "\"Nested 'inner' quote\"",
+      "before": "",
+      "expect": "„Nested ‚inner‘ quote“"
+    },
+    {
+      "name": "none #36",
+      "mode": "none",
+      "text": "\"Hello,\" she said.",
+      "before": "",
+      "expect": "\"Hello,\" she said."
+    },
+    {
+      "name": "none #37",
+      "mode": "none",
+      "text": "It's a dog's life",
+      "before": "",
+      "expect": "It's a dog's life"
+    },
+    {
+      "name": "none #38",
+      "mode": "none",
+      "text": "'Quoted' word",
+      "before": "",
+      "expect": "'Quoted' word"
+    },
+    {
+      "name": "none #39",
+      "mode": "none",
+      "text": "Wait -- what...",
+      "before": "",
+      "expect": "Wait -- what..."
+    },
+    {
+      "name": "none #40",
+      "mode": "none",
+      "text": "Bonjour ! Ça va ? Oui : non ; bien.",
+      "before": "",
+      "expect": "Bonjour ! Ça va ? Oui : non ; bien."
+    },
+    {
+      "name": "none #41",
+      "mode": "none",
+      "text": "\"Bonjour\" dit-il",
+      "before": "",
+      "expect": "\"Bonjour\" dit-il"
+    },
+    {
+      "name": "none #42",
+      "mode": "none",
+      "text": "« Salut » dit-elle",
+      "before": "",
+      "expect": "« Salut » dit-elle"
+    },
+    {
+      "name": "none #43",
+      "mode": "none",
+      "text": "She said \"hi",
+      "before": "He said \"",
+      "expect": "She said \"hi"
+    },
+    {
+      "name": "none #44",
+      "mode": "none",
+      "text": "rock 'n' roll",
+      "before": "",
+      "expect": "rock 'n' roll"
+    },
+    {
+      "name": "none #45",
+      "mode": "none",
+      "text": "end.\"",
+      "before": "She said \"the ",
+      "expect": "end.\""
+    },
+    {
+      "name": "none #46",
+      "mode": "none",
+      "text": "1990's",
+      "before": "",
+      "expect": "1990's"
+    },
+    {
+      "name": "none #47",
+      "mode": "none",
+      "text": "\"Nested 'inner' quote\"",
+      "before": "",
+      "expect": "\"Nested 'inner' quote\""
+    },
+    {
+      "name": "a clock time keeps its colon tight",
+      "mode": "guillemets",
+      "text": "à 12:30",
+      "before": "",
+      "expect": "à 12:30"
+    },
+    {
+      "name": "a URL scheme keeps its colon tight",
+      "mode": "guillemets",
+      "text": "https://x.fr",
+      "before": "",
+      "expect": "https://x.fr"
+    },
+    {
+      "name": "a colon after a word is still spaced",
+      "mode": "guillemets",
+      "text": "Il dit: oui",
+      "before": "",
+      "expect": "Il dit\u00A0: oui"
+    },
+    {
+      "name": "a French quotation is set",
+      "mode": "guillemets",
+      "text": "\"Viens !\"",
+      "before": "",
+      "expect": "«\u202FViens\u202F!\u202F»"
+    },
+    {
+      "name": "typesetting twice changes nothing",
+      "mode": "guillemets",
+      "text": "«\u202FViens\u202F!\u202F»",
+      "before": "",
+      "expect": "«\u202FViens\u202F!\u202F»"
+    },
+    {
+      "name": "a plural possessive",
+      "mode": "curly",
+      "text": "the dogs’ bowls",
+      "before": "She fed ",
+      "expect": "the dogs’ bowls"
+    },
+    {
+      "name": "a possessive before punctuation",
+      "mode": "curly",
+      "text": "Jess’.",
+      "before": "It was ",
+      "expect": "Jess’."
+    },
+    {
+      "name": "a straight possessive",
+      "mode": "curly",
+      "text": "the dogs' bowls",
+      "before": "",
+      "expect": "the dogs’ bowls"
+    },
+    {
+      "name": "a curled elision",
+      "mode": "curly",
+      "text": "’em all",
+      "before": "Get ",
+      "expect": "’em all"
+    },
+    {
+      "name": "a decade",
+      "mode": "curly",
+      "text": "the ’90s",
+      "before": "In ",
+      "expect": "the ’90s"
+    },
+    {
+      "name": "quotes still open and close",
+      "mode": "curly",
+      "text": "'Hi,' she said.",
+      "before": "x ",
+      "expect": "‘Hi,’ she said."
+    },
+    {
+      "name": "an open quote still closes",
+      "mode": "curly",
+      "text": "’ she said",
+      "before": "‘We were the Jones",
+      "expect": "’ she said"
+    },
+    {
+      "name": "a guillemet typed as itself takes its space",
+      "mode": "guillemets",
+      "text": "«Salut»",
+      "before": "",
+      "expect": "«\u202FSalut\u202F»"
+    },
+    {
+      "name": "a spaced guillemet keeps one space",
+      "mode": "guillemets",
+      "text": "« Salut » dit-elle",
+      "before": "",
+      "expect": "«\u202FSalut\u202F» dit-elle"
+    },
+    {
+      "name": "a closing guillemet after a no-break space",
+      "mode": "guillemets",
+      "text": "«\u00A0Salut\u00A0»",
+      "before": "",
+      "expect": "«\u202FSalut\u00A0»"
+    },
+    {
+      "name": "a second space after an opening mark",
+      "mode": "guillemets",
+      "text": "\"  Salut",
+      "before": "",
+      "expect": "«\u202FSalut"
+    },
+    {
+      "name": "curly marks nest inside guillemets",
+      "mode": "guillemets",
+      "text": "\"Il a dit “non” hier\"",
+      "before": "",
+      "expect": "«\u202FIl a dit “non” hier\u202F»"
+    },
+    {
+      "name": "a quotation opened in the context closes",
+      "mode": "guillemets",
+      "text": "non !\"",
+      "before": "Il cria : «\u202F",
+      "expect": "non\u202F!\u202F»"
+    },
+    {
+      "name": "single quotes inside guillemets",
+      "mode": "guillemets",
+      "text": "\"Le 'mot' juste\"",
+      "before": "",
+      "expect": "«\u202FLe ‘mot’ juste\u202F»"
+    },
+    {
+      "name": "marks of another style pass through curly",
+      "mode": "curly",
+      "text": "„Hallo“ und «Salut»",
+      "before": "",
+      "expect": "„Hallo“ und «Salut»"
+    },
+    {
+      "name": "a german quotation opened in the context closes",
+      "mode": "german",
+      "text": "Welt\"",
+      "before": "Er sagte: „Hallo ",
+      "expect": "Welt“"
+    },
+    {
+      "name": "nested german quotes",
+      "mode": "german",
+      "text": "\"Er rief 'Halt' und ging\"",
+      "before": "",
+      "expect": "„Er rief ‚Halt‘ und ging“"
+    },
+    {
+      "name": "a typed low-high pair is read for parity",
+      "mode": "german",
+      "text": " \"und\" ",
+      "before": "„Hallo“",
+      "expect": " „und“ "
+    },
+    {
+      "name": "an ellipsis then a dash",
+      "mode": "german",
+      "text": "Na... -- gut",
+      "before": "",
+      "expect": "Na… – gut"
+    },
+    {
+      "name": "straight quotes take the marks, with no space",
+      "mode": "guillemetsTight",
+      "text": "\"Komm her!\", sagte sie. \"Jetzt?\"",
+      "before": "",
+      "expect": "«Komm her!», sagte sie. «Jetzt?»"
+    },
+    {
+      "name": "nested quotes",
+      "mode": "guillemetsTight",
+      "text": "\"Er rief 'Halt' und ging\"",
+      "before": "",
+      "expect": "«Er rief ‹Halt› und ging»"
+    },
+    {
+      "name": "typeset text is left as it is",
+      "mode": "guillemetsTight",
+      "text": "«Komm her!», sagte sie. «Er rief ‹Halt!›»",
+      "before": "",
+      "expect": "«Komm her!», sagte sie. «Er rief ‹Halt!›»"
+    },
+    {
+      "name": "a quotation opened in the context closes",
+      "mode": "guillemetsTight",
+      "text": "Welt\"",
+      "before": "Er sagte: «Hallo ",
+      "expect": "Welt»"
+    },
+    {
+      "name": "a closed quotation in the context opens the next",
+      "mode": "guillemetsTight",
+      "text": " \"Und?\"",
+      "before": "«Hallo.»",
+      "expect": " «Und?»"
+    },
+    {
+      "name": "an apostrophe",
+      "mode": "guillemetsTight",
+      "text": "Wie geht's? Ich hab' es.",
+      "before": "",
+      "expect": "Wie geht’s? Ich hab’ es."
+    },
+    {
+      "name": "a spaced en dash and an ellipsis",
+      "mode": "guillemetsTight",
+      "text": "Er kam -- endlich -- an...",
+      "before": "",
+      "expect": "Er kam – endlich – an…"
+    },
+    {
+      "name": "no space before ! ? : ;",
+      "mode": "guillemetsTight",
+      "text": "Halt! Wer da? Er: ja; nein.",
+      "before": "",
+      "expect": "Halt! Wer da? Er: ja; nein."
+    },
+    {
+      "name": "straight quotes take the marks, with no space",
+      "mode": "guillemetsReversed",
+      "text": "\"Komm her!\", sagte sie. \"Jetzt?\"",
+      "before": "",
+      "expect": "»Komm her!«, sagte sie. »Jetzt?«"
+    },
+    {
+      "name": "nested quotes",
+      "mode": "guillemetsReversed",
+      "text": "\"Er rief 'Halt' und ging\"",
+      "before": "",
+      "expect": "»Er rief ›Halt‹ und ging«"
+    },
+    {
+      "name": "typeset text is left as it is",
+      "mode": "guillemetsReversed",
+      "text": "»Komm her!«, sagte sie. »Er rief ›Halt!‹«",
+      "before": "",
+      "expect": "»Komm her!«, sagte sie. »Er rief ›Halt!‹«"
+    },
+    {
+      "name": "a quotation opened in the context closes",
+      "mode": "guillemetsReversed",
+      "text": "Welt\"",
+      "before": "Er sagte: »Hallo ",
+      "expect": "Welt«"
+    },
+    {
+      "name": "a closed quotation in the context opens the next",
+      "mode": "guillemetsReversed",
+      "text": " \"Und?\"",
+      "before": "»Hallo.«",
+      "expect": " »Und?«"
+    },
+    {
+      "name": "an apostrophe",
+      "mode": "guillemetsReversed",
+      "text": "Wie geht's? Ich hab' es.",
+      "before": "",
+      "expect": "Wie geht’s? Ich hab’ es."
+    },
+    {
+      "name": "a spaced en dash and an ellipsis",
+      "mode": "guillemetsReversed",
+      "text": "Er kam -- endlich -- an...",
+      "before": "",
+      "expect": "Er kam – endlich – an…"
+    },
+    {
+      "name": "no space before ! ? : ;",
+      "mode": "guillemetsReversed",
+      "text": "Halt! Wer da? Er: ja; nein.",
+      "before": "",
+      "expect": "Halt! Wer da? Er: ja; nein."
+    }
+  ],
+  "edit": [
+    {
+      "name": "curly #0",
+      "mode": "curly",
+      "before": "She said ",
+      "after": "She said \"",
+      "expect": {
+        "text": "She said “",
+        "cursor": 10
+      }
+    },
+    {
+      "name": "curly #1",
+      "mode": "curly",
+      "before": "She said \"hi",
+      "after": "She said \"hi\"",
+      "expect": {
+        "text": "She said \"hi”",
+        "cursor": 13
+      }
+    },
+    {
+      "name": "curly #2",
+      "mode": "curly",
+      "before": "Wait -",
+      "after": "Wait --",
+      "expect": {
+        "text": "Wait —",
+        "cursor": 6
+      }
+    },
+    {
+      "name": "curly #3",
+      "mode": "curly",
+      "before": "Wait..",
+      "after": "Wait...",
+      "expect": {
+        "text": "Wait…",
+        "cursor": 5
+      }
+    },
+    {
+      "name": "curly #4",
+      "mode": "curly",
+      "before": "Bonjour",
+      "after": "Bonjour !",
+      "expect": null
+    },
+    {
+      "name": "curly #5",
+      "mode": "curly",
+      "before": "Bonjour ",
+      "after": "Bonjour !",
+      "expect": null
+    },
+    {
+      "name": "curly #6",
+      "mode": "curly",
+      "before": "« Salut",
+      "after": "« Salut »",
+      "expect": null
+    },
+    {
+      "name": "curly #7",
+      "mode": "curly",
+      "before": "« Salut ",
+      "after": "« Salut »",
+      "expect": null
+    },
+    {
+      "name": "curly #8",
+      "mode": "curly",
+      "before": "«\u202F",
+      "after": "«\u202F ",
+      "expect": null
+    },
+    {
+      "name": "curly #9",
+      "mode": "curly",
+      "before": "It",
+      "after": "It'",
+      "expect": {
+        "text": "It’",
+        "cursor": 3
+      }
+    },
+    {
+      "name": "curly #10",
+      "mode": "curly",
+      "before": "It's",
+      "after": "It's ",
+      "expect": null
+    },
+    {
+      "name": "curly #11",
+      "mode": "curly",
+      "before": "abc",
+      "after": "abd",
+      "expect": null
+    },
+    {
+      "name": "guillemets #12",
+      "mode": "guillemets",
+      "before": "She said ",
+      "after": "She said \"",
+      "expect": {
+        "text": "She said «\u202F",
+        "cursor": 11
+      }
+    },
+    {
+      "name": "guillemets #13",
+      "mode": "guillemets",
+      "before": "She said \"hi",
+      "after": "She said \"hi\"",
+      "expect": {
+        "text": "She said \"hi\u202F»",
+        "cursor": 14
+      }
+    },
+    {
+      "name": "guillemets #14",
+      "mode": "guillemets",
+      "before": "Wait -",
+      "after": "Wait --",
+      "expect": {
+        "text": "Wait —",
+        "cursor": 6
+      }
+    },
+    {
+      "name": "guillemets #15",
+      "mode": "guillemets",
+      "before": "Wait..",
+      "after": "Wait...",
+      "expect": {
+        "text": "Wait…",
+        "cursor": 5
+      }
+    },
+    {
+      "name": "guillemets #16",
+      "mode": "guillemets",
+      "before": "Bonjour",
+      "after": "Bonjour !",
+      "expect": {
+        "text": "Bonjour\u202F!",
+        "cursor": 9
+      }
+    },
+    {
+      "name": "guillemets #17",
+      "mode": "guillemets",
+      "before": "Bonjour ",
+      "after": "Bonjour !",
+      "expect": {
+        "text": "Bonjour\u202F!",
+        "cursor": 9
+      }
+    },
+    {
+      "name": "guillemets #18",
+      "mode": "guillemets",
+      "before": "« Salut",
+      "after": "« Salut »",
+      "expect": {
+        "text": "« Salut\u202F»",
+        "cursor": 9
+      }
+    },
+    {
+      "name": "guillemets #19",
+      "mode": "guillemets",
+      "before": "« Salut ",
+      "after": "« Salut »",
+      "expect": {
+        "text": "« Salut\u202F»",
+        "cursor": 9
+      }
+    },
+    {
+      "name": "guillemets #20",
+      "mode": "guillemets",
+      "before": "«\u202F",
+      "after": "«\u202F ",
+      "expect": {
+        "text": "«\u202F",
+        "cursor": 2
+      }
+    },
+    {
+      "name": "guillemets #21",
+      "mode": "guillemets",
+      "before": "It",
+      "after": "It'",
+      "expect": {
+        "text": "It’",
+        "cursor": 3
+      }
+    },
+    {
+      "name": "guillemets #22",
+      "mode": "guillemets",
+      "before": "It's",
+      "after": "It's ",
+      "expect": null
+    },
+    {
+      "name": "guillemets #23",
+      "mode": "guillemets",
+      "before": "abc",
+      "after": "abd",
+      "expect": null
+    },
+    {
+      "name": "german #24",
+      "mode": "german",
+      "before": "She said ",
+      "after": "She said \"",
+      "expect": {
+        "text": "She said „",
+        "cursor": 10
+      }
+    },
+    {
+      "name": "german #25",
+      "mode": "german",
+      "before": "She said \"hi",
+      "after": "She said \"hi\"",
+      "expect": {
+        "text": "She said \"hi“",
+        "cursor": 13
+      }
+    },
+    {
+      "name": "german #26",
+      "mode": "german",
+      "before": "Wait -",
+      "after": "Wait --",
+      "expect": {
+        "text": "Wait –",
+        "cursor": 6
+      }
+    },
+    {
+      "name": "german #27",
+      "mode": "german",
+      "before": "Wait..",
+      "after": "Wait...",
+      "expect": {
+        "text": "Wait…",
+        "cursor": 5
+      }
+    },
+    {
+      "name": "german #28",
+      "mode": "german",
+      "before": "Bonjour",
+      "after": "Bonjour !",
+      "expect": null
+    },
+    {
+      "name": "german #29",
+      "mode": "german",
+      "before": "Bonjour ",
+      "after": "Bonjour !",
+      "expect": null
+    },
+    {
+      "name": "german #30",
+      "mode": "german",
+      "before": "« Salut",
+      "after": "« Salut »",
+      "expect": null
+    },
+    {
+      "name": "german #31",
+      "mode": "german",
+      "before": "« Salut ",
+      "after": "« Salut »",
+      "expect": null
+    },
+    {
+      "name": "german #32",
+      "mode": "german",
+      "before": "«\u202F",
+      "after": "«\u202F ",
+      "expect": null
+    },
+    {
+      "name": "german #33",
+      "mode": "german",
+      "before": "It",
+      "after": "It'",
+      "expect": {
+        "text": "It’",
+        "cursor": 3
+      }
+    },
+    {
+      "name": "german #34",
+      "mode": "german",
+      "before": "It's",
+      "after": "It's ",
+      "expect": null
+    },
+    {
+      "name": "german #35",
+      "mode": "german",
+      "before": "abc",
+      "after": "abd",
+      "expect": null
+    },
+    {
+      "name": "none #36",
+      "mode": "none",
+      "before": "She said ",
+      "after": "She said \"",
+      "expect": null
+    },
+    {
+      "name": "none #37",
+      "mode": "none",
+      "before": "She said \"hi",
+      "after": "She said \"hi\"",
+      "expect": null
+    },
+    {
+      "name": "none #38",
+      "mode": "none",
+      "before": "Wait -",
+      "after": "Wait --",
+      "expect": null
+    },
+    {
+      "name": "none #39",
+      "mode": "none",
+      "before": "Wait..",
+      "after": "Wait...",
+      "expect": null
+    },
+    {
+      "name": "none #40",
+      "mode": "none",
+      "before": "Bonjour",
+      "after": "Bonjour !",
+      "expect": null
+    },
+    {
+      "name": "none #41",
+      "mode": "none",
+      "before": "Bonjour ",
+      "after": "Bonjour !",
+      "expect": null
+    },
+    {
+      "name": "none #42",
+      "mode": "none",
+      "before": "« Salut",
+      "after": "« Salut »",
+      "expect": null
+    },
+    {
+      "name": "none #43",
+      "mode": "none",
+      "before": "« Salut ",
+      "after": "« Salut »",
+      "expect": null
+    },
+    {
+      "name": "none #44",
+      "mode": "none",
+      "before": "«\u202F",
+      "after": "«\u202F ",
+      "expect": null
+    },
+    {
+      "name": "none #45",
+      "mode": "none",
+      "before": "It",
+      "after": "It'",
+      "expect": null
+    },
+    {
+      "name": "none #46",
+      "mode": "none",
+      "before": "It's",
+      "after": "It's ",
+      "expect": null
+    },
+    {
+      "name": "none #47",
+      "mode": "none",
+      "before": "abc",
+      "after": "abd",
+      "expect": null
+    },
+    {
+      "name": "an opening mark",
+      "mode": "guillemetsTight",
+      "before": "Er sagte: ",
+      "after": "Er sagte: \"",
+      "expect": {
+        "text": "Er sagte: «",
+        "cursor": 11
+      }
+    },
+    {
+      "name": "a closing mark",
+      "mode": "guillemetsTight",
+      "before": "«Komm her!",
+      "after": "«Komm her!\"",
+      "expect": {
+        "text": "«Komm her!»",
+        "cursor": 11
+      }
+    },
+    {
+      "name": "! takes no space",
+      "mode": "guillemetsTight",
+      "before": "«Komm her",
+      "after": "«Komm her!",
+      "expect": null
+    },
+    {
+      "name": "the second dash",
+      "mode": "guillemetsTight",
+      "before": "Er kam -",
+      "after": "Er kam --",
+      "expect": {
+        "text": "Er kam –",
+        "cursor": 8
+      }
+    },
+    {
+      "name": "a space after the opening mark stands",
+      "mode": "guillemetsTight",
+      "before": "«",
+      "after": "« ",
+      "expect": null
+    },
+    {
+      "name": "an opening mark",
+      "mode": "guillemetsReversed",
+      "before": "Er sagte: ",
+      "after": "Er sagte: \"",
+      "expect": {
+        "text": "Er sagte: »",
+        "cursor": 11
+      }
+    },
+    {
+      "name": "a closing mark",
+      "mode": "guillemetsReversed",
+      "before": "»Komm her!",
+      "after": "»Komm her!\"",
+      "expect": {
+        "text": "»Komm her!«",
+        "cursor": 11
+      }
+    },
+    {
+      "name": "! takes no space",
+      "mode": "guillemetsReversed",
+      "before": "»Komm her",
+      "after": "»Komm her!",
+      "expect": null
+    },
+    {
+      "name": "the second dash",
+      "mode": "guillemetsReversed",
+      "before": "Er kam -",
+      "after": "Er kam --",
+      "expect": {
+        "text": "Er kam –",
+        "cursor": 8
+      }
+    },
+    {
+      "name": "a space after the opening mark stands",
+      "mode": "guillemetsReversed",
+      "before": "»",
+      "after": "» ",
+      "expect": null
+    }
+  ],
+  "locate": [
+    {
+      "name": "an exact, unique quote",
+      "doc": "She opened the door. The hall was dark.",
+      "quote": "The hall was dark",
+      "expect": {
+        "from": 21,
+        "to": 38
+      }
+    },
+    {
+      "name": "a repeated quote is ambiguous",
+      "doc": "She smiled. He left. She smiled.",
+      "quote": "She smiled",
+      "expect": null
+    },
+    {
+      "name": "French spacing before ! and ? folds away",
+      "doc": "Il cria\u202F: «\u202FViens\u202F!\u202F» Puis rien.",
+      "quote": "cria: \"Viens!\"",
+      "expect": {
+        "from": 3,
+        "to": 21
+      }
+    },
+    {
+      "name": "typography folds both ways and maps back onto the original",
+      "doc": "Il dit : « Bonjour » et partit.",
+      "quote": "\"Bonjour\" et partit",
+      "expect": {
+        "from": 9,
+        "to": 30
+      }
+    },
+    {
+      "name": "curly apostrophes and em dashes match straight ones",
+      "doc": "It’s late — too late.",
+      "quote": "It's late - too",
+      "expect": {
+        "from": 0,
+        "to": 15
+      }
+    },
+    {
+      "name": "a quote that is not there",
+      "doc": "Nothing here.",
+      "quote": "something else",
+      "expect": null
+    },
+    {
+      "name": "low-high quotes match straight ones",
+      "doc": "Er sagte: „Hallo Welt“ und ging.",
+      "quote": "\"Hallo Welt\" und",
+      "expect": {
+        "from": 10,
+        "to": 26
+      }
+    },
+    {
+      "name": "case and line breaks fold",
+      "doc": "The Hall\nwas dark.",
+      "quote": "the hall was dark",
+      "expect": {
+        "from": 0,
+        "to": 17
+      }
+    },
+    {
+      "name": "a folded quote that repeats is ambiguous",
+      "doc": "« Oui » dit-il. « Oui » dit-elle.",
+      "quote": "\"Oui\"",
+      "expect": null
+    },
+    {
+      "name": "reversed guillemets match straight ones",
+      "doc": "Er sagte: »Hallo Welt« und ging.",
+      "quote": "\"Hallo Welt\" und",
+      "expect": {
+        "from": 10,
+        "to": 26
+      }
+    }
+  ],
+  "detect": [
+    {
+      "name": "straight quotes say nothing",
+      "texts": [
+        "\"Hello,\" she said. \"Hi.\" \"Bye.\""
+      ],
+      "expect": null
+    },
+    {
+      "name": "curly quotes",
+      "texts": [
+        "“One.” “Two.” “Three.”"
+      ],
+      "expect": "curly"
+    },
+    {
+      "name": "guillemets",
+      "texts": [
+        "« Un. » « Deux. » « Trois. »"
+      ],
+      "expect": "guillemets"
+    },
+    {
+      "name": "French spacing with no guillemets",
+      "texts": [
+        "— Viens\u202F! — Quoi\u202F? — Vite\u00A0: cours\u202F!"
+      ],
+      "expect": "guillemets"
+    },
+    {
+      "name": "low-high quotes",
+      "texts": [
+        "„Eins.“ „Zwei.“ „Drei.“"
+      ],
+      "expect": "german"
+    },
+    {
+      "name": "two marks are noise",
+      "texts": [
+        "“One.” “Two.”"
+      ],
+      "expect": null
+    },
+    {
+      "name": "low-high outnumbered by closing curly reads as curly",
+      "texts": [
+        "„a“ „b“ „c“ “d” “e” “f” “g”"
+      ],
+      "expect": "curly"
+    },
+    {
+      "name": "French wins a tie",
+      "texts": [
+        "« a » « b » « c » “d” “e” “f”"
+      ],
+      "expect": "guillemets"
+    },
+    {
+      "name": "marks are counted across texts",
+      "texts": [
+        "« a »",
+        "« b »",
+        "« c »"
+      ],
+      "expect": "guillemets"
+    },
+    {
+      "name": "reversed guillemets",
+      "texts": [
+        "»Komm her!«, sagte sie. »Jetzt?« Er nickte. »Ja« »Gut.«"
+      ],
+      "expect": "guillemetsReversed"
+    },
+    {
+      "name": "tight guillemets",
+      "texts": [
+        "«Komm her!», sagte sie. «Jetzt?» Er nickte. «Ja.»"
+      ],
+      "expect": "guillemetsTight"
+    },
+    {
+      "name": "tight guillemets in Spanish",
+      "texts": [
+        "«¿Vienes?» «Sí.» «¡Vamos!»"
+      ],
+      "expect": "guillemetsTight"
+    },
+    {
+      "name": "plain-spaced French guillemets",
+      "texts": [
+        "« Un ! », dit-il. « Deux ? » « Trois. »"
+      ],
+      "expect": "guillemets"
+    },
+    {
+      "name": "tight guillemets with French spacing inside are French",
+      "texts": [
+        "«Viens !» «Quoi ?» «Vite : cours !»"
+      ],
+      "expect": "guillemets"
+    },
+    {
+      "name": "a stray French space does not turn a tight book French",
+      "texts": [
+        "«Ja.» «Nein.» «Gut.» «Komm !» «Geh.»"
+      ],
+      "expect": "guillemetsTight"
+    },
+    {
+      "name": "a French quotation inside reversed guillemets",
+      "texts": [
+        "»Er sagte« »Sie auch« »Wir« « Oui »"
+      ],
+      "expect": "guillemetsReversed"
+    },
+    {
+      "name": "French with an elided article before the mark",
+      "texts": [
+        "l’« un » d’« autre » qu’« ici »"
+      ],
+      "expect": "guillemets"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "default": "curly",
+  "styles": {
+    "curly": {
+      "double": { "open": "“", "close": "”", "inside": "" },
+      "single": { "open": "‘", "close": "’" },
+      "openers": "“",
+      "closers": "”",
+      "singleOpeners": "‘",
+      "singleClosers": "’",
+      "spaceBefore": {},
+      "setsOwnMarks": false,
+      "dash": "—",
+      "ellipsis": "…",
+      "detect": { "evidence": ["“"], "unless": [], "yieldsTo": ["german"] }
+    },
+    "guillemets": {
+      "double": { "open": "«", "close": "»", "inside": "\u202F" },
+      "single": { "open": "‘", "close": "’" },
+      "openers": "«“",
+      "closers": "»”",
+      "singleOpeners": "‘",
+      "singleClosers": "’",
+      "spaceBefore": { ";": "\u202F", "!": "\u202F", "?": "\u202F", ":": "\u00A0" },
+      "setsOwnMarks": true,
+      "dash": "—",
+      "ellipsis": "…",
+      "detect": { "evidence": ["(?:^|[\\s(\\[—–*_'’-])«(?=\\s|[^«»]{0,300}[\\p{L}\\p{N}]\\s[;:!?])", "[\\p{L}\\p{N}][\\u00A0\\u202F][;:!?]"], "unless": [], "yieldsTo": [] }
+    },
+    "guillemetsTight": {
+      "double": { "open": "«", "close": "»", "inside": "" },
+      "single": { "open": "‹", "close": "›" },
+      "openers": "«",
+      "closers": "»",
+      "singleOpeners": "‹",
+      "singleClosers": "›",
+      "spaceBefore": {},
+      "setsOwnMarks": false,
+      "dash": "–",
+      "ellipsis": "…",
+      "detect": { "evidence": ["(?:^|[\\s(\\[—–*_'’-])«(?=[\\p{L}\\p{N}…‹›‚'’*_¿¡])"], "unless": [], "yieldsTo": [] }
+    },
+    "guillemetsReversed": {
+      "double": { "open": "»", "close": "«", "inside": "" },
+      "single": { "open": "›", "close": "‹" },
+      "openers": "»",
+      "closers": "«",
+      "singleOpeners": "›",
+      "singleClosers": "‹",
+      "spaceBefore": {},
+      "setsOwnMarks": false,
+      "dash": "–",
+      "ellipsis": "…",
+      "detect": { "evidence": ["(?:^|[\\s(\\[—–*_'’-])»(?=[\\p{L}\\p{N}…‹›‚'’*_¿¡])"], "unless": [], "yieldsTo": [] }
+    },
+    "german": {
+      "double": { "open": "„", "close": "“", "inside": "" },
+      "single": { "open": "‚", "close": "‘" },
+      "openers": "„",
+      "closers": "“",
+      "singleOpeners": "‚",
+      "singleClosers": "‘",
+      "spaceBefore": {},
+      "setsOwnMarks": false,
+      "dash": "–",
+      "ellipsis": "…",
+      "detect": { "evidence": ["„"], "unless": ["”"], "yieldsTo": [] }
+    }
+  },
+  "languages": { "fr": "guillemets" },
+  "detectOrder": ["guillemets", "guillemetsTight", "guillemetsReversed", "german", "curly"]
+}

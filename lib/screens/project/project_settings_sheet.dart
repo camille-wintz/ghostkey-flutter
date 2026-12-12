@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/typography.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/projects.dart';
 import '../../server/errors.dart';
@@ -69,6 +70,8 @@ void _refresh(WidgetRef ref, String projectId) {
 const Map<TypographyMode, (String, String)> _typographyLabels = {
   TypographyMode.curly: ('Curly quotes', '“ ” ‘ ’'),
   TypographyMode.guillemets: ('Guillemets', '« » with French spacing before ; : ! ?'),
+  TypographyMode.guillemetsTight: ('Guillemets without spaces', '« » ‹ ›'),
+  TypographyMode.guillemetsReversed: ('Reversed guillemets', '» « › ‹'),
   TypographyMode.german: ('Low-high quotes', '„ “ ‚ ‘'),
   TypographyMode.none: ('None', 'Punctuation stays as typed'),
 };
@@ -189,7 +192,7 @@ class _ProjectSettingsSheetState extends ConsumerState<ProjectSettingsSheet> {
     final data = ref.watch(projectProvider(_projectId)).value;
     final project = data?.project;
     final coverUrl = project != null ? projectCoverUrl(project, data!.assets) : null;
-    final typography = _typography ?? project?.typography ?? TypographyMode.curly;
+    final typography = _typography ?? project?.typography ?? defaultTypography;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
