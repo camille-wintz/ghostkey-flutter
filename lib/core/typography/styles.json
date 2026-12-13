@@ -67,6 +67,6 @@
       "detect": { "evidence": ["„"], "unless": ["”"], "yieldsTo": [] }
     }
   },
-  "languages": { "fr": "guillemets" },
+  "languages": { "fr": "guillemets", "de": "german", "de-CH": "guillemetsTight", "de-LI": "guillemetsTight" },
   "detectOrder": ["guillemets", "guillemetsTight", "guillemetsReversed", "german", "curly"]
 }
