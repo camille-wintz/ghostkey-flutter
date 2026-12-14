@@ -46,8 +46,7 @@ class ShelfSection extends ConsumerWidget {
           context,
           another,
           'Unlimited projects',
-          // The phone has no delete; the desk's shelf does.
-          note: 'Or export and delete a project from your shelf on a computer to make room — free holds one at a time.',
+          note: 'Or delete a project from its ⋮ menu to make room — free holds one at a time. Export it first if you want a copy.',
         );
       } else {
         showNewNovelSheet(context);
@@ -119,6 +118,7 @@ class _Grid extends StatelessWidget {
           ),
           for (final project in projects)
             SizedBox(
+              key: ValueKey(project.id),
               width: width,
               child: ProjectCard(
                 project: project,

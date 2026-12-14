@@ -5,10 +5,13 @@ import '../../ds/tokens.dart';
 import '../../server/dto/projects.dart';
 import '../../server/projects/covers.dart';
 import '../../ui/press.dart';
+import 'project_menu.dart';
+import 'project_menu_button.dart';
 
 /// A book on the shelf: its cover at a book's proportions, then title, author
 /// and series. A project with no cover draws the same frame around a book
-/// glyph, so the grid stays a grid.
+/// glyph, so the grid stays a grid. The ⋮ on the cover, or a hold, opens its
+/// menu.
 class ProjectCard extends StatelessWidget {
   const ProjectCard({super.key, required this.project, required this.series, required this.onPressed});
   final ProjectMeta project;
@@ -16,10 +19,25 @@ class ProjectCard extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => WithProjectMenu(
+    project: project,
+    builder: (context, openMenu) => Stack(
+      children: [
+        _book(openMenu),
+        Positioned(
+          top: 0,
+          right: 0,
+          child: ProjectMenuButton(title: project.displayTitle, onPressed: openMenu, onCover: true),
+        ),
+      ],
+    ),
+  );
+
+  Widget _book(VoidCallback openMenu) {
     final url = projectThumbnailUrl(project);
     return Press(
       onPressed: onPressed,
+      onLongPress: openMenu,
       semanticLabel: project.displayTitle,
       builder: (context, pressed) => Opacity(
         opacity: pressed ? 0.7 : 1,

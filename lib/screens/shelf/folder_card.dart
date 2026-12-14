@@ -10,6 +10,8 @@ import '../../ui/press.dart';
 import '../../ui/sheet.dart';
 import '../../ui/surface.dart';
 import '../../ui/text.dart';
+import 'project_menu.dart';
+import 'project_menu_button.dart';
 
 /// A folder above the shelf. It borrows the design's list row rather than
 /// inventing a third shape: folders read as a different kind of thing than
@@ -85,26 +87,53 @@ class _FolderBooks extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 12),
               children: [
                 for (final project in list)
-                  Press(
+                  _FolderBook(
+                    key: ValueKey(project.id),
+                    project: project,
                     onPressed: () {
                       Navigator.of(context).pop();
                       ref.read(activeProjectProvider.notifier).open(project);
                     },
-                    builder: (context, pressed) => Container(
-                      height: DsGeom.row,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      color: pressed ? Ds.veil : const Color(0x00000000),
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        project.displayTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DsStyle.ui(DsText.body, color: Ds.soft),
-                      ),
-                    ),
                   ),
               ],
             ),
     );
   }
+}
+
+/// One book in an open folder: a tap opens it, a hold or the ⋮ its menu.
+class _FolderBook extends StatelessWidget {
+  const _FolderBook({super.key, required this.project, required this.onPressed});
+  final ProjectMeta project;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => WithProjectMenu(
+    project: project,
+    builder: (context, openMenu) => Row(
+      children: [
+        Expanded(
+          child: Press(
+            onPressed: onPressed,
+            onLongPress: openMenu,
+            semanticLabel: project.displayTitle,
+            builder: (context, pressed) => Container(
+              height: DsGeom.row,
+              padding: const EdgeInsets.only(left: 20),
+              color: pressed ? Ds.veil : const Color(0x00000000),
+              alignment: Alignment.centerLeft,
+              child: Text(
+                project.displayTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DsStyle.ui(DsText.body, color: Ds.soft),
+              ),
+            ),
+          ),
+        ),
+        ProjectMenuButton(title: project.displayTitle, onPressed: openMenu),
+        const SizedBox(width: 8),
+      ],
+    ),
+  );
 }
