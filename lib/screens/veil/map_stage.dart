@@ -23,7 +23,10 @@ class MapStage extends StatefulWidget {
 
 class _MapStageState extends State<MapStage> with SingleTickerProviderStateMixin {
   // A lit thing breathes: opacity and a little size over 7.5 s.
-  late final AnimationController _breath = AnimationController(vsync: this, duration: const Duration(milliseconds: 7500));
+  late final AnimationController _breath = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 7500),
+  );
 
   @override
   void didChangeDependencies() {
@@ -57,7 +60,10 @@ class _MapStageState extends State<MapStage> with SingleTickerProviderStateMixin
             fit: StackFit.expand,
             children: [
               Image.network(widget.url, fit: BoxFit.fill),
-              if (names != null) CustomPaint(painter: MapNamesPainter(names: names, drawingWidth: drawing.width)),
+              if (names != null)
+                CustomPaint(
+                  painter: MapNamesPainter(names: names, drawingWidth: drawing.width, modern: drawing.modern),
+                ),
               AnimatedBuilder(
                 animation: _breath,
                 builder: (context, _) => CustomPaint(

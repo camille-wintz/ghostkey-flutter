@@ -8,17 +8,21 @@ import '../../server/dto/maps.dart';
 import '../../veil/map_lettering.dart';
 
 /// The ink the desk letters a picture map with (`render/ink.ts`): a deep brown
-/// over a paper halo, so a name reads on sea and forest alike.
-const _ink = Color(0xFF1F1409);
-const _halo = Color(0xFFFBF3DC);
+/// over a paper halo, so a name reads on sea and forest alike — or near-black
+/// over white on a present-day map.
+const _parchment = (ink: Color(0xFF1F1409), halo: Color(0xFFFBF3DC));
+const _white = (ink: Color(0xFF16181D), halo: Color(0xFFFFFFFF));
 
 /// A drawn map's names, over its picture — what `MapLettering.tsx` draws on
 /// the desk. Paints in drawing space (1000 across), scaled to the size shown;
 /// where each name goes is [letterMap]'s, not this painter's.
 class MapNamesPainter extends CustomPainter {
-  const MapNamesPainter({required this.names, required this.drawingWidth});
+  const MapNamesPainter({required this.names, required this.drawingWidth, this.modern = false});
   final MapNames names;
   final double drawingWidth;
+  final bool modern;
+
+  ({Color ink, Color halo}) get _colours => modern ? _white : _parchment;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -49,7 +53,7 @@ class MapNamesPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = halo
             ..strokeJoin = StrokeJoin.round
-            ..color = _halo,
+            ..color = _colours.halo,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -57,7 +61,7 @@ class MapNamesPainter extends CustomPainter {
     final over = TextPainter(
       text: TextSpan(
         text: text,
-        style: style.copyWith(color: _ink),
+        style: style.copyWith(color: _colours.ink),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -125,5 +129,6 @@ class MapNamesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(MapNamesPainter old) => old.names != names || old.drawingWidth != drawingWidth;
+  bool shouldRepaint(MapNamesPainter old) =>
+      old.names != names || old.drawingWidth != drawingWidth || old.modern != modern;
 }

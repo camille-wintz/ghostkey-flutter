@@ -136,6 +136,7 @@ class MapDrawing {
     required this.width,
     required this.height,
     required this.overlay,
+    this.modern = false,
     required this.areas,
     required this.lines,
     required this.places,
@@ -147,6 +148,10 @@ class MapDrawing {
   /// The picture carries no names and the client letters them from here
   /// (every map since 2026-12-03). False: the names are painted in.
   final bool overlay;
+
+  /// The picture is a present-day map on white (`look`), so its names sit on
+  /// white paper. False: aged parchment.
+  final bool modern;
   final List<MapArea> areas;
   final List<MapLine> lines;
   final List<MapPlace> places;
@@ -156,6 +161,7 @@ class MapDrawing {
     width: asDouble(json['width'], 1000),
     height: asDouble(json['height'], 700),
     overlay: json['lettering'] == 'overlay',
+    modern: json['look'] == 'modern',
     areas: [
       for (final a in asJsonList(json['areas']))
         MapArea(kind: asString(a['kind']), name: a['name'] as String?, outline: _points(a['outline'])),
@@ -347,9 +353,7 @@ class CharacterWhereabouts {
 
   factory CharacterWhereabouts.fromJson(Json json) => CharacterWhereabouts(
     name: asString(json['name']),
-    stops: [
-      for (final s in asJsonList(json['stops'])) (place: asString(s['place']), within: s['within'] as String?),
-    ],
+    stops: [for (final s in asJsonList(json['stops'])) (place: asString(s['place']), within: s['within'] as String?)],
   );
 }
 
