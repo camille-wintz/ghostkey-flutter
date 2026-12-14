@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../access/plan_sentence.dart';
 import '../../access/plans.dart';
 import '../../access/web_account.dart';
 import '../../auth/session.dart';
@@ -467,30 +468,7 @@ class _PlanSentence extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = snapshot;
-    if (s == null) return const SizedBox.shrink();
-    final grant = s.grant;
-    final subscription = s.subscription;
-    String? line;
-
-    if (grant != null && grant.isGift) {
-      // A gift's expiry is the giver's next renewal, not an end date worth
-      // naming — the sentence is the rule instead.
-      line = subscription != null
-          ? '${planName(grant.plan)}, a gift from a friend — it runs as long as they keep their plan. Your ${planName(subscription.plan)} subscription continues.'
-          : '${planName(grant.plan)}, a gift from a friend — it runs as long as they keep their plan.';
-    } else if (grant != null && grant.isComp) {
-      line = grant.expiresAt == null
-          ? subscription != null
-                ? '${planName(grant.plan)} on the house — yours with no end date. Your ${planName(subscription.plan)} subscription continues.'
-                : '${planName(grant.plan)} on the house — yours with no end date.'
-          : '${planName(grant.plan)} on the house, until ${formatBillingDate(grant.expiresAt!)}.';
-    } else if (subscription != null && subscription.cancelAtPeriodEnd) {
-      line = 'Ends on ${formatBillingDate(subscription.currentPeriodEnd)}.';
-    } else if (subscription != null) {
-      line = 'Renews on ${formatBillingDate(subscription.currentPeriodEnd)}.';
-    }
-
+    final line = planSentence(snapshot);
     if (line == null) return const SizedBox.shrink();
     return UiText(line, step: DsText.ui, color: Ds.soft);
   }
