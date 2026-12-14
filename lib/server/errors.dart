@@ -88,6 +88,7 @@ const Map<String, String> _messages = {
   'plan_insufficient': 'This feature is not part of your plan.',
   'rate_limited': 'Too many attempts. Wait a moment and try again.',
   'manuscript_too_short': 'This reads the whole book, so it opens at 500 words.',
+  'invalid_story_start': "That start date couldn't be read. Try 14 March 1998, March 1998 or year 312.",
   'job_running': 'Something else is already running on this book. Try again in a moment.',
   'already_verified': 'This address is already verified.',
   'email_not_configured': "This Ghostkey server can't send email. Get in touch and we'll verify you by hand.",

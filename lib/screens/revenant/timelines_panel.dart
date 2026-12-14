@@ -8,7 +8,7 @@ import 'timeline_row.dart';
 /// The room's list, unfolded from the title: every timeline in the series,
 /// the one on the board marked. Picking one closes the list on it.
 class TimelinesPanel extends StatelessWidget {
-  const TimelinesPanel({super.key, required this.title, required this.timelines, required this.shown});
+  const TimelinesPanel({super.key, required this.title, required this.timelines, required this.shown, this.foot});
 
   /// The book's name, over the list.
   final String title;
@@ -17,6 +17,9 @@ class TimelinesPanel extends StatelessWidget {
   /// The id of the timeline on the board.
   final String shown;
 
+  /// Under the list, held in place: what adds to it.
+  final Widget? foot;
+
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: Ds.panel,
@@ -24,7 +27,7 @@ class TimelinesPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PanelHead(title: title, meta: '${timelines.length} timelines'),
+        PanelHead(title: title, meta: timelines.length == 1 ? '1 timeline' : '${timelines.length} timelines'),
         Flexible(
           child: ListView(
             shrinkWrap: true,
@@ -42,6 +45,7 @@ class TimelinesPanel extends StatelessWidget {
             ],
           ),
         ),
+        if (foot != null) Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), child: foot),
       ],
     ),
   );

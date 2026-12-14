@@ -8,21 +8,33 @@ import '../../rooms/rooms.dart';
 import '../../server/dto/projects.dart';
 import '../../server/dto/timelines.dart';
 import '../../server/errors.dart';
+import '../../server/jobs/job_run.dart';
 import '../../server/providers.dart';
+import '../../timelines/find.dart';
 import '../../timelines/providers.dart';
 import '../../ui/anchored_panel.dart';
+import '../../ui/job_running.dart';
+import '../../ui/page_notice.dart';
+import '../../ui/progress_line.dart';
 import '../../ui/room_subtitle.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
+import '../../wisp/access.dart';
 import '../project/project_root.dart';
 import '../project/room_entering.dart';
+import 'find_button.dart';
+import 'find_landing.dart';
+import 'found_timelines_sheet.dart';
 import 'point_sheet.dart';
+import 'story_start_sheet.dart';
 import 'timeline_row.dart';
 import 'timelines_panel.dart';
 import 'upright_board.dart';
 
 /// Revenant: the series' timelines, read on the phone one at a time as the
-/// desk's board stood upright, the others in the list under the title. Finding, dating and editing stay on the desk for now.
+/// desk's board stood upright, the others in the list under the title, with
+/// Find timelines at its foot (and as the room's landing before there is
+/// one). Dating and editing stay on the desk.
 class RevenantScreen extends StatelessWidget {
   const RevenantScreen({super.key});
   static const route = '/revenant';
@@ -44,14 +56,64 @@ class _RevenantRoomState extends ConsumerState<_RevenantRoom> {
   /// Null until picked: the first with anything on it.
   String? _shownId;
 
-  Future<void> _pick(Rect? anchor, {required String title, required List<Timeline> list, required String shown}) async {
+  Future<void> _pick(
+    Rect? anchor, {
+    required String title,
+    required List<Timeline> list,
+    required String shown,
+    required Widget? Function(VoidCallback close) foot,
+  }) async {
     final id = await showAnchoredPanel<String>(
       context,
       anchor: anchor,
       label: 'Timelines',
-      builder: (context) => TimelinesPanel(title: title, timelines: list, shown: shown),
+      builder: (panel) =>
+          TimelinesPanel(title: title, timelines: list, shown: shown, foot: foot(() => Navigator.of(panel).pop())),
     );
     if (id != null && mounted) setState(() => _shownId = id);
+  }
+
+  void _find(String projectId, {bool force = false}) =>
+      ref.read(findTimelinesRunProvider(projectId).notifier).find(force: force);
+
+  /// The found list, then (while nothing in the series is dated) when the
+  /// story starts; back from the second goes to the first.
+  Future<void> _showFound(String projectId, String seriesId) async {
+    while (mounted) {
+      final List<TimelineCandidate>? listed;
+      final List<Timeline> timelines;
+      try {
+        listed = await ref.read(foundTimelinesProvider(projectId).future);
+        timelines = await ref.read(timelinesProvider(seriesId).future);
+      } catch (e) {
+        debugPrint('[revenant] the found timelines did not open: $e');
+        return;
+      }
+      if (listed == null || !mounted) return;
+      final answer = await showFoundTimelinesSheet(context, candidates: [for (final c in listed) c.against(timelines)]);
+      if (answer == null || !mounted) return;
+      final pick = answer.pick;
+      if (pick == null) return _find(projectId, force: true);
+      String? start;
+      if (asksStoryStart(timelines)) {
+        final said = await showStoryStartSheet(context, name: pick.name);
+        if (said == null || !mounted) return;
+        if (said.start == null) continue;
+        start = said.start!.isEmpty ? null : said.start;
+      }
+      return ref.read(addTimelineRunProvider(projectId).notifier).add(pick, storyStart: start);
+    }
+  }
+
+  /// Turn the board to the timeline a lay-out just made: the phone shows one
+  /// at a time, and would otherwise stay on the old one.
+  Future<void> _showAdded(TimelineCandidate pick, String seriesId) async {
+    try {
+      final made = pick.madeIn(await ref.read(timelinesProvider(seriesId).future));
+      if (made != null && mounted) setState(() => _shownId = made.id);
+    } catch (e) {
+      debugPrint('[revenant] the added timeline did not open: $e');
+    }
   }
 
   @override
@@ -69,6 +131,21 @@ class _RevenantRoomState extends ConsumerState<_RevenantRoom> {
     final project = ref.watch(projectProvider(projectId)).value;
     final seriesId = project?.project.seriesId;
     final timelines = seriesId == null ? null : ref.watch(timelinesProvider(seriesId));
+
+    // A Find this page watched land opens its list; a lay-out, what it made.
+    ref.listen<JobRunState>(findTimelinesRunProvider(projectId), (prev, next) {
+      if (prev?.running != true || next.running || next.error != null || seriesId == null) return;
+      _showFound(projectId, seriesId);
+    });
+    ref.listen<JobRunState>(addTimelineRunProvider(projectId), (prev, next) {
+      if (prev?.running != true || next.running || next.error != null || seriesId == null) return;
+      if (prev!.tag case final TimelineCandidate pick) _showAdded(pick, seriesId);
+    });
+    final find = ref.watch(findTimelinesRunProvider(projectId));
+    final add = ref.watch(addTimelineRunProvider(projectId));
+    final found = ref.watch(foundTimelinesProvider(projectId)).value;
+    final readable = seriesId != null && manuscriptWords(project!.chapters) != 0 && !tooShortForWholeBook(project);
+
     final chapterNumber = project == null
         ? const <String, int>{}
         : {for (final (i, c) in chaptersInTree(project.chapters).indexed) c.id: i + 1};
@@ -76,6 +153,30 @@ class _RevenantRoomState extends ConsumerState<_RevenantRoom> {
     final list = timelines?.value;
     final lane = list == null ? -1 : _laneOf(list, _shownId);
     final shown = lane < 0 ? null : list![lane];
+
+    // `close` folds whatever the button stands in before the sheet opens.
+    Widget findButton([VoidCallback? close]) => FindButton(
+      found: found == null ? null : [for (final c in found) c.against(list ?? const [])],
+      finding: find.running,
+      adding: add.running,
+      onFind: () {
+        close?.call();
+        _find(projectId);
+      },
+      onShow: () {
+        close?.call();
+        _showFound(projectId, seriesId!);
+      },
+    );
+    final error = find.error ?? add.error;
+    final Widget? status = add.running
+        ? ProgressLine(jobProgressLine(add.progress, 'Laying the timeline out'))
+        : find.running
+        ? ProgressLine(jobProgressLine(find.progress, 'Reading the book'))
+        : error != null
+        ? Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: PageNotice(error, error: true))
+        : null;
+    final hasPoints = list != null && _hasPoints(list);
 
     final Widget body;
     if (timelines == null || (timelines.isLoading && !timelines.hasValue)) {
@@ -89,12 +190,9 @@ class _RevenantRoomState extends ConsumerState<_RevenantRoom> {
         secondaryActionLabel: 'Back to project',
         onSecondaryAction: back,
       );
-    } else if (!_hasPoints(timelines.value!)) {
-      body = const StateScreen(
-        message: 'No timelines yet.',
-        detail: 'Find timelines from your book in Revenant on the desktop, and they will show here.',
-      );
-    } else if (!_drawsAnything(list!, shown!)) {
+    } else if (!hasPoints) {
+      body = FindLanding(find: readable ? findButton() : null, status: status);
+    } else if (!_drawsAnything(list, shown!)) {
       body = const StateScreen(
         message: 'Nothing on this timeline yet.',
         detail: 'Pick another from the list under the title.',
@@ -121,11 +219,18 @@ class _RevenantRoomState extends ConsumerState<_RevenantRoom> {
               title: shown == null ? bookTitle : (shown.name.isEmpty ? 'Untitled timeline' : shown.name),
               subtitle: shown == null ? null : RoomSubtitle(eventCount(shown.points.length)),
               titleLabel: 'Timelines',
-              onTitle: shown == null || list!.length < 2
+              onTitle: shown == null || !hasPoints || (!readable && list.length < 2)
                   ? null
-                  : (anchor) => _pick(anchor, title: bookTitle, list: list, shown: shown.id),
+                  : (anchor) => _pick(
+                      anchor,
+                      title: bookTitle,
+                      list: list,
+                      shown: shown.id,
+                      foot: (close) => readable ? findButton(close) : null,
+                    ),
               onBack: back,
             ),
+            if (hasPoints) ?status,
             Expanded(child: body),
           ],
         ),

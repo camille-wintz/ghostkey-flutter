@@ -134,3 +134,78 @@ class TimelinePoint {
     alsoOn: asStringList(json['also_on']),
   );
 }
+
+/// What a found timeline is: the server's kinds, each read from the book its
+/// own way (the openapi `TimelineCandidate`).
+enum CandidateKind {
+  story,
+  plot,
+  sequence,
+  mystery,
+  character,
+  history;
+
+  static CandidateKind fromWire(Object? value) =>
+      CandidateKind.values.firstWhere((k) => k.name == value, orElse: () => CandidateKind.plot);
+}
+
+/// One timeline Find saw in the book. Sent back whole — [raw] — as a
+/// `lay_out` start's `pick`, so a field this client doesn't read still
+/// reaches the server.
+class TimelineCandidate {
+  const TimelineCandidate({
+    required this.name,
+    required this.kind,
+    required this.about,
+    required this.timelineId,
+    required this.added,
+    required this.raw,
+  });
+  final String name;
+  final CandidateKind kind;
+  final String about;
+
+  /// The author's timeline it already is; it is extended, not made twice.
+  final String? timelineId;
+
+  /// A lay-out has added it.
+  final bool added;
+  final Json raw;
+
+  static TimelineCandidate fromJson(Json json) => TimelineCandidate(
+    name: asString(json['name']),
+    kind: CandidateKind.fromWire(json['kind']),
+    about: asString(json['about']),
+    timelineId: json['timeline_id'] as String?,
+    added: asBool(json['added']),
+    raw: json,
+  );
+
+  /// The list out of a finished `candidates` row's `result`; null when it
+  /// holds none.
+  static List<TimelineCandidate>? listFrom(Object? result) {
+    final list = result is Map ? result['candidates'] : null;
+    if (list is! List) return null;
+    return list.whereType<Map<String, dynamic>>().map(TimelineCandidate.fromJson).toList();
+  }
+
+  /// Read against the timelines the series has now: a tick and an "adds to
+  /// yours" were true when written, and a timeline deleted since leaves them
+  /// standing (the desk's `againstLive`).
+  TimelineCandidate against(List<Timeline> timelines) {
+    final live = timelines.any((t) => t.id == timelineId) ? timelineId : null;
+    return TimelineCandidate(
+      name: name,
+      kind: kind,
+      about: about,
+      timelineId: live,
+      added: added && (live != null || timelines.any((t) => t.name.toLowerCase() == name.toLowerCase())),
+      raw: {...raw, 'timeline_id': live},
+    );
+  }
+
+  /// The timeline a lay-out of it wrote: the one it names, or one of its name.
+  Timeline? madeIn(List<Timeline> timelines) =>
+      timelines.where((t) => t.id == timelineId).firstOrNull ??
+      timelines.where((t) => t.name.toLowerCase() == name.toLowerCase()).firstOrNull;
+}

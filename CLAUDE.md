@@ -34,7 +34,9 @@ PhantomMemory's; a line edit from the chat over several chapters is a batch,
 **Ouija Board** (corkboards: a board drawn as the desk's mind map, read
 again as an outline; ideas grow from the picked one with the plus and are
 wired by picking, never dragged; and research — a question, the sources to
-keep, a board drawn from them; since 2026-12-07), plus dictation and scan
+keep, a board drawn from them; since 2026-12-07), **Revenant** (the series'
+timelines one at a time, read-only, plus Find timelines since 2026-12-14:
+`lib/timelines/find.dart`; dating and editing stay on the desk), plus dictation and scan
 landing in the editor. Glamour is a desk room and never comes here. The chat's review views mount
 Mara's own components (the card list, the outline editor, the Chapters view);
 a Mara board's writes are the server's one-card routes, never a whole-map PUT
