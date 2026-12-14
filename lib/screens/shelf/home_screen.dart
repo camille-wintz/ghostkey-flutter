@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +7,7 @@ import '../../ds/tokens.dart';
 import '../../server/providers.dart';
 import '../../ui/text.dart';
 import '../account/account_screen.dart';
+import '../account/suspension_notice.dart';
 import 'account_pill.dart';
 import 'home_backdrop.dart';
 import 'shelf_section.dart';
@@ -55,6 +58,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(accessProvider.select((a) => a.value?.suspension?.id), (_, id) {
+      final suspension = ref.read(accessProvider).value?.suspension;
+      if (id != null && suspension != null) unawaited(tellSuspension(context, suspension));
+    });
     return Scaffold(
       backgroundColor: Ds.void_,
       body: Stack(

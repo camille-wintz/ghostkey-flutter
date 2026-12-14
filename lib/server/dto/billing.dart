@@ -117,14 +117,53 @@ class Capability {
 /// GET /api/billing/access — cosmetic by contract: every lock it feeds is
 /// enforced again by the surface that does the work.
 class AccessSnapshot {
-  const AccessSnapshot({required this.plan, required this.capabilities});
+  const AccessSnapshot({required this.plan, required this.capabilities, this.suspension});
   final Plan plan;
   final List<Capability> capabilities;
+
+  /// Why the account is suspended, while it is.
+  final Suspension? suspension;
 
   static AccessSnapshot fromJson(Json json) => AccessSnapshot(
     plan: Plan.fromWire(json['plan'] as String?),
     capabilities: asJsonList(json['capabilities']).map(Capability.fromJson).toList(),
+    suspension: json['suspension'] == null ? null : Suspension.fromJson(asJson(json['suspension'])),
   );
+}
+
+/// An account moved to Free with its AI off, for a reason its author reads.
+class Suspension {
+  const Suspension({
+    required this.id,
+    required this.reason,
+    required this.at,
+    required this.owed,
+    this.refundMinor,
+    this.refundCurrency,
+  });
+
+  final String id;
+  final String reason;
+  final String at;
+
+  /// Whether there was a paid month to give back; the amount is null until it
+  /// has been.
+  final bool owed;
+  final int? refundMinor;
+  final String? refundCurrency;
+
+  static Suspension fromJson(Json json) {
+    final refund = json['refund'] == null ? null : asJson(json['refund']);
+    final settled = refund != null && asBool(refund['settled']);
+    return Suspension(
+      id: asString(json['id']),
+      reason: asString(json['reason']),
+      at: asString(json['at']),
+      owed: refund != null,
+      refundMinor: settled ? refund['amount_minor'] as int? : null,
+      refundCurrency: settled ? refund['currency'] as String? : null,
+    );
+  }
 }
 
 enum QuotaCadence {

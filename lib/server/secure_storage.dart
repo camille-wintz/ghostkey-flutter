@@ -7,11 +7,12 @@ import 'dto/auth.dart';
 // The two secrets this app keeps on the phone: the refresh token, and the
 // credentials that let a session be rebuilt when the token chain is broken —
 // plus who they belong to, so a launch with no connection can open on that
-// account's offline copies. Nothing about project content is ever stored here.
+// account's offline copies, and which suspension notice was read. Nothing about project content is ever stored here.
 
 const _refreshTokenKey = 'ghostkey_refresh_token';
 const _credentialsKey = 'ghostkey_auth_credentials';
 const _userKey = 'ghostkey_session_user';
+const _suspensionSeenKey = 'ghostkey_suspension_seen';
 
 const _storage = FlutterSecureStorage();
 
@@ -39,6 +40,11 @@ Future<AuthUser?> getSessionUser() async {
 Future<void> setSessionUser(AuthUser user) => _storage.write(key: _userKey, value: jsonEncode(user.toJson()));
 
 Future<void> clearSessionUser() => _storage.delete(key: _userKey);
+
+/// The suspension this phone has already told its author about.
+Future<String?> getSuspensionSeen() => _storage.read(key: _suspensionSeenKey);
+
+Future<void> setSuspensionSeen(String id) => _storage.write(key: _suspensionSeenKey, value: id);
 
 Future<StoredCredentials?> getStoredCredentials() async {
   final stored = await _storage.read(key: _credentialsKey);

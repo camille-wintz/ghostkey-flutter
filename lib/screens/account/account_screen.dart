@@ -18,6 +18,7 @@ import '../../ui/press.dart';
 import '../../ui/text.dart';
 import 'delete_account_dialog.dart';
 import 'password_dialog.dart';
+import 'suspension_notice.dart';
 import 'verify_email_notice.dart';
 
 /// The account: who is signed in, what they are on, what is left of it, and
@@ -102,6 +103,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final snapshot = ref.watch(subscriptionProvider).value;
     final quota = ref.watch(quotaProvider).value;
     final plan = snapshot?.plan;
+    final suspension = ref.watch(accessProvider).value?.suspension;
     final initial = (user?.email ?? '?').trim().isEmpty ? '?' : (user?.email ?? '?').trim()[0].toUpperCase();
 
     return Scaffold(
@@ -198,41 +200,45 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     VerifyEmailNotice(email: user.email),
                     const SizedBox(height: 20),
                   ],
-                  Surface(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Eyebrow('Current plan'),
-                                  const SizedBox(height: 4),
-                                  _PlanSentence(snapshot: snapshot),
-                                ],
+                  if (suspension != null)
+                    Surface(padding: const EdgeInsets.all(14), child: SuspensionNotice(suspension))
+                  else ...[
+                    Surface(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Eyebrow('Current plan'),
+                                    const SizedBox(height: 4),
+                                    _PlanSentence(snapshot: snapshot),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            UiText(plan != null ? planName(plan) : '—', color: Ds.hi, weight: FontWeight.w600),
+                              const SizedBox(width: 12),
+                              UiText(plan != null ? planName(plan) : '—', color: Ds.hi, weight: FontWeight.w600),
+                            ],
+                          ),
+                          for (final feature
+                              in (quota?.features ?? const <FeatureQuota>[])
+                              // A feature paid out of the credits has no
+                              // counts of its own: the Credits line meters it.
+                              .where((f) => !f.unlimited && f.allowance != null && f.pool == null)) ...[
+                            const SizedBox(height: 14),
+                            _QuotaMeter(feature: feature, asShare: plan != null && plan != Plan.free),
                           ],
-                        ),
-                        for (final feature
-                            in (quota?.features ?? const <FeatureQuota>[])
-                            // A feature paid out of the credits has no
-                            // counts of its own: the Credits line meters it.
-                            .where((f) => !f.unlimited && f.allowance != null && f.pool == null)) ...[
-                          const SizedBox(height: 14),
-                          _QuotaMeter(feature: feature, asShare: plan != null && plan != Plan.free),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  GkButton(label: 'Manage plan', wide: true, variant: ButtonVariant.outline, onPressed: _manage),
+                    const SizedBox(height: 20),
+                    GkButton(label: 'Manage plan', wide: true, variant: ButtonVariant.outline, onPressed: _manage),
+                  ],
                   const SizedBox(height: 12),
                   Press(
                     onPressed: _password,
