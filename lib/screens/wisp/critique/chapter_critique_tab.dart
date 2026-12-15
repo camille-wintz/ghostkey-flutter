@@ -65,7 +65,7 @@ class _ChapterCritiqueTabState extends ConsumerState<ChapterCritiqueTab> {
         ref.invalidate(critiqueEstimateProvider);
       },
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
           const TabHead(
             eyebrow: 'Wisp · Editing',

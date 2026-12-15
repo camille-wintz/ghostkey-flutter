@@ -151,7 +151,7 @@ class _ReverseOutlinePageState extends ConsumerState<ReverseOutlinePage> {
       backgroundColor: Ds.panel,
       onRefresh: () => ref.refresh(outlineProvider(projectId).future),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 40),
+        padding: EdgeInsets.fromLTRB(16, 14, 16, 40 + MediaQuery.paddingOf(context).bottom),
         children: [
           OutlineLengthTabs(value: _length, onChange: (length) => setState(() => _length = length)),
           const SizedBox(height: 18),

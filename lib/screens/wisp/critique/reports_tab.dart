@@ -28,7 +28,7 @@ class ReportsTab extends ConsumerWidget {
       backgroundColor: Ds.panel,
       onRefresh: () => ref.refresh(wispJobsProvider(projectId).future),
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
           const TabHead(
             eyebrow: 'Wisp · Reports',

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../ds/tokens.dart';
@@ -7,9 +9,9 @@ import 'press.dart';
 typedef RoomTab = ({String label, IconData icon});
 
 /// A room's bottom bar: its pages as doors, the current one lit — its mark
-/// gives off the accent rather than sitting in a box. Parted from the page
-/// by a surface step, not a hairline, and it runs under the gesture bar.
-/// Apparition's own bar draws the same.
+/// gives off the accent rather than sitting in a box. A frosted panel with an
+/// edge on top, and it runs under the gesture bar. Apparition's own bar
+/// draws the same, through [RoomTabBarSurface].
 class RoomTabBar extends StatelessWidget {
   const RoomTabBar({super.key, required this.tabs, required this.current, required this.onSelect});
   final List<RoomTab> tabs;
@@ -17,17 +19,37 @@ class RoomTabBar extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: Ds.panel,
-    child: Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      child: Row(
-        children: [
-          for (var i = 0; i < tabs.length; i++)
-            Expanded(
-              child: _TabItem(tab: tabs[i], active: i == current, onTap: () => onSelect(i)),
-            ),
-        ],
+  Widget build(BuildContext context) => RoomTabBarSurface(
+    child: Row(
+      children: [
+        for (var i = 0; i < tabs.length; i++)
+          Expanded(
+            child: _TabItem(tab: tabs[i], active: i == current, onTap: () => onSelect(i)),
+          ),
+      ],
+    ),
+  );
+}
+
+/// The ground under a room's bottom bar: the panel let slightly through and
+/// frosted, an edge along the top, padded over the gesture bar.
+class RoomTabBarSurface extends StatelessWidget {
+  const RoomTabBarSurface({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Ds.panel.withValues(alpha: 0.85),
+          border: Border(top: BorderSide(color: Ds.edge)),
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+          child: child,
+        ),
       ),
     ),
   );

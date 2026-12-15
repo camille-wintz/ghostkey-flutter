@@ -102,7 +102,7 @@ class _SearchTabState extends ConsumerState<SearchTab> {
                         ),
                       ),
                     ],
-                    const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                    SliverToBoxAdapter(child: SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom)),
                   ],
                 );
               },

@@ -89,7 +89,7 @@ class DevEditTab extends ConsumerWidget {
         ref.invalidate(critiqueEstimateProvider(key));
       },
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
           const TabHead(
             eyebrow: 'Wisp · Developmental edit',

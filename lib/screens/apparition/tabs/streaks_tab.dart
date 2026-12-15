@@ -23,7 +23,10 @@ class StreaksTab extends ConsumerWidget {
         children: [
           RoomTitleBar(title: title, onBack: onBack),
           Expanded(
-            child: SingleChildScrollView(child: ApparitionHome(onOpen: onOpen)),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+              child: ApparitionHome(onOpen: onOpen),
+            ),
           ),
         ],
       ),

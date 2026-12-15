@@ -123,6 +123,7 @@ class _ApparitionScreenState extends ConsumerState<ApparitionScreen> {
       void back() => Navigator.of(context).pop();
       return Scaffold(
         backgroundColor: Ds.void_,
+        extendBody: true,
         body: SafeArea(
           bottom: false,
           child: IndexedStack(

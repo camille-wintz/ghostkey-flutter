@@ -51,6 +51,7 @@ class _WispRoomState extends ConsumerState<WispRoom> {
 
     return Scaffold(
       backgroundColor: Ds.void_,
+      extendBody: true,
       body: SafeArea(
         bottom: false,
         child: Column(
