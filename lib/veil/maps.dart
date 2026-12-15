@@ -5,8 +5,8 @@ import '../server/jobs/job_run.dart';
 import '../server/maps/api.dart';
 import '../server/providers.dart';
 
-/// The series' maps, for Veil's Maps tab. Drawing a map stays on the desk;
-/// reading it, who is where on it and its trips are here too.
+/// The series' maps, for Veil's Maps tab: made (new_map.dart), changed by
+/// asking (map_chat.dart), read, who is where on them, and their trips.
 final mapsProvider = FutureProvider.autoDispose.family<List<MapSummary>, String>(
   (ref, projectId) => listMaps(projectId),
 );

@@ -22,6 +22,7 @@ class ChatComposerBar extends StatelessWidget {
     required this.posting,
     required this.stopping,
     required this.canSend,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -41,6 +42,9 @@ class ChatComposerBar extends StatelessWidget {
 
   /// Text or an attachment to send.
   final bool canSend;
+
+  /// For a page that starts a sentence in the field and hands it the cursor.
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -64,6 +68,7 @@ class ChatComposerBar extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: TextField(
+                focusNode: focusNode,
                 controller: controller,
                 inputFormatters: [pasteInterceptor],
                 minLines: 1,

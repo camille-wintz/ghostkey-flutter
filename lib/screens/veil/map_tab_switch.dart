@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../ds/tokens.dart';
 import '../../ui/press.dart';
 
-enum MapTab { whoIsWhere, trips }
+enum MapTab { whoIsWhere, trips, change }
 
-/// The two things beside a map, as a pill over its picture. The selected
+/// The three things beside a map, as a pill over its picture. The selected
 /// segment is lit.
 class MapTabSwitch extends StatelessWidget {
   const MapTabSwitch({super.key, required this.tab, required this.onTab});
@@ -18,7 +18,13 @@ class MapTabSwitch extends StatelessWidget {
     decoration: BoxDecoration(color: const Color(0xC7090B0E), borderRadius: BorderRadius.circular(DsGeom.radiusRound)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
-      children: [_segment(MapTab.whoIsWhere, "Who's where"), const SizedBox(width: 2), _segment(MapTab.trips, 'Trips')],
+      children: [
+        _segment(MapTab.whoIsWhere, "Who's where"),
+        const SizedBox(width: 2),
+        _segment(MapTab.trips, 'Trips'),
+        const SizedBox(width: 2),
+        _segment(MapTab.change, 'Change it'),
+      ],
     ),
   );
 

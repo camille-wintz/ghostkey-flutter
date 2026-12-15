@@ -398,3 +398,31 @@ class PlaceIndex {
     );
   }
 }
+
+/// A sketch looked at before it becomes a map (`POST …/maps/sketch-check`):
+/// the upright copy to use from here on, how far it was turned, whether it is
+/// a finished map (kept as it is, asked nothing), and the books' places a map
+/// of its name should show that it leaves out.
+class MapSketchCheck {
+  const MapSketchCheck({required this.sketchItemId, required this.turned, required this.finished, required this.missing});
+  final String sketchItemId;
+
+  /// Degrees, clockwise: 0, 90, 180 or 270.
+  final int turned;
+  final bool finished;
+  final List<({String name, String? hint})> missing;
+
+  factory MapSketchCheck.fromJson(Json json) => MapSketchCheck(
+    sketchItemId: asString(json['sketch_item_id']),
+    turned: asInt(json['turned']),
+    finished: asBool(json['finished']),
+    missing: [
+      for (final m in asJsonList(json['missing'])) (name: asString(m['name']), hint: m['hint'] as String?),
+    ],
+  );
+}
+
+/// What the author chose for a checked sketch (`MapSketchUse`): kept as the
+/// picture or redrawn, and where each place it left out goes. An addition
+/// with an empty `where` is left off.
+typedef SketchUse = ({String sketchItemId, bool keep, List<({String name, String where})> additions});

@@ -57,8 +57,8 @@ class MapLeadCard extends ConsumerWidget {
   String _line(MapDetail map) {
     final places = map.drawing.places.length;
     final trips = map.trips.length;
-    if (!map.drawn) return 'Still being talked through on the desktop';
-    if (map.picture == null) return 'No picture yet: draw it again on the desktop';
+    if (!map.drawn) return 'A few questions first: open it to answer';
+    if (map.picture == null) return 'No picture yet: open it and ask for one';
     return [
       places == 1 ? '1 place' : '$places places',
       if (trips > 0) trips == 1 ? '1 trip' : '$trips trips',

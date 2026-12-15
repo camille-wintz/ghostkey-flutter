@@ -7,22 +7,28 @@ import '../../server/errors.dart';
 import '../../server/jobs/job_run.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
+import '../../veil/map_chat.dart';
 import '../../veil/map_marks.dart';
+import '../../veil/map_places.dart';
 import '../../veil/maps.dart';
 import '../../veil/providers.dart';
 import '../../veil/trip_draft.dart';
 import '../../veil/who_is_where.dart';
 import '../../veil/whereabouts.dart';
+import 'map_change_panel.dart';
 import 'map_stage.dart';
 import 'map_tab_switch.dart';
+import 'place_sheet.dart';
 import 'plan_trip_panel.dart';
 import 'trips_panel.dart';
 import 'who_is_where_panel.dart';
 
-/// One drawn map: its picture on top, pinched to zoom, and a panel under it
-/// that is either who is where (a chapter at a time, rings on the map) or
-/// the trips (the one in view drawn on the map, its card in the panel), or
-/// the form that plans one. Drawing the map stays on the desk.
+/// One map: its picture on top, pinched to zoom, and a panel under it that
+/// is who is where (a chapter at a time, rings on the map), the trips (the
+/// one in view drawn on the map, its card in the panel) or the form that
+/// plans one, or the map's own conversation, which draws it again from what
+/// the author asks (a tapped place starts a sentence there). A map not drawn
+/// yet is its conversation alone, asking what the book leaves open.
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key, required this.projectId, required this.summary});
   final String projectId;
@@ -37,6 +43,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   MapTab _tab = MapTab.whoIsWhere;
   bool _planning = false;
   String? _shownTrip;
+
+  /// A sentence started from the map, waiting for the conversation's composer.
+  final ValueNotifier<String?> _ask = ValueNotifier(null);
+
+  @override
+  void dispose() {
+    _ask.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -81,8 +96,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ref.listen<JobRunState>(placeIndexRunProvider(widget.projectId), (_, _) {});
 
     final map = ref.watch(mapProvider(_key));
+    final redrawing = ref.watch(mapRedrawWatchProvider(_key));
     final Widget body = switch (map) {
-      AsyncValue(:final value?) => _body(value),
+      AsyncValue(:final value?) => _body(value, redrawing: redrawing),
       AsyncError(:final error) => StateScreen(
         message: 'Could not open this map.',
         detail: messageFor(error),
@@ -104,20 +120,27 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
-  Widget _body(MapDetail map) {
-    if (!map.drawn) {
-      return const StateScreen(message: 'This map is still being talked through.', detail: 'Finish it on the desktop.');
-    }
+  Future<void> _tapPlace(MapDetail map, MapPoint point) async {
+    final place = placeAt(map.drawing.places, point);
+    if (place == null) return;
+    final words = await showPlaceSheet(context, place);
+    if (words != null && mounted) _ask.value = words;
+  }
+
+  Widget _body(MapDetail map, {required bool redrawing}) {
     final url = seriesAssetUrl(map.picture?.seriesId, map.picture?.assetId);
-    if (url == null) {
-      return const StateScreen(message: 'This map has no picture yet.', detail: 'Draw it again on the desktop.');
+    if (!map.drawn || url == null) {
+      return Container(
+        color: Ds.panel,
+        child: MapChangePanel(mapKey: _key, ask: _ask, drawn: false),
+      );
     }
     final shown = _shownTripOf(map);
     final draft = ref.watch(tripDraftProvider(_key));
 
     return LayoutBuilder(
       builder: (context, box) {
-        final mapHeight = box.maxHeight * (_planning ? 0.4 : 0.46);
+        final mapHeight = box.maxHeight * (_planning || _tab == MapTab.change ? 0.4 : 0.46);
         return Stack(
           children: [
             Positioned(
@@ -125,13 +148,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               right: 0,
               top: 0,
               height: mapHeight + 24,
-              child: MapStage(
-                url: url,
-                drawing: map.drawing,
-                marks: _marks(map, shown, draft),
-                onTap: _planning && draft.placing != null
-                    ? (point) => ref.read(tripDraftProvider(_key).notifier).pick(map.drawing.places, point)
-                    : null,
+              child: AnimatedOpacity(
+                duration: DsMotion.screenIn,
+                opacity: redrawing ? 0.55 : 1,
+                child: MapStage(
+                  url: url,
+                  drawing: map.drawing,
+                  marks: _marks(map, shown, draft),
+                  onTap: switch ((_planning, _tab)) {
+                    (true, _) when draft.placing != null =>
+                      (point) => ref.read(tripDraftProvider(_key).notifier).pick(map.drawing.places, point),
+                    (false, MapTab.change) => (point) => _tapPlace(map, point),
+                    _ => null,
+                  },
+                ),
               ),
             ),
             if (!_planning)
@@ -153,10 +183,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   color: Ds.panel,
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
                 ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-                  child: _panel(map, shown),
-                ),
+                child: !_planning && _tab == MapTab.change
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: MapChangePanel(mapKey: _key, ask: _ask, drawn: true),
+                      )
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+                        child: _panel(map, shown),
+                      ),
               ),
             ),
           ],
@@ -169,6 +204,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (_planning) return PlanTripPanel(mapKey: _key, map: map, onClose: () => _setTab(MapTab.trips));
     return switch (_tab) {
       MapTab.whoIsWhere => WhoIsWherePanel(mapKey: _key, map: map),
+      MapTab.change => const SizedBox.shrink(),
       MapTab.trips => TripsPanel(
         mapKey: _key,
         map: map,
@@ -187,6 +223,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   MapMarks _marks(MapDetail map, MapTrip? shown, TripDraftState draft) {
     if (_planning) return draftMarks(draftDots(draft, map.drawing.places), placingEnd: draft.placing == TripSide.to);
+    if (_tab == MapTab.change) return MapMarks.none;
     if (_tab == MapTab.trips) return shown == null ? MapMarks.none : tripMarks(shown);
     final index = ref.watch(placeIndexProvider(widget.projectId)).value;
     if (index == null) return MapMarks.none;
