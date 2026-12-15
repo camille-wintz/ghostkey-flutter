@@ -73,7 +73,9 @@ class CastCard extends StatelessWidget {
               if (deck == CardSet.mystic) const _Frame(),
             ] else
               _back(),
-            if (showName)
+            if (showName && url == null && framesName(deck))
+              Positioned.fill(child: _FrameName(name: name, step: plate))
+            else if (showName)
               Positioned(
                 left: 0,
                 right: 0,
@@ -95,6 +97,28 @@ class CastCard extends StatelessWidget {
   }
 
   Widget _back() => Image.asset(cardBackFor(entity.key, deck), fit: BoxFit.cover);
+}
+
+/// A face-down card's name on a deck whose backs frame it themselves — the
+/// cozy ones' cream panel in the middle: no plate, the backs' own ink.
+class _FrameName extends StatelessWidget {
+  const _FrameName({required this.name, required this.step});
+  final String name;
+  final DsStep step;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: FractionallySizedBox(
+      widthFactor: 0.52,
+      child: Text(
+        name,
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: DsStyle.prose(step, weight: FontWeight.w500, color: Ds.cardCozyInk),
+      ),
+    ),
+  );
 }
 
 /// The plate's place on the card: inset from the sides, a tenth up.

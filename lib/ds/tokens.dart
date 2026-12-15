@@ -58,6 +58,10 @@ abstract final class Ds {
   static const Color cardBlue = Color(0xFFA8C0FF);
   static const Color cardGold = Color(0xFFEDC888);
   static Color cardGoldMix(int percent) => Color.fromRGBO(237, 200, 136, percent / 100);
+  // The cozy deck's backs carry a cream frame in the middle, and a face-down
+  // card's name is written in it in the backs' own olive. The desk's
+  // `--color-card-cozy-ink`.
+  static const Color cardCozyInk = Color(0xFF55552A);
 
   // The accent: one cornflower, everywhere.
   static final Color accent = _hex(0x7aa2ff);

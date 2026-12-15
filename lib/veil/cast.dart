@@ -32,6 +32,10 @@ String cardBackFor(String entityKey, [CardSet deck = CardSet.mystic]) {
   return 'assets/cast-backs/${backs[hash % backs.length]}.webp';
 }
 
+/// Whether a deck's backs carry their own frame for the name — the cozy ones'
+/// cream panel in the middle. The desk's `framesName`.
+bool framesName(CardSet deck) => deck == CardSet.cozy;
+
 /// The characters on the wall, the face-down ones and the count of turned.
 typedef CastCount = ({int turned, int total});
 
