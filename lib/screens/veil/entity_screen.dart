@@ -14,11 +14,13 @@ import '../../ui/confirm_sheet.dart';
 import '../../ui/notice_modal.dart';
 import '../../ui/state_screen.dart';
 import '../../server/bible/api.dart';
+import '../../veil/cast.dart';
 import '../../veil/entity_writes.dart';
 import '../../veil/id_card/id_card.dart';
 import '../../veil/providers.dart';
 import '../../veil/roster.dart';
 import '../project/project_root.dart';
+import 'album/photo_album.dart';
 import 'dossier_editor_screen.dart';
 import 'dossier_glance.dart';
 import 'entity_actions_sheet.dart';
@@ -34,6 +36,7 @@ import 'entity_hero_portrait.dart';
 import 'entity_interview_screen.dart';
 import 'entity_pictures.dart';
 import 'entity_presence.dart';
+import 'face_down_page.dart';
 import 'entity_text_sheet.dart';
 import 'entity_ties.dart';
 import 'gmc_editor_screen.dart';
@@ -121,6 +124,30 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
     final project = ref.watch(projectProvider(projectId)).value;
     final chapters = project != null ? chaptersInTree(project.chapters) : const <DocumentSummary>[];
 
+    // Nobody has written or drawn them yet: the page is the face-down card
+    // and the ways to turn it over. Once the card has text or a face — the
+    // run lands, an answer is filed — this same page becomes the dossier.
+    if (isBlank(entity) && !_editing) {
+      return FaceDownPage(
+        projectId: projectId,
+        entity: entity,
+        seriesId: seriesId,
+        deck: bible.value?.cardSet ?? CardSet.mystic,
+        chapters: chapters,
+        onWrite: () {
+          setState(() => _editing = true);
+          _editDossier(projectId, entity);
+        },
+        onInterview: () => openEntityInterview(context, projectId: projectId, entity: entity),
+        onMore: () => showEntityActions(
+          context,
+          name: titleCase(entity.name),
+          onRename: () => _rename(projectId, entity),
+          onHide: () => _write(projectId, entity, hidden: true),
+        ),
+      );
+    }
+
     final glance = dossier?.glance ?? const <DossierGlanceItem>[];
     final dossierTies = dossier?.ties ?? const <DossierTie>[];
     final editing = _editing;
@@ -195,7 +222,24 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
           onDescribe: entity.imageAssetId != null ? () => _describe(projectId, entity) : null,
           describing: _describing,
         ),
-      if (entity.images.isNotEmpty || editing)
+      if (!editing && PhotoAlbum.shows(entity))
+        PhotoAlbum(
+          key: ValueKey('album-${entity.id}'),
+          projectId: projectId,
+          entity: entity,
+          seriesId: seriesId,
+          chapters: chapters,
+          looks: entity.description.trim().isNotEmpty ? entity.description : (dossier?.appearance ?? ''),
+          adding: _galleryBusy,
+          onAdd: () => addToGallery(
+            context,
+            ref,
+            projectId: projectId,
+            entity: entity,
+            onBusy: (busy) => mounted ? setState(() => _galleryBusy = busy) : null,
+          ),
+        ),
+      if (editing)
         EntityGallery(
           images: entity.images,
           seriesId: seriesId,

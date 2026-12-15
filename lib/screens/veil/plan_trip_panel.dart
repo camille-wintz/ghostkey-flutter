@@ -8,6 +8,7 @@ import '../../ui/button.dart';
 import '../../ui/field.dart';
 import '../../ui/menu_sheet.dart';
 import '../../ui/press.dart';
+import '../../veil/map_lettering.dart';
 import '../../veil/maps.dart';
 import '../../veil/trip_draft.dart';
 import 'map_scale_row.dart';
@@ -40,7 +41,9 @@ class _PlanTripPanelState extends ConsumerState<PlanTripPanel> {
     final picked = await showMenuSheet<String>(
       context,
       title: label,
-      entries: [for (final p in places) MenuEntry(icon: LucideIcons.mapPin, label: p.name, value: p.name)],
+      entries: [
+        for (final p in places) MenuEntry(icon: LucideIcons.mapPin, label: placeNameCase(p.name), value: p.name),
+      ],
     );
     if (picked != null) ref.read(tripDraftProvider(widget.mapKey).notifier).setEnd(side, (name: picked, at: null));
   }
@@ -55,7 +58,8 @@ class _PlanTripPanelState extends ConsumerState<PlanTripPanel> {
     final draft = ref.watch(tripDraftProvider(widget.mapKey));
     final notifier = ref.read(tripDraftProvider(widget.mapKey).notifier);
     final run = ref.watch(mapTripRunProvider(widget.mapKey));
-    final ways = ref.watch(placeIndexProvider(widget.mapKey.projectId)).value?.ways.take(8).toList() ?? const <String>[];
+    final ways =
+        ref.watch(placeIndexProvider(widget.mapKey.projectId)).value?.ways.take(8).toList() ?? const <String>[];
     final scaled = widget.map.across != null;
     final ask = draft.ask;
     final hint = switch (draft.placing) {
@@ -70,7 +74,9 @@ class _PlanTripPanelState extends ConsumerState<PlanTripPanel> {
       children: [
         Row(
           children: [
-            Expanded(child: Semantics(header: true, child: Text('Plan a trip', style: DsStyle.prose(DsText.title)))),
+            Expanded(
+              child: Semantics(header: true, child: Text('Plan a trip', style: DsStyle.prose(DsText.title))),
+            ),
             Press(
               onPressed: widget.onClose,
               semanticLabel: 'Close',
@@ -86,9 +92,23 @@ class _PlanTripPanelState extends ConsumerState<PlanTripPanel> {
         if (widget.map.drawing.places.length < 2)
           Text('A trip needs two named places, and this map names fewer.', style: italic)
         else ...[
-          TripEndFieldFor(side: TripSide.from, label: 'Leaving from', color: Ds.accent, draft: draft, onPick: _pickPlace, onPlace: notifier.togglePlacing),
+          TripEndFieldFor(
+            side: TripSide.from,
+            label: 'Leaving from',
+            color: Ds.accent,
+            draft: draft,
+            onPick: _pickPlace,
+            onPlace: notifier.togglePlacing,
+          ),
           const SizedBox(height: 8),
-          TripEndFieldFor(side: TripSide.to, label: 'Going to', color: Ds.attention, draft: draft, onPick: _pickPlace, onPlace: notifier.togglePlacing),
+          TripEndFieldFor(
+            side: TripSide.to,
+            label: 'Going to',
+            color: Ds.attention,
+            draft: draft,
+            onPick: _pickPlace,
+            onPlace: notifier.togglePlacing,
+          ),
           const SizedBox(height: 8),
           Text(hint, style: italic),
           const SizedBox(height: 14),
@@ -125,7 +145,11 @@ class _PlanTripPanelState extends ConsumerState<PlanTripPanel> {
           if (run.running)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(run.progress?.label ?? 'Finding the way…', textAlign: TextAlign.center, style: italic.copyWith(color: Ds.accent300)),
+              child: Text(
+                run.progress?.label ?? 'Finding the way…',
+                textAlign: TextAlign.center,
+                style: italic.copyWith(color: Ds.accent300),
+              ),
             ),
           if (run.error != null)
             Padding(
@@ -189,7 +213,10 @@ class _WayChip extends StatelessWidget {
       // Centred without growing: a chip is as wide as its word.
       child: Center(
         widthFactor: 1,
-        child: Text(way, style: DsStyle.ui(const DsStep(14, 20), color: on ? Ds.accent : Ds.mid, weight: FontWeight.w500)),
+        child: Text(
+          way,
+          style: DsStyle.ui(const DsStep(14, 20), color: on ? Ds.accent : Ds.mid, weight: FontWeight.w500),
+        ),
       ),
     ),
   );

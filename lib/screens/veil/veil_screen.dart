@@ -52,7 +52,7 @@ class _VeilRoom extends ConsumerStatefulWidget {
 }
 
 /// The bottom bar's doors: the bible's three kinds of entry, then the maps.
-const _tabs = <RoomTab>[
+const veilTabs = <RoomTab>[
   (label: 'Characters', icon: LucideIcons.users),
   (label: 'Places', icon: LucideIcons.mapPin),
   (label: 'Terms', icon: LucideIcons.bookA),
@@ -123,7 +123,7 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
     );
 
     final Widget body;
-    if (_tab == _tabs.length - 1) {
+    if (_tab == veilTabs.length - 1) {
       body = VeilMapsList(projectId: projectId);
     } else if (bible.hasValue) {
       body = VeilRoster(
@@ -136,6 +136,7 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
         onGenerate: () => start(false),
         onAdd: add,
         onUnhide: unhide,
+        onTab: (i) => setState(() => _tab = i),
       );
     } else if (bible.isLoading) {
       body = const StateScreen(spinner: true, message: 'Checking for a saved bible…');
@@ -152,6 +153,7 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
 
     return Scaffold(
       backgroundColor: Ds.void_,
+      extendBody: true,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -172,7 +174,7 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
           ],
         ),
       ),
-      bottomNavigationBar: RoomTabBar(tabs: _tabs, current: _tab, onSelect: (i) => setState(() => _tab = i)),
+      bottomNavigationBar: RoomTabBar(tabs: veilTabs, current: _tab, onSelect: (i) => setState(() => _tab = i)),
     );
   }
 }

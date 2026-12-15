@@ -5,6 +5,7 @@ import '../../ds/tokens.dart';
 import '../../server/dto/maps.dart';
 import '../../ui/press.dart';
 import '../../ui/text.dart';
+import '../../veil/map_lettering.dart';
 import '../../veil/trip_words.dart';
 import 'trip_fragment_view.dart';
 import 'trip_questions.dart';
@@ -41,7 +42,12 @@ class TripCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: BrandTitle('${trip.from} to ${trip.to}', size: BrandTitleSize.chrome)),
+              Expanded(
+                child: BrandTitle(
+                  '${placeNameCase(trip.from)} to ${placeNameCase(trip.to)}',
+                  size: BrandTitleSize.chrome,
+                ),
+              ),
               Press(
                 onPressed: onRemove,
                 semanticLabel: 'Remove this trip',
@@ -56,12 +62,17 @@ class TripCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: switch (r.status) {
-              TripStatus.asking => TripQuestions(mode: trip.mode, questions: r.questions, step: step, onAnswer: onAnswer),
+              TripStatus.asking => TripQuestions(
+                mode: trip.mode,
+                questions: r.questions,
+                step: step,
+                onAnswer: onAnswer,
+              ),
               TripStatus.placeMissing => Text('No longer on the map: ${r.missing.join(', ')}.', style: italic),
               TripStatus.noWay => Text(
                 blocked == null
                     ? 'No way through for $way on the map as it is drawn.'
-                    : 'No way through from ${blocked.from} to ${blocked.to} for ${blocked.way} on the map as it is drawn.',
+                    : 'No way through from ${placeNameCase(blocked.from)} to ${placeNameCase(blocked.to)} for ${blocked.way} on the map as it is drawn.',
                 style: italic,
               ),
               TripStatus.routed => Column(

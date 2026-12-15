@@ -139,7 +139,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 top: 10,
                 left: 0,
                 right: 0,
-                child: Center(child: MapTabSwitch(tab: _tab, onTab: _setTab)),
+                child: Center(
+                  child: MapTabSwitch(tab: _tab, onTab: _setTab),
+                ),
               ),
             Positioned(
               left: 0,

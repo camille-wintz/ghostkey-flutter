@@ -54,7 +54,9 @@ ChapterPositions? positionsFor(MapDrawing drawing, PlaceIndex index, WhoIsWhereS
   if (chapters.isEmpty) return null;
   final span = spanOf(s, chapters.length);
   if (span.last > span.first) {
-    return positionsAcross(drawing, [for (final c in chapters.sublist(span.first, span.last + 1)) c.people], index.withinOf);
+    return positionsAcross(drawing, [
+      for (final c in chapters.sublist(span.first, span.last + 1)) c.people,
+    ], index.withinOf);
   }
   final people = chapters[span.first].people;
   return people == null ? null : positionsOn(drawing, people, index.withinOf);

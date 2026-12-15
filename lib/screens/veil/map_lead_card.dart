@@ -29,7 +29,11 @@ class MapLeadCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (url != null) AspectRatio(aspectRatio: 16 / 7, child: Image.network(url, fit: BoxFit.cover)),
+          if (url != null)
+            AspectRatio(
+              aspectRatio: 16 / 7,
+              child: Image.network(url, fit: BoxFit.cover),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(

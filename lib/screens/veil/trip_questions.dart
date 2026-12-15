@@ -9,7 +9,13 @@ typedef TripAnswer = ({String questionId, String optionId, String? text});
 /// What the planner asks before a trip can be planned, one question at a
 /// time; the last answer sends them all and the trip is planned again.
 class TripQuestions extends StatefulWidget {
-  const TripQuestions({super.key, required this.mode, required this.questions, required this.step, required this.onAnswer});
+  const TripQuestions({
+    super.key,
+    required this.mode,
+    required this.questions,
+    required this.step,
+    required this.onAnswer,
+  });
   final String mode;
   final List<JobQuestion> questions;
 

@@ -84,7 +84,11 @@ class MapTripRun extends JobRun {
       'trip_id': tripId,
       'answers': [
         for (final a in answers)
-          {'question_id': a.questionId, 'option_id': a.optionId, if (a.text != null && a.text!.isNotEmpty) 'text': a.text},
+          {
+            'question_id': a.questionId,
+            'option_id': a.optionId,
+            if (a.text != null && a.text!.isNotEmpty) 'text': a.text,
+          },
       ],
     }, tag: tripId);
   }

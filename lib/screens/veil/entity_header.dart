@@ -43,7 +43,7 @@ class EntityHeader extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(color: Ds.surf, borderRadius: BorderRadius.circular(DsGeom.radius)),
-                child: Text(alias, style: DsStyle.ui(DsText.ui, color: Ds.soft)),
+                child: Text(titleCase(alias), style: DsStyle.ui(DsText.ui, color: Ds.soft)),
               ),
           ],
         ),

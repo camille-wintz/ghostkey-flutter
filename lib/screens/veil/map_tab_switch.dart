@@ -18,11 +18,7 @@ class MapTabSwitch extends StatelessWidget {
     decoration: BoxDecoration(color: const Color(0xC7090B0E), borderRadius: BorderRadius.circular(DsGeom.radiusRound)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        _segment(MapTab.whoIsWhere, "Who's where"),
-        const SizedBox(width: 2),
-        _segment(MapTab.trips, 'Trips'),
-      ],
+      children: [_segment(MapTab.whoIsWhere, "Who's where"), const SizedBox(width: 2), _segment(MapTab.trips, 'Trips')],
     ),
   );
 

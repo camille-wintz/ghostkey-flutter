@@ -5,34 +5,39 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
-import '../../ui/button.dart';
-import '../../ui/field.dart';
+import '../../server/dto/projects.dart';
+import '../../server/providers.dart';
 import '../../ui/room_back_button.dart';
 import '../../ui/text.dart';
 import '../../veil/entity_interview.dart';
 import '../../veil/providers.dart';
 import '../../veil/roster.dart';
+import 'interview_ask.dart';
 import 'interview_card_sheet.dart';
-import 'interview_dots.dart';
+import 'interview_controls.dart';
+import 'interview_fork.dart';
+import 'interview_rounds.dart';
 
-/// The card interview as a screen of its own, after the site's character
-/// interview with the cat left out: the question set large, the author's
-/// answer under it, and the card filling in below as each answer is filed —
-/// the description, a GMC cell, the dossier, wherever the question pointed.
-/// Both "Answer questions" buttons open it. Leaving it any way files a typed
-/// answer first; every other answer is already on the card. The desk's
-/// `BibleInterviewStage`.
+/// The card interview as a screen of its own: what the sitting is at — a
+/// question, the fork a guided sitting ends on, or the rounds to pick from —
+/// and the card filling in below as each answer is filed. A card nobody has
+/// written on opens on the guided sitting; one with words on it opens on the
+/// rounds. Leaving it any way files a typed answer first; every other answer
+/// is already on the card. The desk's `BibleInterviewStage`.
 Future<void> openEntityInterview(BuildContext context, {required String projectId, required BibleEntity entity}) =>
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => EntityInterviewScreen(projectId: projectId, entityId: entity.id),
+        builder: (_) => EntityInterviewScreen(projectId: projectId, entity: entity),
       ),
     );
 
 class EntityInterviewScreen extends ConsumerStatefulWidget {
-  const EntityInterviewScreen({super.key, required this.projectId, required this.entityId});
+  const EntityInterviewScreen({super.key, required this.projectId, required this.entity});
   final String projectId;
-  final String entityId;
+
+  /// The card as the interview was opened on it: whether it is fresh decides
+  /// the guided sitting. The page draws the card as the bible has it now.
+  final BibleEntity entity;
 
   @override
   ConsumerState<EntityInterviewScreen> createState() => _EntityInterviewScreenState();
@@ -40,19 +45,27 @@ class EntityInterviewScreen extends ConsumerStatefulWidget {
 
 class _EntityInterviewScreenState extends ConsumerState<EntityInterviewScreen> {
   final _answer = TextEditingController();
-  late final _interview = EntityInterview(ref, widget.projectId, widget.entityId);
+  late final _interview = EntityInterview(ref, widget.projectId, widget.entity);
   bool _closing = false;
+
+  late final InterviewMoves _moves = (
+    next: () => unawaited(_run(_interview.next(_answer.text))),
+    skip: () => unawaited(_run(_interview.next(''))),
+    advance: ({required bool done}) => unawaited(_run(_interview.advance(done: done))),
+    stop: () => unawaited(_finish()),
+    toRounds: () => unawaited(_run(_interview.toRounds(_answer.text))),
+  );
 
   @override
   void initState() {
     super.initState();
-    unawaited(_open());
+    if (_interview.fresh) unawaited(_open());
   }
 
-  /// Ask the sitting's first question; a spent count leaves, the app's quota
+  /// The guided sitting's first step; a spent count leaves, the app's quota
   /// notice saying why.
   Future<void> _open() async {
-    await _interview.start();
+    await _interview.begin();
     if (_interview.quotaRefused) _leave();
   }
 
@@ -69,8 +82,9 @@ class _EntityInterviewScreenState extends ConsumerState<EntityInterviewScreen> {
     Navigator.of(context).pop();
   }
 
-  Future<void> _next({bool skip = false}) async {
-    if (await _interview.next(skip ? '' : _answer.text)) _answer.clear();
+  /// A step that files what was typed clears the field once it lands.
+  Future<void> _run(Future<bool> step) async {
+    if (await step) _answer.clear();
   }
 
   Future<void> _finish() async {
@@ -81,17 +95,47 @@ class _EntityInterviewScreenState extends ConsumerState<EntityInterviewScreen> {
   @override
   Widget build(BuildContext context) {
     final bible = ref.watch(bibleProvider(widget.projectId)).value;
-    final entity = bible?.entities.where((e) => e.id == widget.entityId).firstOrNull;
-    final dossier = entity == null ? null : ref.watch(dossiersProvider(widget.projectId)).value?[entity.key];
+    final entities = bible?.entities ?? const <BibleEntity>[];
+    final entity = entities.where((e) => e.id == widget.entity.id).firstOrNull ?? widget.entity;
+    final dossier = ref.watch(dossiersProvider(widget.projectId)).value?[entity.key];
+    final project = ref.watch(projectProvider(widget.projectId)).value;
+    final chapters = project != null ? chaptersInTree(project.chapters) : const <DocumentSummary>[];
+    final name = titleCase(entity.name);
 
     return ListenableBuilder(
-      listenable: Listenable.merge([_interview, _answer]),
+      listenable: _interview,
       builder: (context, _) {
-        final question = _interview.question;
-        final busy = _interview.busy;
-        final waiting = busy || question == null;
+        final interview = _interview;
+        final place = interview.place;
+        final screen = switch (interview.screen) {
+          InterviewScreen.fork => InterviewFork(
+            interview: interview,
+            name: name,
+            onMore: _moves.toRounds,
+            onDone: _moves.stop,
+          ),
+          InterviewScreen.rounds => InterviewRounds(
+            interview: interview,
+            entity: entity,
+            glance: dossier?.glance ?? const [],
+            onPick: (round) => unawaited(_interview.pick(round)),
+            onDone: _moves.stop,
+          ),
+          InterviewScreen.ask => InterviewAsk(
+            interview: interview,
+            moves: _moves,
+            answer: _answer,
+            projectId: widget.projectId,
+            entity: entity,
+            entities: entities,
+            dossierTies: dossier?.ties ?? const [],
+            chapters: chapters,
+            seriesId: bible?.seriesId,
+            deck: bible?.cardSet ?? CardSet.mystic,
+          ),
+        };
         return PopScope(
-          canPop: _closing || (!busy && _answer.text.trim().isEmpty),
+          canPop: _closing || (!interview.busy && _answer.text.trim().isEmpty && !interview.drawing),
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) unawaited(_finish());
           },
@@ -115,7 +159,7 @@ class _EntityInterviewScreenState extends ConsumerState<EntityInterviewScreen> {
                             children: [
                               const Eyebrow('Questions'),
                               Text(
-                                titleCase(entity?.name ?? ''),
+                                name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: DsStyle.prose(DsText.body, color: Ds.hi),
@@ -126,71 +170,16 @@ class _EntityInterviewScreenState extends ConsumerState<EntityInterviewScreen> {
                       ],
                     ),
                   ),
+                  if (place != null && place.lightBeats.isNotEmpty)
+                    _SittingProgress(fraction: interview.ended ? 1 : place.beat / place.lightBeats.length),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
+                      padding: EdgeInsets.fromLTRB(20, 28, 20, 48 + MediaQuery.paddingOf(context).bottom),
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                       children: [
-                        Row(
-                          children: [
-                            Eyebrow('Question ${_interview.trail.length + 1}'),
-                            const SizedBox(width: 12),
-                            Expanded(child: InterviewDots(trail: _interview.trail)),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            question?.question ?? (busy ? 'Thinking of a question…' : ''),
-                            style: DsStyle.prose(DsText.title, color: Ds.hi).copyWith(height: 1.25),
-                          ),
-                        ),
-                        if (question != null && question.heading.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Text(
-                            'Files under ${question.heading}',
-                            style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
-                          ),
-                        ],
-                        const SizedBox(height: 24),
-                        GkField(
-                          controller: _answer,
-                          placeholder: 'Your answer, in your words',
-                          autofocus: true,
-                          enabled: !waiting,
-                          minLines: 4,
-                          maxLines: 12,
-                          maxLength: 4000,
-                        ),
-                        if (_interview.error case final error?) ...[
-                          const SizedBox(height: 12),
-                          UiText(error, step: DsText.ui, color: Ds.destructive),
-                        ],
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            GkButton(
-                              label: 'Skip',
-                              variant: ButtonVariant.outline,
-                              disabled: waiting,
-                              onPressed: () => unawaited(_next(skip: true)),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: GkButton(
-                                label: 'Next question',
-                                busy: busy,
-                                disabled: question == null,
-                                onPressed: () => unawaited(_next()),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (entity != null) ...[
-                          const SizedBox(height: 36),
-                          InterviewCardSheet(entity: entity, dossier: dossier),
-                        ],
+                        screen,
+                        const SizedBox(height: 40),
+                        InterviewCardSheet(entity: entity, dossier: dossier),
                       ],
                     ),
                   ),
@@ -202,4 +191,41 @@ class _EntityInterviewScreenState extends ConsumerState<EntityInterviewScreen> {
       },
     );
   }
+}
+
+/// How far through the guided sitting the author is, as a short lit line
+/// under the header.
+class _SittingProgress extends StatelessWidget {
+  const _SittingProgress({required this.fraction});
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(2),
+      child: SizedBox(
+        height: 3,
+        child: Stack(
+          children: [
+            Positioned.fill(child: ColoredBox(color: Ds.veilHi)),
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: fraction.clamp(0, 1)),
+              duration: DsMotion.duration,
+              builder: (context, value, _) => FractionallySizedBox(
+                widthFactor: value,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Ds.accent,
+                    boxShadow: [BoxShadow(color: Ds.accentMix(60), blurRadius: 8)],
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

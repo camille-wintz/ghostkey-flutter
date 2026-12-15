@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/maps.dart';
 import '../../ui/dot.dart';
+import '../../veil/map_lettering.dart';
 import '../../veil/trip_words.dart';
 
 /// One part of a trip: from where to where and how, how long it takes, and
@@ -31,7 +32,7 @@ class TripFragmentView extends StatelessWidget {
               Expanded(
                 child: Text.rich(
                   TextSpan(
-                    text: '${f.from} to ${f.to}',
+                    text: '${placeNameCase(f.from)} to ${placeNameCase(f.to)}',
                     style: DsStyle.ui(const DsStep(14, 20), color: Ds.ink),
                     children: [
                       TextSpan(
@@ -55,11 +56,20 @@ class TripFragmentView extends StatelessWidget {
                     TextSpan(
                       text: legWords(leg.ground, distanceWords(leg.distance, unit)),
                       style: grounds,
-                      children: [if (leg.name != null) TextSpan(text: ' · ${leg.name}', style: grounds.copyWith(color: Ds.low))],
+                      children: [
+                        if (leg.name != null)
+                          TextSpan(
+                            text: ' · ${placeNameCase(leg.name!)}',
+                            style: grounds.copyWith(color: Ds.low),
+                          ),
+                      ],
                     ),
                   ),
                 if (f.fords > 0)
-                  Text(f.fords == 1 ? '1 river to ford' : '${f.fords} rivers to ford', style: grounds.copyWith(color: Ds.low)),
+                  Text(
+                    f.fords == 1 ? '1 river to ford' : '${f.fords} rivers to ford',
+                    style: grounds.copyWith(color: Ds.low),
+                  ),
               ],
             ),
           ),

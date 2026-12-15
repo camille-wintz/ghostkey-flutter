@@ -37,6 +37,7 @@ Future<void> editEntity(
   Map<String, String>? gmc,
   List<BibleEntityTie>? ties,
   bool? hidden,
+  List<String>? plannedChapters,
 }) async {
   await patchBibleEntity(
     projectId,
@@ -47,7 +48,16 @@ Future<void> editEntity(
     gmc: gmc,
     ties: ties,
     hidden: hidden,
+    plannedChapters: plannedChapters,
   );
+  ref.invalidate(bibleProvider(projectId));
+  await ref.read(bibleProvider(projectId).future);
+}
+
+/// Delete a card for good, then re-read the bible so the roster no longer
+/// draws it. The page that asked leaves on its own when its key is gone.
+Future<void> deleteEntity(WidgetRef ref, String projectId, String entityId) async {
+  await deleteBibleEntity(projectId, entityId);
   ref.invalidate(bibleProvider(projectId));
   await ref.read(bibleProvider(projectId).future);
 }
@@ -56,7 +66,7 @@ Future<void> editEntity(
 /// (a blank one is a skip) and ask the next question, or stop when [next] is
 /// false. A filed answer changes the card's dossier text server-side, so the
 /// bible is re-read, awaited, before the next question is shown.
-Future<InterviewQuestion?> interviewStep(
+Future<InterviewStep> interviewStep(
   WidgetRef ref,
   String projectId,
   String entityId, {
@@ -64,21 +74,27 @@ Future<InterviewQuestion?> interviewStep(
   String answer = '',
   required List<String> asked,
   bool next = true,
+  InterviewCourse? course,
+  String? cursor,
+  bool portrait = false,
 }) async {
   final text = answer.trim();
-  final question = await interviewEntity(
+  final step = await interviewEntity(
     projectId,
     entityId,
     answering: answering,
     answer: text.isEmpty ? null : text,
     asked: asked,
     next: next,
+    course: course,
+    cursor: cursor,
+    portrait: portrait,
   );
-  if (text.isNotEmpty && answering != null) {
+  if ((text.isNotEmpty && answering != null) || portrait) {
     ref.invalidate(bibleProvider(projectId));
     await ref.read(bibleProvider(projectId).future);
   }
-  return question;
+  return step;
 }
 
 /// Write a card's physical description from its portrait and save it as the

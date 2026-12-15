@@ -11,7 +11,10 @@ import '../../veil/providers.dart';
 import '../../veil/roster.dart';
 import 'entity_screen.dart';
 import 'veil_book_tabs.dart';
-import 'veil_cast_card.dart';
+import '../../veil/cast.dart';
+import 'cast_card.dart';
+import 'cast_head.dart';
+import 'next_to_unlock_card.dart';
 import 'veil_empty_state.dart';
 import 'veil_entity_row.dart';
 import 'veil_generate_callout.dart';
@@ -32,6 +35,7 @@ class VeilRoster extends ConsumerStatefulWidget {
     required this.onGenerate,
     required this.onAdd,
     required this.onUnhide,
+    required this.onTab,
   });
 
   final String projectId;
@@ -47,6 +51,10 @@ class VeilRoster extends ConsumerStatefulWidget {
   /// named after the search, when it is the search that came up empty.
   final void Function(BibleEntityType? type, [String name]) onAdd;
   final Future<void> Function(BibleEntity entity) onUnhide;
+
+  /// A tab pressed on a page this roster opened (the face-down card keeps
+  /// the room's bar): the room moves to it when the page comes back.
+  final ValueChanged<int> onTab;
 
   @override
   ConsumerState<VeilRoster> createState() => _VeilRosterState();
@@ -78,8 +86,10 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
     _searchOpen = !_searchOpen;
   });
 
-  void _open(BibleEntity entity) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EntityScreen(entityKey: entity.key)));
+  Future<void> _open(BibleEntity entity) async {
+    final tab = await Navigator.of(context)
+        .push(MaterialPageRoute<int>(builder: (_) => EntityScreen(entityKey: entity.key)));
+    if (tab != null && mounted) widget.onTab(tab);
   }
 
   @override
@@ -132,33 +142,71 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
               ),
             ),
         ],
-        const SizedBox(height: 6),
         Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 40),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            itemCount: rows.length,
-            itemBuilder: (context, i) => _draw(rows[i], view, dossiers),
+          child: Stack(
+            children: [
+              ListView.builder(
+                padding: EdgeInsets.fromLTRB(8, _fadeHeight, 8, 40 + MediaQuery.paddingOf(context).bottom),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                itemCount: rows.length,
+                itemBuilder: (context, i) => _draw(rows[i], view, dossiers),
+              ),
+              // The wall scrolls up into the page's own black under the
+              // search rather than being cut at its edge.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: _fadeHeight,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Ds.void_, Ds.void_.withValues(alpha: 0)],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 
-  List<_Row> _rows(RosterView view, Map<String, Dossier> dossiers) => [
-    if (widget.bible.hasExtraction) const _StatsRow() else const _CalloutRow(),
-    for (final group in view.groups) ...[
-      // Characters are the desk's wall of portraits, two to a row; places and
-      // terms stay the list of names they are in the desk's menu.
-      if (group.type == BibleEntityType.character)
-        for (var i = 0; i < group.entities.length; i += 2) _CastRow(group.entities.skip(i).take(2).toList())
+  /// The cast's own head and its one ask stand where the counts stand on the
+  /// other tabs, and only over the whole wall: under a search or a book tab
+  /// they would describe cards the list is not showing.
+  bool get _wholeCast => widget.type == BibleEntityType.character && _query.text.trim().isEmpty && _book == null;
+
+  List<_Row> _rows(RosterView view, Map<String, Dossier> dossiers) {
+    final entities = widget.bible.entities;
+    final next = _wholeCast ? nextToUnlock(entities) : null;
+    return [
+      if (!widget.bible.hasExtraction)
+        const _CalloutRow()
+      else if (widget.type == BibleEntityType.character)
+        _CastHeadRow(castCount(entities))
       else
-        for (final entity in group.entities) _EntityRow(entity),
-    ],
-    if (view.groups.isEmpty) _EmptyRow(_emptyMessage(view), _addable()),
-    if (view.hidden.isNotEmpty) const _HiddenRow(),
-    _FooterRow(_count(view.groups.fold(0, (n, g) => n + g.entities.length))),
-  ];
+        const _StatsRow(),
+      if (next != null) _UnlockRow(next),
+      for (final group in view.groups) ...[
+        // Characters are the desk's wall of cards, three to a row; places and
+        // terms stay the list of names they are in the desk's menu.
+        if (group.type == BibleEntityType.character)
+          for (var i = 0; i < group.entities.length; i += _castPerRow)
+            _CastRow(group.entities.skip(i).take(_castPerRow).toList(), i)
+        else
+          for (final entity in group.entities) _EntityRow(entity),
+      ],
+      if (view.groups.isEmpty) _EmptyRow(_emptyMessage(view), _addable()),
+      if (view.hidden.isNotEmpty) const _HiddenRow(),
+      _FooterRow(_count(view.groups.fold(0, (n, g) => n + g.entities.length))),
+    ];
+  }
 
   /// A search that finds nothing is usually a name the bible doesn't have
   /// yet, so the empty list offers it — unless a hidden card already answers
@@ -199,17 +247,31 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
       seriesId: widget.bible.seriesId,
       onOpen: () => _open(entity),
     ),
-    _CastRow(:final pair) => Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 18),
+    _CastHeadRow(:final count) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+      child: CastHead(count: count),
+    ),
+    _UnlockRow(:final next) => Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 26),
+      child: NextToUnlockCard(next: next, seriesId: widget.bible.seriesId, deck: widget.bible.cardSet, onUnlock: () => _open(next.entity)),
+    ),
+    _CastRow(:final cards, :final start) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 14,
+        spacing: 12,
         children: [
-          for (final entity in pair)
+          for (final (i, entity) in cards.indexed)
             Expanded(
-              child: VeilCastCard(entity: entity, seriesId: widget.bible.seriesId, onOpen: () => _open(entity)),
+              child: CastCard(
+                entity: entity,
+                seriesId: widget.bible.seriesId,
+                deck: widget.bible.cardSet,
+                tilt: isUnlocked(entity) ? 0 : _lean(start + i),
+                onOpen: () => _open(entity),
+              ),
             ),
-          if (pair.length == 1) const Expanded(child: SizedBox.shrink()),
+          for (var i = cards.length; i < _castPerRow; i++) const Expanded(child: SizedBox.shrink()),
         ],
       ),
     ),
@@ -294,11 +356,34 @@ class _EntityRow extends _Row {
   final BibleEntity entity;
 }
 
-/// Two characters side by side — or one, the last of an odd cast.
+/// Three characters side by side — fewer at the end of the cast.
 class _CastRow extends _Row {
-  const _CastRow(this.pair);
-  final List<BibleEntity> pair;
+  const _CastRow(this.cards, this.start);
+  final List<BibleEntity> cards;
+
+  /// The first card's place on the wall, which its lean is read from.
+  final int start;
 }
+
+class _CastHeadRow extends _Row {
+  const _CastHeadRow(this.count);
+  final CastCount count;
+}
+
+class _UnlockRow extends _Row {
+  const _UnlockRow(this.next);
+  final NextToUnlock next;
+}
+
+/// A face-down card's lean on the wall: a degree or two either way, fixed by
+/// its place so the wall doesn't shuffle on every build.
+/// How far the list fades out under the search.
+const _fadeHeight = 28.0;
+
+/// Two, so a card is big enough to read its name and its art.
+const _castPerRow = 2;
+
+double _lean(int place) => const [0.026, -0.017, -0.035, 0.017, 0.035, -0.026][place % 6];
 
 class _EmptyRow extends _Row {
   const _EmptyRow(this.message, this.addable);

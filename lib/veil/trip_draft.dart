@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../server/dto/maps.dart';
+import 'map_lettering.dart';
 import 'maps.dart';
 
 /// One end of a trip being asked for: one of the map's places, or a dot the
@@ -28,7 +29,10 @@ TripEnd tripEndAt(List<MapPlace> places, MapPoint point) {
   }
   if (nearest != null && best <= _snap) return (name: nearest.name, at: null);
   double round(double v) => (v * 10).roundToDouble() / 10;
-  return (name: nearest == null ? 'A spot on the map' : 'Near ${nearest.name}', at: (round(point.$1), round(point.$2)));
+  return (
+    name: nearest == null ? 'A spot on the map' : 'Near ${placeNameCase(nearest.name)}',
+    at: (round(point.$1), round(point.$2)),
+  );
 }
 
 class TripDraftState {

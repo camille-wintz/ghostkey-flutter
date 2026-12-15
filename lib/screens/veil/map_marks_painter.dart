@@ -25,7 +25,14 @@ class MapMarksPainter extends CustomPainter {
     }
     for (final j in marks.joints) {
       canvas.drawCircle(at(j), 5, Paint()..color = const Color(0xFFFBF5E6));
-      canvas.drawCircle(at(j), 5, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.5..color = _deep(Ds.accent));
+      canvas.drawCircle(
+        at(j),
+        5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = _deep(Ds.accent),
+      );
     }
     if (marks.start != null) _end(canvas, at(marks.start!), Ds.accent, pulse: false);
     if (marks.end != null) _end(canvas, at(marks.end!), Ds.attention, pulse: marks.pulseEnd);
@@ -90,9 +97,22 @@ class MapMarksPainter extends CustomPainter {
           ..color = color.withValues(alpha: 0.4 + 0.4 * breath),
       );
     }
-    canvas.drawCircle(c, 11, Paint()..color = color.withValues(alpha: 0.45 + 0.2 * breath)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+    canvas.drawCircle(
+      c,
+      11,
+      Paint()
+        ..color = color.withValues(alpha: 0.45 + 0.2 * breath)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
     canvas.drawCircle(c, 7, Paint()..color = color);
-    canvas.drawCircle(c, 7, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = Ds.void_);
+    canvas.drawCircle(
+      c,
+      7,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = Ds.void_,
+    );
   }
 
   /// One ring per place; with several people, their colours sweep it in turn.
@@ -104,7 +124,9 @@ class MapMarksPainter extends CustomPainter {
       canvas.drawCircle(
         c,
         radius + 2,
-        Paint()..color = colors[i].withValues(alpha: (0.3 + 0.25 * breath) / colors.length)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        Paint()
+          ..color = colors[i].withValues(alpha: (0.3 + 0.25 * breath) / colors.length)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
       );
       canvas.drawArc(
         rect,
@@ -122,7 +144,10 @@ class MapMarksPainter extends CustomPainter {
   /// Who stands there, on a dark pill beside the ring.
   void _chip(Canvas canvas, Offset c, String label, List<Color> colors) {
     final text = TextPainter(
-      text: TextSpan(text: label, style: DsStyle.ui(const DsStep(12, 16), color: Ds.hi, weight: FontWeight.w600)),
+      text: TextSpan(
+        text: label,
+        style: DsStyle.ui(const DsStep(12, 16), color: Ds.hi, weight: FontWeight.w600),
+      ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',

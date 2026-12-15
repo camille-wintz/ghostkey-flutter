@@ -2,6 +2,7 @@ import 'dart:ui' show Color;
 
 import '../ds/tokens.dart';
 import '../server/dto/maps.dart';
+import 'roster.dart';
 import 'whereabouts.dart';
 
 // What is drawn over a map's picture besides its names: where people stand,
@@ -53,7 +54,7 @@ MapMarks whereaboutsMarks(ChapterPositions positions, List<String> cast) => MapM
       (
         at: (g.place.x, g.place.y),
         colors: [for (final n in g.names) personColor(cast, n)],
-        label: _names([for (final n in g.names) n.split(' ').first]),
+        label: _names([for (final n in g.names) titleCase(n.split(' ').first)]),
       ),
   ],
   strokes: [

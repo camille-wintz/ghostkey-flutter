@@ -5,7 +5,14 @@ import '../../ds/tokens.dart';
 /// The book's chapters as a row of dots: tap one, or drag along the row. The
 /// chapters in view are lit; the one the arrows move is the largest.
 class ChapterStrip extends StatelessWidget {
-  const ChapterStrip({super.key, required this.count, required this.first, required this.last, required this.current, required this.onPick});
+  const ChapterStrip({
+    super.key,
+    required this.count,
+    required this.first,
+    required this.last,
+    required this.current,
+    required this.onPick,
+  });
   final int count;
   final int first;
   final int last;
@@ -38,7 +45,10 @@ class ChapterStrip extends StatelessWidget {
                 Positioned(
                   left: 0,
                   right: 0,
-                  child: Container(height: 2, decoration: BoxDecoration(color: Ds.surf, borderRadius: BorderRadius.circular(1))),
+                  child: Container(
+                    height: 2,
+                    decoration: BoxDecoration(color: Ds.surf, borderRadius: BorderRadius.circular(1)),
+                  ),
                 ),
                 for (var i = 0; i < count; i++) _placed(i, box.maxWidth),
               ],
@@ -58,7 +68,11 @@ class ChapterStrip extends StatelessWidget {
     final small = room.clamp(2.0, 6.0);
     final size = end ? 14.0 : (inside && last > first ? (small + 3).clamp(3.0, 9.0) : small);
     final x = count <= 1 ? width / 2 : 7 + i * (width - 14) / (count - 1);
-    return Positioned(left: x - size / 2, top: 16 - size / 2, child: _dot(size, end: end, inside: inside, i: i));
+    return Positioned(
+      left: x - size / 2,
+      top: 16 - size / 2,
+      child: _dot(size, end: end, inside: inside, i: i),
+    );
   }
 
   Widget _dot(double size, {required bool end, required bool inside, required int i}) {

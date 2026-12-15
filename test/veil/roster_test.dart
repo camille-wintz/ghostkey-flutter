@@ -165,15 +165,18 @@ void main() {
   });
 
   group('display helpers', () {
-    test('titleCase capitalises an all-lowercase name, word by word', () {
-      expect(titleCase('ada of the ashen keep'), 'Ada Of The Ashen Keep');
+    test('titleCase opens every word with a capital, joining words aside', () {
+      expect(titleCase('ada of the ashen keep'), 'Ada of the Ashen Keep');
+      expect(titleCase('the Red keep'), 'The Red Keep');
+      expect(titleCase("maison de l'ombre"), "Maison de l'Ombre");
       expect(titleCase('jean-luc mckay'), 'Jean-Luc Mckay');
       expect(titleCase('élodie'), 'Élodie');
     });
 
-    test('titleCase shows a name that has a capital as written', () {
+    test('titleCase never lowers a capital the author typed', () {
       expect(titleCase('Lise de Subrans'), 'Lise de Subrans');
-      expect(titleCase('jean-luc McKay'), 'jean-luc McKay');
+      expect(titleCase('jean-luc McKay'), 'Jean-Luc McKay');
+      expect(titleCase("Anne De Vries d'Arcy"), "Anne De Vries d'Arcy");
     });
 
     test('dossierSummary takes the first sentence past the 30-char floor', () {

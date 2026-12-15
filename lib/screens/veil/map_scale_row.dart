@@ -61,17 +61,21 @@ class _MapScaleRowState extends ConsumerState<MapScaleRow> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('How wide is this map?', style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600)),
         Text(
-          'From its left edge to its right, so the way can be timed.',
-          style: DsStyle.ui(DsText.ui, color: Ds.mid),
+          'How wide is this map?',
+          style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
         ),
+        Text('From its left edge to its right, so the way can be timed.', style: DsStyle.ui(DsText.ui, color: Ds.mid)),
         const SizedBox(height: 10),
         Row(
           children: [
             SizedBox(
               width: 110,
-              child: GkField(controller: _across, placeholder: '400', keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+              child: GkField(
+                controller: _across,
+                placeholder: '400',
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
             ),
             const SizedBox(width: 8),
             for (final u in MapUnit.values)

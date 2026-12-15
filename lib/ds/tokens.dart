@@ -51,6 +51,14 @@ abstract final class Ds {
   // behind a drawn cat, in every theme (the desk's --color-cat-frame)
   static const Color catFrame = Color(0xFFBDBDBD);
 
+  // A cast card (Veil) is a picture, like a cat: one dark ground and its own
+  // ink and gold in every theme. The desk's `--color-card*`.
+  static const Color card = Color(0xFF1E2636);
+  static const Color cardInk = Color(0xFFCBD6E1);
+  static const Color cardBlue = Color(0xFFA8C0FF);
+  static const Color cardGold = Color(0xFFEDC888);
+  static Color cardGoldMix(int percent) => Color.fromRGBO(237, 200, 136, percent / 100);
+
   // The accent: one cornflower, everywhere.
   static final Color accent = _hex(0x7aa2ff);
   static final Color accent200 = _hex(0xc6d6ff);

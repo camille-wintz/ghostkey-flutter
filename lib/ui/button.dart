@@ -41,7 +41,8 @@ class GkButton extends StatelessWidget {
   final bool wide;
 
   /// A mark ahead of the label — a brand's, say. The button sizes nothing in
-  /// it; hand it something already the size it should be.
+  /// it; hand it something already the size it should be. An icon without a
+  /// colour of its own takes the label's.
   final Widget? leading;
 
   @override
@@ -86,7 +87,10 @@ class GkButton extends StatelessWidget {
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (leading != null) ...[leading!, const SizedBox(width: 10)],
+                      if (leading != null) ...[
+                        IconTheme.merge(data: IconThemeData(color: ink), child: leading!),
+                        const SizedBox(width: 10),
+                      ],
                       Flexible(
                         child: Text(
                           label.toUpperCase(),

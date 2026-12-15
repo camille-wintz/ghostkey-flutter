@@ -91,16 +91,31 @@ enum DrawSize { square, portrait, landscape }
 /// Draw a picture from words into the library. The server owns the whole
 /// draw — the plan gate, one `image_generation`, the series' art direction —
 /// and answers with an ordinary image item. Minutes, sometimes.
+///
+/// [likenessItemId] is a library picture of the person drawn, whose face the
+/// new one keeps; [title] names it instead of the prompt's start (the server
+/// cuts it at 80); [chapterId] is the chapter it is drawn from, kept on the
+/// item.
 Future<MediaItem> drawMedia(
   String projectId, {
   required String prompt,
   DrawSize size = DrawSize.square,
   String? folderId,
+  String? likenessItemId,
+  String? title,
+  String? chapterId,
 }) async {
   final res = await apiFetch(
     '/api/projects/$projectId/media/draw',
     method: 'POST',
-    body: {'prompt': prompt, 'size': size.name, 'folder_id': ?folderId},
+    body: {
+      'prompt': prompt,
+      'size': size.name,
+      'folder_id': ?folderId,
+      'likeness_item_id': ?likenessItemId,
+      'title': ?title,
+      'chapter_id': ?chapterId,
+    },
   );
   return MediaItem.fromJson(asJson(res.jsonObject()['item']));
 }

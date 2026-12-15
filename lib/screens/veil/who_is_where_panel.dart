@@ -10,6 +10,7 @@ import '../../ui/press.dart';
 import '../../ui/progress_line.dart';
 import '../../veil/map_marks.dart';
 import '../../veil/maps.dart';
+import '../../veil/roster.dart';
 import '../../veil/who_is_where.dart';
 import '../../veil/whereabouts.dart';
 import 'chapter_strip.dart';
@@ -29,7 +30,12 @@ class WhoIsWherePanel extends ConsumerWidget {
     final run = ref.watch(placeIndexRunProvider(mapKey.projectId));
     final value = index.value;
     if (value == null) {
-      if (index.isLoading) return const Padding(padding: EdgeInsets.only(top: 24), child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+      if (index.isLoading) {
+        return const Padding(
+          padding: EdgeInsets.only(top: 24),
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      }
       return _FirstRead(
         running: run.running,
         step: run.progress?.label,
@@ -91,7 +97,7 @@ class WhoIsWherePanel extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Text(
-                'Not on this map: ${positions.offMap.map((o) => '${o.name}, in ${o.place}').join('; ')}.',
+                'Not on this map: ${positions.offMap.map((o) => '${titleCase(o.name)}, in ${o.place}').join('; ')}.',
                 style: DsStyle.prose(const DsStep(15, 21), color: Ds.low).copyWith(fontStyle: FontStyle.italic),
               ),
             ),
@@ -104,7 +110,13 @@ class WhoIsWherePanel extends ConsumerWidget {
 /// "Chapter 12" over its name, the arrows either side, and the chapter's
 /// number large and ghosted behind.
 class _ChapterHead extends StatelessWidget {
-  const _ChapterHead({required this.index, required this.first, required this.last, required this.onPrevious, required this.onNext});
+  const _ChapterHead({
+    required this.index,
+    required this.first,
+    required this.last,
+    required this.onPrevious,
+    required this.onNext,
+  });
   final PlaceIndex index;
   final int first;
   final int last;
@@ -180,7 +192,10 @@ class _Arrow extends StatelessWidget {
     builder: (context, pressed) => Container(
       width: 44,
       height: 44,
-      decoration: BoxDecoration(color: pressed ? Ds.raise : Ds.surf, borderRadius: BorderRadius.circular(DsGeom.radius)),
+      decoration: BoxDecoration(
+        color: pressed ? Ds.raise : Ds.surf,
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+      ),
       child: Icon(icon, size: 18, color: onPressed == null ? Ds.faint : Ds.soft),
     ),
   );
@@ -207,7 +222,11 @@ class _SpanSwitch extends StatelessWidget {
     semanticLabel: label,
     builder: (context, pressed) => Text(
       label,
-      style: DsStyle.ui(DsText.eyebrow, color: on ? Ds.soft : Ds.accent400, weight: on ? FontWeight.w600 : FontWeight.w400),
+      style: DsStyle.ui(
+        DsText.eyebrow,
+        color: on ? Ds.soft : Ds.accent400,
+        weight: on ? FontWeight.w600 : FontWeight.w400,
+      ),
     ),
   );
 }
@@ -232,7 +251,10 @@ class _FirstRead extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       if (running)
-        Text(step ?? 'Finding the places in your book…', style: DsStyle.prose(const DsStep(16, 22), color: Ds.accent300).copyWith(fontStyle: FontStyle.italic))
+        Text(
+          step ?? 'Finding the places in your book…',
+          style: DsStyle.prose(const DsStep(16, 22), color: Ds.accent300).copyWith(fontStyle: FontStyle.italic),
+        )
       else
         GkButton(label: 'Read my chapters', onPressed: onRead, wide: true),
       if (error != null) ...[
@@ -250,6 +272,9 @@ class _Quiet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    child: Text(text, style: DsStyle.prose(const DsStep(16, 22), color: Ds.low).copyWith(fontStyle: FontStyle.italic)),
+    child: Text(
+      text,
+      style: DsStyle.prose(const DsStep(16, 22), color: Ds.low).copyWith(fontStyle: FontStyle.italic),
+    ),
   );
 }

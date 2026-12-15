@@ -157,6 +157,9 @@ Future<DrawOutcome> drawPicture(
   required String prompt,
   required DrawSize size,
   String? folderId,
+  String? likenessItemId,
+  String? title,
+  String? chapterId,
 }) async {
   final gate = container.read(capabilityProvider(drawCapability));
   if (!gate.granted) return DrawLocked(gate);
@@ -166,7 +169,15 @@ Future<DrawOutcome> drawPicture(
     return const DrawSpent();
   }
   try {
-    final item = await drawMedia(projectId, prompt: prompt, size: size, folderId: folderId);
+    final item = await drawMedia(
+      projectId,
+      prompt: prompt,
+      size: size,
+      folderId: folderId,
+      likenessItemId: likenessItemId,
+      title: title,
+      chapterId: chapterId,
+    );
     await _reread(container, projectId);
     return DrawDone(item);
   } catch (e) {

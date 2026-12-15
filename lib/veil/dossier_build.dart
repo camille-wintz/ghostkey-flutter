@@ -33,10 +33,19 @@ const String dossierCapability = 'mara.entity_dossier';
 typedef DossierTarget = ({String projectId, String key});
 
 class DossierBuildState {
-  const DossierBuildState({this.building = false, this.progress, this.error});
+  const DossierBuildState({this.building = false, this.progress, this.error, this.steps = const [], this.summary});
   final bool building;
   final String? progress;
   final String? error;
+
+  /// What the run has said it is doing, in order — the server sends one
+  /// label at a time and no list, so the steps are the labels seen. The last
+  /// is the one under way while [building].
+  final List<String> steps;
+
+  /// The finished run's own words for what it did, kept after it lands so the
+  /// fill sheet can say it.
+  final String? summary;
 }
 
 /// One entity's dossier build. Nothing runs on open, as on the desk: an
@@ -64,6 +73,8 @@ class DossierBuild extends Notifier<DossierBuildState> {
   Future<void> start({bool force = false, bool fill = false, bool portrait = false}) async {
     if (state.building) return;
     state = const DossierBuildState(building: true);
+    var steps = const <String>[];
+    String? summary;
     try {
       for (var attempt = 0; attempt < _attempts; attempt++) {
         final outcome = await runJobToCompletion(
@@ -74,7 +85,12 @@ class DossierBuild extends Notifier<DossierBuildState> {
             timeout: _wait,
             isAlive: () => ref.mounted,
             onSnapshot: (job) {
-              if (ref.mounted) state = DossierBuildState(building: true, progress: job.progress?.label);
+              if (!ref.mounted) return;
+              final label = job.progress?.label;
+              if (label != null && label.isNotEmpty && (steps.isEmpty || steps.last != label)) {
+                steps = [...steps, label];
+              }
+              state = DossierBuildState(building: true, progress: label, steps: steps);
             },
           ),
         );
@@ -89,9 +105,11 @@ class DossierBuild extends Notifier<DossierBuildState> {
             );
             return;
           case JobFinished(:final job):
+            summary = job?.summary;
             if (job?.status == JobStatus.error) {
               state = DossierBuildState(
                 error: job?.errorDetail ?? _jobErrors[job?.error ?? ''] ?? 'The dossier failed.',
+                steps: steps,
               );
               return;
             }
@@ -105,7 +123,7 @@ class DossierBuild extends Notifier<DossierBuildState> {
         final fresh = await ref.refresh(dossiersProvider(target.projectId).future);
         if (!ref.mounted) return;
         if (fresh.containsKey(target.key)) {
-          state = const DossierBuildState();
+          state = DossierBuildState(steps: steps, summary: summary);
           return;
         }
       }

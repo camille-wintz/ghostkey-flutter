@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../client.dart';
 import '../dto/bible.dart';
+import '../dto/json.dart';
 
 Future<BibleResponse> getBible(String projectId) async {
   final res = await apiFetch('/api/projects/$projectId/bible');
@@ -14,6 +15,18 @@ Future<BibleResponse> getBible(String projectId) async {
 Future<NameScanResponse> scanChapterNames(String projectId, String documentId) async {
   final res = await apiFetch('/api/projects/$projectId/documents/$documentId/name-scan', method: 'POST');
   return NameScanResponse.fromJson(res.jsonObject());
+}
+
+/// The moments in one chapter worth a picture, for one card's album: up to
+/// four, in the order they happen; empty for a chapter with nothing written.
+/// One model call, nothing drawn and nothing counted.
+Future<List<ChapterMoment>> chapterMoments(String projectId, String entityId, String chapterId) async {
+  final res = await apiFetch(
+    '/api/projects/$projectId/bible/entities/$entityId/moments',
+    method: 'POST',
+    body: {'chapter_id': chapterId},
+  );
+  return asJsonList(res.jsonObject()['moments']).map(ChapterMoment.fromJson).toList();
 }
 
 /// File one name in the world bible. Accepting and declining are the same
@@ -46,6 +59,12 @@ Future<BibleEntityWriteResponse> createBibleEntity(
 /// `image_item_id: null`); [addImages] / [removeImages] put pictures on or off
 /// the gallery, and [imageOrder] orders it. A picture that cannot go on comes
 /// back in `refusedImages`, and the rest of the edit lands.
+/// Delete a card in every book of its series — its dossier goes with it.
+/// The answer is the refreshed bible, which the caller re-reads instead.
+Future<void> deleteBibleEntity(String projectId, String entityId) async {
+  await apiFetch('/api/projects/$projectId/bible/entities/$entityId', method: 'DELETE');
+}
+
 Future<BibleEntityWriteResponse> patchBibleEntity(
   String projectId,
   String entityId, {
@@ -60,6 +79,7 @@ Future<BibleEntityWriteResponse> patchBibleEntity(
   List<String>? addImages,
   List<String>? removeImages,
   List<String>? imageOrder,
+  List<String>? plannedChapters,
 }) async {
   final res = await apiFetch(
     '/api/projects/$projectId/bible/entities/$entityId',
@@ -75,6 +95,7 @@ Future<BibleEntityWriteResponse> patchBibleEntity(
       'add_images': ?addImages,
       'remove_images': ?removeImages,
       'image_order': ?imageOrder,
+      'planned_chapters': ?plannedChapters,
     },
   );
   return BibleEntityWriteResponse.fromJson(res.jsonObject());
@@ -114,13 +135,16 @@ Future<Uint8List> getSeriesAsset(String seriesId, String assetId) async {
 /// onto the card verbatim, where the question's target says, before the next
 /// question is asked; `next: false` files and stops, and answers null. `dossier_full`
 /// when the answer would not fit — nothing is filed then.
-Future<InterviewQuestion?> interviewEntity(
+Future<InterviewStep> interviewEntity(
   String projectId,
   String entityId, {
   InterviewQuestion? answering,
   String? answer,
   required List<String> asked,
   bool next = true,
+  InterviewCourse? course,
+  String? cursor,
+  bool portrait = false,
 }) async {
   final res = await apiFetch(
     '/api/projects/$projectId/bible/entities/$entityId/interview',
@@ -135,8 +159,10 @@ Future<InterviewQuestion?> interviewEntity(
         },
       'asked': asked.length > 100 ? asked.sublist(asked.length - 100) : asked,
       'next': next,
+      if (course != null) 'course': course.name,
+      'cursor': ?cursor,
+      if (portrait) 'portrait': true,
     },
   );
-  final question = res.jsonObject()['question'];
-  return question is Map<String, dynamic> ? InterviewQuestion.fromJson(question) : null;
+  return InterviewStep.fromJson(res.jsonObject());
 }

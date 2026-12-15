@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../ds/tokens.dart';
 import '../../ui/dot.dart';
+import '../../veil/map_lettering.dart';
+import '../../veil/roster.dart';
 
 /// Who a chapter leaves at one place: their dots, their names, the place.
 class WhereaboutsRow extends StatelessWidget {
@@ -25,7 +27,11 @@ class WhereaboutsRow extends StatelessWidget {
           height: 12,
           child: Stack(
             children: [
-              for (var i = 0; i < colors.length.clamp(1, 3); i++) Positioned(left: i * 9.0, child: Dot(color: colors[i], size: 12)),
+              for (var i = 0; i < colors.length.clamp(1, 3); i++)
+                Positioned(
+                  left: i * 9.0,
+                  child: Dot(color: colors[i], size: 12),
+                ),
             ],
           ),
         ),
@@ -34,8 +40,11 @@ class WhereaboutsRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(names.join(', '), style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600)),
-              Text(place, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+              Text(
+                names.map(titleCase).join(', '),
+                style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w600),
+              ),
+              Text(placeNameCase(place), style: DsStyle.ui(DsText.ui, color: Ds.mid)),
             ],
           ),
         ),

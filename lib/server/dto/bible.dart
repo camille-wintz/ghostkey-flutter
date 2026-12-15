@@ -117,6 +117,7 @@ class EntityImage {
     this.height,
     this.title = '',
     this.caption = '',
+    this.chapterId,
   });
   final String id;
   final String itemId;
@@ -128,6 +129,10 @@ class EntityImage {
   final int? height;
   final String title;
   final String caption;
+
+  /// The chapter it was drawn from (a draw with `chapter_id`); it may be in
+  /// another book of the series, or deleted since.
+  final String? chapterId;
 
   String get thumbAssetId => previewAssetId ?? assetId;
 
@@ -146,6 +151,36 @@ class EntityImage {
     height: json['height'] is num ? (json['height'] as num).toInt() : null,
     title: asString(json['title']),
     caption: asString(json['caption']),
+    chapterId: _nonEmpty(json['chapter_id']),
+  );
+}
+
+/// The shape a chapter moment would be drawn in — `/media/draw`'s `size`.
+enum MomentShape {
+  square,
+  portrait,
+  landscape;
+
+  static MomentShape fromWire(String? value) => switch (value) {
+    'portrait' => MomentShape.portrait,
+    'landscape' => MomentShape.landscape,
+    _ => MomentShape.square,
+  };
+}
+
+/// One moment in a chapter worth a picture, for a card's photo album
+/// (`POST …/bible/entities/{entityId}/moments`). [caption] goes under the
+/// picture, in the chapter's language; [scene] is the draw's prompt.
+class ChapterMoment {
+  const ChapterMoment({required this.caption, required this.scene, required this.shape});
+  final String caption;
+  final String scene;
+  final MomentShape shape;
+
+  static ChapterMoment fromJson(Json json) => ChapterMoment(
+    caption: asString(json['caption']),
+    scene: asString(json['scene']),
+    shape: MomentShape.fromWire(json['shape'] as String?),
   );
 }
 
@@ -282,9 +317,21 @@ class BibleEntityTie {
   Json toJson() => {'entity_id': entityId, 'relation': relation};
 }
 
+/// The deck a series' cards are dealt from — which backs a face-down card
+/// shows. The server's `CardSet` (lib/projects/cardSet.ts); picked once from
+/// the book, and `mystic` until it has been.
+enum CardSet {
+  mystic,
+  dark,
+  cozy;
+
+  static CardSet parse(Object? raw) => values.firstWhere((s) => s.name == raw, orElse: () => mystic);
+}
+
 class BibleResponse {
   const BibleResponse({
     required this.seriesId,
+    this.cardSet = CardSet.mystic,
     required this.entities,
     required this.spellings,
     this.formatVersion = 0,
@@ -293,6 +340,7 @@ class BibleResponse {
 
   /// Null when no bible has been generated for this series yet.
   final String? seriesId;
+  final CardSet cardSet;
   final List<BibleEntity> entities;
   final List<String> spellings;
   final int formatVersion;
@@ -312,6 +360,7 @@ class BibleResponse {
     final body = bible is Map ? asJson(bible) : null;
     return BibleResponse(
       seriesId: body != null ? asString(body['series_id']) : null,
+      cardSet: CardSet.parse(body?['card_set']),
       entities: body != null ? asJsonList(body['entities']).map(BibleEntity.fromJson).toList() : const [],
       spellings: asStringList(json['spellings']),
       formatVersion: body != null ? asInt(body['format_version']) : 0,
@@ -504,17 +553,92 @@ class Dossier {
 /// the server files the answer (the dossier, the description, a GMC cell, a
 /// tie) — its own token, echoed back with the answer and never read here.
 class InterviewQuestion {
-  const InterviewQuestion({required this.question, required this.label, required this.heading, this.target = ''});
+  const InterviewQuestion({
+    required this.question,
+    required this.label,
+    required this.heading,
+    this.target = '',
+    this.kind = InterviewKind.text,
+    this.light = false,
+  });
 
   final String question;
   final String label;
   final String heading;
   final String target;
 
+  /// How the step is answered: in words, or through a control the client
+  /// draws and words itself (`question` is then an English fallback).
+  final InterviewKind kind;
+
+  /// On a course, a light question — one line is plenty.
+  final bool light;
+
   static InterviewQuestion fromJson(Json json) => InterviewQuestion(
     question: asString(json['question']),
     label: asString(json['label']),
     heading: asString(json['heading']),
     target: asString(json['target']),
+    kind: switch (json['kind']) {
+      'appearance' => InterviewKind.appearance,
+      'chapters' => InterviewKind.chapters,
+      'ties' => InterviewKind.ties,
+      _ => InterviewKind.text,
+    },
+    light: json['light'] == true,
+  );
+}
+
+enum InterviewKind { text, appearance, chapters, ties }
+
+/// What the questions cover when the server decides it: the guided first
+/// sitting, or a round with one focus. Its wire name is [name].
+enum InterviewCourse { sitting, backstory, gmc, light }
+
+/// Where the guided sitting stands, as the server last said.
+class InterviewPlace {
+  const InterviewPlace({
+    required this.cursor,
+    required this.beat,
+    required this.lightBeats,
+    required this.part,
+    required this.parts,
+    required this.ended,
+  });
+
+  /// Echoed back, unread, to be asked the step after this one.
+  final String cursor;
+
+  /// The beat this step belongs to, from 0; their count once ended.
+  final int beat;
+
+  /// Every beat of the sitting in order: true for a light one.
+  final List<bool> lightBeats;
+  final int part;
+  final int parts;
+  final bool ended;
+
+  static InterviewPlace fromJson(Json json) => InterviewPlace(
+    cursor: asString(json['cursor']),
+    beat: asInt(json['beat']),
+    lightBeats: [for (final b in (json['beats'] as List?) ?? const []) b == 'light'],
+    part: asInt(json['part']),
+    parts: asInt(json['parts']),
+    ended: json['ended'] == true,
+  );
+}
+
+/// One answer of the interview route: the next question, where a guided
+/// sitting stands, and whether the answer just filed described the card.
+class InterviewStep {
+  const InterviewStep({this.question, this.place, this.described = false});
+  final InterviewQuestion? question;
+  final InterviewPlace? place;
+  final bool described;
+
+  static InterviewStep fromJson(Json json) => InterviewStep(
+    question: json['question'] is Map<String, dynamic> ? InterviewQuestion.fromJson(json['question'] as Json) : null,
+    place: json['sitting'] is Map<String, dynamic> ? InterviewPlace.fromJson(json['sitting'] as Json) : null,
+    described: json['described'] == true,
   );
 }

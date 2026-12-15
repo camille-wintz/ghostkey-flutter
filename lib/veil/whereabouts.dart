@@ -42,9 +42,33 @@ final _wordSplit = RegExp(r"[^\p{L}\p{N}']+", unicode: true);
 final _possessive = RegExp(r"'s?$");
 
 const _accents = {
-  'à': 'a', 'á': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a', 'ç': 'c', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
-  'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', 'ñ': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', 'ù': 'u',
-  'ú': 'u', 'û': 'u', 'ü': 'u', 'ý': 'y', 'ÿ': 'y',
+  'à': 'a',
+  'á': 'a',
+  'â': 'a',
+  'ä': 'a',
+  'ã': 'a',
+  'å': 'a',
+  'ç': 'c',
+  'è': 'e',
+  'é': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'ì': 'i',
+  'í': 'i',
+  'î': 'i',
+  'ï': 'i',
+  'ñ': 'n',
+  'ò': 'o',
+  'ó': 'o',
+  'ô': 'o',
+  'ö': 'o',
+  'õ': 'o',
+  'ù': 'u',
+  'ú': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ý': 'y',
+  'ÿ': 'y',
 };
 
 /// Case, accents and a leading article set aside: "the Moors" is "moors".
@@ -59,11 +83,12 @@ String folded(String name) {
 
 /// A name's words, a possessive set aside: "the Watcher's temple" and "the
 /// temple of the Watcher" both hold "watcher".
-Set<String> _wordsOf(String name) => folded(name)
-    .split(_wordSplit)
-    .map((w) => w.replaceFirst(_possessive, '').replaceFirst(RegExp("^'"), ''))
-    .where((w) => w.isNotEmpty)
-    .toSet();
+Set<String> _wordsOf(String name) =>
+    folded(name)
+        .split(_wordSplit)
+        .map((w) => w.replaceFirst(_possessive, '').replaceFirst(RegExp("^'"), ''))
+        .where((w) => w.isNotEmpty)
+        .toSet();
 
 /// The map's spot for a name: the same name first, then one whose words hold
 /// the other's whole ("Castle Rock" for "Rock").
@@ -102,7 +127,11 @@ List<String> _climb(PlaceStop stop, Map<String, String?> withinOf) {
   return names;
 }
 
-MapSpot? _spotFor(({List<MapSpot> places, List<MapSpot> regions}) spots, PlaceStop stop, Map<String, String?> withinOf) {
+MapSpot? _spotFor(
+  ({List<MapSpot> places, List<MapSpot> regions}) spots,
+  PlaceStop stop,
+  Map<String, String?> withinOf,
+) {
   final names = _climb(stop, withinOf);
   for (final name in names) {
     final place = findOnMap(spots.places, name);

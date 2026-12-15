@@ -33,6 +33,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The cast's card backs: the desk's own art (ghost-key/src/veil/tasks/world-bible/cast-cards/backs).
+  assets:
+    - assets/cast-backs/
+    - assets/cast-backs/dark/
+    - assets/cast-backs/cozy/
+    # The photo album's mounts and leaves: the desk's own art (ghost-key/src/veil/tasks/world-bible/album/art).
+    - assets/album/
   fonts:
     - family: Manrope
       fonts:

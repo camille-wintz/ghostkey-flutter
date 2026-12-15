@@ -148,13 +148,32 @@ String _count(int n, String one, String many) => '$n ${n == 1 ? one : many}';
 /// "3 chapters" / "1 chapter".
 String chapterCount(int n) => _count(n, 'chapter', 'chapters');
 
-/// Display-only Title Case for a name typed all in lowercase: the first
-/// letter of every whitespace- or hyphen-separated word. A name with any
-/// capital in it is shown as written, so "Lise de Subrans" keeps its
-/// particle. The stored name is never changed.
-String titleCase(String name) => RegExp(r'\p{Lu}', unicode: true).hasMatch(name)
-    ? name
-    : name.replaceAllMapped(RegExp(r'(^|[\s-])(\p{L})', unicode: true), (m) => '${m[1]}${m[2]!.toUpperCase()}');
+/// Joining words a name keeps small unless one opens it.
+const smallWords = {
+  'a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'upon', //
+  'de', 'del', 'della', 'der', 'des', 'di', 'du', 'en', 'et', 'la', 'le', 'les', 'sur', 'van', 'von', 'y',
+};
+
+final _word = RegExp(r'[^\s-]+', unicode: true);
+final _capital = RegExp(r'\p{Lu}', unicode: true);
+final _elision = RegExp(r"^[dl]['’]\p{L}", unicode: true);
+final _opening = RegExp(r'^([^\p{L}\p{N}]*)(\p{L})', unicode: true);
+
+/// A name as Veil shows it: every word opens with a capital ("jean-luc
+/// McKay" → "Jean-Luc McKay"), joining words aside. Letters are only ever
+/// raised, so a capital the author typed stays ("d'Arcy"). Display only: the
+/// stored name is never changed. The desk's `titleCase`.
+String titleCase(String name) {
+  var first = true;
+  return name.replaceAllMapped(_word, (m) {
+    final word = m[0]!;
+    final opens = first;
+    first = false;
+    if (!opens && (smallWords.contains(word) || _capital.hasMatch(word))) return word;
+    if (!opens && _elision.hasMatch(word)) return word.substring(0, 2) + word[2].toUpperCase() + word.substring(3);
+    return word.replaceFirstMapped(_opening, (o) => '${o[1]}${o[2]!.toUpperCase()}');
+  });
+}
 
 /// The dossier's one-line answer to "who is this": the opening sentence of
 /// the card's dossier text ([BibleEntity.notes]), markdown stripped. The

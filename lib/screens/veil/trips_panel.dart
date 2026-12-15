@@ -10,6 +10,7 @@ import '../../ui/button.dart';
 import '../../ui/confirm_sheet.dart';
 import '../../ui/progress_line.dart';
 import '../../ui/text.dart';
+import '../../veil/map_lettering.dart';
 import '../../veil/maps.dart';
 import 'trip_card.dart';
 import 'trip_row.dart';
@@ -17,7 +18,14 @@ import 'trip_row.dart';
 /// A map's trips: the one in view as its card, the others as rows under it,
 /// and the door to plan another.
 class TripsPanel extends ConsumerWidget {
-  const TripsPanel({super.key, required this.mapKey, required this.map, required this.shown, required this.onShow, required this.onPlan});
+  const TripsPanel({
+    super.key,
+    required this.mapKey,
+    required this.map,
+    required this.shown,
+    required this.onShow,
+    required this.onPlan,
+  });
   final MapKey mapKey;
   final MapDetail map;
 
@@ -37,7 +45,7 @@ class TripsPanel extends ConsumerWidget {
       final yes = await showConfirmSheet(
         context,
         eyebrow: 'Trips',
-        title: 'Remove ${trip.from} to ${trip.to}?',
+        title: 'Remove ${placeNameCase(trip.from)} to ${placeNameCase(trip.to)}?',
         confirmLabel: 'Remove',
         destructive: true,
       );

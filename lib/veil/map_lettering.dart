@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../server/dto/maps.dart';
+import 'roster.dart' show smallWords;
 
 // Where a drawn map's names go, over its picture — the desk's
 // `render/layout.ts` (the area and line names) and `MapLettering.tsx` (the
@@ -66,12 +67,6 @@ class MapNames {
 /// Steps of a twentieth, so a resize is not a new layout on every pixel.
 double snapUnit(double unit) => math.max(_minUnit, (unit * 20).round() / 20);
 
-// Joining words a place name keeps small unless it opens the name.
-const _smallWords = {
-  'a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'upon', //
-  'de', 'del', 'della', 'der', 'des', 'di', 'du', 'en', 'et', 'la', 'le', 'les', 'sur', 'van', 'von', 'y',
-};
-
 /// A place name as the map letters it: each word opens with a capital, the
 /// joining words stay small. Only first letters are raised.
 String placeNameCase(String name) {
@@ -80,7 +75,7 @@ String placeNameCase(String name) {
     final word = m[0]!;
     final opens = first;
     first = false;
-    if (!opens && _smallWords.contains(word.toLowerCase())) return word.toLowerCase();
+    if (!opens && smallWords.contains(word.toLowerCase())) return word.toLowerCase();
     return word[0].toUpperCase() + word.substring(1);
   });
 }
