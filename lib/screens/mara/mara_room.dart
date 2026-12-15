@@ -28,7 +28,6 @@ import 'mara_page_screen.dart';
 import 'open_plot.dart';
 import 'plots/found_plots_sheet.dart';
 import 'plots/plot_mode_icons.dart';
-import 'plots/plot_mode_sheet.dart';
 import 'plots/start_plot_sheet.dart';
 
 /// The room once it has arrived: the desk's landing (`MaraHome`) — find the
@@ -193,36 +192,29 @@ class MaraRoom extends ConsumerWidget {
     ref.read(findPlotsRunProvider(ProjectScope.of(context)).notifier).find();
   }
 
-  /// The found list, then how to work the pick — back from the second goes
-  /// to the first. An outline or a board is the server's run; a conversation
-  /// is started here, with the line as its first message.
+  /// The found list: each line is worked from its own card. An outline or a
+  /// board is the server's run; a conversation is started here, with the line
+  /// as its first message.
   Future<void> _showFound(BuildContext context, WidgetRef ref) async {
     final projectId = ProjectScope.of(context);
-    while (context.mounted) {
-      final candidates = await ref.read(foundPlotsProvider(projectId).future);
-      final plots = ref.read(plotsProvider(projectId)).value ?? const <Plot>[];
-      if (candidates == null || !context.mounted) return;
-      final answer = await showFoundPlotsSheet(context, candidates: candidates, plots: plots, canRefind: true);
-      if (answer == null || !context.mounted) return;
-      if (answer.refind) {
-        return ref.read(findPlotsRunProvider(projectId).notifier).find(force: true);
-      }
-      final line = answer.pick!;
-      final picked = await showPlotModeSheet(context, line);
-      if (picked == null || !context.mounted) return;
-      final mode = picked.mode;
-      if (mode == null) continue;
-      if (mode == PlotMode.chat) {
-        return startPlot(
-          context,
-          ref,
-          mode: mode,
-          line: line,
-          ask: 'Let\'s work on the plot line "${line.name}": ${line.about}',
-        );
-      }
-      return ref.read(makePlotRunProvider(projectId).notifier).make(line, mode);
+    final candidates = await ref.read(foundPlotsProvider(projectId).future);
+    final plots = ref.read(plotsProvider(projectId)).value ?? const <Plot>[];
+    if (candidates == null || !context.mounted) return;
+    final answer = await showFoundPlotsSheet(context, candidates: candidates, plots: plots, canRefind: true);
+    if (answer == null || !context.mounted) return;
+    if (answer.refind) return ref.read(findPlotsRunProvider(projectId).notifier).find(force: true);
+    if (answer.open case final plot?) return openPlot(context, ref, plot);
+    final (line, mode) = (answer.pick!, answer.mode!);
+    if (mode == PlotMode.chat) {
+      return startPlot(
+        context,
+        ref,
+        mode: mode,
+        line: line,
+        ask: 'Let\'s work on the plot line "${line.name}": ${line.about}',
+      );
     }
+    return ref.read(makePlotRunProvider(projectId).notifier).make(line, mode);
   }
 
   Future<void> _startByHand(BuildContext context, WidgetRef ref) async {

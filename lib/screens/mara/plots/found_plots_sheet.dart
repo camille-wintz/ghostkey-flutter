@@ -4,18 +4,19 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../mara/plots.dart';
 import '../../../server/dto/plots.dart';
 import '../../../ui/page_row.dart';
+import 'found_plot_card.dart';
 import '../../../ui/sheet.dart';
 import '../../../ui/text.dart';
 import 'plot_mode_icons.dart';
 
-/// What the author did on the found list: picked a line, or asked to find
-/// again. Null when the sheet was closed.
-typedef FoundPlotsAnswer = ({PlotCandidate? pick, bool refind});
+/// What the author did on the found list: worked a line in a mode, opened a
+/// plot already made from one, or asked to find again. Null when the sheet
+/// was closed.
+typedef FoundPlotsAnswer = ({PlotCandidate? pick, PlotMode? mode, Plot? open, bool refind});
 
-/// The plot lines Find saw, by kind of line, each a row that asks how to work
-/// it — the desk's library as a sheet. A line already worked shows the mark
-/// of what it became, and can be worked another way. [canRefind] offers
-/// finding again, which replaces the list.
+/// The plot lines Find saw, by kind of line, each a card with its three ways
+/// to work it — the desk's library as a sheet. A way already taken opens what
+/// it made. [canRefind] offers finding again, which replaces the list.
 Future<FoundPlotsAnswer?> showFoundPlotsSheet(
   BuildContext context, {
   required List<PlotCandidate> candidates,
@@ -31,16 +32,22 @@ Future<FoundPlotsAnswer?> showFoundPlotsSheet(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
+            child: UiText('Choose a line and how you\'d like to work it.'),
+          ),
           for (final line in plotLines)
             if (candidates.where((c) => c.line == line).toList() case final here when here.isNotEmpty) ...[
               Padding(padding: const EdgeInsets.fromLTRB(8, 10, 8, 4), child: Eyebrow(plotLineLabel(line))),
               for (final c in here)
-                PageRow(
-                  icon: plotModeIcon(madeFrom(c, plots).firstOrNull?.mode ?? PlotMode.outline),
-                  label: c.name,
-                  description: c.about,
-                  descriptionLines: 3,
-                  onOpen: () => Navigator.of(sheet).pop((pick: c, refind: false)),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: FoundPlotCard(
+                    line: c,
+                    made: madeFrom(c, plots),
+                    onMake: (mode) => Navigator.of(sheet).pop((pick: c, mode: mode, open: null, refind: false)),
+                    onOpen: (plot) => Navigator.of(sheet).pop((pick: null, mode: null, open: plot, refind: false)),
+                  ),
                 ),
             ],
           if (canRefind) ...[
@@ -50,7 +57,7 @@ Future<FoundPlotsAnswer?> showFoundPlotsSheet(
               label: 'Find plot',
               description: 'Read the book for its plot lines again — this list is replaced',
               descriptionLines: 3,
-              onOpen: () => Navigator.of(sheet).pop((pick: null, refind: true)),
+              onOpen: () => Navigator.of(sheet).pop((pick: null, mode: null, open: null, refind: true)),
             ),
           ],
         ],
