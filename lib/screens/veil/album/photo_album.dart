@@ -180,7 +180,7 @@ class _PhotoAlbumState extends ConsumerState<PhotoAlbum> {
     }
 
     return VeilSection(
-      title: 'Photo album',
+      label: 'Photo album',
       trailing: images.isEmpty
           ? null
           : Text(

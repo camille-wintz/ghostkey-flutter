@@ -21,6 +21,25 @@ class EntityPresence extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (:runs, :total, :appearing) = chapterRuns(chapters, entity.chapters);
+    // One chapter has no line to read: just say where, as the same quiet mark.
+    if (appearing == 1) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          height: 28,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: Ds.edgeHi),
+            borderRadius: BorderRadius.circular(DsGeom.radius),
+          ),
+          child: Text(
+            'Present in chapter ${runs.first.range}',
+            style: DsStyle.ui(const DsStep(12, 16), weight: FontWeight.w600, color: Ds.soft),
+          ),
+        ),
+      );
+    }
     return Semantics(
       label: 'Appears in $appearing of $total chapters',
       child: Column(
