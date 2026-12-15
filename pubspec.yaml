@@ -1,7 +1,7 @@
 name: ghostkey
 description: Ghostkey — the writing app, on a phone.
 publish_to: 'none'
-version: 10.0.0+30
+version: 11.1.0+32
 
 environment:
   sdk: ^3.13.0
