@@ -11,9 +11,9 @@ import 'card_plate.dart';
 /// The card's own shape: the desk's 420 × 666 tarot card.
 const double castCardAspect = 420 / 666;
 
-/// One character as a collectible card: turned over (their portrait, a frame
-/// running blue to gold, the name on its plate, a soft gold light) once they
-/// have a portrait, face-down (their back, dealt from the key) until then.
+/// One entity as a collectible card: turned over (its picture, a frame
+/// running blue to gold, the name on its plate, a soft gold light) once it
+/// has one, face-down (its back, dealt from the key) until then.
 /// Either way the name is on the card. The desk's `CastCard`; a card is a
 /// picture, one dark ground in every theme.
 ///
@@ -113,7 +113,7 @@ class _FrameName extends StatelessWidget {
       child: Text(
         name,
         textAlign: TextAlign.center,
-        maxLines: 2,
+        maxLines: 3,
         overflow: TextOverflow.ellipsis,
         style: DsStyle.prose(step, weight: FontWeight.w500, color: Ds.cardCozyInk),
       ),

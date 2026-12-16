@@ -1,6 +1,6 @@
 import '../server/dto/bible.dart';
 
-/// A character's card is turned over once they have a portrait. The one place
+/// A card is turned over once it has a picture. The one place
 /// that says so: the wall, the "next to unlock" pick and the face-down page
 /// all ask here. The desk's `cast-cards/unlocked.ts`.
 bool isUnlocked(BibleEntity entity) => entity.imageAssetId != null && entity.imageAssetId!.isNotEmpty;

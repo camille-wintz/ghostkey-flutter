@@ -16,7 +16,6 @@ import 'cast_card.dart';
 import 'cast_head.dart';
 import 'next_to_unlock_card.dart';
 import 'veil_empty_state.dart';
-import 'veil_entity_row.dart';
 import 'veil_generate_callout.dart';
 import 'veil_hidden_pile.dart';
 import 'veil_stats_line.dart';
@@ -194,13 +193,9 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
         const _StatsRow(),
       if (next != null) _UnlockRow(next),
       for (final group in view.groups) ...[
-        // Characters are the desk's wall of cards, three to a row; places and
-        // terms stay the list of names they are in the desk's menu.
-        if (group.type == BibleEntityType.character)
-          for (var i = 0; i < group.entities.length; i += _castPerRow)
-            _CastRow(group.entities.skip(i).take(_castPerRow).toList(), i)
-        else
-          for (final entity in group.entities) _EntityRow(entity),
+        // Every type is the desk's wall of cards.
+        for (var i = 0; i < group.entities.length; i += _castPerRow)
+          _CastRow(group.entities.skip(i).take(_castPerRow).toList(), i),
       ],
       if (view.groups.isEmpty) _EmptyRow(_emptyMessage(view), _addable()),
       if (view.hidden.isNotEmpty) const _HiddenRow(),
@@ -233,7 +228,10 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   String _count(int n) => '$n ${_plural(n)}';
 
   Widget _draw(_Row row, RosterView view, Map<String, Dossier> dossiers) => switch (row) {
-    _StatsRow() => VeilStatsLine(stats: bibleStats(widget.bible.entities, dossiers)),
+    _StatsRow() => Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: VeilStatsLine(stats: bibleStats(widget.bible.entities, dossiers)),
+    ),
     _CalloutRow() => Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
       child: VeilGenerateCallout(
@@ -241,11 +239,6 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
         running: widget.running,
         onGenerate: widget.onGenerate,
       ),
-    ),
-    _EntityRow(:final entity) => VeilEntityRow(
-      entity: entity,
-      seriesId: widget.bible.seriesId,
-      onOpen: () => _open(entity),
     ),
     _CastHeadRow(:final count) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
@@ -351,12 +344,7 @@ class _CalloutRow extends _Row {
   const _CalloutRow();
 }
 
-class _EntityRow extends _Row {
-  const _EntityRow(this.entity);
-  final BibleEntity entity;
-}
-
-/// Three characters side by side — fewer at the end of the cast.
+/// Cards side by side — fewer at the end of the wall.
 class _CastRow extends _Row {
   const _CastRow(this.cards, this.start);
   final List<BibleEntity> cards;
