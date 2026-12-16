@@ -5,12 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'access/quota_refusals.dart';
+import 'app_update/gate.dart';
 import 'auth/session.dart';
 import 'ds/tokens.dart';
 import 'screens/account/quota_notice.dart';
 import 'screens/auth/auth_screen.dart';
 import 'screens/project/project_root.dart';
 import 'screens/shelf/shelf_root.dart';
+import 'screens/update/update_required_screen.dart';
 import 'server/providers.dart';
 import 'store/active_project.dart';
 
@@ -68,7 +70,8 @@ class _GhostkeyAppState extends ConsumerState<GhostkeyApp> {
   }
 }
 
-/// Signed out, on the shelf, or inside a book — never two at once.
+/// Signed out, on the shelf, or inside a book — never two at once. A build
+/// the server no longer serves is none of them: it is asked to update.
 ///
 /// Opening a project is a change of MODE, not a drill-down: the open project
 /// decides which subtree exists, and nothing navigates between them. The
@@ -81,19 +84,22 @@ class _Root extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(sessionProvider.select((s) => s.status));
     final projectId = ref.watch(activeProjectProvider.select((p) => p.projectId));
+    final updateRequired = ref.watch(appUpdateProvider.select((u) => u.required));
 
-    final Widget child = switch (status) {
-      AuthStatus.hydrating => Container(key: const ValueKey('hydrating'), color: Ds.void_),
-      AuthStatus.signedOut => const AuthScreen(key: ValueKey('auth')),
-      AuthStatus.signedIn =>
-        projectId == null
-            ? const ShelfRoot(key: ValueKey('shelf'))
-            : ProjectRoot(
-                key: ValueKey('project-$projectId'),
-                projectId: projectId,
-                preview: ref.read(activeProjectProvider).preview,
-              ),
-    };
+    final Widget child = updateRequired
+        ? const UpdateRequiredScreen(key: ValueKey('update'))
+        : switch (status) {
+            AuthStatus.hydrating => Container(key: const ValueKey('hydrating'), color: Ds.void_),
+            AuthStatus.signedOut => const AuthScreen(key: ValueKey('auth')),
+            AuthStatus.signedIn =>
+              projectId == null
+                  ? const ShelfRoot(key: ValueKey('shelf'))
+                  : ProjectRoot(
+                      key: ValueKey('project-$projectId'),
+                      projectId: projectId,
+                      preview: ref.read(activeProjectProvider).preview,
+                    ),
+          };
 
     return AnimatedSwitcher(
       duration: DsMotion.screenIn,
