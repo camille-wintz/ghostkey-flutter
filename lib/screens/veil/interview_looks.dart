@@ -59,8 +59,9 @@ class _InterviewLooksState extends ConsumerState<InterviewLooks> {
     final name = titleCase(widget.entity.name);
     final picture = seriesAssetUrl(widget.seriesId, widget.entity.imageAssetId);
     final place = widget.entity.type == BibleEntityType.place;
-    // A place and a magic system get a picture, not a portrait of a face.
-    final pictured = place || widget.entity.type == BibleEntityType.magic;
+    final organization = widget.entity.type == BibleEntityType.organization;
+    // A place, a magic system and an organization get a picture, not a portrait of a face.
+    final pictured = place || organization || widget.entity.type == BibleEntityType.magic;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -72,7 +73,9 @@ class _InterviewLooksState extends ConsumerState<InterviewLooks> {
             controller: widget.answer,
             placeholder: place
                 ? 'The land around it, its buildings and streets, the light, what catches the eye first'
-                : pictured
+                : organization
+                    ? 'Their colours and emblem, how members dress, the place they gather'
+                    : pictured
                     ? 'What it looks like when someone uses it: the light, the colour, the marks it leaves'
                     : widget.entity.type == BibleEntityType.creature
                         ? 'Build and size, skin, fur or scales, eyes, what sets them apart at a glance'
