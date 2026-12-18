@@ -113,7 +113,7 @@ void main() {
     });
 
     test('the type tab narrows without touching the total', () {
-      final view = buildRoster(entities, type: BibleEntityType.place);
+      final view = buildRoster(entities, types: const [BibleEntityType.place]);
       expect(view.groups.single.entities.single.name, 'Keep');
       expect(view.shown, 1);
       expect(view.total, 7);
@@ -128,8 +128,33 @@ void main() {
       expect(matchesEntity(renamed, 'kellas'), isTrue);
     });
 
+    test('the world shelf groups its kinds in shelf order', () {
+      final world = [
+        _entity('Guild', type: BibleEntityType.organization, mentions: 1),
+        _entity('Wyrm', type: BibleEntityType.creature, mentions: 1),
+        _entity('Weaving', type: BibleEntityType.magic, mentions: 1),
+        _entity('Tithe', type: BibleEntityType.term, mentions: 1),
+        _entity('Ada', mentions: 1),
+      ];
+      final view = buildRoster(world, types: rosterShelves.last);
+      expect(view.groups.map((g) => g.type), [
+        BibleEntityType.magic,
+        BibleEntityType.creature,
+        BibleEntityType.organization,
+        BibleEntityType.term,
+      ]);
+      expect(view.shown, 4);
+    });
+
+    test('a type this build does not know reads as a term, never a character', () {
+      expect(BibleEntityType.fromWire('magic'), BibleEntityType.magic);
+      expect(BibleEntityType.fromWire('organization'), BibleEntityType.organization);
+      expect(BibleEntityType.fromWire('something-new'), BibleEntityType.term);
+      expect(BibleEntityType.fromWire('character'), BibleEntityType.character);
+    });
+
     test('a query and a type tab compose', () {
-      final view = buildRoster(entities, query: 'a', type: BibleEntityType.character);
+      final view = buildRoster(entities, query: 'a', types: const [BibleEntityType.character]);
       expect(view.groups.single.entities.map((e) => e.name), ['Ada', 'Bea', 'Stella']);
     });
 

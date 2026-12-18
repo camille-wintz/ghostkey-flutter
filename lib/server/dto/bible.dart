@@ -6,23 +6,46 @@ import 'json.dart';
 enum BibleEntityType {
   character,
   place,
+  magic,
+  creature,
+  organization,
   term;
 
+  /// A type this build does not know reads as a term: the neutral card, with
+  /// none of a character's interview, GMC or portrait. Reading it as a
+  /// character (as builds before 2026-12 did) dressed a magic system as a
+  /// person.
   static BibleEntityType fromWire(String? value) => switch (value) {
+    'character' => BibleEntityType.character,
     'place' => BibleEntityType.place,
-    'term' => BibleEntityType.term,
-    _ => BibleEntityType.character,
+    'magic' => BibleEntityType.magic,
+    'creature' => BibleEntityType.creature,
+    'organization' => BibleEntityType.organization,
+    _ => BibleEntityType.term,
   };
 
   String get label => switch (this) {
     BibleEntityType.character => 'Character',
     BibleEntityType.place => 'Place',
+    BibleEntityType.magic => 'Magic system',
+    BibleEntityType.creature => 'Creature or people',
+    BibleEntityType.organization => 'Organization',
     BibleEntityType.term => 'Term',
+  };
+
+  /// The kind in a word, where a picker has room for no more.
+  String get short => switch (this) {
+    BibleEntityType.creature => 'Creature',
+    BibleEntityType.magic => 'Magic',
+    _ => label,
   };
 
   String get plural => switch (this) {
     BibleEntityType.character => 'Characters',
     BibleEntityType.place => 'Places',
+    BibleEntityType.magic => 'Magic systems',
+    BibleEntityType.creature => 'Creatures and peoples',
+    BibleEntityType.organization => 'Organizations',
     BibleEntityType.term => 'Terms',
   };
 }

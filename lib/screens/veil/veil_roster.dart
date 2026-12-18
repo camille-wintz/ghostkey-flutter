@@ -7,6 +7,8 @@ import '../../server/dto/bible.dart';
 import '../../ui/button.dart';
 import '../../ui/field.dart';
 import '../../ui/press.dart';
+import '../../ui/text.dart';
+import '../../veil/tone.dart';
 import '../../veil/providers.dart';
 import '../../veil/roster.dart';
 import 'entity_screen.dart';
@@ -28,7 +30,7 @@ class VeilRoster extends ConsumerStatefulWidget {
     super.key,
     required this.projectId,
     required this.bible,
-    required this.type,
+    required this.types,
     required this.hasChapters,
     required this.running,
     required this.onGenerate,
@@ -40,8 +42,9 @@ class VeilRoster extends ConsumerStatefulWidget {
   final String projectId;
   final BibleResponse bible;
 
-  /// The bottom bar's choice: the roster shows one kind of entry at a time.
-  final BibleEntityType type;
+  /// The bottom bar's choice: the shelf of kinds this tab shows (one, or the
+  /// world's several — `rosterShelves`).
+  final List<BibleEntityType> types;
   final bool hasChapters;
   final bool running;
   final VoidCallback onGenerate;
@@ -106,7 +109,7 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
     final dossiers = ref.watch(dossiersProvider(widget.projectId)).value ?? const <String, Dossier>{};
     final books = bookTabs(entities);
     final book = books.any((b) => b.id == _book) ? _book : null;
-    final view = buildRoster(entities, query: _query.text, type: widget.type, book: book);
+    final view = buildRoster(entities, query: _query.text, types: widget.types, book: book);
     final rows = _rows(view, dossiers);
 
     return Column(
@@ -179,7 +182,9 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   /// The cast's own head and its one ask stand where the counts stand on the
   /// other tabs, and only over the whole wall: under a search or a book tab
   /// they would describe cards the list is not showing.
-  bool get _wholeCast => widget.type == BibleEntityType.character && _query.text.trim().isEmpty && _book == null;
+  bool get _cast => widget.types.contains(BibleEntityType.character);
+
+  bool get _wholeCast => _cast && _query.text.trim().isEmpty && _book == null;
 
   List<_Row> _rows(RosterView view, Map<String, Dossier> dossiers) {
     final entities = widget.bible.entities;
@@ -187,12 +192,14 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
     return [
       if (!widget.bible.hasExtraction)
         const _CalloutRow()
-      else if (widget.type == BibleEntityType.character)
+      else if (_cast)
         _CastHeadRow(castCount(entities))
       else
         const _StatsRow(),
       if (next != null) _UnlockRow(next),
       for (final group in view.groups) ...[
+        // A shelf of several kinds names each one over its cards.
+        if (widget.types.length > 1) _GroupHeadRow(group.type),
         // Every type is the desk's wall of cards.
         for (var i = 0; i < group.entities.length; i += _castPerRow)
           _CastRow(group.entities.skip(i).take(_castPerRow).toList(), i),
@@ -219,11 +226,11 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
     return 'No ${_plural(2)} yet.';
   }
 
-  String _plural(int n) => switch (widget.type) {
-    BibleEntityType.character => n == 1 ? 'character' : 'characters',
-    BibleEntityType.place => n == 1 ? 'place' : 'places',
-    BibleEntityType.term => n == 1 ? 'term' : 'terms',
-  };
+  String _plural(int n) => widget.types.length > 1
+      ? (n == 1 ? 'entry' : 'entries')
+      : n == 1
+      ? widget.types.single.label.toLowerCase()
+      : widget.types.single.plural.toLowerCase();
 
   String _count(int n) => '$n ${_plural(n)}';
 
@@ -239,6 +246,10 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
         running: widget.running,
         onGenerate: widget.onGenerate,
       ),
+    ),
+    _GroupHeadRow(:final type) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Eyebrow(type.plural, color: typeTone(type)),
     ),
     _CastHeadRow(:final count) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
@@ -282,7 +293,7 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
             GkButton(
               label: 'Add “$addable”',
               leading: Icon(LucideIcons.plus, size: 16, color: Ds.accent),
-              onPressed: () => widget.onAdd(widget.type, addable),
+              onPressed: () => widget.onAdd(widget.types.first, addable),
             ),
           ],
         ],
@@ -351,6 +362,11 @@ class _CastRow extends _Row {
 
   /// The first card's place on the wall, which its lean is read from.
   final int start;
+}
+
+class _GroupHeadRow extends _Row {
+  const _GroupHeadRow(this.type);
+  final BibleEntityType type;
 }
 
 class _CastHeadRow extends _Row {

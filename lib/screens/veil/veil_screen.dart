@@ -25,6 +25,7 @@ import '../project/room_entering.dart';
 import 'add_entity_sheet.dart';
 import 'veil_actions_sheet.dart';
 import 'veil_maps_list.dart';
+import '../../veil/roster.dart';
 import 'veil_roster.dart';
 import 'veil_run_banner.dart';
 
@@ -55,7 +56,7 @@ class _VeilRoom extends ConsumerStatefulWidget {
 const veilTabs = <RoomTab>[
   (label: 'Characters', icon: LucideIcons.users),
   (label: 'Places', icon: LucideIcons.mapPin),
-  (label: 'Terms', icon: LucideIcons.bookA),
+  (label: 'World', icon: LucideIcons.bookA),
   (label: 'Maps', icon: LucideIcons.map),
 ];
 
@@ -130,7 +131,7 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
         key: ValueKey(_tab),
         projectId: projectId,
         bible: bible.value!,
-        type: BibleEntityType.values[_tab],
+        types: rosterShelves[_tab],
         hasChapters: hasChapters,
         running: run.running,
         onGenerate: () => start(false),

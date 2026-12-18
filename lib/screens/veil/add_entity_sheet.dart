@@ -116,16 +116,23 @@ class _AddEntityState extends ConsumerState<_AddEntity> {
                           border: Border.all(color: Ds.edge),
                           borderRadius: BorderRadius.circular(DsGeom.radius),
                         ),
-                        child: Row(
+                        // Six kinds, three a row: one row of six is too narrow
+                        // to read on a phone.
+                        child: Column(
                           children: [
-                            for (final type in BibleEntityType.values)
-                              Expanded(
-                                child: VeilTypeTab(
-                                  label: type.label,
-                                  active: type == _type,
-                                  empty: false,
-                                  onTap: () => setState(() => _type = type),
-                                ),
+                            for (var i = 0; i < BibleEntityType.values.length; i += 3)
+                              Row(
+                                children: [
+                                  for (final type in BibleEntityType.values.skip(i).take(3))
+                                    Expanded(
+                                      child: VeilTypeTab(
+                                        label: type.short,
+                                        active: type == _type,
+                                        empty: false,
+                                        onTap: () => setState(() => _type = type),
+                                      ),
+                                    ),
+                                ],
                               ),
                           ],
                         ),

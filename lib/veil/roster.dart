@@ -6,7 +6,15 @@ import '../server/dto/bible.dart';
 // the desktop's `useBibleFilters` / `useBibleOverview` / `types/bible.ts`;
 // display helpers only, no author-layer folding (that is the server's job).
 
-const List<BibleEntityType> _typeOrder = [BibleEntityType.character, BibleEntityType.place, BibleEntityType.term];
+/// The roster's shelves: one tab each. The world's kinds share one, so a
+/// phone's tab bar stays four wide.
+const List<List<BibleEntityType>> rosterShelves = [
+  [BibleEntityType.character],
+  [BibleEntityType.place],
+  [BibleEntityType.magic, BibleEntityType.creature, BibleEntityType.organization, BibleEntityType.term],
+];
+
+final List<BibleEntityType> _typeOrder = [for (final shelf in rosterShelves) ...shelf];
 
 /// One book of the series as a tab.
 class BookTab {
@@ -32,7 +40,7 @@ class RosterView {
     required this.peak,
   });
 
-  /// Matching entities grouped by type, in character → place → term order.
+  /// Matching entities grouped by type, in shelf order.
   final List<RosterGroup> groups;
   final int shown;
 
@@ -71,12 +79,12 @@ bool matchesEntity(BibleEntity entity, String query) {
 /// entities pass every book filter: they have no mentions anywhere until the
 /// author writes them in, and filtering them out would read as the save
 /// having failed.
-RosterView buildRoster(List<BibleEntity> entities, {String query = '', BibleEntityType? type, String? book}) {
+RosterView buildRoster(List<BibleEntity> entities, {String query = '', List<BibleEntityType>? types, String? book}) {
   final visible = entities.where((e) => !e.hidden).toList();
   final hidden = entities.where((e) => e.hidden).toList();
 
   final inBook = visible.where((e) => book == null || e.isUser || e.mentionsIn(book) > 0).toList();
-  final matched = inBook.where((e) => matchesEntity(e, query) && (type == null || e.type == type)).toList();
+  final matched = inBook.where((e) => matchesEntity(e, query) && (types == null || types.contains(e.type))).toList();
 
   int presence(BibleEntity e) => e.mentionsIn(book);
   final groups = [
