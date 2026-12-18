@@ -31,6 +31,7 @@ class InterviewRounds extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = titleCase(entity.name);
+    final magic = entity.type == BibleEntityType.magic;
     final answers = answersIn(entity.notes);
     final filled = gmcFilled(entity, glance);
     final busy = interview.busy;
@@ -46,8 +47,8 @@ class InterviewRounds extends StatelessWidget {
         const SizedBox(height: 28),
         VeilDoor(
           primary: true,
-          title: 'Deepen the backstory',
-          text: 'Where they come from, and what the years did to them.',
+          title: magic ? 'Deepen the history' : 'Deepen the backstory',
+          text: magic ? 'Where it came from, and what it has cost the world.' : 'Where they come from, and what the years did to them.',
           note: switch (answers) {
             0 => 'Nothing answered yet',
             1 => '1 answer so far',
@@ -70,7 +71,7 @@ class InterviewRounds extends StatelessWidget {
         const SizedBox(height: 12),
         VeilDoor(
           title: 'Lighter questions',
-          text: 'Habits, tastes, the things only you would know.',
+          text: magic ? 'How it sounds, smells and feels, the things only you would know.' : 'Habits, tastes, the things only you would know.',
           note: 'One line each',
           disabled: busy,
           onPressed: () => onPick(InterviewCourse.light),

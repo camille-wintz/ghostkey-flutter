@@ -53,7 +53,8 @@ void main() {
       expect(isUnlocked(_character('Ada', portrait: 'a1')), isTrue);
       expect(isBlank(_character('Ada')), isTrue);
       expect(isBlank(_character('Ada', notes: 'Born in Lyon.')), isFalse);
-      expect(isBlank(_character('Lyon', type: BibleEntityType.place)), isFalse);
+      expect(isBlank(_character('Lyon', type: BibleEntityType.place)), isTrue);
+      expect(isBlank(_character('Lyon', type: BibleEntityType.place, notes: 'A river town.')), isFalse);
     });
 
     test('counts turned cards among the visible characters', () {

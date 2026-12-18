@@ -26,7 +26,7 @@ import 'entity_presence.dart';
 import 'veil_door.dart';
 import 'veil_screen.dart';
 
-/// A character nobody has written about and nobody has drawn: their card,
+/// A card nobody has written about and nobody has drawn — any kind: the card,
 /// face-down and leaning, and the three ways to turn it over as doors. Which
 /// door leads is the book's length ([leadDoor]); reading the book is one run
 /// that fills the whole card, followed in a sheet. Nothing else is on the
@@ -83,7 +83,8 @@ class FaceDownPage extends ConsumerWidget {
       compact: !fillLeads,
       title: 'Fill from the book',
       text: fillLeads
-          ? 'Reads every page that names $name, then writes the dossier and draws the portrait.'
+          ? 'Reads every page that names $name, then writes the dossier and draws the '
+                '${entity.type == BibleEntityType.character ? 'portrait' : 'picture'}.'
           : 'Read what the pages say so far.',
       note: fillLeads ? (run.building ? 'Reading now…' : 'One run · about 2 minutes') : null,
       onPressed: fill,
@@ -106,7 +107,11 @@ class FaceDownPage extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            _Header(onBack: () => Navigator.of(context).maybePop(), onMore: onMore),
+            _Header(
+              label: entity.type == BibleEntityType.character ? 'The cast' : veilTabs[shelfFor(entity.type)].label,
+              onBack: () => Navigator.of(context).maybePop(),
+              onMore: onMore,
+            ),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(20, 12, 20, 32 + MediaQuery.paddingOf(context).bottom),
@@ -181,7 +186,7 @@ class FaceDownPage extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: RoomTabBar(tabs: veilTabs, current: 0, onSelect: (i) => Navigator.of(context).pop(i)),
+      bottomNavigationBar: RoomTabBar(tabs: veilTabs, current: shelfFor(entity.type), onSelect: (i) => Navigator.of(context).pop(i)),
     );
   }
 
@@ -250,9 +255,10 @@ class _WriteDoor extends StatelessWidget {
   );
 }
 
-/// The page's top: the way back to the cast, and the card's menu.
+/// The page's top: the way back to the card's shelf, and the card's menu.
 class _Header extends StatelessWidget {
-  const _Header({required this.onBack, required this.onMore});
+  const _Header({required this.label, required this.onBack, required this.onMore});
+  final String label;
   final VoidCallback onBack;
   final VoidCallback onMore;
 
@@ -263,14 +269,14 @@ class _Header extends StatelessWidget {
       children: [
         Press(
           onPressed: onBack,
-          semanticLabel: 'Back to the cast',
+          semanticLabel: 'Back to $label',
           builder: (context, pressed) => Padding(
             padding: const EdgeInsets.all(10),
             child: Row(
               children: [
                 Icon(LucideIcons.chevronLeft, size: 20, color: pressed ? Ds.hi : Ds.soft),
                 const SizedBox(width: 4),
-                Text('The cast', style: DsStyle.ui(DsText.body, color: pressed ? Ds.hi : Ds.soft)),
+                Text(label, style: DsStyle.ui(DsText.body, color: pressed ? Ds.hi : Ds.soft)),
               ],
             ),
           ),

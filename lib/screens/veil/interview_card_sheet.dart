@@ -32,7 +32,7 @@ class InterviewCardSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Eyebrow('Character sheet'),
+          Eyebrow(isCharacter ? 'Character sheet' : entity.type.label),
           const SizedBox(height: 6),
           Text(titleCase(entity.name), style: DsStyle.prose(DsText.title, color: Ds.hi)),
           if (EntityAppearanceLede.hasContent(entity)) ...[

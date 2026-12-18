@@ -5,10 +5,10 @@ import '../server/dto/bible.dart';
 /// all ask here. The desk's `cast-cards/unlocked.ts`.
 bool isUnlocked(BibleEntity entity) => entity.imageAssetId != null && entity.imageAssetId!.isNotEmpty;
 
-/// A character with no face and nothing written: their page is the face-down
-/// card and the ways to turn it over, not a dossier of empty sections.
-bool isBlank(BibleEntity entity) =>
-    entity.type == BibleEntityType.character && !isUnlocked(entity) && entity.notes.trim().isEmpty;
+/// A card with no picture and nothing written — a character, a place, a
+/// magic system, any kind: its page is the face-down card and the ways to
+/// turn it over, not a dossier of empty sections.
+bool isBlank(BibleEntity entity) => !isUnlocked(entity) && entity.notes.trim().isEmpty;
 
 /// Each deck's backs in the desk's order (`DECKS` in cast-cards/cardBack.ts),
 /// as paths under assets/cast-backs/.

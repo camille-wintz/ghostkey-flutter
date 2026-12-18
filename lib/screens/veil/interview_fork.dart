@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../ds/tokens.dart';
+import '../../server/dto/bible.dart';
 import '../../ui/text.dart';
 import '../../veil/entity_interview.dart';
 import 'veil_door.dart';
@@ -13,12 +14,14 @@ class InterviewFork extends StatelessWidget {
     super.key,
     required this.interview,
     required this.name,
+    required this.type,
     required this.onMore,
     required this.onDone,
   });
 
   final EntityInterview interview;
   final String name;
+  final BibleEntityType type;
   final VoidCallback onMore;
   final VoidCallback onDone;
 
@@ -36,7 +39,9 @@ class InterviewFork extends StatelessWidget {
       VeilDoor(
         primary: true,
         title: 'More questions',
-        text: 'Go deeper into their past, what drives them, or the small things.',
+        text: type == BibleEntityType.magic
+            ? 'Go deeper into where it came from, or the small things.'
+            : 'Go deeper into their past, what drives them, or the small things.',
         onPressed: onMore,
       ),
       const SizedBox(height: 12),

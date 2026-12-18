@@ -11,6 +11,7 @@ import 'interview_chapters.dart';
 import 'interview_controls.dart';
 import 'interview_dots.dart';
 import 'interview_looks.dart';
+import 'interview_picks.dart';
 import 'interview_ties.dart';
 
 /// A question set large on the page's own light with its number ghosted
@@ -149,6 +150,10 @@ class InterviewAsk extends StatelessWidget {
           InterviewKind.text => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (question?.picks case final picks? when picks.isNotEmpty) ...[
+                InterviewPicks(picks: picks, answer: answer, enabled: !interview.busy),
+                const SizedBox(height: 14),
+              ],
               GkField(
                 controller: answer,
                 placeholder: 'Your answer, in your words',

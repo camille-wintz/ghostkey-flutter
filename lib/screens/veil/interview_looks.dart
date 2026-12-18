@@ -58,6 +58,9 @@ class _InterviewLooksState extends ConsumerState<InterviewLooks> {
   Widget build(BuildContext context) {
     final name = titleCase(widget.entity.name);
     final picture = seriesAssetUrl(widget.seriesId, widget.entity.imageAssetId);
+    final place = widget.entity.type == BibleEntityType.place;
+    // A place and a magic system get a picture, not a portrait of a face.
+    final pictured = place || widget.entity.type == BibleEntityType.magic;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -67,7 +70,13 @@ class _InterviewLooksState extends ConsumerState<InterviewLooks> {
           onOpen: () => setState(() => _describing = true),
           child: GkField(
             controller: widget.answer,
-            placeholder: 'Face, build, hair, how they dress and carry themselves',
+            placeholder: place
+                ? 'The land around it, its buildings and streets, the light, what catches the eye first'
+                : pictured
+                    ? 'What it looks like when someone uses it: the light, the colour, the marks it leaves'
+                    : widget.entity.type == BibleEntityType.creature
+                        ? 'Build and size, skin, fur or scales, eyes, what sets them apart at a glance'
+                        : 'Face, build, hair, how they dress and carry themselves',
             enabled: !widget.interview.busy,
             minLines: 4,
             maxLines: 10,
@@ -106,7 +115,7 @@ class _InterviewLooksState extends ConsumerState<InterviewLooks> {
                     align: TextAlign.center,
                   ),
                   const SizedBox(height: 2),
-                  UiText("It becomes $name's portrait.", step: DsText.ui, color: Ds.low, align: TextAlign.center),
+                  UiText(pictured ? "It becomes $name's picture." : "It becomes $name's portrait.", step: DsText.ui, color: Ds.low, align: TextAlign.center),
                 ],
               ),
             ),
@@ -123,7 +132,7 @@ class _InterviewLooksState extends ConsumerState<InterviewLooks> {
               ? InterviewControls(
                   interview: widget.interview,
                   moves: widget.moves,
-                  primary: 'Draw the portrait',
+                  primary: pictured ? 'Draw the picture' : 'Draw the portrait',
                   onPrimary: widget.moves.next,
                   primaryDisabled: widget.answer.text.trim().isEmpty,
                 )

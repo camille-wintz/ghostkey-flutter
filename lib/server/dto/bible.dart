@@ -583,6 +583,7 @@ class InterviewQuestion {
     this.target = '',
     this.kind = InterviewKind.text,
     this.light = false,
+    this.picks = const [],
   });
 
   final String question;
@@ -597,6 +598,10 @@ class InterviewQuestion {
   /// On a course, a light question — one line is plenty.
   final bool light;
 
+  /// Quick answers a sitting's topic offers (a place's era, food, formality…),
+  /// in the question's language; a pick fills the answer box. Empty otherwise.
+  final List<String> picks;
+
   static InterviewQuestion fromJson(Json json) => InterviewQuestion(
     question: asString(json['question']),
     label: asString(json['label']),
@@ -609,6 +614,10 @@ class InterviewQuestion {
       _ => InterviewKind.text,
     },
     light: json['light'] == true,
+    picks: switch (json['picks']) {
+      final List<dynamic> list => list.whereType<String>().toList(),
+      _ => const [],
+    },
   );
 }
 

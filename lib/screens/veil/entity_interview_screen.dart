@@ -111,6 +111,7 @@ class _EntityInterviewScreenState extends ConsumerState<EntityInterviewScreen> {
           InterviewScreen.fork => InterviewFork(
             interview: interview,
             name: name,
+            type: entity.type,
             onMore: _moves.toRounds,
             onDone: _moves.stop,
           ),

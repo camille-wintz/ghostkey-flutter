@@ -14,6 +14,12 @@ const List<List<BibleEntityType>> rosterShelves = [
   [BibleEntityType.magic, BibleEntityType.creature, BibleEntityType.organization, BibleEntityType.term],
 ];
 
+/// The shelf (tab index) a kind of card sits on.
+int shelfFor(BibleEntityType type) {
+  final i = rosterShelves.indexWhere((shelf) => shelf.contains(type));
+  return i < 0 ? rosterShelves.length - 1 : i;
+}
+
 final List<BibleEntityType> _typeOrder = [for (final shelf in rosterShelves) ...shelf];
 
 /// One book of the series as a tab.
