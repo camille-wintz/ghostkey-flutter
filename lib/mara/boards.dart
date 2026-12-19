@@ -22,8 +22,8 @@ class Boards extends Notifier<BoardsState> {
   @override
   BoardsState build() => const BoardsState();
 
-  /// A board on [template], or blank when null — named [name] on the way in.
-  /// A structure already started answers with the board that is there.
+  /// A new board on [template], or blank when null — named [name] on the way
+  /// in. Always a new board, a structure already started included.
   Future<StoryMap?> start({StoryTemplate? template, String? name}) =>
       _write(() => createStoryMap(projectId, templateId: template?.id, name: name));
 

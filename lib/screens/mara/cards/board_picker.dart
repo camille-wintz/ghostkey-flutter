@@ -21,8 +21,8 @@ import '../mara_page_frame.dart';
 const String _cardsCapability = 'mara.cards';
 
 /// No board open: the author's boards, by name, then the ways to start one —
-/// blank, or on a story structure. A structure already started opens the
-/// board that is on it.
+/// blank, or on a story structure. Every start is a new board; the server
+/// names a second one on a structure ("Three-Act Structure 2").
 class BoardPicker extends ConsumerWidget {
   const BoardPicker({super.key, required this.projectId});
   final String projectId;
@@ -94,11 +94,7 @@ class BoardPicker extends ConsumerWidget {
                     icon: LucideIcons.layoutDashboard,
                     label: template.name,
                     description: template.description,
-                    trailingLabel: _startedOn(list, template) == null ? null : 'Open',
-                    onOpen: () => switch (_startedOn(list, template)) {
-                      final started? => open(started.id),
-                      null => start(template: template),
-                    },
+                    onOpen: () => start(template: template),
                   ),
               ],
               AsyncError(:final error) => [
@@ -119,9 +115,6 @@ class BoardPicker extends ConsumerWidget {
       ),
     );
   }
-
-  static StoryMap? _startedOn(List<BoardEntry> boards, StoryTemplate template) =>
-      boards.where((b) => b.board.templateId == template.id).firstOrNull?.board;
 }
 
 class _Heading extends StatelessWidget {

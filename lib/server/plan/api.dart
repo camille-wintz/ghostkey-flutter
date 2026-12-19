@@ -28,8 +28,8 @@ StoryCardWrite _cardWrite(ApiResponse res) {
   return (board: StoryMap.fromJson(asJson(json['story_map'])), cardId: asString(json['card_id']));
 }
 
-/// Start a board — on a structure (a structure already started answers with
-/// the board that is there), or blank when [templateId] is null.
+/// Start a new board — on a structure, or blank when [templateId] is null. A
+/// second board on a structure comes back named "Three-Act Structure 2" by the server.
 Future<StoryMap> createStoryMap(String projectId, {String? templateId, String? name}) async {
   final res = await apiFetch(
     '/api/projects/$projectId/story-maps',
