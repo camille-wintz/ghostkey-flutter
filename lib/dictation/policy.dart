@@ -48,13 +48,16 @@ abstract final class DictationPolicy {
   /// The cap on a chunk nothing else cuts (unbroken speech, a noise floor
   /// above the threshold). Far above any plausible unbroken take: this cut
   /// lands wherever the speaker happens to be. Ten minutes of mono AAC at
-  /// [bitRate] is ~4.8 MB, inside the server's 11 MB inline-audio line for the
-  /// Gemini pipeline and its 25 MB per-chunk limit.
+  /// [bitRate] is ~4.8 MB, inside the server's 25 MB per-chunk limit.
   static const int defaultMaxChunkMs = 10 * 60000;
 
   /// A chunk that never reached [minVoicedMs] is cut here and dropped locally,
   /// so an open mic in a pocket never holds a ten-minute file.
   static const int silentChunkMs = 60000;
+
+  /// Live: the most audio kept while no final words have come back for it.
+  /// Past it the oldest goes.
+  static const int liveKeepMs = 5 * 60000;
 
   /// Nothing heard and nothing landed for this long — hang up.
   static const int idleStopMs = 5 * 60000;
@@ -65,9 +68,6 @@ abstract final class DictationPolicy {
   /// How much manuscript rides along with a chunk (the server clamps to the
   /// same budget; this keeps a long chapter off the wire).
   static const int previousChars = 600;
-
-  /// How many earlier chunks ride along as `turns` (the server clamps to 4).
-  static const int sessionTurns = 4;
 
   /// Retries on network-shaped failures before a chunk is given up.
   static const List<int> retryDelaysMs = [4000, 12000];

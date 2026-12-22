@@ -26,7 +26,6 @@ void main() {
     expect(DictationPolicy.maxSessionMs, 3600000);
     expect(DictationPolicy.retryDelaysMs, [4000, 12000]);
     expect(DictationPolicy.uploadTimeoutMs, 120000);
-    expect(DictationPolicy.sessionTurns, 4);
     expect(DictationPolicy.previousChars, 600);
   });
 

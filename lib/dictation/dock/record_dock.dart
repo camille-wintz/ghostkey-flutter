@@ -86,6 +86,7 @@ class _RecordDockState extends State<RecordDock> {
               ),
               const SizedBox(height: 14),
               Waveform(levels: s.levels),
+              if (s.isLive || s.partial.isNotEmpty) ...[const SizedBox(height: 12), _LiveWords(s.partial)],
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -105,6 +106,32 @@ class _RecordDockState extends State<RecordDock> {
           ),
         );
       },
+    );
+  }
+}
+
+/// What is being said right now, before it is final and lands on the page.
+/// Two lines, always: the dock must not grow and shrink with every breath.
+/// The newest words are the ones that stay in view.
+class _LiveWords extends StatelessWidget {
+  const _LiveWords(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DsStyle.prose(DsText.body, color: Ds.accent);
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height! * 2,
+        child: SingleChildScrollView(
+          reverse: true,
+          physics: const NeverScrollableScrollPhysics(),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Text(text, style: style),
+          ),
+        ),
+      ),
     );
   }
 }

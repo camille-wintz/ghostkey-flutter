@@ -229,6 +229,8 @@ class RecorderPlugin :
         mapOf("event" to "level", "db" to db, "elapsedMs" to elapsedMs),
       )
 
+      override fun onPcm(bytes: ByteArray) = sink.success(mapOf("event" to "pcm", "bytes" to bytes))
+
       override fun onChunk(
         index: Int,
         path: String,

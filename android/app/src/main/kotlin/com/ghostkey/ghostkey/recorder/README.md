@@ -53,6 +53,7 @@ runs the session foreground-only and ends it on lock.
 | --- | --- | --- |
 | `started` | `sessionId, sampleRate, backgroundCapable` | AudioRecord is running. `backgroundCapable=false` means `startForeground` was refused; the session records only while visible. |
 | `level` | `db` (dBFS, RMS over the window, −160 for digital silence), `elapsedMs` (audio time fed to the encoder: excludes pauses) | every 100 ms of audio |
+| `pcm` | `bytes`: 16-bit mono little-endian at the session's `sampleRate` | the audio just fed to the encoder, about every 100 ms and before every cut or stop, so a chunk's audio has all been reported before its `chunk`. Live dictation streams it (`lib/dictation/live.dart`) |
 | `chunk` | `index, path, startFrame, endFrame, durationMs, startMs, endMs, heardSpeech, voicedMs` | a file closed — after `cut`/`pause`/`stop`, or a native end |
 | `stopped` | `reason` ∈ `client` \| `notification` \| `task_removed` \| `error` \| `restarted` \| `destroyed`, `samplesIn`, `framesOut` | the session is over; the last `chunk` event (if any) precedes it |
 | `error` | `code, message` | `audio_record_unavailable`, `encoder_unavailable`, `audio_record_start_failed`, `capture_failed` |

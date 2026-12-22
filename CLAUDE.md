@@ -134,7 +134,9 @@ lib/
                             (rewardsProvider by window: 30 days, 365 only while Apparition's home
                             shows the year), account-wide; ledger.dart cuts it into week / month /
                             year columns, week_line.dart words the week.
-  dictation/ scan/          recorder channel · session · policy + room meter · silence pass ·
+  dictation/ scan/          recorder channel · session (live first, chunks when it fails, with
+                            the audio live never answered sent on) · live.dart (the
+                            /ws/dictation socket) · policy + room meter · silence pass ·
                             seam ledger · anchors | camera · OCR · insert
   chat/ veil/ mara/ wisp/   the logic half of those rooms (see below); mara/ also owns the
                             plan board (plan_rules, plan_board, planBoardProvider)

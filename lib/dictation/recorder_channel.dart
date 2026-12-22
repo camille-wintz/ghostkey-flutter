@@ -21,6 +21,7 @@ sealed class RecorderEvent {
       db: (map['db'] as num?)?.toDouble() ?? -160,
       elapsedMs: (map['elapsedMs'] as num?)?.toInt() ?? 0,
     ),
+    'pcm' => RecorderPcm(map['bytes'] as Uint8List? ?? Uint8List(0)),
     'chunk' => RecorderChunk(
       index: (map['index'] as num?)?.toInt() ?? 0,
       path: map['path'] as String? ?? '',
@@ -58,6 +59,12 @@ class RecorderLevel extends RecorderEvent {
 
   /// Audio time fed to the encoder — excludes pauses.
   final int elapsedMs;
+}
+
+/// The audio just fed to the encoder: 16-bit mono at the session's rate.
+class RecorderPcm extends RecorderEvent {
+  const RecorderPcm(this.bytes);
+  final Uint8List bytes;
 }
 
 class RecorderChunk extends RecorderEvent {

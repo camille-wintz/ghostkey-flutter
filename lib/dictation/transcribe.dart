@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import '../server/client.dart';
 import '../server/dto/transcribe.dart';
@@ -14,39 +13,26 @@ import 'policy.dart';
 //
 // The audio arrives as a [ChunkPayload] rather than a path because it is not
 // always the recorded file any more: a chunk whose silence was erased goes
-// up as a rebuilt WAV (chunk_audio.dart), which the server's Gemini pipeline
-// accepts alongside `.m4a`.
+// up as a rebuilt WAV (chunk_audio.dart).
 //
 // `projectId` has the server inject the project's world-bible spellings into
 // its cleanup pass. `previous` is the manuscript just before the insertion
-// point — what tells the pass whether a quotation is already open. `turns`
-// is the session so far as `{verbatim, cleaned}` pairs; the Gemini pipeline
-// reads it as the conversation this chunk continues, the legacy pipeline
-// ignores it, so it is sent unconditionally.
+// point — what tells the pass whether a quotation is already open.
 
-/// What came back for one chunk. `verbatim` is the transcript the cleaned
-/// text was diffed against — the session's next turn. Falls back to `text`
-/// when the server's pipeline reports none. `quotaRemaining` is the seconds
-/// of dictation left after this chunk, null when the plan does not count it;
-/// `quotaRead` is false when the server sent no reading.
+/// What came back for one chunk. `quotaRemaining` is the seconds of dictation
+/// left after this chunk, null when the plan does not count it; `quotaRead`
+/// is false when the server sent no reading.
 class Transcript {
-  const Transcript({required this.text, required this.verbatim, this.quotaRemaining, this.quotaRead = false});
+  const Transcript({required this.text, this.quotaRemaining, this.quotaRead = false});
   final String text;
-  final String verbatim;
   final int? quotaRemaining;
   final bool quotaRead;
 }
 
-Future<Transcript> transcribeAudioChunk(
-  ChunkPayload audio, {
-  String? projectId,
-  String? previous,
-  List<TranscriptTurn> turns = const [],
-}) async {
+Future<Transcript> transcribeAudioChunk(ChunkPayload audio, {String? projectId, String? previous}) async {
   final fields = <String, String>{
     'project_id': ?projectId,
     if (previous != null && previous.isNotEmpty) 'previous': previous,
-    if (turns.isNotEmpty) 'turns': turnsJson(turns),
   };
 
   // A request that never answers must not hold the session: transcripts land
@@ -77,19 +63,11 @@ Future<Transcript> transcribeAudioChunk(
   // comes back as exactly "\n\n", and trimming turned it into "" — which the
   // recorder reads as a chunk that held no speech, so the paragraph the writer
   // asked for was dropped. Whitespace carrying no newline is still nothing to
-  // insert. `verbatim` is context only, so it keeps its trim.
+  // insert.
   final raw = data.text;
   final text = raw.trim().isEmpty && !raw.contains('\n') ? '' : raw;
-  return Transcript(
-    text: text,
-    verbatim: (data.verbatim ?? text).trim(),
-    quotaRemaining: data.quotaRemaining,
-    quotaRead: data.quotaRead,
-  );
+  return Transcript(text: text, quotaRemaining: data.quotaRemaining, quotaRead: data.quotaRead);
 }
-
-/// The `turns` field: a JSON array of `{verbatim, cleaned}`, oldest first.
-String turnsJson(List<TranscriptTurn> turns) => jsonEncode([for (final t in turns) t.toJson()]);
 
 /// The paragraph pass: POST /api/transcribe/paragraph repairs the marks,
 /// capitals and misheard words at the seams of the paragraph the chunks

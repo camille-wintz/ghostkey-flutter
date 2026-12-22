@@ -20,6 +20,8 @@ import android.os.PowerManager
 import android.os.Process
 import android.util.Log
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.log10
 import kotlin.math.max
@@ -45,6 +47,8 @@ class DictationService : Service() {
   interface Listener {
     fun onStarted(sessionId: String, sampleRate: Int, backgroundCapable: Boolean)
     fun onLevel(db: Double, elapsedMs: Long)
+    /** 16-bit mono little-endian at the session's rate: every sample the encoder was fed. */
+    fun onPcm(bytes: ByteArray)
     fun onChunk(
       index: Int,
       path: String,
@@ -271,6 +275,13 @@ class DictationService : Service() {
     val frame = ShortArray(readSamples)
     var sumSquares = 0.0
     var metered = 0
+    val pcm = ByteBuffer.allocate((meterSamples + readSamples) * 2).order(ByteOrder.LITTLE_ENDIAN)
+    fun sendPcm() {
+      if (pcm.position() == 0) return
+      val bytes = pcm.array().copyOf(pcm.position())
+      pcm.clear()
+      main.post { RecorderBus.listener?.onPcm(bytes) }
+    }
     try {
       while (running.get()) {
         val n = record.read(frame, 0, frame.size)
@@ -281,6 +292,7 @@ class DictationService : Service() {
 
         if (cutRequested) {
           cutRequested = false
+          sendPcm()
           chunkVoicedMs = 0
           writer.cutAt()
         }
@@ -296,6 +308,7 @@ class DictationService : Service() {
         writer.write(frame, n)
 
         for (i in 0 until n) {
+          pcm.putShort(frame[i])
           val s = frame[i].toDouble()
           sumSquares += s * s
         }
@@ -308,9 +321,11 @@ class DictationService : Service() {
           val elapsedMs = writer.samplesIn * 1000L / sampleRate
           sumSquares = 0.0
           metered = 0
+          sendPcm()
           main.post { RecorderBus.listener?.onLevel(db, elapsedMs) }
         }
       }
+      sendPcm()
     } catch (e: Exception) {
       Log.e(TAG, "capture failed", e)
       if (running.get()) {

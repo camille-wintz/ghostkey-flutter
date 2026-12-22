@@ -83,7 +83,25 @@ Future<PreparedChunk> prepareChunk(String path, {double? sessionFloor, NativeRec
     unawaited(_discard(decoded.path));
   }
 
-  final erased = eraseSilence(samples, decoded.sampleRate, sessionFloor: sessionFloor);
+  return _judge(
+    samples,
+    decoded.sampleRate,
+    sessionFloor,
+    asRecorded: () => ChunkPayload(bytes: bytes, filename: 'chunk.m4a', contentType: 'audio/m4a'),
+  );
+}
+
+/// The same judgement over audio that never was a file: 16-bit mono samples.
+PreparedChunk prepareSamples(Int16List samples, int sampleRate, {double? sessionFloor}) =>
+    _judge(samples, sampleRate, sessionFloor, asRecorded: () => _wav(encodeWav(samples, sampleRate)));
+
+PreparedChunk _judge(
+  Int16List samples,
+  int sampleRate,
+  double? sessionFloor, {
+  required ChunkPayload Function() asRecorded,
+}) {
+  final erased = eraseSilence(samples, sampleRate, sessionFloor: sessionFloor);
   if (!erased.speech) {
     return PreparedChunk(floor: erased.floor, dropped: 'nothing in it stood above its own noise floor');
   }
@@ -91,11 +109,11 @@ Future<PreparedChunk> prepareChunk(String path, {double? sessionFloor, NativeRec
   return PreparedChunk(
     floor: erased.floor,
     removedMs: erased.removedMs,
-    payload: wav == null
-        ? ChunkPayload(bytes: bytes, filename: 'chunk.m4a', contentType: 'audio/m4a')
-        : ChunkPayload(bytes: wav, filename: 'chunk.wav', contentType: 'audio/wav'),
+    payload: wav == null ? asRecorded() : _wav(wav),
   );
 }
+
+ChunkPayload _wav(Uint8List bytes) => ChunkPayload(bytes: bytes, filename: 'chunk.wav', contentType: 'audio/wav');
 
 Future<void> _discard(String path) async {
   try {

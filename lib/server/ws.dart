@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/session.dart';
-import 'config.dart';
 import 'dto/realtime.dart';
+import 'socket_auth.dart';
 import 'tokens.dart';
 
 // The realtime client for the server's /ws fanout — one socket for the app,
@@ -61,10 +61,8 @@ class Realtime implements RealtimeFeed {
   Timer? _watchdog;
   DateTime _lastFrameAt = DateTime.now();
 
-  /// The token the last handshake used, and whether the server refused it —
-  /// then the next dial refreshes first.
-  String? _lastToken;
-  bool _lastTokenRejected = false;
+  /// The token the last handshake was refused with: the next dial refreshes.
+  String? _rejectedToken;
 
   @override
   Stream<ProjectChangeEvent> project(String projectId) {
@@ -124,7 +122,8 @@ class Realtime implements RealtimeFeed {
   Future<void> _connect() async {
     String? token;
     try {
-      token = await _handshakeToken();
+      token = await handshakeToken(rejected: _rejectedToken);
+      _rejectedToken = null;
       if (token == null) {
         _connecting = false;
         // Signed out: nothing to dial until someone subscribes again. Signed
@@ -132,8 +131,7 @@ class Realtime implements RealtimeFeed {
         if (getUserId() != null) _scheduleRedial();
         return;
       }
-      final client = HttpClient()..connectionTimeout = _connectTimeout;
-      final socket = await WebSocket.connect(_url(), protocols: ['ghostkey-v1', 'bearer.$token'], customClient: client);
+      final socket = await connectSocket(socketUrl('/ws'), token, timeout: _connectTimeout);
       if (_disposed) {
         unawaited(socket.close().catchError((_) {}));
         return;
@@ -141,26 +139,14 @@ class Realtime implements RealtimeFeed {
       _open(socket);
     } catch (e) {
       _connecting = false;
-      if (e is WebSocketException && e.httpStatusCode == 401) {
-        _lastTokenRejected = true;
+      if (isTokenRefusal(e)) {
+        _rejectedToken = token;
         _log('handshake refused — refreshing before the next dial');
       } else {
         _log('connect failed: $e');
       }
       _scheduleRedial();
     }
-  }
-
-  /// The access token for the next handshake: the session's, unless the last
-  /// dial was refused with it or it is about to lapse — then a refreshed one
-  /// (the same serialized refresh every 401 goes through).
-  Future<String?> _handshakeToken() async {
-    final current = getAccessToken();
-    final stale = current == null || (_lastTokenRejected && current == _lastToken) || _expiresSoon(current);
-    final token = stale ? await refreshAccessToken() : current;
-    _lastToken = token;
-    _lastTokenRejected = false;
-    return token;
   }
 
   void _open(WebSocket socket) {
@@ -229,25 +215,8 @@ class Realtime implements RealtimeFeed {
     });
   }
 
-  String _url() => '${serverBaseUrl.replaceFirst(RegExp('^http'), 'ws')}/ws';
-
   void _log(String message) {
     if (kDebugMode) debugPrint('[ws] $message');
-  }
-}
-
-/// A JWT whose `exp` is within half a minute. Unreadable reads as fresh: the
-/// server's 401 is the authority, this only saves a refused dial.
-bool _expiresSoon(String token) {
-  try {
-    final parts = token.split('.');
-    if (parts.length != 3) return false;
-    final payload = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
-    if (payload is! Map || payload['exp'] is! num) return false;
-    final exp = DateTime.fromMillisecondsSinceEpoch((payload['exp'] as num).toInt() * 1000);
-    return exp.isBefore(DateTime.now().add(const Duration(seconds: 30)));
-  } catch (_) {
-    return false;
   }
 }
 

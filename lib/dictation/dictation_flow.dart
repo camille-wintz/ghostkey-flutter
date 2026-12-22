@@ -25,7 +25,7 @@ import 'transcribe.dart';
 // insertion point from the caret, runs the recorder, and lands every
 // transcript at that point — mapped through whatever else changes the text —
 // with the join and typography rules of the RN app (anchor.dart). Resolves
-// when the dock closes; chunks still in flight keep landing after that, at
+// when the dock closes; words still on their way keep landing after that, at
 // the point, and the session is disposed once the last one has.
 //
 // The editor is NOT locked for the session. The writer keeps their caret, can
