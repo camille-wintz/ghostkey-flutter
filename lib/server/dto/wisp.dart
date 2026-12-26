@@ -356,11 +356,17 @@ class CritiqueSection {
   final List<CritiqueCheck> checks;
   final List<String> suggestions;
 
-  /// A section reads as its worst check; one with no checks fits.
-  CheckStatus get state => checks.fold(
-    CheckStatus.fits,
-    (worst, c) => c.status.index < worst.index ? c.status : worst,
-  );
+  /// A section reads as the average of its checks, a tie going to the milder
+  /// one; one with no checks fits.
+  CheckStatus get state {
+    if (checks.isEmpty) return CheckStatus.fits;
+    final total = checks.fold(0, (sum, c) => sum + c.status.index);
+    return CheckStatus.values[(total / checks.length).round()];
+  }
+
+  /// Whether the section may fold. Its average can fit while one check
+  /// doesn't, and that check has to stay in sight.
+  bool get everythingFits => checks.every((c) => c.status == CheckStatus.fits);
 
   static CritiqueSection fromJson(Json json) => CritiqueSection(
     focus: asString(json['focus']),

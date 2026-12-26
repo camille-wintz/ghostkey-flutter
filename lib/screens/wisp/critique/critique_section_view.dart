@@ -28,7 +28,7 @@ class CritiqueSectionView extends StatefulWidget {
 }
 
 class _CritiqueSectionViewState extends State<CritiqueSectionView> {
-  late bool _open = widget.section.state != CheckStatus.fits;
+  late bool _open = !widget.section.everythingFits;
 
   @override
   Widget build(BuildContext context) {

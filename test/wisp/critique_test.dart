@@ -10,10 +10,22 @@ CritiqueSection _section(String focus, List<String> statuses) => CritiqueSection
 });
 
 void main() {
-  test('a section reads as its worst check, and fits with none', () {
-    expect(_section('pov', ['fits', 'consider']).state, CheckStatus.consider);
-    expect(_section('pov', ['fits', 'flag', 'consider']).state, CheckStatus.flag);
+  test('a section reads as the average of its checks, and fits with none', () {
+    expect(_section('pov', ['fits', 'flag', 'consider']).state, CheckStatus.consider);
+    expect(_section('pov', ['fits', 'fits', 'fits', 'flag']).state, CheckStatus.fits);
+    expect(_section('pov', ['flag', 'flag', 'consider']).state, CheckStatus.flag);
     expect(_section('pov', []).state, CheckStatus.fits);
+  });
+
+  test('a tie between two states goes to the milder one', () {
+    expect(_section('pov', ['fits', 'consider']).state, CheckStatus.fits);
+    expect(_section('pov', ['consider', 'flag']).state, CheckStatus.consider);
+  });
+
+  test('a section with a flag never counts as everything fitting', () {
+    expect(_section('pov', ['fits', 'fits', 'fits', 'flag']).everythingFits, isFalse);
+    expect(_section('pov', ['fits', 'fits']).everythingFits, isTrue);
+    expect(_section('pov', []).everythingFits, isTrue);
   });
 
   test('sections order problems first, keeping the server order within each', () {
