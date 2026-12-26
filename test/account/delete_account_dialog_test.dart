@@ -27,7 +27,7 @@ void main() {
   testWidgets('the warning comes first and can be backed out of', (tester) async {
     final answer = await _open(tester);
     expect(find.text('Delete your account?'), findsOneWidget);
-    expect(find.textContaining('subscription ends today'), findsOneWidget);
+    expect(find.textContaining('subscription won\'t renew'), findsOneWidget);
     expect(find.byType(GkField), findsNothing);
 
     await tester.tap(_button('Keep my account'));
@@ -44,7 +44,7 @@ void main() {
     await tester.pump();
     await tester.tap(_button('Delete account'));
     await tester.pumpAndSettle();
-    expect(find.text('This can\'t be undone'), findsOneWidget);
+    expect(find.text('You\'ll have 3 days to come back'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'DELETE');
     await tester.pump();

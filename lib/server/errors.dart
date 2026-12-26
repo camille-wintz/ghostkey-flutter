@@ -76,6 +76,7 @@ const Map<String, String> _messages = {
       "That's a throwaway inbox, and a password reset would go straight to it. "
       "Please use an address you'll keep.",
   'signup_refused': "We can't open a new account from this connection. If you think that's a mistake, write to support@ghost-key.app.",
+  'account_deleting': 'This account is about to be deleted. Sign in and choose to keep it if you want it back.',
   'account_suspended': 'This account is suspended, so its AI features are off. Your account page says why.',
   'content_blocked': 'The model declined to answer that one.',
   'invalid_google_token': "Google sign-in didn't go through. Please try again.",

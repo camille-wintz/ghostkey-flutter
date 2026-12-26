@@ -53,14 +53,19 @@ Future<AuthSession> _postSession(String path, Json body) async {
 Future<AuthSession> postSignup(String email, String password) =>
     _postSession('/api/auth/signup', {'email': email, 'password': password});
 
-Future<AuthSession> postSignin(String email, String password) =>
-    _postSession('/api/auth/signin', {'email': email, 'password': password});
+/// `account_deleting` means the account is waiting to be deleted: ask, and send
+/// it again with [keepAccount] only when its author has just said yes.
+Future<AuthSession> postSignin(String email, String password, {bool keepAccount = false}) =>
+    _postSession('/api/auth/signin', {'email': email, 'password': password, if (keepAccount) 'keep_account': true});
 
 /// Sign in — or register — with a Google ID token; [AuthSession.created] says
 /// which. `password_required` means an account already sits on that address
 /// and never confirmed it: same call, same token, with its [password].
-Future<AuthSession> postGoogle(String idToken, {String? password}) =>
-    _postSession('/api/auth/google', {'id_token': idToken, 'password': ?password});
+/// [keepAccount] as on [postSignin].
+Future<AuthSession> postGoogle(String idToken, {String? password, bool keepAccount = false}) => _postSession(
+  '/api/auth/google',
+  {'id_token': idToken, 'password': ?password, if (keepAccount) 'keep_account': true},
+);
 
 Future<AuthSession> postRefresh(String refreshToken) =>
     _postSession('/api/auth/refresh', {'refresh_token': refreshToken});
@@ -92,8 +97,8 @@ Future<void> postForgotPassword(String email) async {
   await _postAuth('/api/auth/forgot-password', {'email': email});
 }
 
-/// `DELETE /api/me` — the account and everything it owns, permanently. Throws
-/// [ServerError] when the server did not delete it.
+/// `DELETE /api/me` — closes the account; the server deletes it and everything
+/// it owns three days later. Throws [ServerError] when it did not.
 Future<void> deleteAccount() async {
   await apiFetch('/api/me', method: 'DELETE');
 }

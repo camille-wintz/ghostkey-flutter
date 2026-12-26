@@ -70,17 +70,17 @@ class _DeleteAccountStepsState extends State<_DeleteAccountSteps> {
         children: [
           Eyebrow('Delete account', color: Ds.destructive),
           const SizedBox(height: 4),
-          BrandTitle(_warned ? 'This can\'t be undone' : 'Delete your account?', size: BrandTitleSize.chrome),
+          BrandTitle(_warned ? 'You\'ll have 3 days to come back' : 'Delete your account?', size: BrandTitleSize.chrome),
           const SizedBox(height: 10),
           if (!_warned) ...[
             NoticeText(
-              'Deleting ${widget.email} removes every book, chapter, note, world bible, board, chat and '
-              'image on it, from the server and from every device, straight away. There is no grace '
-              'period and no way to get any of it back.',
+              'Deleting ${widget.email} signs you out on every device now. In 3 days, every book, chapter, '
+              'note, world bible, board, chat and image on it is removed for good. Sign in before then and '
+              'you can keep it all.',
             ),
             if (widget.hasLiveSubscription) ...[
               const SizedBox(height: 8),
-              const NoticeText('Your subscription ends today too, and the rest of the period isn\'t refunded.'),
+              const NoticeText('Your subscription won\'t renew, and the rest of the period isn\'t refunded.'),
             ],
           ] else ...[
             NoticeText('Type $_word to delete ${widget.email} and everything in it.'),

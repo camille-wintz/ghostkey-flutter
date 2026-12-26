@@ -14,6 +14,7 @@ import '../../ui/text.dart';
 import 'forgot_password_form.dart';
 import 'google_link_form.dart';
 import 'google_mark.dart';
+import 'sign_in_or_keep.dart';
 
 /// The two panes with a form, and two you can only reach from them — asking
 /// for a reset link, and the password a Google sign-in may be asked for, are
@@ -72,7 +73,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final email = _email.text.trim();
     final password = _password.text;
     try {
-      final session = _mode == _Mode.signin ? await postSignin(email, password) : await postSignup(email, password);
+      final session = _mode == _Mode.signin
+          ? await signInOrKeep(context, (keep) => postSignin(email, password, keepAccount: keep))
+          : await postSignup(email, password);
       await ref
           .read(sessionProvider.notifier)
           .setSession(
@@ -98,7 +101,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       final idToken = password == null ? await askGoogleForIdToken() : _googleIdToken;
       if (idToken == null) return;
       _googleIdToken = idToken;
-      final session = await postGoogle(idToken, password: password);
+      if (!mounted) return;
+      final session = await signInOrKeep(
+        context,
+        (keep) => postGoogle(idToken, password: password, keepAccount: keep),
+      );
       // A password remembered for whoever was here before must not be what
       // restores this session.
       await clearStoredCredentials();
