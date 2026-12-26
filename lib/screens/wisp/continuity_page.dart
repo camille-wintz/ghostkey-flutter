@@ -11,7 +11,6 @@ import '../../server/errors.dart';
 import '../../server/providers.dart';
 import '../../wisp/access.dart';
 import '../../wisp/continuity_answer.dart';
-import '../../wisp/pages.dart';
 import '../../wisp/providers.dart';
 import '../../wisp/wisp_run.dart';
 import '../project/project_root.dart';
@@ -69,7 +68,9 @@ class _ContinuityPageState extends ConsumerState<ContinuityPage> {
     final runKey = continuityRunKey(projectId, chapter: chapter?.id);
     final run = ref.watch(wispRunProvider(runKey));
     final chapterGate = ref.watch(capabilityProvider(continuityCapability));
-    final gate = chapter == null ? bookGate : chapterGate;
+    // Locked on one chapter too, the wall is Standard's: asking for Basic
+    // first meant a second wall at the whole book.
+    final gate = chapter != null && chapterGate.granted ? chapterGate : bookGate;
     final fullGate = ref.watch(capabilityProvider(fullReportsCapability));
     final quota = quotaLine(ref.watch(quotaProvider).value?.lineFor(continuityQuotaFeature));
 
@@ -82,7 +83,7 @@ class _ContinuityPageState extends ConsumerState<ContinuityPage> {
 
     void start({required bool force}) {
       if (!gate.granted) {
-        return explainLock(context, gate, chapter == null ? 'Check whole book' : WispPage.continuity.label);
+        return explainLock(context, gate, 'Check whole book');
       }
       if (force && !fullGate.granted) return explainLock(context, fullGate, fullReportsLabel);
       ref.read(wispRunProvider(runKey).notifier).start({
