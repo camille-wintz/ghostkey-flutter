@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,7 +111,11 @@ class NewMapFlow extends Notifier<NewMapState> {
   Future<void> fromBook(String name) async {
     state = const NewMapState(phase: NewMapPhase.places, from: NewMapFrom.book);
     final run = placeIndexRunProvider(projectId);
-    await ref.read(run.notifier).read();
+    // Not the whole run: once the places are saved it goes on to who is
+    // where, which no map waits for.
+    final reading = ref.read(run.notifier);
+    unawaited(reading.read());
+    await reading.untilReady();
     if (!ref.mounted) return;
     if (ref.read(run).error case final error?) {
       state = NewMapState(failure: error);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../access/quota_refusals.dart';
@@ -75,6 +77,24 @@ abstract class JobRun extends Notifier<JobRunState> {
   Future<void> start(Map<String, dynamic> params, {Object? tag}) async {
     if (state.running) return;
     await _watch(() => runJobToCompletion(key.projectId, key.kind, params, _watcher(), subject: key.subject), tag);
+  }
+
+  /// Wait for the run underway to save its main answer
+  /// ([JobProgress.ready]) or to settle, whichever comes first. Returns at
+  /// once when nothing runs.
+  Future<void> untilReady() {
+    bool waiting(JobRunState s) => s.running && !(s.progress?.ready ?? false);
+    if (!waiting(state)) return Future.value();
+    final reached = Completer<void>();
+    void reach() {
+      if (!reached.isCompleted) reached.complete();
+    }
+
+    listenSelf((_, next) {
+      if (!waiting(next)) reach();
+    });
+    ref.onDispose(reach);
+    return reached.future;
   }
 
   JobWatch _watcher() => JobWatch(

@@ -23,6 +23,7 @@ class JobProgress {
     required this.total,
     required this.fraction,
     required this.indeterminate,
+    this.ready = false,
   });
 
   final String label;
@@ -31,12 +32,16 @@ class JobProgress {
   final double fraction;
   final bool indeterminate;
 
+  /// The run's main answer is saved and can be used; the rest adds to it.
+  final bool ready;
+
   static JobProgress fromJson(Json json) => JobProgress(
     label: asString(json['label']),
     current: asInt(json['current']),
     total: asInt(json['total']),
     fraction: asDouble(json['fraction']),
     indeterminate: asBool(json['indeterminate']),
+    ready: asBool(json['ready']),
   );
 }
 
