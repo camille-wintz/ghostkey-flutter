@@ -58,6 +58,7 @@ Map<String, dynamic> _sketchBody(SketchUse use) => {
   'sketch_item_id': use.sketchItemId,
   'keep': use.keep,
   'additions': [for (final a in use.additions) {'name': a.name, 'where': a.where}],
+  'changes': use.changes,
 };
 
 /// A draw is one to two minutes; the client's default gives up long before.

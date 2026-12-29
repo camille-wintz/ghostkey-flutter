@@ -80,8 +80,14 @@ class NewMapFlow extends Notifier<NewMapState> {
   }
 
   /// Draw the reviewed sketch: [keep] it as drawn or have it redrawn, with
-  /// the missing places the author placed.
-  Future<void> drawSketch(String name, {required bool keep, required Map<String, String> wheres}) async {
+  /// the missing places the author placed. A finished map is redrawn with the
+  /// [changes] the author listed.
+  Future<void> drawSketch(
+    String name, {
+    required bool keep,
+    required Map<String, String> wheres,
+    String changes = '',
+  }) async {
     final check = state.check;
     if (check == null) return;
     final additions = [
@@ -90,7 +96,12 @@ class NewMapFlow extends Notifier<NewMapState> {
     ];
     await _draw(
       NewMapFrom.sketch,
-      () => createMapFromSketch(projectId, name, (sketchItemId: check.sketchItemId, keep: keep, additions: additions)),
+      () => createMapFromSketch(projectId, name, (
+        sketchItemId: check.sketchItemId,
+        keep: keep,
+        additions: additions,
+        changes: changes.trim(),
+      )),
     );
   }
 

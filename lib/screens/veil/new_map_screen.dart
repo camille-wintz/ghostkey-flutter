@@ -53,7 +53,7 @@ class _NewMapScreenState extends ConsumerState<NewMapScreen> {
       NewMapPhase.review => SketchReview(
         check: flow.check!,
         photo: flow.photo!,
-        onDraw: (keep, wheres) => notifier.drawSketch(name, keep: keep, wheres: wheres),
+        onDraw: (keep, wheres, changes) => notifier.drawSketch(name, keep: keep, wheres: wheres, changes: changes),
       ),
       _ => MapMakingWait(phase: flow.phase, from: flow.from, photo: flow.photo, projectId: widget.projectId),
     };
