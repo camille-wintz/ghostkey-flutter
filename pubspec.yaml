@@ -45,6 +45,8 @@ flutter:
     - assets/veil/
     # Ectoplasm before its first map: the corner of a drawn map (the same file as ghost-key/src/mobile/rooms/ectoplasm/art).
     - assets/ectoplasm/
+    # The signed-out opening screen: a drawing for each slide, and the suite's mark.
+    - assets/landing/
   fonts:
     - family: Manrope
       fonts:

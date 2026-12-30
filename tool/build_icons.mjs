@@ -50,6 +50,9 @@ function keyOn(canvas, height) {
   );
 }
 
+// The mark as the app itself draws it (the signed-out opening screen).
+await writeFile(path.join(root, "assets", "landing", "mark.svg"), svg);
+
 const DENSITY = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 const res = path.join(root, "android", "app", "src", "main", "res");
 const xcassets = path.join(root, "ios", "Runner", "Assets.xcassets");

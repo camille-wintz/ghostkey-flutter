@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="260" viewBox="0 0 350 260" fill="none">
+<defs><radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(175 130) scale(175 130)"><stop offset="0" stop-color="#b98cff" stop-opacity=".28"/><stop offset="1" stop-color="#b98cff" stop-opacity="0"/></radialGradient></defs>
+<rect width="350" height="260" fill="url(#g)"/>
+<!-- threads -->
+<g stroke="#7a86b8" stroke-width="2" stroke-linecap="round"><path d="M56 88C56 116 50 122 50 146"/><path d="M92 58C108 58 112 40 130 40"/><path d="M90 178C112 178 112 212 134 212"/><path d="M210 212C236 212 232 190 256 190"/></g>
+<path d="M206 40C246 40 296 40 298 84" stroke="#df8ef3" stroke-width="2.400" stroke-linecap="round"/><path d="M298 142V160" stroke="#df8ef3" stroke-width="2.400" stroke-linecap="round"/>
+<path d="M168 72C168 96 172 98 172 108" stroke="#df8ef3" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6"/>
+<!-- beat: arrival / moon -->
+<rect x="18" y="28" width="76" height="60" rx="10" fill="#232e3f"/><path d="M52 38A11 11 0 1 0 62 54A9.500 9.500 0 0 1 52 38Z" fill="#cbd6e1"/><path d="M32 74H68" stroke="#5f7084" stroke-width="5" stroke-linecap="round"/>
+<!-- beat: mountain -->
+<rect x="130" y="12" width="76" height="60" rx="10" fill="#232e3f"/><path d="M144 46L160 24L170 38L176 30L190 46Z" fill="#9fc2ff"/><path d="M160 24L165 31L160 34L155 31Z" fill="#fff"/><path d="M144 58H176" stroke="#5f7084" stroke-width="5" stroke-linecap="round"/>
+<!-- beat: letter -->
+<rect x="14" y="146" width="76" height="60" rx="10" fill="#232e3f"/><rect x="36" y="158" width="32" height="22" rx="3" fill="#eab767"/><path d="M37 160L52 171L67 160" stroke="#232e3f" stroke-width="2"/><path d="M28 194H72" stroke="#5f7084" stroke-width="5" stroke-linecap="round"/>
+<!-- beat: flame -->
+<rect x="134" y="188" width="76" height="60" rx="10" fill="#232e3f"/><path d="M172 197C182 206 184 212 181 218C179 223 165 223 163 217C161 211 166 209 167 204C169 206 170 207 170 209C172 205 173 202 172 197Z" fill="#f4b58a"/><path d="M148 235H186" stroke="#5f7084" stroke-width="5" stroke-linecap="round"/>
+<!-- beat: crown -->
+<rect x="256" y="160" width="76" height="60" rx="10" fill="#232e3f"/><path d="M280 190L277 171L287 179L294 167L301 179L311 171L308 190Z" fill="#63dbcf"/><path d="M270 206H304" stroke="#5f7084" stroke-width="5" stroke-linecap="round"/>
+<!-- the empty slot, then the card in hand -->
+<rect x="260" y="84" width="76" height="58" rx="10" stroke="#df8ef3" stroke-width="1.600" stroke-dasharray="5 5" fill="#df8ef3" fill-opacity=".08"/>
+<path d="M226 136C240 126 246 122 254 118" stroke="#df8ef3" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6"/>
+<g transform="rotate(-7 176 134)"><rect x="124" y="98" width="100" height="76" rx="12" fill="#df8ef3"/><path d="M174 145C152 131 156 112 167 112C171 112 173 115 174 118C175 115 177 112 181 112C192 112 196 131 174 145Z" fill="#2a1436"/><path d="M144 159H196" stroke="#2a1436" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/></g>
+<!-- pointer -->
+<path d="M212 158L218 190L226 181L237 185L240 177L230 172L238 166Z" fill="#fff" stroke="#0e121a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="110" cy="112" r="1.800" fill="#cbd6e1"/><circle cx="238" cy="70" r="2" fill="#df8ef3"/><circle cx="112" cy="146" r="1.500" fill="#cbd6e1" fill-opacity=".6"/><circle cx="328" cy="36" r="1.800" fill="#cbd6e1"/>
+</svg>

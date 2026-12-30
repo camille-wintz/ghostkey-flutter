@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="260" viewBox="0 0 350 260" fill="none">
+<defs><radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(175 130) scale(175 130)"><stop offset="0" stop-color="#8a6be0" stop-opacity=".32"/><stop offset="1" stop-color="#8a6be0" stop-opacity="0"/></radialGradient>
+<linearGradient id="v" x1="0" y1="44" x2="0" y2="256" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c6d6ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="s" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(206 150) scale(40 108)"><stop offset="0" stop-color="#c6d6ff" stop-opacity=".34"/><stop offset="1" stop-color="#c6d6ff" stop-opacity="0"/></radialGradient></defs>
+<rect width="350" height="260" fill="url(#g)"/>
+<!-- the ruler is the moon -->
+<path d="M20 30H330" stroke="#475867" stroke-width="1.500" stroke-dasharray="1 7" stroke-linecap="round"/>
+<g><circle cx="46" cy="30" r="10" fill="#283646"/><path d="M46 20A10 10 0 0 1 46 40A14 14 0 0 0 46 20Z" fill="#cbd6e1"/><circle cx="100" cy="30" r="10" fill="#283646"/><path d="M100 20A10 10 0 0 1 100 40Z" fill="#cbd6e1"/><circle cx="154" cy="30" r="10" fill="#283646"/><path d="M154 20A10 10 0 0 1 154 40A14 14 0 0 1 154 20Z" fill="#cbd6e1"/><circle cx="206" cy="30" r="22" fill="#c6d6ff" fill-opacity=".16"/><circle cx="206" cy="30" r="14" fill="#fff"/><circle cx="201" cy="27" r="2.800" fill="#cbd6e1"/><circle cx="210" cy="34" r="2" fill="#cbd6e1"/><circle cx="260" cy="30" r="10" fill="#283646"/><path d="M260 20A10 10 0 0 0 260 40A14 14 0 0 0 260 20Z" fill="#cbd6e1"/><circle cx="312" cy="30" r="10" fill="#283646"/><path d="M312 20A10 10 0 0 0 312 40Z" fill="#cbd6e1"/></g>
+<!-- the moment they share -->
+<ellipse cx="206" cy="150" rx="40" ry="108" fill="url(#s)"/><path d="M206 50V256" stroke="url(#v)" stroke-width="2"/>
+<!-- tracks -->
+<g stroke-width="3" stroke-linecap="round"><path d="M16 92C60 92 70 80 112 80S160 92 206 92S290 82 334 88" stroke="#b98cff"/><path d="M40 156C84 156 96 168 134 166S180 156 206 156S270 168 310 160" stroke="#f0a6c0"/><path d="M16 224C52 224 84 212 124 214S176 222 206 222S286 212 334 218" stroke="#5ee0c8"/></g>
+<g fill="#0e121a" stroke-width="3"><g stroke="#b98cff"><circle cx="60" cy="87" r="5"/><circle cx="112" cy="80" r="5"/><circle cx="288" cy="86" r="5"/></g><g stroke="#f0a6c0"><circle cx="40" cy="156" r="5"/><circle cx="92" cy="163" r="5"/><circle cx="146" cy="165" r="5"/><circle cx="310" cy="160" r="5"/></g><g stroke="#5ee0c8"><circle cx="78" cy="216" r="5"/><circle cx="262" cy="216" r="5"/><circle cx="304" cy="215" r="5"/></g></g>
+<!-- aligned events: the vault, the dagger, the getaway -->
+<circle cx="206" cy="92" r="25" fill="#b98cff"/><path d="M197 90V85A9 9 0 0 1 215 85V90" stroke="#1e1236" stroke-width="3.500"/><rect x="193" y="89" width="26" height="19" rx="4" fill="#1e1236"/><circle cx="206" cy="97" r="2.800" fill="#b98cff"/><path d="M206 98V103" stroke="#b98cff" stroke-width="2.400" stroke-linecap="round"/>
+<circle cx="206" cy="156" r="25" fill="#f0a6c0"/><g transform="rotate(35 206 156)"><path d="M202 152H210V164L206 175L202 164Z" fill="#3a1424"/><path d="M196 150H216" stroke="#3a1424" stroke-width="4" stroke-linecap="round"/><path d="M206 149V140" stroke="#3a1424" stroke-width="4.500" stroke-linecap="round"/></g>
+<circle cx="206" cy="222" r="25" fill="#5ee0c8"/><path d="M190 226H222C220 234 215 236 206 236S192 234 190 226Z" fill="#0c332d"/><path d="M205 206V223H193C194 216 199 210 205 206Z" fill="#0c332d"/><path d="M209 210C214 213 217 218 218 223H209Z" fill="#0c332d"/>
+<g fill="#cbd6e1"><circle cx="70" cy="122" r="1.800"/><circle cx="270" cy="124" r="2"/><circle cx="24" cy="188" r="1.600" fill-opacity=".6"/><circle cx="326" cy="190" r="1.800" fill-opacity=".6"/><circle cx="154" cy="124" r="1.500"/></g>
+</svg>

@@ -76,7 +76,7 @@ a Mara board's writes are the server's one-card routes, never a whole-map PUT
   and `tool/build_icons.mjs` renders it from there into the launcher icons
   and the splash — run by hand, never at build time.
 - **Primitives** in `lib/ui/`: `Press` (the house press, no ripple),
-  `GkButton`, `GkField`, `BrandTitle` / `Eyebrow` / `UiText`, `showGkSheet`
+  `GkButton`, `GkField`, `BrandTitle` / `Eyebrow` / `UiText`, `BalancedText`, `showGkSheet`
   + `SheetHeader`, `showMenuSheet`, `showConfirmSheet`, `showNameSheet`,
   `showNoticeModal`, `explainLock` (a padlock's notice), `StateScreen`,
   `PageRow` (a room's list of pages), `PageNotice`, `PageFooter`,
@@ -99,7 +99,8 @@ a Mara board's writes are the server's one-card routes, never a whole-map PUT
 ## Navigation
 
 The root ([lib/app.dart](lib/app.dart)) is exactly one of three subtrees:
-the sign-in screen, the shelf, or an open book. **The shelf and an open
+the signed-out screens (the opening slides, then the sign-in form), the
+shelf, or an open book. **The shelf and an open
 book are alternative roots, not a stack**: `open(id)` / `close()` on the
 active-project notifier IS the navigation. Each subtree has its own nested
 `Navigator` and answers Android's back button itself (`HardwareBack`).
@@ -155,7 +156,7 @@ lib/
   backdrop/                 glow · motes · ambient_motion
   ui/                       the primitives
   screens/
-    auth/                   sign-in
+    auth/                   signed out: the opening slides (landing_*), then sign-in
     shelf/ account/         the shelf (home, cards, the new-novel sheet, notices) · account
     project/                project_root · project_home · cover · backdrop · room_row · room_entering
     apparition/ veil/ phantom/ mara/ wisp/ corkboard/ ectoplasm/   the rooms (apparition/home/: the home's sections

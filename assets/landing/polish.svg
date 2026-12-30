@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="260" viewBox="0 0 350 260" fill="none">
+<defs>
+<radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(175 130) scale(175 130)"><stop offset="0" stop-color="#5a83e6" stop-opacity=".34"/><stop offset="1" stop-color="#5a83e6" stop-opacity="0"/></radialGradient>
+<linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7aa2ff" stop-opacity=".25"/><stop offset="1" stop-color="#c6d6ff"/></linearGradient>
+</defs>
+<rect width="350" height="260" fill="url(#g)"/>
+<g transform="rotate(-5 160 130)">
+<rect x="70" y="26" width="186" height="226" rx="10" fill="#151c28"/>
+<rect x="60" y="14" width="186" height="226" rx="10" fill="#232e3f"/>
+<g stroke="#5f7084" stroke-width="6" stroke-linecap="round"><path d="M82 44H140"/><path d="M82 70H128M142 70H222"/><path d="M82 90H176M190 90H210"/></g>
+<g stroke="#5f7084" stroke-width="6" stroke-linecap="round"><path d="M82 158H122M170 158H222"/><path d="M82 178H204"/><path d="M82 198H104M150 198H214"/><path d="M82 218H168"/></g>
+<!-- holes where the crutch words used to be -->
+<g stroke="#eab767" stroke-width="1.300" stroke-dasharray="3 3"><rect x="130" y="153" width="32" height="10" rx="5"/><rect x="112" y="193" width="30" height="10" rx="5"/></g>
+<!-- the polished line -->
+<rect x="72" y="106" width="162" height="34" rx="8" fill="#7aa2ff" fill-opacity=".13"/>
+<rect x="82" y="119" width="142" height="8" rx="4" fill="url(#h)"/>
+</g>
+<!-- crutch words drifting off -->
+<g fill="#eab767"><rect x="28" y="170" width="34" height="9" rx="4.500" transform="rotate(-18 45 174)"/><rect x="14" y="206" width="26" height="9" rx="4.500" transform="rotate(14 27 210)" fill-opacity=".6"/><rect x="42" y="232" width="20" height="8" rx="4" transform="rotate(-32 52 236)" fill-opacity=".32"/></g>
+<!-- quill -->
+<path d="M226 120C240 84 268 40 322 14C328 52 306 92 262 108C250 112 240 114 226 120Z" fill="#a8c0ff"/>
+<path d="M226 120C250 80 282 44 322 14C328 52 306 92 262 108C250 112 240 114 226 120Z" fill="#7aa2ff"/>
+<path d="M218 126C246 84 280 48 322 14" stroke="#eef3ff" stroke-width="2.200" stroke-linecap="round"/>
+<path d="M284 52L306 56M268 70L292 78M254 88L272 96" stroke="#0e121a" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+<path d="M218 107Q220 122 235 126Q220 128 218 145Q216 128 201 126Q216 122 218 107Z" fill="#fff"/>
+<path d="M276 138Q277 145 284 146Q277 147 276 154Q275 147 268 146Q275 145 276 138Z" fill="#c6d6ff"/><circle cx="298" cy="122" r="2.200" fill="#c6d6ff"/><circle cx="262" cy="172" r="2" fill="#7aa2ff"/><circle cx="46" cy="60" r="1.800" fill="#cbd6e1"/><circle cx="318" cy="196" r="1.800" fill="#cbd6e1" fill-opacity=".6"/>
+</svg>

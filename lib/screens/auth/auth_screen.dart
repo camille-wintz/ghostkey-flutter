@@ -10,11 +10,15 @@ import '../../server/secure_storage.dart';
 import '../../ui/button.dart';
 import '../../ui/field.dart';
 import '../../ui/press.dart';
+import '../../ui/room_back_button.dart';
 import '../../ui/text.dart';
 import 'forgot_password_form.dart';
 import 'google_link_form.dart';
 import 'google_mark.dart';
 import 'sign_in_or_keep.dart';
+
+/// The tab the form opens on.
+enum AuthTab { signin, signup }
 
 /// The two panes with a form, and two you can only reach from them — asking
 /// for a reset link, and the password a Google sign-in may be asked for, are
@@ -29,14 +33,19 @@ const Map<_Mode, String> _blurb = {
 };
 
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, required this.onBack, this.initialTab = AuthTab.signin});
+  final VoidCallback onBack;
+  final AuthTab initialTab;
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
-  _Mode _mode = _Mode.signin;
+  late _Mode _mode = switch (widget.initialTab) {
+    AuthTab.signin => _Mode.signin,
+    AuthTab.signup => _Mode.signup,
+  };
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _pending = false;
@@ -102,10 +111,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (idToken == null) return;
       _googleIdToken = idToken;
       if (!mounted) return;
-      final session = await signInOrKeep(
-        context,
-        (keep) => postGoogle(idToken, password: password, keepAccount: keep),
-      );
+      final session = await signInOrKeep(context, (keep) => postGoogle(idToken, password: password, keepAccount: keep));
       // A password remembered for whoever was here before must not be what
       // restores this session.
       await clearStoredCredentials();
@@ -139,11 +145,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       backgroundColor: Ds.void_,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 48, 24, 40),
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 40),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Transform.translate(
+                  offset: const Offset(-12, 0),
+                  child: RoomBackButton(onPressed: widget.onBack, semanticLabel: 'Back'),
+                ),
+              ),
               const BrandTitle('Ghostkey', align: TextAlign.center),
               const SizedBox(height: 10),
               UiText(_blurb[_mode]!, color: Ds.mid, align: TextAlign.center),

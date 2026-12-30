@@ -9,7 +9,7 @@ import 'app_update/gate.dart';
 import 'auth/session.dart';
 import 'ds/tokens.dart';
 import 'screens/account/quota_notice.dart';
-import 'screens/auth/auth_screen.dart';
+import 'screens/auth/signed_out_root.dart';
 import 'screens/project/project_root.dart';
 import 'screens/shelf/shelf_root.dart';
 import 'screens/update/update_required_screen.dart';
@@ -90,7 +90,7 @@ class _Root extends ConsumerWidget {
         ? const UpdateRequiredScreen(key: ValueKey('update'))
         : switch (status) {
             AuthStatus.hydrating => Container(key: const ValueKey('hydrating'), color: Ds.void_),
-            AuthStatus.signedOut => const AuthScreen(key: ValueKey('auth')),
+            AuthStatus.signedOut => const SignedOutRoot(key: ValueKey('signed-out')),
             AuthStatus.signedIn =>
               projectId == null
                   ? const ShelfRoot(key: ValueKey('shelf'))

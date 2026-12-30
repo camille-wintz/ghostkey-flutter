@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="300" viewBox="0 0 350 300" fill="none">
+<defs>
+<radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(175 150) scale(175 150)"><stop offset="0" stop-color="#5a83e6" stop-opacity=".42"/><stop offset=".45" stop-color="#5a83e6" stop-opacity=".13"/><stop offset="1" stop-color="#5a83e6" stop-opacity="0"/></radialGradient>
+<linearGradient id="l" x1="175" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a8c0ff"/><stop offset=".25" stop-color="#5670ad"/><stop offset="1" stop-color="#26324a"/></linearGradient>
+<linearGradient id="r" x1="175" y1="0" x2="310" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a8c0ff"/><stop offset=".25" stop-color="#5670ad"/><stop offset="1" stop-color="#26324a"/></linearGradient>
+<linearGradient id="b" x1="175" y1="80" x2="175" y2="250" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7aa2ff" stop-opacity="0"/><stop offset="1" stop-color="#7aa2ff" stop-opacity=".3"/></linearGradient>
+</defs>
+<rect width="350" height="300" fill="url(#g)"/>
+<path d="M175 248L96 84H254Z" fill="url(#b)"/>
+<!-- book -->
+<path d="M175 262C148 240 92 234 30 250V284C92 270 148 274 175 294C202 274 258 270 320 284V250C258 234 202 240 175 262Z" fill="#151c28"/>
+<path d="M175 254C148 230 94 224 40 238V274C94 262 148 266 175 286Z" fill="#1b2436"/>
+<path d="M175 254C202 230 256 224 310 238V274C256 262 202 266 175 286Z" fill="#1b2436"/>
+<path d="M175 246C150 220 98 214 46 228V268C98 256 150 260 175 280Z" fill="url(#l)"/>
+<path d="M175 246C200 220 252 214 304 228V268C252 256 200 260 175 280Z" fill="url(#r)"/>
+<g stroke="#0e121a" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"><path d="M62 236C96 229 130 231 154 245"/><path d="M62 246C92 240 118 241 138 248"/><path d="M62 256C96 249 130 251 154 263"/><path d="M288 236C254 229 220 231 196 245"/><path d="M288 246C268 242 248 241 228 243"/><path d="M288 256C254 249 220 251 196 263"/></g>
+<!-- threads from the four bits of the key -->
+<g stroke-width="1.6" stroke-linecap="round"><path d="M214 131C250 130 248 84 288 76" stroke="#93a2ff"/><path d="M211 153C252 156 266 122 318 128" stroke="#df8ef3"/><path d="M211 176C246 180 262 164 296 176" stroke="#63dbcf"/><path d="M204 198C226 206 236 200 252 204" stroke="#eab767"/></g>
+<path d="M288 64Q289.500 74.500 300 76Q289.500 77.500 288 88Q286.500 77.500 276 76Q286.500 74.500 288 64Z" fill="#93a2ff"/>
+<path d="M318 119Q319 127 327 128Q319 129 318 137Q317 129 309 128Q317 127 318 119Z" fill="#df8ef3"/>
+<path d="M296 166Q297 175 306 176Q297 177 296 186Q295 177 286 176Q295 175 296 166Z" fill="#63dbcf"/>
+<circle cx="254" cy="204" r="4" fill="#eab767"/>
+<!-- key -->
+<g transform="translate(67 10) scale(9)" stroke-width="1" stroke-linecap="round"><circle cx="12" cy="6.500" r="4.100" stroke="#fff"/><circle cx="12" cy="6.500" r="1.150" fill="#fff"/><path d="M12 10.600V21.800" stroke="#fff"/><path d="M12 13.400H15.600" stroke="#93a2ff"/><path d="M12 15.900H15.200" stroke="#df8ef3"/><path d="M12 18.400H15.200" stroke="#63dbcf"/><path d="M12 20.900H14.400" stroke="#eab767"/></g>
+<!-- night -->
+<path d="M72 58A25 25 0 1 0 96 94A21 21 0 0 1 72 58Z" fill="#cbd6e1"/>
+<g fill="#cbd6e1"><circle cx="118" cy="38" r="1.800"/><circle cx="38" cy="126" r="2.200" fill-opacity=".7"/><circle cx="92" cy="140" r="1.500"/><circle cx="62" cy="176" r="2" fill-opacity=".6"/><circle cx="128" cy="176" r="1.600"/><circle cx="244" cy="34" r="1.800" fill-opacity=".8"/><circle cx="322" cy="44" r="1.500"/><circle cx="24" cy="66" r="1.500" fill-opacity=".6"/><circle cx="334" cy="208" r="1.800" fill-opacity=".6"/></g>
+</svg>
