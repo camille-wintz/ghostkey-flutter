@@ -26,6 +26,7 @@ class RoomTitleBar extends StatefulWidget {
     super.key,
     required this.title,
     required this.onBack,
+    this.backLabel = 'Back to the book',
     this.subtitle,
     this.onTitle,
     this.titleLabel,
@@ -38,6 +39,10 @@ class RoomTitleBar extends StatefulWidget {
   /// board's "checking".
   final Widget? subtitle;
   final VoidCallback onBack;
+
+  /// Where back goes, for a screen reader — a page inside a room goes back to
+  /// the room, not the book.
+  final String backLabel;
 
   /// Open the room's list, unfolded from the title's own box.
   final void Function(Rect? anchor)? onTitle;
@@ -74,7 +79,7 @@ class _RoomTitleBarState extends State<RoomTitleBar> {
       ),
       child: Row(
         children: [
-          RoomBackButton(onPressed: widget.onBack, semanticLabel: 'Back to the book'),
+          RoomBackButton(onPressed: widget.onBack, semanticLabel: widget.backLabel),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,

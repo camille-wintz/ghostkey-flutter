@@ -6,22 +6,6 @@ import '../server/dto/bible.dart';
 // the desktop's `useBibleFilters` / `useBibleOverview` / `types/bible.ts`;
 // display helpers only, no author-layer folding (that is the server's job).
 
-/// The roster's shelves: one tab each. The world's kinds share one, so a
-/// phone's tab bar stays four wide.
-const List<List<BibleEntityType>> rosterShelves = [
-  [BibleEntityType.character],
-  [BibleEntityType.place],
-  [BibleEntityType.magic, BibleEntityType.creature, BibleEntityType.organization, BibleEntityType.term],
-];
-
-/// The shelf (tab index) a kind of card sits on.
-int shelfFor(BibleEntityType type) {
-  final i = rosterShelves.indexWhere((shelf) => shelf.contains(type));
-  return i < 0 ? rosterShelves.length - 1 : i;
-}
-
-final List<BibleEntityType> _typeOrder = [for (final shelf in rosterShelves) ...shelf];
-
 /// One book of the series as a tab.
 class BookTab {
   const BookTab({required this.id, required this.label});
@@ -46,7 +30,7 @@ class RosterView {
     required this.peak,
   });
 
-  /// Matching entities grouped by type, in shelf order.
+  /// Matching entities grouped by type, in the kinds' own order.
   final List<RosterGroup> groups;
   final int shown;
 
@@ -94,7 +78,7 @@ RosterView buildRoster(List<BibleEntity> entities, {String query = '', List<Bibl
 
   int presence(BibleEntity e) => e.mentionsIn(book);
   final groups = [
-    for (final t in _typeOrder)
+    for (final t in BibleEntityType.values)
       RosterGroup(
         type: t,
         entities: matched.where((e) => e.type == t).toList()

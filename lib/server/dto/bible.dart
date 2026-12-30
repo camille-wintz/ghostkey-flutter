@@ -9,6 +9,7 @@ enum BibleEntityType {
   magic,
   creature,
   organization,
+  language,
   term;
 
   /// A type this build does not know reads as a term: the neutral card, with
@@ -21,6 +22,7 @@ enum BibleEntityType {
     'magic' => BibleEntityType.magic,
     'creature' => BibleEntityType.creature,
     'organization' => BibleEntityType.organization,
+    'language' => BibleEntityType.language,
     _ => BibleEntityType.term,
   };
 
@@ -30,6 +32,7 @@ enum BibleEntityType {
     BibleEntityType.magic => 'Magic system',
     BibleEntityType.creature => 'Creature or people',
     BibleEntityType.organization => 'Organization',
+    BibleEntityType.language => 'Language',
     BibleEntityType.term => 'Term',
   };
 
@@ -46,6 +49,7 @@ enum BibleEntityType {
     BibleEntityType.magic => 'Magic systems',
     BibleEntityType.creature => 'Creatures and peoples',
     BibleEntityType.organization => 'Organizations',
+    BibleEntityType.language => 'Languages',
     BibleEntityType.term => 'Terms',
   };
 }

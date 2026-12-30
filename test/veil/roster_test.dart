@@ -128,7 +128,7 @@ void main() {
       expect(matchesEntity(renamed, 'kellas'), isTrue);
     });
 
-    test('the world shelf groups its kinds in shelf order', () {
+    test('several kinds are grouped in their own order', () {
       final world = [
         _entity('Guild', type: BibleEntityType.organization, mentions: 1),
         _entity('Wyrm', type: BibleEntityType.creature, mentions: 1),
@@ -136,7 +136,7 @@ void main() {
         _entity('Tithe', type: BibleEntityType.term, mentions: 1),
         _entity('Ada', mentions: 1),
       ];
-      final view = buildRoster(world, types: rosterShelves.last);
+      final view = buildRoster(world, types: BibleEntityType.values.skip(2).toList());
       expect(view.groups.map((g) => g.type), [
         BibleEntityType.magic,
         BibleEntityType.creature,
@@ -149,6 +149,7 @@ void main() {
     test('a type this build does not know reads as a term, never a character', () {
       expect(BibleEntityType.fromWire('magic'), BibleEntityType.magic);
       expect(BibleEntityType.fromWire('organization'), BibleEntityType.organization);
+      expect(BibleEntityType.fromWire('language'), BibleEntityType.language);
       expect(BibleEntityType.fromWire('something-new'), BibleEntityType.term);
       expect(BibleEntityType.fromWire('character'), BibleEntityType.character);
     });

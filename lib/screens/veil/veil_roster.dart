@@ -23,7 +23,7 @@ import 'veil_hidden_pile.dart';
 import 'veil_stats_line.dart';
 
 /// The roster: a fold-away search with the book tabs, every matching entity
-/// of the bottom bar's type, the hidden pile, and the count. The list is built, not
+/// of the page's kind, the hidden pile, and the count. The list is built, not
 /// laid out — one row per item, so a 400-card bible costs what is on screen.
 class VeilRoster extends ConsumerStatefulWidget {
   const VeilRoster({
@@ -36,27 +36,27 @@ class VeilRoster extends ConsumerStatefulWidget {
     required this.onGenerate,
     required this.onAdd,
     required this.onUnhide,
-    required this.onTab,
+    this.search,
   });
 
   final String projectId;
   final BibleResponse bible;
 
-  /// The bottom bar's choice: the shelf of kinds this tab shows (one, or the
-  /// world's several — `rosterShelves`).
+  /// The kinds shown: the one whose page this is, or all of them under the
+  /// front page's search.
   final List<BibleEntityType> types;
   final bool hasChapters;
   final bool running;
   final VoidCallback onGenerate;
 
-  /// Add an entry by hand, of the type the bar is on —
+  /// Add an entry by hand, of the page's kind —
   /// named after the search, when it is the search that came up empty.
   final void Function(BibleEntityType? type, [String name]) onAdd;
   final Future<void> Function(BibleEntity entity) onUnhide;
 
-  /// A tab pressed on a page this roster opened (the face-down card keeps
-  /// the room's bar): the room moves to it when the page comes back.
-  final ValueChanged<int> onTab;
+  /// What another page is searching for, over this roster's own fold-away
+  /// search: only the answers are drawn, with no head over them.
+  final String? search;
 
   @override
   ConsumerState<VeilRoster> createState() => _VeilRosterState();
@@ -89,9 +89,7 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   });
 
   Future<void> _open(BibleEntity entity) async {
-    final tab = await Navigator.of(context)
-        .push(MaterialPageRoute<int>(builder: (_) => EntityScreen(entityKey: entity.key)));
-    if (tab != null && mounted) widget.onTab(tab);
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EntityScreen(entityKey: entity.key)));
   }
 
   @override
@@ -109,18 +107,19 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
     final dossiers = ref.watch(dossiersProvider(widget.projectId)).value ?? const <String, Dossier>{};
     final books = bookTabs(entities);
     final book = books.any((b) => b.id == _book) ? _book : null;
-    final view = buildRoster(entities, query: _query.text, types: widget.types, book: book);
+    final view = buildRoster(entities, query: _typed, types: widget.types, book: book);
     final rows = _rows(view, dossiers);
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 4, 16, 0),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: _SearchToggle(open: _searchOpen, onTap: _toggleSearch),
+        if (widget.search == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 4, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _SearchToggle(open: _searchOpen, onTap: _toggleSearch),
+            ),
           ),
-        ),
         if (_searchOpen) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
@@ -179,18 +178,23 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
     );
   }
 
+  /// What the cards are narrowed to: the page above's search, or its own.
+  String get _typed => widget.search ?? _query.text;
+
   /// The cast's own head and its one ask stand where the counts stand on the
-  /// other tabs, and only over the whole wall: under a search or a book tab
+  /// other kinds, and only over the whole wall: under a search or a book tab
   /// they would describe cards the list is not showing.
   bool get _cast => widget.types.contains(BibleEntityType.character);
 
-  bool get _wholeCast => _cast && _query.text.trim().isEmpty && _book == null;
+  bool get _wholeCast => _cast && _typed.trim().isEmpty && _book == null;
 
   List<_Row> _rows(RosterView view, Map<String, Dossier> dossiers) {
     final entities = widget.bible.entities;
     final next = _wholeCast ? nextToUnlock(entities) : null;
     return [
-      if (!widget.bible.hasExtraction)
+      if (widget.search != null)
+        ...const <_Row>[]
+      else if (!widget.bible.hasExtraction)
         const _CalloutRow()
       else if (_cast)
         _CastHeadRow(castCount(entities))
@@ -198,7 +202,7 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
         const _StatsRow(),
       if (next != null) _UnlockRow(next),
       for (final group in view.groups) ...[
-        // A shelf of several kinds names each one over its cards.
+        // A search over several kinds names each one over its cards.
         if (widget.types.length > 1) _GroupHeadRow(group.type),
         // Every type is the desk's wall of cards.
         for (var i = 0; i < group.entities.length; i += _castPerRow)
@@ -214,13 +218,13 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   /// yet, so the empty list offers it — unless a hidden card already answers
   /// to it, which the hidden pile is the way back to.
   String? _addable() {
-    final query = _query.text.trim();
+    final query = _typed.trim();
     if (query.isEmpty || entityAnsweringTo(widget.bible.entities, query) != null) return null;
     return query;
   }
 
   String _emptyMessage(RosterView view) {
-    final query = _query.text.trim();
+    final query = _typed.trim();
     if (query.isNotEmpty) return 'Nothing matches “$query”.';
     if (_book != null) return 'No ${_plural(2)} from the series appear in that book yet.';
     return 'No ${_plural(2)} yet.';

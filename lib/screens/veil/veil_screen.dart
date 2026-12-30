@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../access/capability.dart';
 import '../../access/plans.dart';
@@ -12,31 +11,26 @@ import '../../server/dto/bible.dart';
 import '../../server/dto/projects.dart';
 import '../../server/errors.dart';
 import '../../server/providers.dart';
-import '../../ui/notice_modal.dart';
-import '../../ui/room_bar_action.dart';
-import '../../ui/room_tab_bar.dart';
-import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
-import '../../veil/entity_writes.dart';
 import '../../veil/providers.dart';
 import '../../veil/world_bible_run.dart';
+import '../ectoplasm/ectoplasm_screen.dart';
 import '../project/project_root.dart';
 import '../project/room_entering.dart';
 import 'add_entity_sheet.dart';
 import 'veil_actions_sheet.dart';
-import 'veil_maps_list.dart';
-import '../../veil/roster.dart';
+import 'veil_empty_state.dart';
+import 'veil_home.dart';
+import 'veil_home_bar.dart';
+import 'veil_kind_screen.dart';
+import 'veil_moves.dart';
 import 'veil_roster.dart';
 import 'veil_run_banner.dart';
 
-/// The capability that governs running the extraction. Adding and reading by
-/// hand are never gated here; the server gates them at basic anyway.
-const String _generateCapability = 'mara.world_bible_generate';
-
-/// Veil: the world bible and the series' maps. The roster IS the room — no
-/// drawer, no landing page — because hiding the bible behind an icon is
-/// exactly what buried it inside Mara on the desktop; a bottom bar picks the
-/// characters, places, terms or maps. One entity is a page pushed on top.
+/// Veil: the world bible. It opens on a page of pictures, one for each kind of
+/// card, with a search over all of them; a kind is a page pushed on top
+/// ([VeilKindScreen]), and a card a page on top of that. The plus holds what
+/// works on the bible as a whole, and the way to the maps in Ectoplasm.
 class VeilScreen extends StatelessWidget {
   const VeilScreen({super.key});
   static const route = '/veil';
@@ -45,26 +39,11 @@ class VeilScreen extends StatelessWidget {
   Widget build(BuildContext context) => Entered(room: roomFor(RoomKey.veil), builder: (context) => const _VeilRoom());
 }
 
-class _VeilRoom extends ConsumerStatefulWidget {
+class _VeilRoom extends ConsumerWidget {
   const _VeilRoom();
 
   @override
-  ConsumerState<_VeilRoom> createState() => _VeilRoomState();
-}
-
-/// The bottom bar's doors: the bible's three kinds of entry, then the maps.
-const veilTabs = <RoomTab>[
-  (label: 'Characters', icon: LucideIcons.users),
-  (label: 'Places', icon: LucideIcons.mapPin),
-  (label: 'World', icon: LucideIcons.bookA),
-  (label: 'Maps', icon: LucideIcons.map),
-];
-
-class _VeilRoomState extends ConsumerState<_VeilRoom> {
-  int _tab = 0;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final projectId = ProjectScope.of(context);
     final room = roomFor(RoomKey.veil);
     void back() => Navigator.of(context).pop();
@@ -80,38 +59,13 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
     final bible = ref.watch(bibleProvider(projectId));
     final run = ref.watch(worldBibleRunProvider(projectId));
     final project = ref.watch(projectProvider(projectId)).value;
-    final generate = ref.watch(capabilityProvider(_generateCapability));
+    final generate = ref.watch(capabilityProvider(generateCapability));
     final hasChapters = project != null && chaptersInTree(project.chapters).isNotEmpty;
 
-    // Access first, then the run — the order the server checks in startJob,
-    // so an author who may not run this at all is told that.
-    void start(bool force) {
-      if (!generate.granted) {
-        _explainLock(context, generate);
-        return;
-      }
-      unawaited(ref.read(worldBibleRunProvider(projectId).notifier).start(force: force));
-    }
+    void start(bool force) => startBibleRun(context, ref, projectId, force: force);
 
     void add([BibleEntityType? type, String name = '']) =>
         showAddEntitySheet(context, projectId: projectId, type: type ?? BibleEntityType.character, name: name);
-
-    Future<void> unhide(BibleEntity entity) async {
-      try {
-        await editEntity(ref, projectId, entity.id, hidden: false);
-      } catch (e) {
-        if (!context.mounted) return;
-        unawaited(
-          showNoticeModal(
-            context,
-            eyebrow: 'Veil',
-            title: 'That did not save',
-            action: 'Got it',
-            children: [NoticeText(messageFor(e))],
-          ),
-        );
-      }
-    }
 
     void openActions() => showVeilActions(
       context,
@@ -121,23 +75,34 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
       locked: !generate.granted,
       run: run,
       onRun: start,
+      // Pushed over the bible, so back from the maps is Veil.
+      onMaps: () => unawaited(Navigator.of(context).pushNamed(EctoplasmScreen.route)),
     );
 
     final Widget body;
-    if (_tab == veilTabs.length - 1) {
-      body = VeilMapsList(projectId: projectId);
-    } else if (bible.hasValue) {
-      body = VeilRoster(
-        key: ValueKey(_tab),
-        projectId: projectId,
-        bible: bible.value!,
-        types: rosterShelves[_tab],
+    if (bible.hasValue && bible.value!.entities.isEmpty) {
+      body = VeilEmptyState(
         hasChapters: hasChapters,
         running: run.running,
         onGenerate: () => start(false),
         onAdd: add,
-        onUnhide: unhide,
-        onTab: (i) => setState(() => _tab = i),
+      );
+    } else if (bible.hasValue) {
+      body = VeilHome(
+        onKind: (type) => unawaited(
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VeilKindScreen(type: type))),
+        ),
+        results: (query) => VeilRoster(
+          projectId: projectId,
+          bible: bible.value!,
+          types: BibleEntityType.values,
+          search: query,
+          hasChapters: hasChapters,
+          running: run.running,
+          onGenerate: () => start(false),
+          onAdd: add,
+          onUnhide: (entity) => unhideEntity(context, ref, projectId, entity),
+        ),
       );
     } else if (bible.isLoading) {
       body = const StateScreen(spinner: true, message: 'Checking for a saved bible…');
@@ -154,17 +119,14 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
 
     return Scaffold(
       backgroundColor: Ds.void_,
-      extendBody: true,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            RoomTitleBar(
-              title: project?.project.displayTitle ?? 'Project',
+            VeilHomeBar(
+              book: project?.project.displayTitle ?? 'Project',
               onBack: back,
-              trailing: bible.hasValue
-                  ? RoomBarAction(icon: LucideIcons.ellipsisVertical, onPressed: openActions, semanticLabel: 'More')
-                  : null,
+              onAdd: bible.hasValue ? openActions : null,
             ),
             if (run.running || run.error != null)
               VeilRunBanner(
@@ -175,27 +137,6 @@ class _VeilRoomState extends ConsumerState<_VeilRoom> {
           ],
         ),
       ),
-      bottomNavigationBar: RoomTabBar(tabs: veilTabs, current: _tab, onSelect: (i) => setState(() => _tab = i)),
     );
   }
-}
-
-/// What a locked Generate says when tapped: which plan opens it, and nothing
-/// to buy — mobile reports and never sells.
-void _explainLock(BuildContext context, CapabilityState state) {
-  final plan = state.requiredPlan != null ? planName(state.requiredPlan!) : null;
-  final what = state.label ?? 'Generating the world bible';
-  showNoticeModal(
-    context,
-    eyebrow: 'Not on your plan',
-    title: plan != null ? '$what is part of $plan' : '$what is part of a higher plan',
-    action: 'Got it',
-    children: [
-      NoticeText(
-        plan != null
-            ? '$plan and the plans above it can read the manuscript for its characters, places and terms. Reading a bible that already exists works on every plan.'
-            : 'A higher plan can read the manuscript for its characters, places and terms. Reading a bible that already exists works on every plan.',
-      ),
-    ],
-  );
 }

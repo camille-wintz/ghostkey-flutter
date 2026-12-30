@@ -8,7 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// [poltergeist] outlived its room (removed 2026-10-02): it is the glyph a
 /// reward's medallion strikes when the reward is not a cat.
-enum RoomMark { apparition, phantom, veil, poltergeist, mara, wisp, revenant, corkboard }
+enum RoomMark { apparition, phantom, veil, poltergeist, mara, wisp, revenant, corkboard, ectoplasm }
 
 const String _apparition = '''
 <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="miter">
@@ -90,6 +90,14 @@ const String _corkboard = '''
   <path d="M6.3 15.1H9.3M6.3 17.8H8" stroke-opacity="0.5"/>
 </svg>''';
 
+// The desk's EctoplasmIcon: a folded map whose lower edge melts into the pin.
+const String _ectoplasm = '''
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.4 5.2 9.1 3 14.9 5.2 20.6 3V13.2L15.6 15.1C14.4 15.6 14.3 16.2 14.7 17 15.6 19 14.2 21.2 12 21.2 9.8 21.2 8.4 19 9.3 17 9.8 15.9 9.6 13.9 8.4 13.5L3.4 15.4Z"/>
+  <path d="M9.1 3V10.4M14.9 5.2V11.8" stroke-opacity="0.5"/>
+  <circle cx="12" cy="18.1" r="1.15" fill="#fff" stroke="none"/>
+</svg>''';
+
 String _markupFor(RoomMark mark) => switch (mark) {
   RoomMark.apparition => _apparition,
   RoomMark.phantom => _phantom,
@@ -99,6 +107,7 @@ String _markupFor(RoomMark mark) => switch (mark) {
   RoomMark.wisp => _wisp,
   RoomMark.revenant => _revenant,
   RoomMark.corkboard => _corkboard,
+  RoomMark.ectoplasm => _ectoplasm,
 };
 
 /// One room's mark at the size of its neighbours, in one ink.

@@ -20,7 +20,8 @@ tasks were removed on 2026-10-02; since 2026-10-08 the manuscript band, the
 range switch, the streak, the cat line and the daily target are hidden, their
 widgets kept, and the latest cat is a tile beside where you left off; "Find me
 a scene to write" was removed on 2026-10-14), **Veil** (the world
-bible), **PhantomMemory** (chat), **Mara** (plot: since 2026-12-07 the desk's landing — Find plot
+bible), **Ectoplasm** (the series' maps, out of Veil on 2026-12-30: drawn from the
+book or a sketch, who is where, trips; Veil leads to it), **PhantomMemory** (chat), **Mara** (plot: since 2026-12-07 the desk's landing — Find plot
 (`plots_from_book`: the lines the book runs, then the pick made as an outline
 or a board, or talked through), start one by hand, and the book's plots, each
 opening on its page; `lib/mara/plots.dart`, `screens/mara/plots/`. Under it: the Outline, Cards — a board as a list, its order and
@@ -140,6 +141,8 @@ lib/
                             seam ledger · anchors | camera · OCR · insert
   chat/ veil/ mara/ wisp/   the logic half of those rooms (see below); mara/ also owns the
                             plan board (plan_rules, plan_board, planBoardProvider)
+  ectoplasm/                the maps' logic: the listing and runs (maps), making one (new_map), its
+                            conversation (map_chat), trips, whereabouts, the lettering
   corkboard/                Ouija Board's logic: board_math (the desk's tidy, grow and fan
                             rules, pure, tested), board_editor (the open board, one debounced
                             whole-list save), block_face (what a block shows and how tall it
@@ -155,7 +158,7 @@ lib/
     auth/                   sign-in
     shelf/ account/         the shelf (home, cards, the new-novel sheet, notices) · account
     project/                project_root · project_home · cover · backdrop · room_row · room_entering
-    apparition/ veil/ phantom/ mara/ wisp/ corkboard/   the rooms (apparition/home/: the home's sections
+    apparition/ veil/ phantom/ mara/ wisp/ corkboard/ ectoplasm/   the rooms (apparition/home/: the home's sections
                             and the pushed cats screen)
     media/                  the library picker (openLibraryPicker): Veil's portrait and gallery
                             and the chat's picture door open it

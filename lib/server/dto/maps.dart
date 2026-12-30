@@ -245,8 +245,8 @@ class MapTripFragment {
   final bool jump;
   final TripStatus status;
 
-  /// What to draw over the picture: the traced way while there is one, else
-  /// the planner's corners.
+  /// What to draw over the picture: the wire's `path`, which the server keeps
+  /// to the way traced over the picture while that holds.
   final List<MapPoint> line;
   final double days;
 
@@ -256,7 +256,6 @@ class MapTripFragment {
   final int fords;
 
   factory MapTripFragment.fromJson(Json json) {
-    final traced = _points(json['traced']);
     final profile = json['profile'];
     return MapTripFragment(
       from: asString(json['from']),
@@ -264,7 +263,7 @@ class MapTripFragment {
       way: asString(json['way']),
       jump: json['kind'] == 'jump',
       status: TripStatus.fromWire(json['status']),
-      line: traced.length >= 2 ? traced : _points(json['path']),
+      line: _points(json['path']),
       days: asDouble(json['days']),
       hoursPerDay: profile is Map ? asDouble(profile['hours_per_day'], 24) : 24,
       legs: asJsonList(json['legs']).map(MapTripLeg.fromJson).toList(),

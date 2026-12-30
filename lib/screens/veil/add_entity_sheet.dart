@@ -116,8 +116,8 @@ class _AddEntityState extends ConsumerState<_AddEntity> {
                           border: Border.all(color: Ds.edge),
                           borderRadius: BorderRadius.circular(DsGeom.radius),
                         ),
-                        // Six kinds, three a row: one row of six is too narrow
-                        // to read on a phone.
+                        // Three a row: all seven in one are too narrow to read
+                        // on a phone.
                         child: Column(
                           children: [
                             for (var i = 0; i < BibleEntityType.values.length; i += 3)
@@ -132,6 +132,9 @@ class _AddEntityState extends ConsumerState<_AddEntity> {
                                         onTap: () => setState(() => _type = type),
                                       ),
                                     ),
+                                  // The last row keeps the width of a third.
+                                  for (var n = BibleEntityType.values.length - i; n < 3; n++)
+                                    const Expanded(child: SizedBox.shrink()),
                                 ],
                               ),
                           ],

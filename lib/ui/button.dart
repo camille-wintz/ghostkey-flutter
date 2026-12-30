@@ -23,6 +23,7 @@ class GkButton extends StatelessWidget {
     this.disabled = false,
     this.busy = false,
     this.wide = false,
+    this.lit = false,
     this.leading,
   });
 
@@ -39,6 +40,9 @@ class GkButton extends StatelessWidget {
   /// A sheet's commit is a full-width 44px button; the default is the
   /// 34px inline control.
   final bool wide;
+
+  /// Glows: the one press a page is waiting for.
+  final bool lit;
 
   /// A mark ahead of the label — a brand's, say. The button sizes nothing in
   /// it; hand it something already the size it should be. An icon without a
@@ -78,6 +82,9 @@ class GkButton extends StatelessWidget {
               : destructive
               ? Ds.destructive.withValues(alpha: pressed ? 0.2 : 0.12)
               : Ds.accentMix(pressed ? 20 : 12),
+          boxShadow: lit && !disabled
+              ? [BoxShadow(color: Ds.accentMix(45), blurRadius: 18, blurStyle: BlurStyle.outer)]
+              : null,
         ),
         child: Opacity(
           opacity: disabled ? 0.45 : 1,
@@ -88,7 +95,10 @@ class GkButton extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (leading != null) ...[
-                        IconTheme.merge(data: IconThemeData(color: ink), child: leading!),
+                        IconTheme.merge(
+                          data: IconThemeData(color: ink),
+                          child: leading!,
+                        ),
                         const SizedBox(width: 10),
                       ],
                       Flexible(

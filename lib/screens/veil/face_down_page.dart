@@ -13,7 +13,6 @@ import '../../ui/button.dart';
 import '../../ui/confirm_sheet.dart';
 import '../../ui/notice_modal.dart';
 import '../../ui/press.dart';
-import '../../ui/room_tab_bar.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text.dart';
 import '../../veil/cast.dart';
@@ -24,18 +23,14 @@ import 'cast_card.dart';
 import 'dossier_run_sheet.dart';
 import 'entity_presence.dart';
 import 'veil_door.dart';
-import 'veil_screen.dart';
 
 /// A card nobody has written about and nobody has drawn — any kind: the card,
 /// face-down and leaning, and the three ways to turn it over as doors. Which
 /// door leads is the book's length ([leadDoor]); reading the book is one run
 /// that fills the whole card, followed in a sheet. Nothing else is on the
 /// page — there is nothing yet to edit — but where the book names them, the
-/// way to delete a card that should not exist, and the room's own bar. The
-/// desk's `BibleEntityFaceDown`.
-///
-/// A tab pressed here pops the page with the tab's index; the roster moves
-/// the room to it.
+/// way to delete a card that should not exist. The desk's
+/// `BibleEntityFaceDown`.
 class FaceDownPage extends ConsumerWidget {
   const FaceDownPage({
     super.key,
@@ -102,13 +97,12 @@ class FaceDownPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Ds.void_,
-      extendBody: true,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             _Header(
-              label: entity.type == BibleEntityType.character ? 'The cast' : veilTabs[shelfFor(entity.type)].label,
+              label: entity.type == BibleEntityType.character ? 'The cast' : entity.type.plural,
               onBack: () => Navigator.of(context).maybePop(),
               onMore: onMore,
             ),
@@ -186,7 +180,6 @@ class FaceDownPage extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: RoomTabBar(tabs: veilTabs, current: shelfFor(entity.type), onSelect: (i) => Navigator.of(context).pop(i)),
     );
   }
 
