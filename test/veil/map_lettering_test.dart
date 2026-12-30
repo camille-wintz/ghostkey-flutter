@@ -63,12 +63,26 @@ void main() {
         lines: [
           const MapLine(kind: 'river', name: 'Short', path: [(100, 100), (120, 100)]),
           const MapLine(kind: 'river', name: 'Long', path: [(800, 400), (200, 400)]),
-          const MapLine(kind: 'road', name: 'King Road', path: [(0, 0), (900, 0)]),
         ],
       ),
       0.5,
     );
     expect(names.lines.map((l) => l.text), ['Long']);
     expect(names.lines.single.path.first.$1, 200);
+  });
+
+  test('a street is lettered along itself like a river, once, and only where its name fits', () {
+    final names = letterMap(
+      _drawing(
+        lines: [
+          const MapLine(kind: 'road', name: 'King Road', path: [(0, 0), (900, 0)]),
+          const MapLine(kind: 'road', name: 'King Road', path: [(0, 200), (900, 200)]),
+          const MapLine(kind: 'road', name: 'Tanner Lane', path: [(100, 100), (150, 100)]),
+          const MapLine(kind: 'road', name: null, path: [(0, 300), (900, 300)]),
+        ],
+      ),
+      0.5,
+    );
+    expect(names.lines.map((l) => l.text), ['King Road']);
   });
 }

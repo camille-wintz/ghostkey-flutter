@@ -45,8 +45,8 @@ class PlacedName {
   final bool italic;
 }
 
-/// A name set along a line (a river, a range), on a path that reads left to
-/// right, centred on it and lifted [lift] off it.
+/// A name set along a line (a river, a range, a street), on a path that reads
+/// left to right, centred on it and lifted [lift] off it.
 class LineName {
   const LineName({required this.text, required this.path, required this.fontSize, required this.lift});
   final String text;
@@ -222,13 +222,13 @@ MapNames letterMap(MapDrawing drawing, double unit) {
     centred(placeNameCase(name), (b.x0 + b.x1) / 2, area.kind == 'lake' ? b.y1 + 18 : b.y0 - 8, _areaPx / u);
   }
 
-  // Rivers and ranges, named along themselves — unless the stretch is shorter
-  // than its name, which would cut it off mid-word.
+  // Rivers, ranges and streets, named along themselves — unless the stretch
+  // is shorter than its name, which would cut it off mid-word.
   final lines = <LineName>[];
   final lineNames = <String>{};
   for (final line in drawing.lines) {
     final name = line.name;
-    if (name == null || name.isEmpty || line.kind == 'road' || line.path.length < 2) continue;
+    if (name == null || name.isEmpty || line.path.length < 2) continue;
     var length = 0.0;
     for (var i = 1; i < line.path.length; i++) {
       length += math.sqrt(
