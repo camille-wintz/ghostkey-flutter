@@ -13,9 +13,10 @@ Future<List<StoryMap>> listStoryMaps(String projectId) async {
   return asJsonList(res.jsonObject()['story_maps']).map(StoryMap.fromJson).toList();
 }
 
-/// The structures a board can be started on.
-Future<List<StoryTemplate>> listStoryTemplates() async {
-  final res = await apiFetch('/api/story-templates');
+/// The structures a board can be started on, or with [series] the shapes a
+/// whole series is plotted on, a section a book.
+Future<List<StoryTemplate>> listStoryTemplates({bool series = false}) async {
+  final res = await apiFetch('/api/story-templates${series ? '?scope=series' : ''}');
   return asJsonList(res.jsonObject()['templates']).map(StoryTemplate.fromJson).toList();
 }
 

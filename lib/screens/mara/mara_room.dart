@@ -8,6 +8,7 @@ import '../../ds/tokens.dart';
 import '../../mara/pages.dart';
 import '../../mara/plots.dart';
 import '../../mara/providers.dart';
+import '../../mara/series_plot.dart';
 import '../../rooms/rooms.dart';
 import '../../server/dto/plots.dart';
 import '../../server/jobs/job_run.dart';
@@ -28,11 +29,12 @@ import 'mara_page_screen.dart';
 import 'open_plot.dart';
 import 'plots/found_plots_sheet.dart';
 import 'plots/plot_mode_icons.dart';
+import 'plots/plot_series_sheet.dart';
 import 'plots/start_plot_sheet.dart';
 
 /// The room once it has arrived: the desk's landing (`MaraHome`) — find the
-/// plot lines the book runs, or start one by hand, then the book's plots,
-/// each an outline, a board or a conversation. Chapters is not a door, as on
+/// plot lines the book runs, start one by hand, or plot the whole series,
+/// then the book's plots, each an outline, a board or a conversation. Chapters is not a door, as on
 /// the desk: the plan is reached from the ledge on the outline and the board
 /// — and from here only while a proposal waits on it.
 class MaraRoom extends ConsumerWidget {
@@ -55,15 +57,22 @@ class MaraRoom extends ConsumerWidget {
       if (prev?.running != true || next.running || next.error != null) return;
       _showFound(context, ref);
     });
-    ref.listen<JobRunState>(makePlotRunProvider(projectId), (prev, next) {
-      if (prev?.running != true || next.running || next.error != null) return;
-      final plotId = ref.read(makePlotRunProvider(projectId).notifier).landedOn;
+    void openLanded(String? plotId) {
       if (plotId == null) return;
       getPlot(projectId, plotId)
           .then((plot) {
             if (context.mounted) openPlot(context, ref, plot);
           })
           .catchError((Object e) => debugPrint('[mara] the made plot did not open: $e'));
+    }
+
+    ref.listen<JobRunState>(makePlotRunProvider(projectId), (prev, next) {
+      if (prev?.running != true || next.running || next.error != null) return;
+      openLanded(ref.read(makePlotRunProvider(projectId).notifier).landedOn);
+    });
+    ref.listen<JobRunState>(seriesPlotRunProvider(projectId), (prev, next) {
+      if (prev?.running != true || next.running || next.error != null) return;
+      openLanded(ref.read(seriesPlotRunProvider(projectId).notifier).landedOn);
     });
 
     final project = ref.watch(projectProvider(projectId)).value;
@@ -73,6 +82,7 @@ class MaraRoom extends ConsumerWidget {
     final found = ref.watch(foundPlotsProvider(projectId)).value;
     final find = ref.watch(findPlotsRunProvider(projectId));
     final make = ref.watch(makePlotRunProvider(projectId));
+    final series = ref.watch(seriesPlotRunProvider(projectId));
     final outline = ref.watch(authoredOutlineProvider(projectId)).value;
     final error = find.error ?? make.error;
 
@@ -148,6 +158,31 @@ class MaraRoom extends ConsumerWidget {
                       label: 'Start a plot by hand',
                       onPressed: () => _startByHand(context, ref),
                     ),
+                    const SizedBox(height: 10),
+                    GkButton(
+                      wide: true,
+                      variant: ButtonVariant.outline,
+                      label: series.running ? 'Plotting your series' : 'Plot your series',
+                      leading: const Icon(LucideIcons.libraryBig, size: 16),
+                      // Its series is read off the project.
+                      disabled: series.running || project == null,
+                      onPressed: () => _plotSeries(context, ref, project!.project.seriesId),
+                    ),
+                    if (series.running) ...[
+                      ProgressLine(jobProgressLine(series.progress, 'Reading the books')),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+                        child: UiText(
+                          "You can leave this page. The plot will be in your list when it's laid out.",
+                          step: DsText.ui,
+                          color: Ds.low,
+                        ),
+                      ),
+                    ],
+                    if (series.error case final error? when !series.running) ...[
+                      const SizedBox(height: 12),
+                      PageNotice(error, error: true),
+                    ],
                     if (error != null && !find.running && !make.running) ...[
                       const SizedBox(height: 12),
                       PageNotice(error, error: true),
@@ -215,6 +250,18 @@ class MaraRoom extends ConsumerWidget {
       );
     }
     return ref.read(makePlotRunProvider(projectId).notifier).make(line, mode);
+  }
+
+  /// Plot your series: a shape opens at once; the books are the server's run,
+  /// which this page watches.
+  Future<void> _plotSeries(BuildContext context, WidgetRef ref, String seriesId) async {
+    final projectId = ProjectScope.of(context);
+    final choice = await showPlotSeriesSheet(context, projectId: projectId, seriesId: seriesId);
+    if (choice == null || !context.mounted) return;
+    if (!choice.fromBooks) return startSeriesPlot(context, ref, choice);
+    final gate = ref.read(capabilityProvider(findPlotCapability));
+    if (!gate.granted) return explainLock(context, gate, 'Find plot');
+    return ref.read(seriesPlotRunProvider(projectId).notifier).fromBooks(choice.mode);
   }
 
   Future<void> _startByHand(BuildContext context, WidgetRef ref) async {

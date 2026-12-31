@@ -24,7 +24,13 @@ class OutlinePage extends ConsumerWidget {
     final plot = plotId == null ? null : ref.watch(plotProvider((projectId: projectId, plotId: plotId)));
     final text = plot == null ? outline.value?.text : (plot.hasValue ? plot.requireValue.text ?? '' : null);
     if (text != null && outline.hasValue) {
-      return OutlinePageBody(projectId: projectId, plotId: plotId, title: plot?.value?.name, initial: text);
+      return OutlinePageBody(
+        projectId: projectId,
+        plotId: plotId,
+        title: plot?.value?.name,
+        series: plot?.value?.isSeries ?? false,
+        initial: text,
+      );
     }
     final error = plot?.error ?? outline.error;
     return MaraPageFrame(

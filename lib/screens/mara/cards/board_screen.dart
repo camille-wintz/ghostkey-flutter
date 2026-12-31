@@ -7,11 +7,14 @@ import '../../../mara/access.dart';
 import '../../../mara/board_edits.dart';
 import '../../../mara/boards.dart';
 import '../../../mara/chapter_plan.dart';
+import '../../../mara/chapters_ask.dart';
 import '../../../mara/open_board.dart';
 import '../../../mara/pages.dart';
+import '../../../mara/plots.dart';
 import '../../../mara/providers.dart';
 import '../../../mara/runs.dart';
 import '../../../server/dto/plan.dart';
+import '../../../server/dto/plots.dart';
 import '../../../server/dto/projects.dart';
 import '../../../server/providers.dart';
 import '../../../ui/button.dart';
@@ -46,7 +49,10 @@ class BoardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final template = ref.watch(storyTemplatesProvider).value?.where((t) => t.id == board.templateId).firstOrNull;
+    final template = ref.watch(knownTemplatesProvider).where((t) => t.id == board.templateId).firstOrNull;
+    // Read here so Generate knows whose chapters it plans: a board of the
+    // series plans every book's.
+    ref.watch(plotsProvider(projectId));
     final title = boardTitle(board, template?.name);
     final hints = template?.hints ?? const <String, String>{};
     final project = ref.watch(projectProvider(projectId)).value;
@@ -128,6 +134,18 @@ class BoardScreen extends ConsumerWidget {
       }
     }
 
+    Future<void> generate() async {
+      final plots = await ref.read(plotsProvider(projectId).future).catchError((Object _) => const <Plot>[]);
+      if (!context.mounted) return;
+      final series = plots.any((p) => p.storyMapId == board.id && p.isSeries);
+      await planChaptersInChat(
+        context,
+        ref,
+        projectId: projectId,
+        ask: chaptersAsk(board: true, series: series, name: title),
+      );
+    }
+
     final errors = [?edits.error, ?boards.error, if (!run.running) ?run.error];
 
     return MaraPageFrame(
@@ -173,13 +191,7 @@ class BoardScreen extends ConsumerWidget {
               label: 'Generate chapters',
               wide: true,
               disabled: !hasBeats || filling,
-              onPressed: () => planChaptersInChat(
-                context,
-                ref,
-                projectId: projectId,
-                title: 'Chapters from the cards',
-                ask: 'Plan the chapters from my board “$title”.',
-              ),
+              onPressed: generate,
             ),
           ),
         ],

@@ -22,13 +22,23 @@ final authoredOutlineProvider = FutureProvider.autoDispose.family<AuthoredOutlin
 /// kept for the session.
 final storyTemplatesProvider = FutureProvider<List<StoryTemplate>>((ref) => listStoryTemplates());
 
+/// The shapes a series is plotted on, a section a book. Kept as the above.
+final seriesTemplatesProvider = FutureProvider<List<StoryTemplate>>((ref) => listStoryTemplates(series: true));
+
+/// Every structure a board may already be on, a book's and a series' alike:
+/// what names an existing board and carries its hints. A picker offers one
+/// list or the other.
+final knownTemplatesProvider = Provider<List<StoryTemplate>>(
+  (ref) => [...?ref.watch(storyTemplatesProvider).value, ...?ref.watch(seriesTemplatesProvider).value],
+);
+
 /// One of the author's boards and what it is called, as the picker lists it.
 typedef BoardEntry = ({StoryMap board, String title, String? structure});
 
 /// The author's boards, by name — a list a board is picked out of has to hold
 /// still, and the server's order moves with every edit.
 final boardListProvider = Provider.autoDispose.family<AsyncValue<List<BoardEntry>>, String>((ref, projectId) {
-  final templates = ref.watch(storyTemplatesProvider).value ?? const <StoryTemplate>[];
+  final templates = ref.watch(knownTemplatesProvider);
   return ref
       .watch(storyMapsProvider(projectId))
       .whenData(

@@ -72,4 +72,53 @@ void main() {
     final lifts = tester.widgetList<HoldToDrag>(find.byType(HoldToDrag));
     expect(lifts.every((l) => !l.enabled), isTrue);
   });
+
+  group('a held card', () {
+    late List<String> menus;
+    late List<(String, String?)> moves;
+
+    Future<void> dragOne(WidgetTester tester, List<double> steps) async {
+      menus = [];
+      moves = [];
+      await tester.pumpWidget(
+        host(
+          StoryCardList(
+            cards: cards,
+            roots: const [],
+            onMove: (id, after) => moves.add((id, after)),
+            onMenu: (c) => menus.add(c.id),
+          ),
+        ),
+      );
+      final finger = await tester.startGesture(tester.getCenter(find.text('It begins')));
+      await tester.pump(liftDelay + const Duration(milliseconds: 20));
+      for (final dy in steps) {
+        await finger.moveBy(Offset(0, dy));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      await finger.up();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('let go where it was, opens its menu', (tester) async {
+      await dragOne(tester, []);
+      expect(menus, ['One']);
+      expect(moves, isEmpty);
+    });
+
+    testWidgets('dropped in a new spot, moves and opens nothing', (tester) async {
+      await dragOne(tester, [40, 60]);
+      expect(moves, hasLength(1));
+      expect(menus, isEmpty);
+    });
+
+    testWidgets('dragged short of the next slot, or off and back, opens nothing', (tester) async {
+      await dragOne(tester, [25]);
+      expect(moves, isEmpty);
+      expect(menus, isEmpty);
+      await dragOne(tester, [100, -100]);
+      expect(moves, isEmpty);
+      expect(menus, isEmpty);
+    });
+  });
 }

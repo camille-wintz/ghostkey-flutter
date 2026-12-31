@@ -8,6 +8,7 @@ import '../../../core/words.dart';
 import '../../../ds/tokens.dart';
 import '../../../mara/access.dart';
 import '../../../mara/chapter_plan.dart';
+import '../../../mara/chapters_ask.dart';
 import '../../../mara/outline_text.dart';
 import '../../../mara/pages.dart';
 import '../../../mara/providers.dart';
@@ -37,13 +38,23 @@ import 'outline_editor.dart';
 /// A named outline plot ([plotId]) has no fill: Find wrote it from the book
 /// already, and the fill writes the book's main outline.
 class OutlinePageBody extends ConsumerStatefulWidget {
-  const OutlinePageBody({super.key, required this.projectId, required this.initial, this.plotId, this.title});
+  const OutlinePageBody({
+    super.key,
+    required this.projectId,
+    required this.initial,
+    this.plotId,
+    this.title,
+    this.series = false,
+  });
   final String projectId;
   final String initial;
   final String? plotId;
 
   /// The plot's name, when it has one.
   final String? title;
+
+  /// It plots the series, so its chapters are every book's.
+  final bool series;
 
   @override
   ConsumerState<OutlinePageBody> createState() => _OutlinePageBodyState();
@@ -184,10 +195,7 @@ class _OutlinePageBodyState extends ConsumerState<OutlinePageBody> {
                         context,
                         ref,
                         projectId: _projectId,
-                        title: 'Chapters from the outline',
-                        ask: widget.title == null
-                            ? 'Plan the chapters from my outline.'
-                            : 'Plan the chapters from my outline "${widget.title}".',
+                        ask: chaptersAsk(board: false, series: widget.series, name: widget.title),
                         flush: _autosave.flush,
                       ),
                     ),

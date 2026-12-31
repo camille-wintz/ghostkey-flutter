@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ghostkey/mara/plots.dart';
 import 'package:ghostkey/mara/providers.dart';
 import 'package:ghostkey/screens/mara/cards/board_screen.dart';
 import 'package:ghostkey/screens/mara/chapters/book_list.dart';
@@ -8,6 +9,7 @@ import 'package:ghostkey/screens/mara/chapters/changeset_view.dart';
 import 'package:ghostkey/screens/mara/outline/outline_page_body.dart';
 import 'package:ghostkey/screens/mara/chapters/proposal_view.dart';
 import 'package:ghostkey/server/dto/plan.dart';
+import 'package:ghostkey/server/dto/plots.dart';
 import 'package:ghostkey/server/dto/projects.dart';
 import 'package:ghostkey/server/providers.dart';
 import 'package:ghostkey/ui/hold_to_drag.dart';
@@ -59,6 +61,8 @@ Widget host(Widget child, AuthoredOutline outline) => ProviderScope(
     authoredOutlineProvider('p').overrideWith((ref) async => outline),
     storyMapsProvider('p').overrideWith((ref) async => [board]),
     storyTemplatesProvider.overrideWith((ref) async => const <StoryTemplate>[]),
+    seriesTemplatesProvider.overrideWith((ref) async => const <StoryTemplate>[]),
+    plotsProvider('p').overrideWith((ref) async => const <Plot>[]),
   ],
   child: MaterialApp(home: Scaffold(body: child)),
 );

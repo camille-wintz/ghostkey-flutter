@@ -19,6 +19,12 @@ Future<List<Plot>> listPlots(String projectId) async {
 Future<Plot> getPlot(String projectId, String plotId) async =>
     _plot(await apiFetch('${_plots(projectId)}/${Uri.encodeComponent(plotId)}'));
 
+/// An outline plot's prose as titled paragraphs, in order.
+Future<List<OutlineParagraph>> listPlotParagraphs(String projectId, String plotId) async {
+  final res = await apiFetch('${_plots(projectId)}/${Uri.encodeComponent(plotId)}/paragraphs');
+  return asJsonList(res.jsonObject()['paragraphs']).map(OutlineParagraph.fromJson).toList();
+}
+
 /// Start a plot with no model run: an outline or a board by hand, or a
 /// conversation (a found line talked through, with its [candidateKey]).
 Future<Plot> createPlot(
@@ -45,3 +51,25 @@ Future<Plot> createPlot(
 /// An outline plot's prose, saved alone.
 Future<Plot> patchPlotText(String projectId, String plotId, String text) async =>
     _plot(await apiFetch('${_plots(projectId)}/${Uri.encodeComponent(plotId)}', method: 'PATCH', body: {'text': text}));
+
+/// What the book's series gives a series plot to start from.
+Future<SeriesPlotStart> getSeriesPlotStart(String projectId) async =>
+    SeriesPlotStart.fromJson((await apiFetch('${_plots(projectId)}/series')).jsonObject());
+
+/// Start the plot of the book's series on a shape, a section a book: the
+/// series structure [templateId], or freeform when null. [books] is how many,
+/// where the shape does not say. No model runs; reading it off the books is
+/// the `series_plot` job (mara/series_plot.dart).
+Future<Plot> createSeriesPlot(
+  String projectId, {
+  required PlotMode mode,
+  String? templateId,
+  int? books,
+  String? name,
+}) async => _plot(
+  await apiFetch(
+    '${_plots(projectId)}/series',
+    method: 'POST',
+    body: {'mode': mode.name, 'template_id': templateId, 'books': books, 'name': ?name},
+  ),
+);

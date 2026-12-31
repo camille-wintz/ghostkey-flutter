@@ -15,8 +15,8 @@ import 'story_card_tile.dart';
 /// Knows nothing about who shows it or where its edits go: hand it the cards
 /// and, to make it editable, what a move, a tap and a menu do. With none of
 /// them it is read-only and nothing lifts. With [onMove], a card held for a
-/// moment lifts and drops anywhere; a drop where it started is a hold, which
-/// opens its menu.
+/// moment lifts and drops anywhere; let go without having moved, it was a hold,
+/// which opens its menu.
 class StoryCardList extends StatefulWidget {
   const StoryCardList({
     super.key,
@@ -61,6 +61,13 @@ class _StoryCardListState extends State<StoryCardList> {
   /// back — the drag's own picture, never a guess at the server's answer.
   List<String>? _dropped;
   int? _lifted;
+  final HoldTravel _finger = HoldTravel();
+
+  @override
+  void dispose() {
+    _finger.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(StoryCardList old) {
@@ -121,7 +128,7 @@ class _StoryCardListState extends State<StoryCardList> {
         unawaited(HapticFeedback.selectionClick());
       },
       onReorderEnd: (i) {
-        if (i == _lifted) widget.onMenu?.call(cards[i]);
+        if (i == _lifted && _finger.still) widget.onMenu?.call(cards[i]);
         _lifted = null;
       },
       onReorderItem: (from, to) {
@@ -131,8 +138,12 @@ class _StoryCardListState extends State<StoryCardList> {
         setState(() => _dropped = ids..insert(to, ids.removeAt(from)));
         onMove(cards[from].id, afterId);
       },
-      itemBuilder: (context, i) =>
-          HoldToDrag(key: ValueKey(chained[i].card.id), index: i, enabled: !widget.busy, child: tile(i)),
+      itemBuilder: (context, i) => HoldToDrag(
+        key: ValueKey(chained[i].card.id),
+        index: i,
+        enabled: !widget.busy,
+        child: Listener(onPointerDown: _finger.down, child: tile(i)),
+      ),
     );
   }
 

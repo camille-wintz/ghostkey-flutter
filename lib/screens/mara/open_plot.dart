@@ -9,6 +9,8 @@ import '../../chat/quota_feature.dart';
 import '../../mara/open_board.dart';
 import '../../mara/pages.dart';
 import '../../mara/plots.dart';
+import '../../mara/providers.dart';
+import '../../mara/series_plot.dart';
 import '../../rooms/rooms.dart';
 import '../../server/dto/plots.dart';
 import '../../server/errors.dart';
@@ -87,13 +89,40 @@ Future<void> startPlot(
     if (mode == PlotMode.chat) ref.invalidate(chatSessionsProvider(projectId));
     if (context.mounted) await openPlot(context, ref, plot, ask: ask);
   } catch (e) {
-    if (!context.mounted || reportQuotaRefusal(e)) return;
-    await showNoticeModal(
-      context,
-      eyebrow: 'Mara',
-      title: "Couldn't start the plot.",
-      action: 'OK',
-      children: [NoticeText('Check your connection and try again. ${messageFor(e)}')],
-    );
+    if (context.mounted) await _notStarted(context, e);
   }
+}
+
+/// Start the plot of the book's series on a shape, with no model run, and open
+/// it. Gated as the page it opens on is.
+Future<void> startSeriesPlot(BuildContext context, WidgetRef ref, SeriesPlotChoice choice) async {
+  final projectId = ProjectScope.of(context);
+  final cards = choice.mode == PlotMode.cards;
+  final gate = ref.read(capabilityProvider(cards ? 'mara.cards' : 'mara.authored_outline'));
+  if (!gate.granted) return explainLock(context, gate, cards ? 'Cards' : 'Outline');
+  try {
+    final plot = await createSeriesPlot(
+      projectId,
+      mode: choice.mode,
+      templateId: choice.templateId,
+      books: choice.books,
+      name: cards ? 'Series board' : 'Series outline',
+    );
+    ref.invalidate(plotsProvider(projectId));
+    ref.invalidate(storyMapsProvider(projectId));
+    if (context.mounted) await openPlot(context, ref, plot);
+  } catch (e) {
+    if (context.mounted) await _notStarted(context, e);
+  }
+}
+
+Future<void> _notStarted(BuildContext context, Object e) async {
+  if (reportQuotaRefusal(e)) return;
+  await showNoticeModal(
+    context,
+    eyebrow: 'Mara',
+    title: "Couldn't start the plot.",
+    action: 'OK',
+    children: [NoticeText('Check your connection and try again. ${messageFor(e)}')],
+  );
 }

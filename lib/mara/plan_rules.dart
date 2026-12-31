@@ -364,6 +364,16 @@ int owedCount(Iterable<PlanChapter> rows, PlanActionKind kind) => rows.where((r)
 /// missing — the dashboard's "Clean".
 int cleanCount(Iterable<PlanChapter> rows) => rows.where((r) => r.action == null && !r.missing).length;
 
+/// The manuscript band's one line, out of [shown] chapters standing on it and
+/// [clean] of them owing nothing: the desk's `standingLine`.
+String standingLine({required int clean, required int shown}) {
+  if (shown == 0) return 'No chapter has a standing yet.';
+  final owed = shown - clean;
+  final chapters = shown == 1 ? 'chapter' : 'chapters';
+  if (owed == 0) return '$shown $chapters, all clean. Nothing owed.';
+  return '$owed of $shown $chapters still ${owed == 1 ? 'owes' : 'owe'} something.';
+}
+
 /// Rows past the last action.
 int doneCount(Iterable<PlanChapter> rows) => rows.where((r) => r.action == null && r.done).length;
 

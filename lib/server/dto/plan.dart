@@ -115,15 +115,19 @@ class TemplateBeat {
 }
 
 class TemplateNode {
-  const TemplateNode({required this.key, required this.title, required this.beats});
+  const TemplateNode({required this.key, required this.title, required this.beats, this.repeat = false});
   final String key;
   final String title;
   final List<TemplateBeat> beats;
+
+  /// Laid down once a book, for as many books as the author says.
+  final bool repeat;
 
   static TemplateNode fromJson(Json json) => TemplateNode(
     key: asString(json['key']),
     title: asString(json['title']),
     beats: asJsonList(json['beats']).map(TemplateBeat.fromJson).toList(),
+    repeat: asBool(json['repeat']),
   );
 }
 
@@ -142,6 +146,9 @@ class StoryTemplate {
   final String tradition;
   final String description;
   final List<TemplateNode> nodes;
+
+  /// A section of it repeats, so it does not say how many there are.
+  bool get repeats => nodes.any((n) => n.repeat);
 
   /// Beat key → hint, for the cards that answer this structure's beats.
   Map<String, String> get hints => {

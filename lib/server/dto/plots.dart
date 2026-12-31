@@ -16,8 +16,9 @@ enum PlotMode {
   };
 }
 
-/// What kind of thread a plot is — read for its icon and folder, nothing else.
-/// The wire's own words, in the order the found list is grouped.
+/// What kind of thread a plot Find saw is — read for its icon and folder,
+/// nothing else. The wire's own words, in the order the found list is grouped.
+/// A made plot may also be of line `series` ([Plot.isSeries]).
 const List<String> plotLines = ['main', 'romance', 'mystery', 'character', 'other'];
 
 class Plot {
@@ -31,6 +32,7 @@ class Plot {
     required this.sessionId,
     required this.candidateKey,
     required this.words,
+    this.entityId,
     this.text,
   });
   final String id;
@@ -45,10 +47,16 @@ class Plot {
 
   /// The found line it was made from.
   final String? candidateKey;
+
+  /// The bible card it follows: a character's arc, shown on their page.
+  final String? entityId;
   final int words;
 
   /// An outline's prose — only on a read of one plot.
   final String? text;
+
+  /// The plot of the book's whole series, a section a book.
+  bool get isSeries => line == 'series';
 
   /// Its name, else what it is.
   String get title =>
@@ -68,9 +76,45 @@ class Plot {
     storyMapId: json['story_map_id'] as String?,
     sessionId: json['session_id'] as String?,
     candidateKey: json['candidate_key'] as String?,
+    entityId: json['entity_id'] as String?,
     words: asInt(json['words']),
     text: json['text'] as String?,
   );
+}
+
+/// GET /plots/{plotId}/paragraphs: one paragraph of an outline, under the
+/// title the server wrote for it.
+class OutlineParagraph {
+  const OutlineParagraph({required this.text, required this.title, required this.heading});
+
+  /// Empty on a section heading.
+  final String text;
+
+  /// Null when no title could be written.
+  final String? title;
+
+  /// A section heading, which titles the paragraphs under it.
+  final bool heading;
+
+  static OutlineParagraph fromJson(Json json) => OutlineParagraph(
+    text: asString(json['text']),
+    title: json['title'] as String?,
+    heading: asBool(json['heading']),
+  );
+}
+
+/// GET /plots/series: what the book's series gives a series plot to start from.
+class SeriesPlotStart {
+  const SeriesPlotStart({required this.books, required this.readable});
+
+  /// Books in the series.
+  final int books;
+
+  /// Books with prose, or an outline of the author's, to read.
+  final int readable;
+
+  static SeriesPlotStart fromJson(Json json) =>
+      SeriesPlotStart(books: asInt(json['books']), readable: asInt(json['readable']));
 }
 
 /// One plot line Find saw. Sent back whole — [raw] — as a `make` start's
