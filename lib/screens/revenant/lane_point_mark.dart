@@ -8,11 +8,26 @@ import 'lane_geometry.dart';
 /// for the first event a chapter tells) and, where it had room, a stem out
 /// to its tag — the date in the lane's colour over its name.
 class LanePointMark extends StatelessWidget {
-  const LanePointMark({super.key, required this.draw, required this.tag, required this.colour, required this.onTap});
+  const LanePointMark({
+    super.key,
+    required this.draw,
+    required this.tag,
+    required this.colour,
+    required this.onTap,
+    required this.onDown,
+    this.lifted = false,
+  });
 
   final PointDraw draw;
   final Color colour;
   final VoidCallback onTap;
+
+  /// A finger landed on it: the board's to turn into a lift, since a mark
+  /// can leave the tree while its event is still being carried.
+  final PointerDownEventListener onDown;
+
+  /// Its event is being carried; what stays here is where it came from.
+  final bool lifted;
 
   /// How wide a tag runs, as the lane measured it.
   final double tag;
@@ -27,50 +42,47 @@ class LanePointMark extends StatelessWidget {
       right: 0,
       top: draw.y - mid,
       height: LaneGeometry.markBox,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: LaneGeometry.lineX - d / 2 - 8,
-            top: mid - d / 2 - 8,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: _Dot(size: d, colour: colour, hollow: draw.hollow, number: draw.number),
-              ),
-            ),
-          ),
-          if (draw.labelled) ...[
-            Positioned(
-              left: stemFrom,
-              top: mid - 0.5,
-              child: Container(
-                width: LaneGeometry.tagX - stemFrom - 2,
-                height: 1,
-                color: colour.withValues(alpha: 0.55),
-              ),
-            ),
-            Positioned(
-              left: LaneGeometry.tagX,
-              top: 0,
-              bottom: 0,
-              width: tag,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onTap,
-                  child: _Tag(draw: draw, colour: colour),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
+      child: Opacity(opacity: lifted ? 0.35 : 1, child: _mark(d, mid, stemFrom)),
     );
   }
+
+  Widget _mark(double d, double mid, double stemFrom) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned(
+        left: LaneGeometry.lineX - d / 2 - 8,
+        top: mid - d / 2 - 8,
+        child: _touch(
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: _Dot(size: d, colour: colour, hollow: draw.hollow, number: draw.number),
+          ),
+        ),
+      ),
+      if (draw.labelled) ...[
+        Positioned(
+          left: stemFrom,
+          top: mid - 0.5,
+          child: Container(width: LaneGeometry.tagX - stemFrom - 2, height: 1, color: colour.withValues(alpha: 0.55)),
+        ),
+        Positioned(
+          left: LaneGeometry.tagX,
+          top: 0,
+          bottom: 0,
+          width: tag,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: _touch(_Tag(draw: draw, colour: colour)),
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _touch(Widget child) => Listener(
+    onPointerDown: onDown,
+    child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: child),
+  );
 }
 
 class _Dot extends StatelessWidget {

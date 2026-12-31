@@ -86,6 +86,8 @@ class TimelinePoint {
     required this.chapter,
     required this.quote,
     required this.workedOut,
+    required this.found,
+    required this.authorTouched,
     required this.weight,
     required this.alsoOn,
   });
@@ -111,11 +113,20 @@ class TimelinePoint {
   /// Why the time is what it is, when it was worked out from the world.
   final String? workedOut;
 
+  /// Written by Find timelines, rather than by the author.
+  final bool found;
+
+  /// The author has changed it; a re-run of Find leaves it alone.
+  final bool authorTouched;
+
   /// 1 minor, 2 notable, 3 major.
   final int weight;
 
   /// The other timelines it is also on; it lives on [timelineId].
   final List<String> alsoOn;
+
+  /// A chapter placed on the track as itself: its name is the chapter's.
+  bool get bare => documentId != null && title.isEmpty;
 
   factory TimelinePoint.fromJson(Json json) => TimelinePoint(
     id: asString(json['id']),
@@ -130,6 +141,8 @@ class TimelinePoint {
     chapter: json['chapter'] is Map ? PointChapter.fromJson(asJson(json['chapter'])) : null,
     quote: json['quote'] as String?,
     workedOut: json['worked_out'] as String?,
+    found: json['source'] == 'found',
+    authorTouched: asBool(json['author_touched']),
     weight: asInt(json['weight'], 1).clamp(1, 3),
     alsoOn: asStringList(json['also_on']),
   );

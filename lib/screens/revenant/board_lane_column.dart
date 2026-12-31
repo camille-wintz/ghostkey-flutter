@@ -10,11 +10,24 @@ import 'lane_point_mark.dart';
 /// One timeline as a column down the board, as wide as it is given: its line and eras, its blocks,
 /// and its points with their tags.
 class BoardLaneColumn extends StatelessWidget {
-  const BoardLaneColumn({super.key, required this.lane, required this.onPoint, required this.onGroup});
+  const BoardLaneColumn({
+    super.key,
+    required this.lane,
+    required this.onPoint,
+    required this.onDown,
+    required this.onGroup,
+    this.lifted,
+  });
 
   final LaneDraw lane;
   final void Function(TimelinePoint point) onPoint;
+
+  /// A finger landed on a point, before it is a tap, a scroll or a lift.
+  final void Function(PointerDownEvent event, TimelinePoint point) onDown;
   final void Function(GroupDraw group) onGroup;
+
+  /// The id of the point being carried.
+  final String? lifted;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +46,14 @@ class BoardLaneColumn extends StatelessWidget {
           for (final group in lane.groups)
             LaneGroupMark(draw: group, tag: lane.tag, colour: colour, onTap: () => onGroup(group)),
           for (final point in points)
-            LanePointMark(draw: point, tag: lane.tag, colour: colour, onTap: () => onPoint(point.point)),
+            LanePointMark(
+              draw: point,
+              tag: lane.tag,
+              colour: colour,
+              lifted: point.point.id == lifted,
+              onDown: (e) => onDown(e, point.point),
+              onTap: () => onPoint(point.point),
+            ),
         ],
       ),
     );

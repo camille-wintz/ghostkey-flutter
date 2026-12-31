@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../access/capability.dart';
 import '../../access/plans.dart';
+import '../../core/story_time.dart';
 import '../../ds/tokens.dart';
 import '../../rooms/rooms.dart';
 import '../../server/dto/projects.dart';
@@ -10,7 +11,9 @@ import '../../server/dto/timelines.dart';
 import '../../server/errors.dart';
 import '../../server/jobs/job_run.dart';
 import '../../server/providers.dart';
+import '../../timelines/event_carry.dart';
 import '../../timelines/find.dart';
+import '../../timelines/point_writes.dart';
 import '../../timelines/providers.dart';
 import '../../ui/anchored_panel.dart';
 import '../../ui/job_running.dart';
@@ -31,10 +34,11 @@ import 'timeline_row.dart';
 import 'timelines_panel.dart';
 import 'upright_board.dart';
 
-/// Revenant: the series' timelines, read on the phone one at a time as the
-/// desk's board stood upright, the others in the list under the title, with
-/// Find timelines at its foot (and as the room's landing before there is
-/// one). Dating and editing stay on the desk.
+/// Revenant: the series' timelines on the phone, one at a time as the desk's
+/// board stood upright, the others in the list under the title, with Find
+/// timelines at its foot (and as the room's landing before there is one). An
+/// event is dated, edited and deleted in the sheet a tap opens, and moved to
+/// another date by holding it and dragging; making timelines and events, and eras, stay on the desk.
 class RevenantScreen extends StatelessWidget {
   const RevenantScreen({super.key});
   static const route = '/revenant';
@@ -113,6 +117,41 @@ class _RevenantRoomState extends ConsumerState<_RevenantRoom> {
       if (made != null && mounted) setState(() => _shownId = made.id);
     } catch (e) {
       debugPrint('[revenant] the added timeline did not open: $e');
+    }
+  }
+
+  /// An event was carried to another date: move it there, and offer the way
+  /// back, since a date is easily dropped a day out.
+  Future<void> _move(String seriesId, EventCarry carry) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final writes = ref.read(pointWritesProvider(seriesId));
+    void failed(Object e) {
+      debugPrint('[revenant] the event was not moved: $e');
+      messenger.showSnackBar(SnackBar(content: Text("The event wasn't moved. ${messageFor(e)}")));
+    }
+
+    messenger.hideCurrentSnackBar();
+    try {
+      final back = await writes.move(carry.point, carry.at, carry.precision);
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          persist: false,
+          content: Text('Moved to ${formatDate(carry.at, carry.precision)}.'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () async {
+              try {
+                await writes.update(carry.point, back);
+              } catch (e) {
+                failed(e);
+              }
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) failed(e);
     }
   }
 
@@ -204,7 +243,9 @@ class _RevenantRoomState extends ConsumerState<_RevenantRoom> {
         timelines: list,
         lane: lane,
         chapterNumber: chapterNumber,
-        onPoint: (point) => showPointSheet(context, point: point, timelines: list, chapterNumber: chapterNumber),
+        onMove: (carry) => _move(seriesId!, carry),
+        onPoint: (point) =>
+            showPointSheet(context, seriesId: seriesId!, point: point, timelines: list, chapterNumber: chapterNumber),
       );
     }
 
@@ -217,7 +258,11 @@ class _RevenantRoomState extends ConsumerState<_RevenantRoom> {
           children: [
             RoomTitleBar(
               title: shown == null ? bookTitle : (shown.name.isEmpty ? 'Untitled timeline' : shown.name),
-              subtitle: shown == null ? null : RoomSubtitle(eventCount(shown.points.length)),
+              subtitle: shown == null
+                  ? null
+                  : RoomSubtitle(
+                      shown.points.isEmpty ? eventCount(0) : '${eventCount(shown.points.length)} · hold to move',
+                    ),
               titleLabel: 'Timelines',
               onTitle: shown == null || !hasPoints || (!readable && list.length < 2)
                   ? null

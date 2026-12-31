@@ -85,6 +85,7 @@ void main() {
             lane: 0,
             chapterNumber: const {'c1': 1, 'c2': 2},
             onPoint: (p) => opened = p,
+            onMove: (_) async {},
           ),
         ),
       ),
@@ -123,7 +124,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: UprightBoard(timelines: _story(), lane: 0, chapterNumber: const {'c1': 1, 'c2': 2}, onPoint: (_) {}),
+          body: UprightBoard(
+            timelines: _story(),
+            lane: 0,
+            chapterNumber: const {'c1': 1, 'c2': 2},
+            onPoint: (_) {},
+            onMove: (_) async {},
+          ),
         ),
       ),
     );

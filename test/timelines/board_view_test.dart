@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ghostkey/core/story_time.dart';
 import 'package:ghostkey/timelines/board_camera.dart';
+import 'package:ghostkey/timelines/board_layout.dart';
 import 'package:ghostkey/timelines/board_view.dart';
 import 'package:ghostkey/timelines/pinch.dart';
 
@@ -43,5 +45,13 @@ void main() {
     expect(zoom.focalY, 420);
     expect(pinch.up(1), isTrue);
     expect(pinch.active, isFalse);
+  });
+
+  test('every month on the ruler is named, whatever day its first mark falls on', () {
+    final from = fromParts(year: 1888, month: 9, day: 1).toDouble();
+    final marks = rulerMarks(BoardCamera(top: from, mpp: 14 * minutesPerDay / 70), 700);
+    for (final month in ['Sep', 'Oct', 'Nov', 'Dec', 'Jan']) {
+      expect(marks.where((m) => m.label.endsWith(' $month') && m.major), hasLength(1), reason: month);
+    }
   });
 }

@@ -436,11 +436,18 @@ _pointShape(_OnLane m, int index, Map<String, int> marks, BoardCamera camera, bo
 }
 
 /// The ruler's marks over `height` pixels, no closer than [spacing] apart.
+/// Counting in days, the first mark of each month names it, wherever in the
+/// month it falls: "15, 29, 12" would never say which month the 12 is in.
 List<RulerMark> rulerMarks(BoardCamera camera, double height, {double spacing = 64}) {
   final from = camera.atY(0).floor();
   final to = camera.atY(height).ceil();
-  return [
-    for (final t in ticks(from, to, spacing * camera.mpp))
-      RulerMark(y: camera.y(t.at), label: t.label, major: t.unit == Precision.year || t.label.contains(' ')),
-  ];
+  final out = <RulerMark>[];
+  int? month;
+  for (final t in ticks(from, to, spacing * camera.mpp)) {
+    final entered = t.unit == Precision.day && toParts(t.at).month != month;
+    month = toParts(t.at).month;
+    final label = entered ? formatDayMonth(t.at) : t.label;
+    out.add(RulerMark(y: camera.y(t.at), label: label, major: t.unit == Precision.year || label.contains(' ')));
+  }
+  return out;
 }

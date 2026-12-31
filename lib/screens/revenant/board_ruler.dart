@@ -32,20 +32,19 @@ class BoardRuler extends StatelessWidget {
               Positioned(
                 left: 8,
                 right: mark.major ? 16 : 8,
-                top: mark.y - 10,
-                height: 20,
+                top: mark.y - 18,
+                height: 36,
                 child: Align(
                   alignment: Alignment.centerLeft,
+                  // "Jan 1889" runs wider than the margin: it takes two lines.
                   child: Text(
                     mark.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.fade,
-                    softWrap: false,
+                    maxLines: mark.major ? 2 : 1,
                     style: mark.major
                         ? DsStyle.prose(
                             DsText.body,
                             color: Ds.hi,
-                          ).copyWith(fontSize: 14, height: 1.2, fontStyle: FontStyle.italic)
+                          ).copyWith(fontSize: 14, height: 1.1, fontStyle: FontStyle.italic)
                         : DsStyle.ui(DsText.eyebrow, color: Ds.low),
                   ),
                 ),

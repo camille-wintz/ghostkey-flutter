@@ -1,172 +1,120 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/story_time.dart';
-import '../../ds/tokens.dart';
 import '../../server/dto/timelines.dart';
+import '../../timelines/point_draft.dart';
+import '../../timelines/point_writes.dart';
+import '../../timelines/providers.dart';
+import '../../ui/confirm_sheet.dart';
 import '../../ui/sheet.dart';
-import '../../ui/surface.dart';
+import 'point_form.dart';
 
-/// One event, read: its name, when it happens, why that time when it was
-/// worked out, the chapter that tells it and the other timelines it is on.
+/// One event, opened to read and change: its name, when it happens, how much
+/// it weighs, its notes and the other timelines it is on, over why that time
+/// when it was worked out and the chapter that tells it. Each field saves as
+/// it is left; closing saves what is left, and a save that fails keeps the
+/// sheet, and everything typed in it, open.
 Future<void> showPointSheet(
   BuildContext context, {
+  required String seriesId,
   required TimelinePoint point,
   required List<Timeline> timelines,
   required Map<String, int> chapterNumber,
 }) {
-  final home = timelines.indexWhere((t) => t.id == point.timelineId);
+  final home = timelines.where((t) => t.id == point.timelineId).firstOrNull;
   return showGkSheet<void>(
     context,
+    maxHeightFraction: 0.92,
+    // The close button asks the route, as the scrim and the drag do, so the
+    // sheet can save first.
     header: SheetHeader(
-      eyebrow: home >= 0 ? timelines[home].name : 'Timeline',
-      onClose: () => Navigator.of(context).pop(),
+      eyebrow: home?.name ?? 'Timeline',
+      onClose: () => Navigator.of(context).maybePop(),
     ),
-    builder: (context) => _PointBody(point: point, timelines: timelines, home: home, chapterNumber: chapterNumber),
+    builder: (context) =>
+        _PointEditor(seriesId: seriesId, point: point, timelines: timelines, chapterNumber: chapterNumber),
   );
 }
 
-class _PointBody extends StatelessWidget {
-  const _PointBody({required this.point, required this.timelines, required this.home, required this.chapterNumber});
+class _PointEditor extends ConsumerStatefulWidget {
+  const _PointEditor({
+    required this.seriesId,
+    required this.point,
+    required this.timelines,
+    required this.chapterNumber,
+  });
 
+  final String seriesId;
   final TimelinePoint point;
   final List<Timeline> timelines;
-  final int home;
   final Map<String, int> chapterNumber;
 
   @override
-  Widget build(BuildContext context) {
-    final at = point.at;
-    final title = point.title.isNotEmpty ? point.title : (point.chapter?.title ?? 'Chapter');
-    final number = point.documentId != null ? chapterNumber[point.documentId] : null;
-    final chapter = point.chapter;
-    final also = [
-      for (final id in point.alsoOn)
-        if (timelines.indexWhere((t) => t.id == id) case final i when i >= 0) (name: timelines[i].name, index: i),
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(DsGeom.panelPad, 4, DsGeom.panelPad, DsGeom.panelPad),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: DsStyle.prose(DsText.title, color: Ds.hi)),
-          const SizedBox(height: 16),
-          Text(
-            at == null ? 'Not dated yet' : formatDate(at, point.precision),
-            style: DsStyle.prose(
-              DsText.display,
-              color: at == null ? Ds.attention300 : Ds.hi,
-            ).copyWith(fontSize: 30, height: 36 / 30),
-          ),
-          if (at != null && point.endAt != null && point.endAt != at)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                'until ${formatDate(point.endAt!, point.precision)}',
-                style: DsStyle.ui(DsText.body, color: Ds.soft),
-              ),
-            ),
-          if (point.workedOut case final why? when why.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Surface(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: Icon(LucideIcons.sparkles, size: 15, color: Ds.accent),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Worked out: $why',
-                      style: DsStyle.prose(
-                        DsText.body,
-                        color: Ds.mid,
-                      ).copyWith(fontSize: 16, fontStyle: FontStyle.italic),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: 18),
-          if (chapter != null)
-            _Fact(
-              label: 'Told in',
-              child: Text(
-                [if (number != null) 'Chapter $number', chapter.title].join(' · '),
-                style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w500),
-              ),
-            ),
-          if (also.isNotEmpty)
-            _Fact(
-              label: 'Also on',
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 4,
-                children: [
-                  for (final lane in also)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: Ds.track(lane.index)),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          lane.name,
-                          style: DsStyle.ui(DsText.body, color: Ds.hi, weight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          if (point.notes.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(point.notes, style: DsStyle.ui(DsText.body, color: Ds.soft)),
-          ],
-          if (point.quote case final quote? when quote.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(
-              '“$quote”',
-              style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontSize: 16, fontStyle: FontStyle.italic),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  ConsumerState<_PointEditor> createState() => _PointEditorState();
 }
 
-/// One fact about the event, on its own surface step.
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.child});
-  final String label;
-  final Widget child;
+class _PointEditorState extends ConsumerState<_PointEditor> {
+  late final PointWrites _writes = ref.read(pointWritesProvider(widget.seriesId));
+  late final PointDraft _draft = PointDraft(widget.point, update: _writes.update, date: _writes.date);
+
+  /// A way out is being taken: the last save, or the delete.
+  bool _leaving = false;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: DsGeom.row),
-      child: Surface(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 68,
-              child: Text(label, style: DsStyle.ui(DsText.ui, color: Ds.low)),
-            ),
-            Expanded(child: child),
-          ],
-        ),
-      ),
+  void dispose() {
+    _draft.dispose();
+    super.dispose();
+  }
+
+  Future<void> _leave() async {
+    if (_leaving) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _leaving = true);
+    final saved = await _draft.save(withDate: true);
+    if (!mounted) return;
+    if (saved) return Navigator.of(context).pop();
+    setState(() => _leaving = false);
+  }
+
+  Future<void> _remove() async {
+    final point = _draft.stored;
+    final name = point.bare ? 'Chapter “${point.chapter?.title ?? ''}”' : '“${point.title}”';
+    final from = point.alsoOn.isEmpty ? 'its timeline' : 'every timeline it is on';
+    final yes = await showConfirmSheet(
+      context,
+      eyebrow: 'Event',
+      title: 'Take it off the timelines?',
+      message: "$name comes off $from. The book isn't changed.",
+      confirmLabel: 'Take it off',
+      destructive: true,
+    );
+    if (!yes || !mounted) return;
+    setState(() => _leaving = true);
+    try {
+      await _writes.remove(point);
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      debugPrint('[revenant] the event was not taken off: $e');
+      if (!mounted) return;
+      _draft.fail(e);
+      setState(() => _leaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped) _leave();
+    },
+    child: PointForm(
+      draft: _draft,
+      timelines: ref.watch(timelinesProvider(widget.seriesId)).value ?? widget.timelines,
+      chapterNumber: widget.chapterNumber,
+      leaving: _leaving,
+      onDone: _leave,
+      onRemove: _remove,
+      onDiscard: () => Navigator.of(context).pop(),
     ),
   );
 }
