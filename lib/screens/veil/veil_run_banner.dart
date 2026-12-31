@@ -5,13 +5,21 @@ import '../../ds/tokens.dart';
 import '../../ui/press.dart';
 import '../../veil/world_bible_run.dart';
 
-/// What the extraction is doing, drawn from the job's own progress label —
+/// What a run filling the bible is doing, drawn from the job's own progress label —
 /// or how it ended badly. Sits between the header and the roster so the
 /// cards already there stay readable underneath.
 class VeilRunBanner extends StatelessWidget {
-  const VeilRunBanner({super.key, required this.state, required this.onDismiss});
+  const VeilRunBanner({
+    super.key,
+    required this.state,
+    required this.onDismiss,
+    this.note = 'One quick read per chapter. Your renames, notes and hidden entities are kept.',
+  });
   final WorldBibleRunState state;
   final VoidCallback onDismiss;
+
+  /// The quiet line under the progress.
+  final String note;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +49,7 @@ class VeilRunBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'One quick read per chapter. Your renames, notes and hidden entities are kept.',
+                        note,
                         style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
                       ),
                     ],

@@ -14,7 +14,8 @@ import '../../veil/roster.dart';
 import 'entity_screen.dart';
 import 'veil_type_tab.dart';
 
-/// The desk's New entity modal as a sheet: what it is, and its name. The
+/// The desk's New entity modal as a sheet: a name, and what it is when the
+/// page it opened from has not said ([type] null shows the kind picker). The
 /// card opens as soon as it exists, where the rest — notes, appearance, the
 /// GMC — is written the same way as on any other card.
 ///
@@ -23,25 +24,25 @@ import 'veil_type_tab.dart';
 Future<void> showAddEntitySheet(
   BuildContext context, {
   required String projectId,
-  BibleEntityType type = BibleEntityType.character,
+  BibleEntityType? type,
   String name = '',
 }) {
   final navigator = Navigator.of(context);
   return showGkSheet<void>(
     context,
-    builder: (context) => _AddEntity(projectId: projectId, initialType: type, initialName: name, navigator: navigator),
+    builder: (context) => _AddEntity(projectId: projectId, type: type, initialName: name, navigator: navigator),
   );
 }
 
 class _AddEntity extends ConsumerStatefulWidget {
   const _AddEntity({
     required this.projectId,
-    required this.initialType,
+    required this.type,
     required this.initialName,
     required this.navigator,
   });
   final String projectId;
-  final BibleEntityType initialType;
+  final BibleEntityType? type;
 
   /// The search that found nothing, when that is where the sheet came from.
   final String initialName;
@@ -53,7 +54,7 @@ class _AddEntity extends ConsumerStatefulWidget {
 
 class _AddEntityState extends ConsumerState<_AddEntity> {
   late final _name = TextEditingController(text: widget.initialName);
-  late BibleEntityType _type = widget.initialType;
+  late BibleEntityType _type = widget.type ?? BibleEntityType.character;
   bool _saving = false;
   String? _error;
 
@@ -97,7 +98,7 @@ class _AddEntityState extends ConsumerState<_AddEntity> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetHeader(eyebrow: 'New entry', onClose: _close),
+          SheetHeader(eyebrow: widget.type == null ? 'New entry' : 'New ${_type.label.toLowerCase()}', onClose: _close),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -109,38 +110,40 @@ class _AddEntityState extends ConsumerState<_AddEntity> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: Ds.void_,
-                          border: Border.all(color: Ds.edge),
-                          borderRadius: BorderRadius.circular(DsGeom.radius),
-                        ),
-                        // Three a row: all seven in one are too narrow to read
-                        // on a phone.
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < BibleEntityType.values.length; i += 3)
-                              Row(
-                                children: [
-                                  for (final type in BibleEntityType.values.skip(i).take(3))
-                                    Expanded(
-                                      child: VeilTypeTab(
-                                        label: type.short,
-                                        active: type == _type,
-                                        empty: false,
-                                        onTap: () => setState(() => _type = type),
+                      if (widget.type == null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Ds.void_,
+                            border: Border.all(color: Ds.edge),
+                            borderRadius: BorderRadius.circular(DsGeom.radius),
+                          ),
+                          // Three a row: all seven in one are too narrow to read
+                          // on a phone.
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < BibleEntityType.values.length; i += 3)
+                                Row(
+                                  children: [
+                                    for (final type in BibleEntityType.values.skip(i).take(3))
+                                      Expanded(
+                                        child: VeilTypeTab(
+                                          label: type.short,
+                                          active: type == _type,
+                                          empty: false,
+                                          onTap: () => setState(() => _type = type),
+                                        ),
                                       ),
-                                    ),
-                                  // The last row keeps the width of a third.
-                                  for (var n = BibleEntityType.values.length - i; n < 3; n++)
-                                    const Expanded(child: SizedBox.shrink()),
-                                ],
-                              ),
-                          ],
+                                    // The last row keeps the width of a third.
+                                    for (var n = BibleEntityType.values.length - i; n < 3; n++)
+                                      const Expanded(child: SizedBox.shrink()),
+                                  ],
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
+                        const SizedBox(height: 12),
+                      ],
                       GkField(
                         controller: _name,
                         placeholder: 'Name',

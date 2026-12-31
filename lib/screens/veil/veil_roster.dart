@@ -49,7 +49,7 @@ class VeilRoster extends ConsumerStatefulWidget {
   final bool running;
   final VoidCallback onGenerate;
 
-  /// Add an entry by hand, of the page's kind —
+  /// Add an entry by hand; a null type leaves the kind to the page. It is
   /// named after the search, when it is the search that came up empty.
   final void Function(BibleEntityType? type, [String name]) onAdd;
   final Future<void> Function(BibleEntity entity) onUnhide;
@@ -100,7 +100,7 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
         hasChapters: widget.hasChapters,
         running: widget.running,
         onGenerate: widget.onGenerate,
-        onAdd: () => widget.onAdd(null),
+        onAdd: () => widget.onAdd(BibleEntityType.character),
       );
     }
 
@@ -297,7 +297,7 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
             GkButton(
               label: 'Add “$addable”',
               leading: Icon(LucideIcons.plus, size: 16, color: Ds.accent),
-              onPressed: () => widget.onAdd(widget.types.first, addable),
+              onPressed: () => widget.onAdd(null, addable),
             ),
           ],
         ],

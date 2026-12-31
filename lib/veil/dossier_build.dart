@@ -68,9 +68,10 @@ class DossierBuild extends Notifier<DossierBuildState> {
   /// is empty; `fill` is the author asking it to replace what is there — the
   /// Refresh, after the page's warning. `portrait` asks a first fill to draw
   /// the card's portrait too (the server skips a card that has one, and a
-  /// plan without drawing), as the desk's Fill does. Either way the card may have changed
+  /// plan without drawing), as the desk's Fill does; unsent, the server draws
+  /// too, so a card with no face (a language) sends false. Either way the card may have changed
   /// server-side, so a landing re-reads the bible as well as the dossiers.
-  Future<void> start({bool force = false, bool fill = false, bool portrait = false}) async {
+  Future<void> start({bool force = false, bool fill = false, bool? portrait}) async {
     if (state.building) return;
     state = const DossierBuildState(building: true);
     var steps = const <String>[];
@@ -80,7 +81,7 @@ class DossierBuild extends Notifier<DossierBuildState> {
         final outcome = await runJobToCompletion(
           target.projectId,
           'entity_dossier',
-          {'key': target.key, if (force) 'force': true, if (fill) 'fill': true, if (portrait) 'portrait': true},
+          {'key': target.key, if (force) 'force': true, if (fill) 'fill': true, 'portrait': ?portrait},
           JobWatch(
             timeout: _wait,
             isAlive: () => ref.mounted,

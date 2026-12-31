@@ -10,9 +10,9 @@ import 'veil_nightscape.dart';
 /// because an empty state framed inside an empty page reads as a page that
 /// failed to load.
 ///
-/// Two doors where the desk has three: importing a bible is a desk move, so
-/// the copy names it rather than the screen offering a door that goes
-/// nowhere. One door into the cast, never both: a book with chapters is
+/// Two doors where the desk has three: a bible is imported here from the
+/// shelf, as a new book, and into a book already open only on the desk, so the
+/// copy says where. One door into the cast, never both: a book with chapters is
 /// analyzed, and only a book with none is offered an entry by hand.
 class VeilEmptyState extends StatelessWidget {
   const VeilEmptyState({
@@ -47,7 +47,8 @@ class VeilEmptyState extends StatelessWidget {
               const SizedBox(height: 14),
               Text(
                 'The characters, places and lore your book keeps track of. Let Ghostkey find them in the '
-                'manuscript, write them in yourself — or, on the desktop, bring in a bible you already keep.',
+                'manuscript, or write them in yourself. A bible you already keep can start a new book '
+                'from your shelf, or join this one on the desktop.',
                 style: DsStyle.ui(DsText.body, color: Ds.mid),
               ),
               const SizedBox(height: 32),

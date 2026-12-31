@@ -20,8 +20,21 @@ import 'editor_screen_header.dart';
 /// [onSave] gets the trimmed text and throws to refuse it; saving what was
 /// already there leaves without a write.
 class DossierEditorScreen extends StatefulWidget {
-  const DossierEditorScreen({super.key, required this.name, required this.initial, required this.onSave});
+  const DossierEditorScreen({
+    super.key,
+    required this.name,
+    required this.initial,
+    required this.onSave,
+    this.eyebrow = 'Dossier',
+    this.placeholder = 'Who they are, where they come from, what they want.',
+  });
   final String name;
+
+  /// What this kind of card calls the text.
+  final String eyebrow;
+
+  /// What the empty page suggests writing; a character's by default.
+  final String placeholder;
   final String initial;
   final Future<void> Function(String value) onSave;
 
@@ -80,8 +93,8 @@ class _DossierEditorScreenState extends State<DossierEditorScreen> {
     builder: (context, _) => EditorLeaveGuard(
       dirty: _dirty,
       saving: _saving,
-      eyebrow: 'Dossier',
-      message: 'What you wrote here since opening the dossier will be lost.',
+      eyebrow: widget.eyebrow,
+      message: 'What you wrote here since opening it will be lost.',
       child: Scaffold(
         backgroundColor: Ds.void_,
         body: SafeArea(
@@ -89,7 +102,7 @@ class _DossierEditorScreenState extends State<DossierEditorScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               EditorScreenHeader(
-                eyebrow: 'Dossier',
+                eyebrow: widget.eyebrow,
                 name: widget.name,
                 onBack: () => Navigator.of(context).maybePop(),
                 onSave: _save,
@@ -123,7 +136,7 @@ class _DossierEditorScreenState extends State<DossierEditorScreen> {
                     expands: true,
                     enabled: !_saving,
                     maxLength: maxEntityNotes,
-                    placeholder: 'Who they are, where they come from, what they want.',
+                    placeholder: widget.placeholder,
                   ),
                 ),
               ),

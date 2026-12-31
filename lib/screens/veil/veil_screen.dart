@@ -10,14 +10,18 @@ import '../../rooms/rooms.dart';
 import '../../server/dto/bible.dart';
 import '../../server/dto/projects.dart';
 import '../../server/errors.dart';
+import '../../server/jobs/progress_line.dart';
 import '../../server/providers.dart';
 import '../../ui/state_screen.dart';
+import '../../veil/bible_import_run.dart';
 import '../../veil/providers.dart';
 import '../../veil/world_bible_run.dart';
 import '../ectoplasm/ectoplasm_screen.dart';
 import '../project/project_root.dart';
 import '../project/room_entering.dart';
 import 'add_entity_sheet.dart';
+import 'bible_export_sheet.dart';
+import 'duplicate_ask.dart';
 import 'veil_actions_sheet.dart';
 import 'veil_empty_state.dart';
 import 'veil_home.dart';
@@ -29,7 +33,7 @@ import 'veil_run_banner.dart';
 
 /// Veil: the world bible. It opens on a page of pictures, one for each kind of
 /// card, with a search over all of them; a kind is a page pushed on top
-/// ([VeilKindScreen]), and a card a page on top of that. The plus holds what
+/// ([VeilKindScreen]), and a card a page on top of that. The menu holds what
 /// works on the bible as a whole, and the way to the maps in Ectoplasm.
 class VeilScreen extends StatelessWidget {
   const VeilScreen({super.key});
@@ -58,6 +62,7 @@ class _VeilRoom extends ConsumerWidget {
 
     final bible = ref.watch(bibleProvider(projectId));
     final run = ref.watch(worldBibleRunProvider(projectId));
+    final importing = ref.watch(bibleImportRunProvider(projectId));
     final project = ref.watch(projectProvider(projectId)).value;
     final generate = ref.watch(capabilityProvider(generateCapability));
     final hasChapters = project != null && chaptersInTree(project.chapters).isNotEmpty;
@@ -65,7 +70,7 @@ class _VeilRoom extends ConsumerWidget {
     void start(bool force) => startBibleRun(context, ref, projectId, force: force);
 
     void add([BibleEntityType? type, String name = '']) =>
-        showAddEntitySheet(context, projectId: projectId, type: type ?? BibleEntityType.character, name: name);
+        showAddEntitySheet(context, projectId: projectId, type: type, name: name);
 
     void openActions() => showVeilActions(
       context,
@@ -77,6 +82,7 @@ class _VeilRoom extends ConsumerWidget {
       onRun: start,
       // Pushed over the bible, so back from the maps is Veil.
       onMaps: () => unawaited(Navigator.of(context).pushNamed(EctoplasmScreen.route)),
+      onExport: () => unawaited(showBibleExport(context, projectId)),
     );
 
     final Widget body;
@@ -85,10 +91,11 @@ class _VeilRoom extends ConsumerWidget {
         hasChapters: hasChapters,
         running: run.running,
         onGenerate: () => start(false),
-        onAdd: add,
+        onAdd: () => add(BibleEntityType.character),
       );
     } else if (bible.hasValue) {
       body = VeilHome(
+        lead: DuplicateAsk(projectId: projectId),
         onKind: (type) => unawaited(
           Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VeilKindScreen(type: type))),
         ),
@@ -126,12 +133,22 @@ class _VeilRoom extends ConsumerWidget {
             VeilHomeBar(
               book: project?.project.displayTitle ?? 'Project',
               onBack: back,
-              onAdd: bible.hasValue ? openActions : null,
+              onMore: bible.hasValue ? openActions : null,
             ),
             if (run.running || run.error != null)
               VeilRunBanner(
                 state: run,
                 onDismiss: () => ref.read(worldBibleRunProvider(projectId).notifier).dismissError(),
+              ),
+            if (importing.running || importing.error != null)
+              VeilRunBanner(
+                state: WorldBibleRunState(
+                  running: importing.running,
+                  progress: progressLine(importing.progress),
+                  error: importing.error,
+                ),
+                note: 'From the bible you imported. Its cards appear here as they are filed.',
+                onDismiss: () => ref.read(bibleImportRunProvider(projectId).notifier).dismissError(),
               ),
             Expanded(child: body),
           ],

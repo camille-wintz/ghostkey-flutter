@@ -4,12 +4,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
 import '../../ui/press.dart';
+import 'veil_kind_face.dart';
 
 /// One kind of card as a door on Veil's front page: its picture, its name and
 /// a line on what is behind it. [wide] lays the picture beside the words.
-///
-/// The pictures are the design's own files (`assets/veil/`, the same ones the
-/// phone web draws), dark in every theme as a card's art is.
 class VeilKindTile extends StatelessWidget {
   const VeilKindTile({super.key, required this.type, required this.onTap, this.wide = false});
   final BibleEntityType type;
@@ -18,15 +16,15 @@ class VeilKindTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:name, :line, :art) = _face(type);
-    final picture = SvgPicture.asset('assets/veil/$art.svg', fit: BoxFit.cover, excludeFromSemantics: true);
+    final face = VeilKindFace.of(type);
+    final picture = SvgPicture.asset(face.art, fit: BoxFit.cover, excludeFromSemantics: true);
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       spacing: 2,
       children: [
-        Text(name, style: DsStyle.prose(const DsStep(19, 22), color: Ds.hi)),
-        Text(line, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
+        Text(face.name, style: DsStyle.prose(const DsStep(19, 22), color: Ds.hi)),
+        Text(face.line, style: DsStyle.ui(DsText.ui, color: Ds.mid)),
       ],
     );
 
@@ -57,17 +55,3 @@ class VeilKindTile extends StatelessWidget {
     );
   }
 }
-
-({String name, String line, String art}) _face(BibleEntityType type) => switch (type) {
-  BibleEntityType.character => (name: 'Characters', line: 'Who they are, and why', art: 'characters'),
-  BibleEntityType.place => (name: 'Places', line: 'Where it all happens', art: 'places'),
-  BibleEntityType.magic => (name: 'Magic', line: 'Rules, costs, limits', art: 'magic'),
-  BibleEntityType.creature => (
-    name: 'Creatures & peoples',
-    line: 'What walks the night',
-    art: 'creatures-and-peoples',
-  ),
-  BibleEntityType.organization => (name: 'Organizations', line: 'Packs, courts, orders', art: 'organizations'),
-  BibleEntityType.language => (name: 'Languages', line: 'Tongues and scripts', art: 'languages'),
-  BibleEntityType.term => (name: 'Terms', line: 'The words only your world uses', art: 'terms'),
-};

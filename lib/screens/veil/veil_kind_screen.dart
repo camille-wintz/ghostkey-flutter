@@ -13,12 +13,14 @@ import '../../veil/providers.dart';
 import '../../veil/world_bible_run.dart';
 import '../project/project_root.dart';
 import 'add_entity_sheet.dart';
+import 'veil_kind_empty.dart';
+import 'veil_kind_empty_bar.dart';
 import 'veil_moves.dart';
 import 'veil_roster.dart';
 import 'veil_run_banner.dart';
 
 /// One kind of card, pushed from its picture on Veil's front page: the roster
-/// of that kind, and a plus that adds one.
+/// of that kind and a plus that adds one, or [VeilKindEmpty] before the first.
 class VeilKindScreen extends ConsumerWidget {
   const VeilKindScreen({super.key, required this.type});
   final BibleEntityType type;
@@ -30,6 +32,12 @@ class VeilKindScreen extends ConsumerWidget {
     final run = ref.watch(worldBibleRunProvider(projectId));
     final project = ref.watch(projectProvider(projectId)).value;
 
+    final hasChapters = project != null && chaptersInTree(project.chapters).isNotEmpty;
+    // A hidden card counts: its kind's page is where it is brought back from.
+    final empty = bible != null && !bible.entities.any((e) => e.type == type);
+
+    void back() => Navigator.of(context).pop();
+    void generate() => startBibleRun(context, ref, projectId);
     void add([BibleEntityType? kind, String name = '']) =>
         showAddEntitySheet(context, projectId: projectId, type: kind ?? type, name: name);
 
@@ -39,16 +47,19 @@ class VeilKindScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            RoomTitleBar(
-              title: type.plural,
-              onBack: () => Navigator.of(context).pop(),
-              backLabel: 'Back to Veil',
-              trailing: RoomBarAction(
-                icon: LucideIcons.plus,
-                onPressed: add,
-                semanticLabel: 'Add ${type.label.toLowerCase()}',
+            if (empty)
+              VeilKindEmptyBar(book: project?.project.displayTitle ?? 'Project', onBack: back)
+            else
+              RoomTitleBar(
+                title: type.plural,
+                onBack: back,
+                backLabel: 'Back to Veil',
+                trailing: RoomBarAction(
+                  icon: LucideIcons.plus,
+                  onPressed: add,
+                  semanticLabel: 'Add ${type.label.toLowerCase()}',
+                ),
               ),
-            ),
             if (run.running || run.error != null)
               VeilRunBanner(
                 state: run,
@@ -57,13 +68,21 @@ class VeilKindScreen extends ConsumerWidget {
             Expanded(
               child: bible == null
                   ? const StateScreen(spinner: true, message: 'Opening…')
+                  : empty
+                  ? VeilKindEmpty(
+                      type: type,
+                      hasChapters: hasChapters,
+                      running: run.running,
+                      onGenerate: generate,
+                      onAdd: add,
+                    )
                   : VeilRoster(
                       projectId: projectId,
                       bible: bible,
                       types: [type],
-                      hasChapters: project != null && chaptersInTree(project.chapters).isNotEmpty,
+                      hasChapters: hasChapters,
                       running: run.running,
-                      onGenerate: () => startBibleRun(context, ref, projectId),
+                      onGenerate: generate,
                       onAdd: add,
                       onUnhide: (entity) => unhideEntity(context, ref, projectId, entity),
                     ),

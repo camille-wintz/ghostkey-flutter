@@ -55,7 +55,35 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+/// Pushes a kind's door, scrolled to if it is under the fold.
+Future<void> _enter(WidgetTester tester, String kind) async {
+  await tester.ensureVisible(find.text(kind));
+  await tester.tap(find.text(kind));
+  await _settle(tester);
+}
+
 void main() {
+  testWidgets('a kind with no cards says so, and offers the first one', (tester) async {
+    await _open(tester);
+    await _enter(tester, 'Creatures & peoples');
+    expect(find.text('Nothing stirring yet'), findsOneWidget);
+    expect(find.text('FIND THEM IN MY MANUSCRIPT'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('ADD A CREATURE OR PEOPLE'));
+    await _settle(tester);
+    expect(find.text('ADD CREATURE OR PEOPLE'), findsOneWidget);
+  });
+
+  testWidgets('an empty kind scrolls on a short phone rather than overflowing', (tester) async {
+    await _open(tester);
+    tester.view.physicalSize = const Size(320, 480);
+    await _settle(tester);
+    await _enter(tester, 'Terms');
+    await tester.ensureVisible(find.text('FIND THEM IN MY MANUSCRIPT'));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('every kind has its door, and a door opens that kind alone', (tester) async {
     await _open(tester);
     for (final name in [

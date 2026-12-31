@@ -19,7 +19,7 @@ class TieCard extends StatelessWidget {
     required this.entity,
     required this.relation,
     required this.seriesId,
-    required this.onOpen,
+    this.onOpen,
     this.onRemove,
     this.disabled = false,
   });
@@ -27,7 +27,8 @@ class TieCard extends StatelessWidget {
   final BibleEntity entity;
   final String relation;
   final String? seriesId;
-  final VoidCallback onOpen;
+  /// Null where the tie is only shown.
+  final VoidCallback? onOpen;
 
   /// Present while editing: the tie's remove button.
   final VoidCallback? onRemove;

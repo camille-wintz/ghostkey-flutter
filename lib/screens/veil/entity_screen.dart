@@ -26,6 +26,7 @@ import 'dossier_glance.dart';
 import 'entity_actions_sheet.dart';
 import 'entity_appearance.dart';
 import 'entity_appearance_lede.dart';
+import 'entity_arcs.dart';
 import 'entity_books.dart';
 import 'entity_dossier.dart';
 import 'entity_facts.dart';
@@ -41,6 +42,7 @@ import 'entity_text_sheet.dart';
 import 'entity_ties.dart';
 import 'gmc_editor_screen.dart';
 import 'id_card_sheet.dart';
+import 'language/language_screen.dart';
 import 'veil_header.dart';
 import 'veil_section.dart';
 
@@ -123,6 +125,24 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
     final dossier = ref.watch(dossiersProvider(projectId)).value?[entity.key];
     final project = ref.watch(projectProvider(projectId)).value;
     final chapters = project != null ? chaptersInTree(project.chapters) : const <DocumentSummary>[];
+
+    // A language has a page of its own: its rules and its words.
+    if (entity.type == BibleEntityType.language) {
+      return LanguageScreen(
+        projectId: projectId,
+        entity: entity,
+        seriesId: seriesId,
+        deck: bible.value?.cardSet ?? CardSet.mystic,
+        chapters: chapters,
+        onInterview: () => openEntityInterview(context, projectId: projectId, entity: entity),
+        onMore: () => showEntityActions(
+          context,
+          name: titleCase(entity.name),
+          onRename: () => _rename(projectId, entity),
+          onHide: () => _write(projectId, entity, hidden: true),
+        ),
+      );
+    }
 
     // Nobody has written or drawn them yet: the page is the face-down card
     // and the ways to turn it over. Once the card has text or a face — the
@@ -272,7 +292,17 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
           editing: editing,
           seriesId: seriesId,
         ),
-      if (!editing) dossierSection,
+      // The arc band draws nothing until there is one to show or ask for, so it
+      // shares the dossier's place in the list rather than holding an empty one.
+      if (!editing)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (entity.type == BibleEntityType.character)
+              EntityArcsBand(key: ValueKey('arcs-${entity.id}'), projectId: projectId, entity: entity),
+            dossierSection,
+          ],
+        ),
       if (entity.books.length >= 2) EntityBooks(entity: entity, projectId: projectId),
     ].where((w) => w is! SizedBox).toList();
 

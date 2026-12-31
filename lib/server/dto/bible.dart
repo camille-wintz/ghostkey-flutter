@@ -574,6 +574,51 @@ class Dossier {
   );
 }
 
+/// The last chapter before the open one with the card in it.
+class EntityLastSeen {
+  const EntityLastSeen({required this.chapter, this.book, this.doing = '', this.wanted = ''});
+
+  /// The chapter's name.
+  final String chapter;
+
+  /// The book it is in, when that is an earlier one of the series.
+  final String? book;
+
+  /// What a character was doing, what was going on in a place, or what came of
+  /// a term.
+  final String doing;
+
+  /// What a character wanted; empty for anything else.
+  final String wanted;
+
+  static EntityLastSeen fromJson(Json json) => EntityLastSeen(
+    chapter: asString(json['chapter']),
+    book: _nonEmpty(json['book']),
+    doing: asString(json['doing']),
+    wanted: asString(json['wanted']),
+  );
+}
+
+/// A card in a glance beside a chapter (`…/entities/{id}/brief`).
+class EntityBrief {
+  const EntityBrief({required this.who, required this.lastSeen, required this.unread});
+
+  /// Who or what the card is, in a line; empty when it says nothing.
+  final String who;
+
+  /// Null when no chapter before this one has the card in it.
+  final EntityLastSeen? lastSeen;
+
+  /// Something here has never been read, or the card changed since.
+  final bool unread;
+
+  static EntityBrief fromJson(Json json) => EntityBrief(
+    who: asString(json['who']),
+    lastSeen: json['last_seen'] is Map ? EntityLastSeen.fromJson(asJson(json['last_seen'])) : null,
+    unread: asBool(json['unread']),
+  );
+}
+
 /// One question of the dossier interview (`POST …/interview`). [label] names
 /// the topic and heads the answer in the dossier; [heading] is the `## `
 /// section it is filed under, and what the author is told. [target] is where

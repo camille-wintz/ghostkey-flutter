@@ -3,19 +3,20 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
-import '../../ui/text.dart';
 import 'veil_kind_tile.dart';
 
-/// Veil's front page: the room's name, one search over the whole world, and a
-/// picture for each kind of card. What is typed swaps the pictures for
-/// [results]; the title steps aside then, so the keyboard leaves room to read.
+/// Veil's front page: one search over the whole world, and a picture for each
+/// kind of card. What is typed swaps the pictures for [results].
 class VeilHome extends StatefulWidget {
-  const VeilHome({super.key, required this.onKind, required this.results});
+  const VeilHome({super.key, required this.onKind, required this.results, this.lead});
 
   final ValueChanged<BibleEntityType> onKind;
 
   /// The cards answering to what was typed, never asked for a blank search.
   final Widget Function(String query) results;
+
+  /// Drawn above the pictures, scrolling with them.
+  final Widget? lead;
 
   @override
   State<VeilHome> createState() => _VeilHomeState();
@@ -36,25 +37,11 @@ class _VeilHomeState extends State<VeilHome> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (query.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                const BrandTitle('Veil', size: BrandTitleSize.hero),
-                UiText('Everything behind the curtain.', color: Ds.mid),
-              ],
-            ),
-          ),
-        // Keyed, so the field keeps its focus when the title above it goes.
         Padding(
-          key: const ValueKey('search'),
-          padding: EdgeInsets.fromLTRB(20, query.isEmpty ? 0 : 8, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
           child: _WorldSearch(controller: _query, onChanged: () => setState(() {})),
         ),
-        Expanded(child: query.isEmpty ? _Kinds(onKind: widget.onKind) : widget.results(query)),
+        Expanded(child: query.isEmpty ? _Kinds(onKind: widget.onKind, lead: widget.lead) : widget.results(query)),
       ],
     );
   }
@@ -96,8 +83,9 @@ class _WorldSearch extends StatelessWidget {
 
 /// The kinds, two a row; terms close the page as a band of their own.
 class _Kinds extends StatelessWidget {
-  const _Kinds({required this.onKind});
+  const _Kinds({required this.onKind, this.lead});
   final ValueChanged<BibleEntityType> onKind;
+  final Widget? lead;
 
   static const _rows = [
     [BibleEntityType.character, BibleEntityType.place],
@@ -111,6 +99,7 @@ class _Kinds extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?lead,
         for (final row in _rows)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

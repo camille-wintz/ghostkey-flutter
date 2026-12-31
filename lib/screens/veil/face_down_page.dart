@@ -61,7 +61,7 @@ class FaceDownPage extends ConsumerWidget {
     final run = ref.watch(dossierBuildProvider(target));
     final capability = ref.watch(capabilityProvider(dossierCapability));
     final canFill = capability.granted && entity.mentionCount > 0 && chapters.isNotEmpty;
-    final words = _bookWords(chapters);
+    final words = bookWords(chapters);
     final fillLeads = leadDoor(canFill: canFill, words: words) == CardDoor.fill;
     final name = titleCase(entity.name);
 
@@ -101,7 +101,7 @@ class FaceDownPage extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            _Header(
+            FaceDownHeader(
               label: entity.type == BibleEntityType.character ? 'The cast' : entity.type.plural,
               onBack: () => Navigator.of(context).maybePop(),
               onMore: onMore,
@@ -170,7 +170,7 @@ class FaceDownPage extends ConsumerWidget {
                         label: 'Delete card',
                         variant: ButtonVariant.destructive,
                         leading: const Icon(LucideIcons.trash2, size: 15),
-                        onPressed: () => _delete(context, ref, name),
+                        onPressed: () => unawaited(confirmDeleteCard(context, ref, projectId, entity)),
                       ),
                     ],
                   ),
@@ -193,38 +193,40 @@ class FaceDownPage extends ConsumerWidget {
       ),
     ),
   );
+}
 
-  Future<void> _delete(BuildContext context, WidgetRef ref, String name) async {
-    final ok = await showConfirmSheet(
-      context,
-      eyebrow: 'Veil',
-      title: 'Delete “$name”?',
-      message: "Its dossier goes with it, and this can't be undone.",
-      confirmLabel: 'Delete',
-      destructive: true,
+/// Delete a card from its face-down page, after asking. A refusal is said in a
+/// notice; the page leaves on its own once the card is gone.
+Future<void> confirmDeleteCard(BuildContext context, WidgetRef ref, String projectId, BibleEntity entity) async {
+  final ok = await showConfirmSheet(
+    context,
+    eyebrow: 'Veil',
+    title: 'Delete “${titleCase(entity.name)}”?',
+    message: "Its dossier goes with it, and this can't be undone.",
+    confirmLabel: 'Delete',
+    destructive: true,
+  );
+  if (!ok || !context.mounted) return;
+  try {
+    // The page leaves on its own once the bible no longer holds the card.
+    await deleteEntity(ref, projectId, entity.id);
+  } catch (e) {
+    if (!context.mounted) return;
+    unawaited(
+      showNoticeModal(
+        context,
+        eyebrow: 'Veil',
+        title: 'The card was not deleted',
+        action: 'Got it',
+        children: [NoticeText(messageFor(e))],
+      ),
     );
-    if (!ok || !context.mounted) return;
-    try {
-      // The page leaves on its own once the bible no longer holds the card.
-      await deleteEntity(ref, projectId, entity.id);
-    } catch (e) {
-      if (!context.mounted) return;
-      unawaited(
-        showNoticeModal(
-          context,
-          eyebrow: 'Veil',
-          title: 'The card was not deleted',
-          action: 'Got it',
-          children: [NoticeText(messageFor(e))],
-        ),
-      );
-    }
   }
 }
 
 /// The book's length, or null while any chapter's count is unknown — an
 /// unknown length never demotes reading the book.
-int? _bookWords(List<DocumentSummary> chapters) {
+int? bookWords(List<DocumentSummary> chapters) {
   var total = 0;
   for (final chapter in chapters) {
     final words = chapter.wordCount;
@@ -249,8 +251,8 @@ class _WriteDoor extends StatelessWidget {
 }
 
 /// The page's top: the way back to the card's shelf, and the card's menu.
-class _Header extends StatelessWidget {
-  const _Header({required this.label, required this.onBack, required this.onMore});
+class FaceDownHeader extends StatelessWidget {
+  const FaceDownHeader({super.key, required this.label, required this.onBack, required this.onMore});
   final String label;
   final VoidCallback onBack;
   final VoidCallback onMore;

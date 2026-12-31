@@ -11,7 +11,8 @@ import 'veil_action_row.dart';
 /// cache hit when nothing changed) and Rebuild (`force`) after. A run
 /// already going is said rather than offered twice. Adding an entry by hand
 /// comes first and is never gated: it costs nothing and needs no manuscript.
-/// The maps come last: a room of their own, one press from the places in them.
+/// The maps are a room of their own, one press from the places in them; taking
+/// the bible away as a file comes last.
 Future<void> showVeilActions(
   BuildContext context, {
   required VoidCallback onAdd,
@@ -21,6 +22,7 @@ Future<void> showVeilActions(
   required WorldBibleRunState run,
   required void Function(bool force) onRun,
   required VoidCallback onMaps,
+  required VoidCallback onExport,
 }) {
   return showGkSheet<void>(
     context,
@@ -94,6 +96,17 @@ Future<void> showVeilActions(
             onTap: () {
               Navigator.of(sheet).pop();
               onMaps();
+            },
+          ),
+          VeilActionRow(
+            icon: LucideIcons.download,
+            title: 'Export',
+            subtitle: "The whole series' bible as a file, to keep or send.",
+            enabled: true,
+            locked: false,
+            onTap: () {
+              Navigator.of(sheet).pop();
+              onExport();
             },
           ),
         ],
