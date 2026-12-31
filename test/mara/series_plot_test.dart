@@ -76,6 +76,9 @@ Future<void> _open(
   tester.view.physicalSize = const Size(400, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  // The room's picture moves for as long as it is up, and would never settle.
+  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -182,7 +185,7 @@ void main() {
     final asked = <PlotMode>[];
     final orders = <List<String>>[];
     await _open(tester, start: const SeriesPlotStart(books: 2, readable: 2), asked: asked, orders: orders);
-    await _tap(tester, find.text('PLOT YOUR SERIES'));
+    await _tap(tester, find.text('Plot your series'));
     await _tap(tester, find.text('From the books'));
     expect(find.text('In what order do the books go?'), findsOneWidget);
     await _tap(tester, find.bySemanticsLabel('Move Birch earlier'));
@@ -197,7 +200,7 @@ void main() {
 
   testWidgets('a book on its own is told so, and goes to the shapes', (tester) async {
     await _open(tester, start: const SeriesPlotStart(books: 1, readable: 0));
-    await _tap(tester, find.text('PLOT YOUR SERIES'));
+    await _tap(tester, find.text('Plot your series'));
     expect(find.textContaining('stands alone so far'), findsOneWidget);
     expect(find.text('Trilogy'), findsOneWidget);
     expect(find.text('From the books'), findsNothing);
@@ -223,9 +226,9 @@ void main() {
         }),
       ),
     );
-    expect(find.text('PLOTTING YOUR SERIES'), findsOneWidget);
+    expect(find.text('Plotting your series'), findsOneWidget);
     expect(find.text('Reading the books… 1/2'), findsOneWidget);
-    await tester.tap(find.text('PLOTTING YOUR SERIES'));
+    await tester.tap(find.text('Plotting your series'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Where should it start?'), findsNothing);
   });
@@ -233,7 +236,7 @@ void main() {
   testWidgets('without Find plot, reading the books explains the lock and starts nothing', (tester) async {
     final asked = <PlotMode>[];
     await _open(tester, start: const SeriesPlotStart(books: 1, readable: 1), asked: asked, granted: false);
-    await _tap(tester, find.text('PLOT YOUR SERIES'));
+    await _tap(tester, find.text('Plot your series'));
     await _tap(tester, find.text('From the books'));
     await _tap(tester, find.text('Outline'));
     expect(asked, isEmpty);

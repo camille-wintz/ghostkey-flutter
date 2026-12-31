@@ -27,3 +27,11 @@ ClosingMarkSplit splitClosingMark(String head, String chunk) {
   final body = chunk.substring(m.end);
   return ClosingMarkSplit(_endsInWord.hasMatch(head) ? m.group(1)! : '', body);
 }
+
+/// A dictated chunk at the end of a field's text, on its one line.
+String joinSpoken(String text, String chunk) {
+  final head = text.trimRight();
+  final split = splitClosingMark(head, chunk);
+  final body = split.body.trim().replaceAll(RegExp(r'\s+'), ' ');
+  return ['$head${split.mark}', body].where((s) => s.isNotEmpty).join(' ');
+}

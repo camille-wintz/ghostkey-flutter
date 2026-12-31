@@ -32,6 +32,7 @@ class Plot {
     required this.sessionId,
     required this.candidateKey,
     required this.words,
+    this.found = false,
     this.entityId,
     this.text,
   });
@@ -51,6 +52,9 @@ class Plot {
   /// The bible card it follows: a character's arc, shown on their page.
   final String? entityId;
   final int words;
+
+  /// Mara read it off the book, rather than the author starting it.
+  final bool found;
 
   /// An outline's prose — only on a read of one plot.
   final String? text;
@@ -78,6 +82,7 @@ class Plot {
     candidateKey: json['candidate_key'] as String?,
     entityId: json['entity_id'] as String?,
     words: asInt(json['words']),
+    found: json['source'] == 'found',
     text: json['text'] as String?,
   );
 }
@@ -96,11 +101,8 @@ class OutlineParagraph {
   /// A section heading, which titles the paragraphs under it.
   final bool heading;
 
-  static OutlineParagraph fromJson(Json json) => OutlineParagraph(
-    text: asString(json['text']),
-    title: json['title'] as String?,
-    heading: asBool(json['heading']),
-  );
+  static OutlineParagraph fromJson(Json json) =>
+      OutlineParagraph(text: asString(json['text']), title: json['title'] as String?, heading: asBool(json['heading']));
 }
 
 /// GET /plots/series: what the book's series gives a series plot to start from.

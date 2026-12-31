@@ -42,8 +42,107 @@ Future<void> endDictation() => Future.wait([for (final end in _takes.toList()) e
   onTimeout: () => throw StateError('Dictation is still being written down. Try again in a moment.'),
 );
 
-Future<void> startDictation(BuildContext context, EditorController editor) async {
-  if (editor.capturing) return;
+Future<void> startDictation(BuildContext context, EditorController editor) =>
+    _dictate(context, _Manuscript(editor, ProjectScope.of(context)));
+
+/// Dictate into a field of the app's own rather than the manuscript: the same
+/// gates, dock and session, each piece of what was said handed to [onWords] to
+/// join to [text]. Resolves when the dock closes; the last words may land
+/// after it, so [onWords] checks that its field is still there.
+Future<void> dictateWords(
+  BuildContext context, {
+  required String Function() text,
+  required void Function(String chunk) onWords,
+}) => _dictate(context, _Field(text, onWords));
+
+/// Where a take lands its words.
+abstract class _Landing {
+  /// A take is already landing here.
+  bool get busy;
+  set busy(bool value);
+
+  /// The gates let the take through.
+  void open() {}
+  void land(String chunk);
+  void settled() {}
+
+  /// What is written before the next words.
+  String before();
+
+  /// What it still has on its way once the last words have landed.
+  Future<void> get idle => Future.value();
+  void dispose() {}
+}
+
+/// The open chapter: at the point the caret was at, with the paragraph pass
+/// behind the words.
+class _Manuscript extends _Landing {
+  _Manuscript(this.editor, this.projectId);
+  final EditorController editor;
+  final String projectId;
+
+  late final DictationAnchor _anchor;
+  late final ParagraphPass _paragraphs;
+
+  @override
+  bool get busy => editor.capturing;
+  @override
+  set busy(bool value) => editor.capturing = value;
+
+  @override
+  void open() {
+    _anchor = DictationAnchor(editor)..open();
+    _paragraphs = ParagraphPass(
+      editor,
+      (paragraph, {required finished}) => cleanDictatedParagraph(paragraph, finished: finished, projectId: projectId),
+    );
+  }
+
+  @override
+  void land(String chunk) {
+    _paragraphs.beforeLanding(_anchor.landingPoint);
+    final landed = _anchor.insertDictation(chunk);
+    if (landed != null) _paragraphs.afterLanding(landed.insert, landed.point);
+  }
+
+  @override
+  void settled() => _paragraphs.finish(_anchor.landingPoint);
+
+  @override
+  String before() => _anchor.textBeforeDictation();
+
+  @override
+  Future<void> get idle => _paragraphs.idle;
+
+  @override
+  void dispose() {
+    _paragraphs.dispose();
+    _anchor.dispose();
+  }
+}
+
+class _Field extends _Landing {
+  _Field(this._text, this._onWords);
+  final String Function() _text;
+  final void Function(String chunk) _onWords;
+
+  /// One take at a time, whichever field asked for it.
+  static bool _busy = false;
+
+  @override
+  bool get busy => _busy;
+  @override
+  set busy(bool value) => _busy = value;
+
+  @override
+  void land(String chunk) => _onWords(chunk);
+
+  @override
+  String before() => _text();
+}
+
+Future<void> _dictate(BuildContext context, _Landing landing) async {
+  if (landing.busy) return;
   // Every plan since 2026-10-14 (free on fifteen minutes, ever), so this is
   // the fence for a plan that loses it again: told at the tap, like the
   // minutes spent below, rather than by the first chunk's refusal.
@@ -53,7 +152,7 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
     return;
   }
   // Held across the quota read, so a second tap cannot start a second take.
-  editor.capturing = true;
+  landing.busy = true;
   final container = ProviderScope.containerOf(context, listen: false);
   final projectId = ProjectScope.of(context);
   final overlay = Overlay.of(context, rootOverlay: true);
@@ -65,20 +164,16 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
   final left = quota?.feature(_feature);
   final remaining = left == null || left.unlimited ? null : left.remaining;
   if (remaining != null && remaining <= 0) {
-    editor.capturing = false;
+    landing.busy = false;
     reportQuotaSpent(_feature, snapshot: quota);
     return;
   }
   if (!context.mounted) {
-    editor.capturing = false;
+    landing.busy = false;
     return;
   }
 
-  final anchor = DictationAnchor(editor)..open();
-  final paragraphs = ParagraphPass(
-    editor,
-    (paragraph, {required finished}) => cleanDictatedParagraph(paragraph, finished: finished, projectId: projectId),
-  );
+  landing.open();
 
   late final DictationSession session;
   late final OverlayEntry entry;
@@ -88,19 +183,15 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
     if (closed.isCompleted) return;
     closed.complete();
     entry.remove();
-    editor.capturing = false;
+    landing.busy = false;
     await session.stop();
   }
 
   session = DictationSession(
     projectId: projectId,
-    onTranscript: (chunk) {
-      paragraphs.beforeLanding(anchor.landingPoint);
-      final landed = anchor.insertDictation(chunk);
-      if (landed != null) paragraphs.afterLanding(landed.insert, landed.point);
-    },
-    onSettled: () => paragraphs.finish(anchor.landingPoint),
-    previousText: anchor.textBeforeDictation,
+    onTranscript: landing.land,
+    onSettled: landing.settled,
+    previousText: landing.before,
     // The take reached the allowance's line and its last chunk has landed: close
     // the dock, then the notice — read fresh, so it shows it spent.
     onQuotaSpent: () {
@@ -131,7 +222,7 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
   Future<void> end() async {
     await close();
     await session.drained;
-    await paragraphs.idle;
+    await landing.idle;
   }
 
   _takes.add(end);
@@ -142,10 +233,9 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
   // The last paragraph's finished pass is asked for as the session settles,
   // so it is still in flight here: the anchor maps its edit like any other.
   unawaited(
-    session.drained.then((_) => paragraphs.idle).whenComplete(() {
+    session.drained.then((_) => landing.idle).whenComplete(() {
       _takes.remove(end);
-      paragraphs.dispose();
-      anchor.dispose();
+      landing.dispose();
       session.dispose();
     }),
   );

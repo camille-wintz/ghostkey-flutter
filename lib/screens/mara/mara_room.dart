@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../access/capability.dart';
 import '../../access/plans.dart';
@@ -9,34 +10,37 @@ import '../../mara/pages.dart';
 import '../../mara/plots.dart';
 import '../../mara/providers.dart';
 import '../../mara/series_plot.dart';
+import '../../rooms/icons.dart';
 import '../../rooms/rooms.dart';
 import '../../server/dto/plots.dart';
 import '../../server/jobs/job_run.dart';
 import '../../server/plots/api.dart';
 import '../../server/providers.dart';
-import '../../ui/button.dart';
+import '../../ui/book_bar.dart';
 import '../../ui/job_running.dart';
 import '../../ui/lock_notice.dart';
 import '../../ui/page_notice.dart';
 import '../../ui/page_row.dart';
 import '../../ui/progress_line.dart';
-import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
 import '../../ui/text.dart';
 import '../../wisp/access.dart';
 import '../project/project_root.dart';
 import 'mara_page_screen.dart';
 import 'open_plot.dart';
+import 'plot_landing.dart';
 import 'plots/found_plots_sheet.dart';
-import 'plots/plot_mode_icons.dart';
+import 'plots/plot_menu.dart';
 import 'plots/plot_series_sheet.dart';
+import 'plots/plots_list.dart';
 import 'plots/start_plot_sheet.dart';
 
-/// The room once it has arrived: the desk's landing (`MaraHome`) — find the
-/// plot lines the book runs, start one by hand, or plot the whole series,
-/// then the book's plots, each an outline, a board or a conversation. Chapters is not a door, as on
-/// the desk: the plan is reached from the ledge on the outline and the board
-/// — and from here only while a proposal waits on it.
+/// The room once it has arrived: the book's plots ([PlotsList]), each an
+/// outline, a board or a conversation drawn as the shape it takes, with a new
+/// one (the whole series' too) and Find at the foot. Chapters is not a door, as
+/// on the desk: the plan is reached from the ledge on the outline and the board
+/// — and from here only while a proposal waits on it. Before the first plot it
+/// is [PlotLanding].
 class MaraRoom extends ConsumerWidget {
   const MaraRoom({super.key});
 
@@ -86,29 +90,59 @@ class MaraRoom extends ConsumerWidget {
     final outline = ref.watch(authoredOutlineProvider(projectId)).value;
     final error = find.error ?? make.error;
 
-    final Widget findButton;
-    if (make.running) {
-      findButton = GkButton(
-        wide: true,
-        label: 'Writing the plot',
-        leading: Icon(LucideIcons.sparkles, size: 16, color: Ds.accent),
-        disabled: true,
-        onPressed: null,
-      );
-    } else if (found != null && !find.running) {
-      findButton = GkButton(
-        wide: true,
-        label: 'Pick from the plots found',
-        leading: Icon(LucideIcons.sparkles, size: 16, color: Ds.accent),
-        onPressed: () => _showFound(context, ref),
-      );
-    } else {
-      findButton = GkButton(
-        wide: true,
-        label: find.running ? 'Finding the plots' : 'Find the plots in your book',
-        leading: Icon(LucideIcons.sparkles, size: 16, color: Ds.accent),
-        disabled: find.running,
-        onPressed: () => _find(context, ref),
+    if (plots.isLoading && !plots.hasValue) {
+      return const Scaffold(body: StateScreen(spinner: true, message: 'Opening Mara…'));
+    }
+    final failed = (find.running || make.running ? null : error) ?? (series.running ? null : series.error);
+    final status = [
+      if (make.running)
+        ProgressLine(jobProgressLine(make.progress, 'Writing the plot from your book'))
+      else if (find.running)
+        ProgressLine(jobProgressLine(find.progress, 'Reading the book')),
+      if (series.running) ...[
+        ProgressLine(jobProgressLine(series.progress, 'Reading the books')),
+        UiText(
+          "You can leave this page. The plot will be in your list when it's laid out.",
+          step: DsText.ui,
+          color: Ds.low,
+          align: TextAlign.center,
+        ),
+      ],
+      if (failed != null) PageNotice(failed, error: true),
+    ];
+    final onFind = !readable || make.running || find.running
+        ? null
+        : () => found != null ? _showFound(context, ref) : _find(context, ref);
+
+    if ((plots.value?.isEmpty ?? false) && !(outline?.pending ?? false)) {
+      return Scaffold(
+        backgroundColor: Ds.void_,
+        body: PlotLanding(
+          book: project?.project.displayTitle,
+          findLabel: make.running
+              ? 'Writing the plot'
+              : find.running
+              ? 'Finding the plots'
+              : found != null
+              ? 'Pick from the plots found'
+              : 'Find the beats in my draft',
+          onFind: onFind,
+          seriesLabel: series.running ? 'Plotting your series' : 'Plot your series',
+          onSeries: series.running || project == null
+              ? null
+              : () => _plotSeries(context, ref, project.project.seriesId),
+          onBeatSheet: () => openBoardPicker(context, ref),
+          onTalk: () => startPlot(context, ref, mode: PlotMode.chat, ask: 'Help me plot my novel.'),
+          onBoards: () => openBoardPicker(context, ref),
+          onBack: back,
+          onBeat: (beat) => startPlot(
+            context,
+            ref,
+            mode: PlotMode.chat,
+            ask: 'Help me plot my novel, starting from this beat: $beat',
+          ),
+          status: status,
+        ),
       );
     }
 
@@ -118,101 +152,43 @@ class MaraRoom extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            RoomTitleBar(title: room.title, onBack: back),
+            BookBar(book: project?.project.displayTitle ?? room.title, mark: RoomMark.mara, onBack: back),
             Expanded(
-              child: RefreshIndicator(
-                color: Ds.accent,
-                backgroundColor: Ds.panel,
+              child: PlotsList(
+                plots: plots.value ?? const [],
+                boards: ref.watch(storyMapsProvider(projectId)).value ?? const [],
+                structures: ref.watch(knownTemplatesProvider),
+                onOpen: (plot) => openPlot(context, ref, plot),
+                onHold: (plot) => showPlotMenu(context, ref, plot),
+                // The series is read off the project.
+                onNew: () => _new(context, ref, series.running ? null : project?.project.seriesId),
+                findLabel: make.running
+                    ? 'Writing…'
+                    : find.running
+                    ? 'Finding…'
+                    : found != null
+                    ? 'Pick a plot'
+                    : 'Find plots',
+                found: found != null && !make.running && !find.running,
+                onFind: onFind,
                 onRefresh: () {
                   ref.invalidate(foundPlotsProvider(projectId));
+                  ref.invalidate(storyMapsProvider(projectId));
                   return ref.refresh(plotsProvider(projectId).future);
                 },
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(DsGeom.panelPad, 12, DsGeom.panelPad, 40),
-                  children: [
-                    Eyebrow(project?.project.displayTitle ?? 'Project', color: Ds.low),
-                    const SizedBox(height: 8),
-                    const BrandTitle('Find your plot'),
-                    const SizedBox(height: 8),
-                    UiText(
-                      readable
-                          ? 'Mara reads your book and finds the plot lines it runs. Pick one, then work it as an outline, as cards, or by talking it through.'
-                          : 'Nothing to read yet, so start a plot yourself: as an outline, as cards, or by talking it through.',
-                      color: Ds.mid,
+                status: [
+                  ...status,
+                  if (outline != null && outline.pending)
+                    PageRow(
+                      icon: MaraPage.chapters.icon,
+                      label: MaraPage.chapters.label,
+                      description: MaraPage.chapters.description,
+                      status: outline.changeset != null
+                          ? 'Changes proposed — review them'
+                          : 'Chapters proposed — review them',
+                      onOpen: () => openMaraPage(context, MaraPage.chapters),
                     ),
-                    const SizedBox(height: 24),
-                    if (readable) ...[
-                      findButton,
-                      // The run's own line, spinner and all, goes under the button.
-                      if (make.running || find.running)
-                        ProgressLine(
-                          make.running
-                              ? jobProgressLine(make.progress, 'Writing the plot from your book')
-                              : jobProgressLine(find.progress, 'Reading the book'),
-                        ),
-                      const SizedBox(height: 10),
-                    ],
-                    GkButton(
-                      wide: true,
-                      variant: ButtonVariant.outline,
-                      label: 'Start a plot by hand',
-                      onPressed: () => _startByHand(context, ref),
-                    ),
-                    const SizedBox(height: 10),
-                    GkButton(
-                      wide: true,
-                      variant: ButtonVariant.outline,
-                      label: series.running ? 'Plotting your series' : 'Plot your series',
-                      leading: const Icon(LucideIcons.libraryBig, size: 16),
-                      // Its series is read off the project.
-                      disabled: series.running || project == null,
-                      onPressed: () => _plotSeries(context, ref, project!.project.seriesId),
-                    ),
-                    if (series.running) ...[
-                      ProgressLine(jobProgressLine(series.progress, 'Reading the books')),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-                        child: UiText(
-                          "You can leave this page. The plot will be in your list when it's laid out.",
-                          step: DsText.ui,
-                          color: Ds.low,
-                        ),
-                      ),
-                    ],
-                    if (series.error case final error? when !series.running) ...[
-                      const SizedBox(height: 12),
-                      PageNotice(error, error: true),
-                    ],
-                    if (error != null && !find.running && !make.running) ...[
-                      const SizedBox(height: 12),
-                      PageNotice(error, error: true),
-                    ],
-                    if (outline != null && outline.pending) ...[
-                      const SizedBox(height: 20),
-                      PageRow(
-                        icon: MaraPage.chapters.icon,
-                        label: MaraPage.chapters.label,
-                        description: MaraPage.chapters.description,
-                        status: outline.changeset != null
-                            ? 'Changes proposed — review them'
-                            : 'Chapters proposed — review them',
-                        onOpen: () => openMaraPage(context, MaraPage.chapters),
-                      ),
-                    ],
-                    if (plots.value case final list? when list.isNotEmpty) ...[
-                      const SizedBox(height: 28),
-                      const Padding(padding: EdgeInsets.only(left: 8, bottom: 4), child: Eyebrow('Plots')),
-                      for (final plot in list)
-                        PageRow(
-                          icon: plotModeIcon(plot.mode),
-                          label: plot.title,
-                          description: plot.about.isNotEmpty ? plot.about : plotModeLabel(plot.mode),
-                          descriptionLines: 2,
-                          onOpen: () => openPlot(context, ref, plot),
-                        ),
-                    ],
-                  ],
-                ),
+                ],
               ),
             ),
           ],
@@ -264,11 +240,15 @@ class MaraRoom extends ConsumerWidget {
     return ref.read(seriesPlotRunProvider(projectId).notifier).fromBooks(choice.mode);
   }
 
-  Future<void> _startByHand(BuildContext context, WidgetRef ref) async {
-    final start = await showStartPlotSheet(context);
+  /// A new plot by hand; or the series', while [seriesId] says there is one to
+  /// plot and none is being made.
+  Future<void> _new(BuildContext context, WidgetRef ref, String? seriesId) async {
+    final start = await showStartPlotSheet(context, series: seriesId != null);
     if (start == null || !context.mounted) return;
     final name = start.name.isEmpty ? null : start.name;
     switch (start.mode) {
+      case null:
+        return _plotSeries(context, ref, seriesId!);
       case PlotMode.cards:
         return openBoardPicker(context, ref);
       case PlotMode.chat:

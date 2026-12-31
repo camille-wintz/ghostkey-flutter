@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 400" width="390" height="400">
+<defs><clipPath id="ma-ball"><circle cx="195" cy="222" r="96"/></clipPath></defs>
+<rect y="0" width="390" height="400" fill="#2a1a28"/>
+<circle cx="195" cy="222" r="176" opacity=".6" fill="#472b41"/>
+<circle cx="195" cy="222" r="126" fill="#472b41"/>
+<path d="M0,0h390v22c-22,28-68,28-90,0-26,26-80,26-105,0-25,26-79,26-105,0-22,28-68,28-90,0V0Z" fill="#5a3049"/>
+<path d="M0,0h390v10c-22,24-68,24-90,0-26,22-80,22-105,0-25,22-79,22-105,0-22,24-68,24-90,0V0Z" fill="#6b3855"/>
+<path d="M362,193q1.1,5.9,7,7-5.9,1.1-7,7-1.1-5.9-7-7Q360.9,198.9,362,193Z" fill="#b86f8e"/>
+<circle cx="154" cy="104" r="2" fill="#cf9db2"/>
+<circle cx="226" cy="106" r="2.4" fill="#cf9db2"/>
+<circle cx="28" cy="140" r="2" fill="#cf9db2"/>
+<circle cx="364" cy="136" r="2.4" fill="#cf9db2"/>
+<circle cx="30" cy="194" r="2.4" fill="#cf9db2"/>
+<circle cx="104" cy="332" r="2" fill="#cf9db2"/>
+<circle cx="290" cy="322" r="2" fill="#cf9db2"/>
+<circle cx="195" cy="220.3" r="102" fill="#130b11"/>
+<g clip-path="url(#ma-ball)">
+<path d="M90,264c32-20,60-12,88,2s72,20,122-10v74H90V264Z" fill="#8a3f61"/>
+<path d="M262,161q1.3,6.7,8,8-6.7,1.3-8,8-1.3-6.7-8-8Q260.7,167.7,262,161Z" fill="#b86f8e"/>
+<circle cx="240" cy="150" r="2" fill="#cf9db2"/>
+<circle cx="276" cy="200" r="2.4" fill="#cf9db2"/>
+</g>
+</svg>

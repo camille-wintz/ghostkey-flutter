@@ -27,7 +27,10 @@ bible; a character's page reads their arc in each book and asks Mara for one,
 book or a sketch, who is where, trips; Veil leads to it), **PhantomMemory** (chat), **Mara** (plot: since 2026-12-07 the desk's landing — Find plot
 (`plots_from_book`: the lines the book runs, then the pick made as an outline
 or a board, or talked through), start one by hand, and the book's plots, each
-opening on its page; `lib/mara/plots.dart`, `screens/mara/plots/`; since
+opening on its page, a held one renamed or deleted (`plots/plot_menu.dart`); `lib/mara/plots.dart`, `screens/mara/plots/`;
+since 2026-12-31 each a card drawn as its beats on its structure's curve, whose
+heights are the server's `TemplateBeat.rise` (`lib/mara/plot_shape.dart`, the
+card `ui/strip_card.dart`); since
 2026-12-30 also Plot your series, on a shape or read from the books in the
 order set there (`series_plot`; `lib/mara/series_plot.dart`), whose Generate
 chapters opens a `series` conversation). Under it: the Outline, Cards — a board as a list, its order and

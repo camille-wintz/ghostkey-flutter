@@ -52,6 +52,16 @@ Future<Plot> createPlot(
 Future<Plot> patchPlotText(String projectId, String plotId, String text) async =>
     _plot(await apiFetch('${_plots(projectId)}/${Uri.encodeComponent(plotId)}', method: 'PATCH', body: {'text': text}));
 
+/// Name a plot. A board's name is its plot's, so both change.
+Future<Plot> renamePlot(String projectId, String plotId, String name) async =>
+    _plot(await apiFetch('${_plots(projectId)}/${Uri.encodeComponent(plotId)}', method: 'PATCH', body: {'name': name}));
+
+/// Throw a plot away with what it holds: its board or its prose for good, its
+/// conversation into the Archive.
+Future<void> deletePlot(String projectId, String plotId) async {
+  await apiFetch('${_plots(projectId)}/${Uri.encodeComponent(plotId)}', method: 'DELETE');
+}
+
 /// What the book's series gives a series plot to start from.
 Future<SeriesPlotStart> getSeriesPlotStart(String projectId) async =>
     SeriesPlotStart.fromJson((await apiFetch('${_plots(projectId)}/series')).jsonObject());

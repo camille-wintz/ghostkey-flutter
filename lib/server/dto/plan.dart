@@ -103,15 +103,27 @@ String boardTitle(StoryMap board, String? structureName) => board.name ?? struct
 typedef StoryCardWrite = ({StoryMap board, String cardId});
 
 class TemplateBeat {
-  const TemplateBeat({required this.key, required this.label, required this.hint});
+  const TemplateBeat({required this.key, required this.label, required this.hint, this.rise, this.turn = false});
   final String key;
   final String label;
 
   /// The question the beat answers — an unfilled card's placeholder.
   final String hint;
 
-  static TemplateBeat fromJson(Json json) =>
-      TemplateBeat(key: asString(json['key']), label: asString(json['label']), hint: asString(json['hint']));
+  /// How high it stands on the structure's curve, 0 to 1; null when the
+  /// structure has none.
+  final double? rise;
+
+  /// The beat the structure is built around.
+  final bool turn;
+
+  static TemplateBeat fromJson(Json json) => TemplateBeat(
+    key: asString(json['key']),
+    label: asString(json['label']),
+    hint: asString(json['hint']),
+    rise: json['rise'] is num ? (json['rise'] as num).toDouble() : null,
+    turn: asBool(json['turn']),
+  );
 }
 
 class TemplateNode {

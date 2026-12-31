@@ -45,6 +45,8 @@ flutter:
     - assets/veil/
     # Ectoplasm before its first map: the corner of a drawn map (the same file as ghost-key/src/mobile/rooms/ectoplasm/art).
     - assets/ectoplasm/
+    # Mara before the first plot: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/mara/art).
+    - assets/mara/
     # The signed-out opening screen: a drawing for each slide, and the suite's mark.
     - assets/landing/
     # PhantomMemory before the first message: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/phantom/art).
