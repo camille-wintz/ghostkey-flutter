@@ -5,29 +5,20 @@ import '../../ui/button.dart';
 import '../../ui/text.dart';
 import 'veil_nightscape.dart';
 
-/// Veil before anything has been filed: the room's one screen, the desktop's
+/// Veil before anything has been filed from a book long enough to analyze (a
+/// shorter one opens on its kinds): the room's one screen, the desktop's
 /// `BibleEmptyState` in a phone's width. Whole-screen rather than a card,
 /// because an empty state framed inside an empty page reads as a page that
 /// failed to load.
 ///
-/// Two doors where the desk has three: a bible is imported here from the
-/// shelf, as a new book, and into a book already open only on the desk, so the
-/// copy says where. One door into the cast, never both: a book with chapters is
-/// analyzed, and only a book with none is offered an entry by hand.
+/// One door where the desk has three: a bible is imported here from the shelf,
+/// as a new book, and into a book already open only on the desk, so the copy
+/// says where; an entry by hand is in the room's menu.
 class VeilEmptyState extends StatelessWidget {
-  const VeilEmptyState({
-    super.key,
-    required this.hasChapters,
-    required this.running,
-    required this.onGenerate,
-    required this.onAdd,
-  });
+  const VeilEmptyState({super.key, required this.running, required this.onGenerate});
 
-  /// False when the book has no chapters yet — there is nothing to read.
-  final bool hasChapters;
   final bool running;
   final VoidCallback onGenerate;
-  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -59,20 +50,8 @@ class VeilEmptyState extends StatelessWidget {
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
-                children: [
-                  if (hasChapters)
-                    GkButton(label: 'Analyze your world', onPressed: onGenerate, busy: running)
-                  else
-                    GkButton(label: 'Add character', onPressed: onAdd),
-                ],
+                children: [GkButton(label: 'Analyze your world', onPressed: onGenerate, busy: running)],
               ),
-              if (!hasChapters) ...[
-                const SizedBox(height: 14),
-                Text(
-                  'Analyzing needs a chapter first — the bible is read from what you have written.',
-                  style: DsStyle.ui(DsText.ui, color: Ds.low),
-                ),
-              ],
             ],
           ),
         ),

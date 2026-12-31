@@ -28,7 +28,11 @@ final _bible = BibleResponse.fromJson({
   },
 });
 
-Future<void> _open(WidgetTester tester) async {
+final _emptyBible = BibleResponse.fromJson({
+  'bible': {'series_id': 's', 'entities': <Object?>[]},
+});
+
+Future<void> _open(WidgetTester tester, {BibleResponse? bible, Future<int> Function()? words}) async {
   tester.view.physicalSize = const Size(390, 964);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -36,7 +40,8 @@ Future<void> _open(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         projectProvider('p').overrideWith((ref) => throw UnimplementedError()),
-        bibleProvider('p').overrideWith((ref) async => _bible),
+        bibleProvider('p').overrideWith((ref) async => bible ?? _bible),
+        projectWordCountProvider('p').overrideWith((ref) => words == null ? throw UnimplementedError() : words()),
         dossiersProvider('p').overrideWith((ref) async => const <String, Dossier>{}),
         accessProvider.overrideWith((ref) => throw UnimplementedError()),
       ],
@@ -63,6 +68,34 @@ Future<void> _enter(WidgetTester tester, String kind) async {
 }
 
 void main() {
+  testWidgets('an empty bible opens on the kinds while the book is under 10,000 words', (tester) async {
+    await _open(tester, bible: _emptyBible, words: () async => 9999);
+    expect(find.text('ANALYZE YOUR WORLD'), findsNothing);
+    expect(find.text('Characters'), findsOneWidget);
+    expect(find.text('Terms'), findsOneWidget);
+
+    // Its search has nothing to find yet, and offers the name instead.
+    await tester.enterText(find.byType(TextField), 'Ada');
+    await _settle(tester);
+    expect(find.text('ANALYZE YOUR WORLD'), findsNothing);
+    expect(find.text('Nothing matches “Ada”.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an empty bible offers the analysis from 10,000 words', (tester) async {
+    await _open(tester, bible: _emptyBible, words: () async => 10000);
+    expect(find.text('ANALYZE YOUR WORLD'), findsOneWidget);
+    expect(find.text('Characters'), findsNothing);
+    // The landscape's caption runs over its row in the tests' square font only.
+    tester.takeException();
+  });
+
+  testWidgets('a word count that fails opens the kinds', (tester) async {
+    await _open(tester, bible: _emptyBible, words: () => Future.error('offline'));
+    expect(find.text('Characters'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a kind with no cards says so, and offers the first one', (tester) async {
     await _open(tester);
     await _enter(tester, 'Creatures & peoples');

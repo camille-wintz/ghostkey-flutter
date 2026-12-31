@@ -31,6 +31,10 @@ import 'veil_moves.dart';
 import 'veil_roster.dart';
 import 'veil_run_banner.dart';
 
+/// Below this many words there is too little to read a world out of, so an empty
+/// bible opens on its kinds rather than on the offer to analyze the book.
+const _analyzeFromWords = 10000;
+
 /// Veil: the world bible. It opens on a page of pictures, one for each kind of
 /// card, with a search over all of them; a kind is a page pushed on top
 /// ([VeilKindScreen]), and a card a page on top of that. The menu holds what
@@ -85,14 +89,17 @@ class _VeilRoom extends ConsumerWidget {
       onExport: () => unawaited(showBibleExport(context, projectId)),
     );
 
+    // Only an empty bible asks how long the book is. A count that failed opens
+    // the kinds, which offer the analysis too.
+    final empty = bible.hasValue && bible.value!.entities.isEmpty;
+    final length = empty ? ref.watch(projectWordCountProvider(projectId)) : null;
+    final counting = length != null && !length.hasValue && !length.hasError;
+
     final Widget body;
-    if (bible.hasValue && bible.value!.entities.isEmpty) {
-      body = VeilEmptyState(
-        hasChapters: hasChapters,
-        running: run.running,
-        onGenerate: () => start(false),
-        onAdd: () => add(BibleEntityType.character),
-      );
+    if (counting) {
+      body = const StateScreen(spinner: true, message: 'Checking for a saved bible…');
+    } else if ((length?.value ?? 0) >= _analyzeFromWords) {
+      body = VeilEmptyState(running: run.running, onGenerate: () => start(false));
     } else if (bible.hasValue) {
       body = VeilHome(
         lead: DuplicateAsk(projectId: projectId),

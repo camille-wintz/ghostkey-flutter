@@ -17,7 +17,6 @@ import '../../veil/cast.dart';
 import 'cast_card.dart';
 import 'cast_head.dart';
 import 'next_to_unlock_card.dart';
-import 'veil_empty_state.dart';
 import 'veil_generate_callout.dart';
 import 'veil_hidden_pile.dart';
 import 'veil_stats_line.dart';
@@ -95,15 +94,6 @@ class _VeilRosterState extends ConsumerState<VeilRoster> {
   @override
   Widget build(BuildContext context) {
     final entities = widget.bible.entities;
-    if (entities.isEmpty) {
-      return VeilEmptyState(
-        hasChapters: widget.hasChapters,
-        running: widget.running,
-        onGenerate: widget.onGenerate,
-        onAdd: () => widget.onAdd(BibleEntityType.character),
-      );
-    }
-
     final dossiers = ref.watch(dossiersProvider(widget.projectId)).value ?? const <String, Dossier>{};
     final books = bookTabs(entities);
     final book = books.any((b) => b.id == _book) ? _book : null;
