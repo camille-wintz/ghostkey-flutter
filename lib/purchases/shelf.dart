@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/session.dart';
+import '../server/billing/api.dart' as billing;
 import '../server/billing/store.dart' as api;
 import '../server/dto/billing.dart';
 import '../server/dto/store.dart';
@@ -25,6 +26,17 @@ final storePricesProvider = FutureProvider.autoDispose<Map<String, String>>((ref
 });
 
 final storeSyncProvider = Provider<Future<StoreSync> Function()>((ref) => api.syncStorePurchases);
+
+final planCancelProvider = Provider<Future<void> Function()>((ref) => billing.cancelAtPeriodEnd);
+
+/// Stop the renewal, and have the account say so before this returns.
+Future<void> cancelPlan(WidgetRef ref) async {
+  await ref.read(planCancelProvider)();
+  if (!ref.context.mounted) return;
+  ref.invalidate(storeShelfProvider);
+  ref.invalidate(subscriptionProvider);
+  await ref.read(subscriptionProvider.future);
+}
 
 enum PurchaseOutcome {
   done,

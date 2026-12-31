@@ -7,6 +7,11 @@ Future<SubscriptionSnapshot> getSubscription() async {
   return SubscriptionSnapshot.fromJson(res.jsonObject());
 }
 
+/// Let the paid month run out and renew no more. The plan stays until then.
+Future<void> cancelAtPeriodEnd() async {
+  await apiFetch('/api/billing/subscription', method: 'PATCH', body: {'cancel_at_period_end': true});
+}
+
 /// Which surfaces the plan reaches — the whole capability table, denied
 /// entries included. Cosmetic by contract.
 Future<AccessSnapshot> getAccess() async {

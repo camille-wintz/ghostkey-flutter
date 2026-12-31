@@ -16,6 +16,7 @@ class PlanCard extends StatelessWidget {
     required this.lit,
     required this.busy,
     required this.onBuy,
+    this.note,
   });
 
   final StoreOffer offer;
@@ -27,6 +28,9 @@ class PlanCard extends StatelessWidget {
 
   /// Null while something else is being bought.
   final VoidCallback? onBuy;
+
+  /// What is already settled about this plan, said in place of a button.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +54,9 @@ class PlanCard extends StatelessWidget {
         if (current) ...[
           const SizedBox(height: 14),
           UiText("You're on this one", step: DsText.ui, color: Ds.accent, weight: FontWeight.w600),
+        ] else if (note case final note?) ...[
+          const SizedBox(height: 14),
+          UiText(note, step: DsText.ui, color: Ds.accent, weight: FontWeight.w600),
         ] else if (offer.refusal == null) ...[
           const SizedBox(height: 16),
           GkButton(
@@ -75,7 +82,7 @@ class PlanCard extends StatelessWidget {
   }
 
   String? get _terms => switch (offer.move) {
-    PlanMove.start => 'Renews every month until you cancel in Google Play.',
+    PlanMove.start => 'Renews every month until you cancel.',
     PlanMove.upgrade => 'You pay the difference for the rest of this month now, and it starts right away.',
     PlanMove.downgrade => 'You keep your plan until the month you paid for ends.',
   };

@@ -83,6 +83,7 @@ Future<void> _show(
   required StoreShelf shelf,
   Map<String, Object?> snapshot = const {'plan': 'free'},
   List<StoreSync> syncs = const [StoreSync(refused: false, plan: Plan.basic)],
+  Future<void> Function()? cancel,
 }) async {
   tester.view.physicalSize = const Size(400, 1400);
   tester.view.devicePixelRatio = 1;
@@ -94,7 +95,8 @@ Future<void> _show(
         sessionProvider.overrideWith(_SignedIn.new),
         tillProvider.overrideWithValue(till),
         storeShelfProvider.overrideWith((ref) async => shelf),
-        subscriptionProvider.overrideWith((ref) async => SubscriptionSnapshot.fromJson(snapshot)),
+        subscriptionProvider.overrideWith((ref) async => SubscriptionSnapshot.fromJson(Map.of(snapshot))),
+        planCancelProvider.overrideWithValue(cancel ?? () async => fail('nothing was to be cancelled')),
         storeSyncProvider.overrideWithValue(
           () async => syncs[asked++ < syncs.length - 1 ? asked - 1 : syncs.length - 1],
         ),
@@ -199,6 +201,93 @@ void main() {
     await tester.pumpAndSettle();
     expect(till.bought, ['acc-1:ghostkey_standard:upgrade']);
     expect(find.text('Welcome to Standard'), findsOneWidget);
+  });
+
+  testWidgets('a Play subscriber cancels here, once they say so', (tester) async {
+    final held = <String, Object?>{
+      'provider': 'google_play',
+      'plan': 'basic',
+      'status': 'active',
+      'current_period_end': '2027-01-20',
+    };
+    var cancelled = 0;
+    await _show(
+      tester,
+      till: _FakeTill(),
+      shelf: _shelf([_plan('basic', refusal: 'current')]),
+      snapshot: {'plan': 'basic', 'subscription': held},
+      cancel: () async {
+        cancelled++;
+        held['cancel_at_period_end'] = true;
+      },
+    );
+    await tester.tap(_button('Cancel subscription'));
+    await tester.pumpAndSettle();
+    await tester.tap(_button('Keep my plan'));
+    await tester.pumpAndSettle();
+    expect(cancelled, 0);
+
+    await tester.tap(_button('Cancel subscription'));
+    await tester.pumpAndSettle();
+    await tester.tap(_button('Cancel subscription').last);
+    await tester.pumpAndSettle();
+    expect(cancelled, 1);
+    expect(find.text('Basic is cancelled'), findsOneWidget);
+    await tester.tap(_button('OK'));
+    await tester.pumpAndSettle();
+    expect(_button('Cancel subscription'), findsNothing);
+    expect(find.textContaining('Ends on'), findsOneWidget);
+  });
+
+  testWidgets('a booked move down says when it starts', (tester) async {
+    await _show(
+      tester,
+      till: _FakeTill(),
+      shelf: _shelf([
+        _plan('basic', change: 'downgrade', refusal: 'manage_in_store'),
+        _plan('standard', refusal: 'current'),
+      ]),
+      snapshot: {
+        'plan': 'standard',
+        'subscription': {
+          'provider': 'google_play',
+          'plan': 'standard',
+          'status': 'active',
+          'current_period_end': '2027-01-20',
+          'pending_plan': 'basic',
+          'pending_plan_at': '2027-01-20',
+        },
+      },
+    );
+    expect(find.textContaining('then move to Basic'), findsOneWidget);
+    expect(find.textContaining('Starts on'), findsOneWidget);
+    expect(find.textContaining('Your move is booked'), findsOneWidget);
+    expect(_button('Manage in Google Play'), findsOneWidget);
+    expect(_button('Cancel subscription'), findsNothing);
+  });
+
+  testWidgets('a cancellation that fails never says it worked', (tester) async {
+    await _show(
+      tester,
+      till: _FakeTill(),
+      shelf: _shelf([_plan('basic', refusal: 'current')]),
+      snapshot: {
+        'plan': 'basic',
+        'subscription': {
+          'provider': 'google_play',
+          'plan': 'basic',
+          'status': 'active',
+          'current_period_end': '2027-01-20',
+        },
+      },
+      cancel: () async => throw StateError('offline'),
+    );
+    await tester.tap(_button('Cancel subscription'));
+    await tester.pumpAndSettle();
+    await tester.tap(_button('Cancel subscription').last);
+    await tester.pumpAndSettle();
+    expect(find.text("We couldn't confirm that"), findsOneWidget);
+    expect(find.text('Basic is cancelled'), findsNothing);
   });
 
   testWidgets('the link in a notice shows only where something is sold', (tester) async {

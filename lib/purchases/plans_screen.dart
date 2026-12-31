@@ -5,10 +5,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../access/plan_sentence.dart';
 import '../access/plans.dart';
 import '../ds/tokens.dart';
+import '../server/dto/billing.dart';
 import '../server/dto/store.dart';
 import '../server/errors.dart';
 import '../server/providers.dart';
 import '../ui/button.dart';
+import '../ui/confirm_sheet.dart';
 import '../ui/notice_modal.dart';
 import '../ui/press.dart';
 import '../ui/surface.dart';
@@ -27,13 +29,11 @@ class PlansScreen extends ConsumerStatefulWidget {
 }
 
 class _PlansScreenState extends ConsumerState<PlansScreen> {
-  /// The product being bought, or [_restoring].
+  /// The product being bought, [_restoring] or [_cancelling].
   String? _busy;
   static const _restoring = 'restore';
+  static const _cancelling = 'cancel';
 
-  /// The author went to the store's own page, where a plan can be cancelled:
-  /// coming back, ask what changed.
-  bool _inStore = false;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -41,9 +41,9 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: () {
-        if (!_inStore || !mounted) return;
-        _inStore = false;
-        settlePurchases(ref);
+        // The store's own page may have changed the plan, or a booked move may
+        // have come due. A purchase in flight asks for itself.
+        if (mounted && _busy == null) settlePurchases(ref);
       },
     );
   }
@@ -68,6 +68,39 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     if (!mounted) return;
     setState(() => _busy = null);
     await say();
+  }
+
+  Future<void> _cancel(SubscriptionRecord plan) async {
+    final name = planName(plan.plan);
+    final until = formatBillingDate(plan.currentPeriodEnd);
+    final sure = await showConfirmSheet(
+      context,
+      eyebrow: 'Subscription',
+      title: 'Cancel $name?',
+      message:
+          'Nothing changes today. You keep $name until $until, and move to Free after that. '
+          'Everything you made stays yours.',
+      confirmLabel: 'Cancel subscription',
+      cancelLabel: 'Keep my plan',
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
+    setState(() => _busy = _cancelling);
+    Object? failure;
+    try {
+      await cancelPlan(ref);
+    } catch (e) {
+      debugPrint('[purchases] cancel failed: $e');
+      failure = e;
+    }
+    if (!mounted) return;
+    setState(() => _busy = null);
+    await (failure == null
+        ? _notice('$name is cancelled', "You keep it until $until, and you won't be charged again.")
+        : _notice(
+            "We couldn't confirm that",
+            'Check your plan in Google Play, under Payments & subscriptions. You can cancel it there too.',
+          ));
   }
 
   Future<void> _say(PurchaseOutcome outcome, StoreOffer? offer) => switch (outcome) {
@@ -115,6 +148,8 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     // The one that is lit: the first step up from where the account is.
     final lead = plans.where((o) => o.refusal == null && o.move != PlanMove.downgrade).firstOrNull;
     final inStore = snapshot?.subscription?.provider == 'google_play' && snapshot?.subscription?.status != 'canceled';
+    final held = snapshot?.subscription;
+    final cancellable = inStore && held != null && !held.cancelAtPeriodEnd && held.pendingPlan == null;
     final elsewhere = plans.any((o) => o.refusal == StoreRefusal.billedElsewhere);
     final settling = plans.any((o) => o.refusal == StoreRefusal.manageInStore);
 
@@ -174,6 +209,9 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         lit: offer == lead,
                         busy: _busy == offer.productId,
                         onBuy: buy(offer),
+                        note: offer.plan == held?.pendingPlan && offer.isPlan
+                            ? 'Starts on ${formatBillingDate(held!.pendingPlanAt ?? held.currentPeriodEnd)}'
+                            : null,
                       ),
                       const SizedBox(height: 14),
                     ],
@@ -181,7 +219,9 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 4, bottom: 14),
                         child: UiText(
-                          'To change what happens next with your plan, open it in Google Play.',
+                          held?.pendingPlan == null
+                              ? 'To change what happens next with your plan, open it in Google Play.'
+                              : 'Your move is booked. To change or cancel it, open your plan in Google Play.',
                           color: Ds.mid,
                         ),
                       ),
@@ -191,8 +231,8 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         wide: true,
                         variant: ButtonVariant.outline,
                         onPressed: () async {
-                          _inStore = await ref.read(tillProvider).openSubscriptions();
-                          if (!_inStore && mounted) {
+                          final opened = await ref.read(tillProvider).openSubscriptions();
+                          if (!opened && mounted) {
                             await _notice(
                               "Google Play didn't open",
                               'Open it yourself and look under Payments & subscriptions.',
@@ -200,6 +240,17 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                           }
                         },
                       ),
+                    if (cancellable) ...[
+                      const SizedBox(height: 10),
+                      GkButton(
+                        label: 'Cancel subscription',
+                        wide: true,
+                        variant: ButtonVariant.outline,
+                        busy: _busy == _cancelling,
+                        disabled: _busy != null,
+                        onPressed: () => _cancel(held),
+                      ),
+                    ],
                     const SizedBox(height: 28),
                   ],
                   if (packs.isNotEmpty) ...[
