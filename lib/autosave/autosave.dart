@@ -19,7 +19,8 @@ const Duration draftWriteDebounce = Duration(seconds: 1);
 /// switch and the room exit: the outgoing editor's autosave is disposed
 /// before the next one exists, and its ids are its own). Journals dirty text
 /// to disk so a process kill loses nothing: the draft is restored on the
-/// next open if the server still holds the revision it was typed against.
+/// next open if the server still holds the revision it was typed against, and
+/// set aside for the author ([onSetAside]) if it doesn't.
 ///
 /// Saves go through the raw `putDocument` call, never through a provider, so
 /// nothing re-reads the document under the author's typing.
@@ -30,8 +31,10 @@ class Autosave with WidgetsBindingObserver {
     required TextEditingController text,
     required this.onSaved,
     required this.onRestore,
+    this.onSetAside,
     DraftJournal? journal,
     Future<DocumentDto> Function(String projectId, String documentId, String content)? save,
+    this._saveRestored,
   }) : _text = text,
        _journal = journal ?? DraftJournal(),
        _save = save ?? putDocument {
@@ -55,6 +58,9 @@ class Autosave with WidgetsBindingObserver {
     }
   }
 
+  @visibleForTesting
+  static Future<void> journalsQuiet() => Future.wait([for (final autosave in _instances.toList()) autosave._quiet()]);
+
   final String projectId;
   final String documentId;
   final TextEditingController _text;
@@ -63,12 +69,25 @@ class Autosave with WidgetsBindingObserver {
   /// The write itself — `putDocument`, or a test's stand-in.
   final Future<DocumentDto> Function(String projectId, String documentId, String content) _save;
 
+  /// The first write after a draft came back. The draft may have been restored
+  /// over an offline copy, so this one names the version it was typed against
+  /// and its owner decides what becomes of a newer one. Without it, [_save].
+  final Future<DocumentDto> Function(String content, int baseVersion)? _saveRestored;
+
+  /// The version a restored draft was typed against, until a write lands.
+  int? _restoredOn;
+
   /// A write landed — the caller refreshes what reads word counts.
   final void Function(DocumentDto doc) onSaved;
 
   /// Other text is being put into the editor: a leftover draft, or an older
   /// version of the chapter.
   final void Function(String content) onRestore;
+
+  /// Words left on this phone could not go back on the page, because it has
+  /// moved on: they are in the journal's set-aside files, and the author is
+  /// owed the news.
+  final VoidCallback? onSetAside;
 
   /// A write is in flight.
   final ValueNotifier<bool> saving = ValueNotifier(false);
@@ -115,12 +134,21 @@ class Autosave with WidgetsBindingObserver {
     final savedText = _savedText;
     if (savedText == null || current == savedText) return;
     if (_inFlight == current) return;
+    final restoredOn = _restoredOn;
+    final saveRestored = _saveRestored;
+    // One at a time while a draft is on its way back: a second write naming
+    // the same version would take the first for another device's.
+    if (restoredOn != null && saveRestored != null && _writes.isNotEmpty) return;
     _inFlight = current;
     _set(saving, true);
     _refreshSaved();
     final journalings = _journalings;
-    final write = _save(projectId, documentId, current)
+    final sent = restoredOn == null || saveRestored == null
+        ? _save(projectId, documentId, current)
+        : saveRestored(current, restoredOn);
+    final write = sent
         .then<Object?>((doc) {
+          _restoredOn = null;
           _serverVersion = doc.version;
           _savedText = current;
           // Words journaled while this was away are newer than it, and are
@@ -231,21 +259,30 @@ class Autosave with WidgetsBindingObserver {
   }
 
   // Once per opened document, after the server copy has loaded into the
-  // editor: restore a leftover draft — it only exists because a flush never
-  // landed. Restoring marks the editor dirty, so the next tick flushes it.
-  Future<void> _restoreDraft(DocumentDto doc) async {
-    if (_restored) return;
+  // editor: a leftover draft only exists because a flush never landed. It goes
+  // back on the page if the page is still what it was typed against, which
+  // marks the editor dirty, so the next tick flushes it; otherwise it is set
+  // aside. In line with the journal's writes, or the first words typed here
+  // could overwrite it before it was read.
+  Future<void> _restoreDraft(DocumentDto doc) {
+    if (_restored) return _journalOps;
     _restored = true;
-    final draft = await _journal.read(projectId, documentId);
-    if (_disposed || draft == null) return;
-    if (draft.baseVersion != doc.version || draft.content == doc.content) {
-      await _deleteJournal();
-      return;
-    }
-    if (_text.text != doc.content) return; // author already typed
-    if (kDebugMode) debugPrint('[autosave] Restored draft (${draft.content.length} chars)');
-    _journaled = draft.content;
-    onRestore(draft.content);
+    return _journalOps = _journalOps.then((_) async {
+      final draft = await _journal.read(projectId, documentId);
+      if (draft == null) return;
+      if (draft.content == doc.content) return _journal.delete(projectId, documentId);
+      final untouched = _seen == doc.content;
+      // Already closed: the next open puts it back, or says what became of it.
+      if (_disposed && untouched) return;
+      if (draft.baseVersion != doc.version || !untouched) {
+        if (await _journal.setAside(projectId, documentId) && !_disposed) onSetAside?.call();
+        return;
+      }
+      if (kDebugMode) debugPrint('[autosave] Restored draft (${draft.content.length} chars)');
+      _journaled = draft.content;
+      _restoredOn = draft.baseVersion;
+      onRestore(draft.content);
+    });
   }
 
   void _refreshSaved() {

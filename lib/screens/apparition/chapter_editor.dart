@@ -26,8 +26,9 @@ import '../../inline_edit/selected_text.dart';
 import '../../server/dto/bible.dart';
 import '../../server/dto/projects.dart';
 import '../../server/errors.dart';
-import '../../server/projects/recovery.dart';
+import '../../recovery/keep_page.dart';
 import '../../recovery/open_chapter.dart';
+import '../../recovery/providers.dart';
 import '../../scan/scan_context.dart';
 import '../../scenes/providers.dart';
 import '../../scenes/scene_view.dart';
@@ -51,6 +52,8 @@ import 'format_bar.dart';
 import 'names_sweep.dart';
 import 'notes_names_sheet.dart';
 import 'providers.dart';
+import 'recovery/chapter_versions_screen.dart';
+import 'recovery/two_versions_notice.dart';
 import 'room_alert.dart';
 import 'scenes_sheet.dart';
 import 'scrolled_from_top.dart';
@@ -160,6 +163,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   final GlobalKey _pageKey = GlobalKey();
 
   Autosave? _autosave;
+  DocumentKind _kind = DocumentKind.chapter;
   // Asks the server what a landed save earned; the server decides, this
   // shows. Made with the autosave and disposed with it.
   RewardClaimer? _rewards;
@@ -239,6 +243,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
       final at? => locatePassage(doc.content, at),
       _ => null,
     };
+    _kind = doc.summary.kind;
     _editor.setText(doc.content);
     if (land != null) {
       _editor.textController.selection = TextSelection(baseOffset: land.from, extentOffset: land.to);
@@ -252,6 +257,17 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
         _scenes?.chapterReplaced();
         _editor.setText(content);
       },
+      onSetAside: () => _tellOfTwo(phoneOnPage: false),
+      journal: ref.read(draftJournalProvider),
+      saveRestored: (content, baseVersion) => sendRestored(
+        widget.projectId,
+        widget.documentId,
+        content,
+        baseVersion: baseVersion,
+        journal: _container.read(draftJournalProvider),
+        canTell: () => mounted,
+        onKept: () => _tellOfTwo(phoneOnPage: true),
+      ),
     );
     final moveStart = ref.read(moveSceneStartProvider);
     _scenes = SceneView(
@@ -400,11 +416,42 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   @override
   Future<void> settle() async => _autosave?.settle();
 
+  /// This phone's words and another device's were both waiting to be the page.
+  /// One of them is; the author is told where the other went.
+  void _tellOfTwo({required bool phoneOnPage}) {
+    // After the frame: the page may still be arriving.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      _rest();
+      final look = await showTwoVersionsNotice(context, kind: _kind, phoneOnPage: phoneOnPage);
+      if (!look || !mounted) return;
+      await openChapterVersions(
+        context,
+        projectId: widget.projectId,
+        documentId: widget.documentId,
+        kind: _kind,
+        title: _title,
+        open: this,
+      );
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
   /// The page goes to its head with the older text: that is what changed, and
   /// the place the author was in may not be in it.
   @override
   Future<void> restore(String content) async {
-    await _autosave?.replace(content, keep: () => keepChapterVersion(widget.projectId, widget.documentId));
+    await _autosave?.replace(
+      content,
+      keep: () => keepPage(
+        widget.projectId,
+        widget.documentId,
+        kind: _kind,
+        content: _editor.text,
+        version: 0,
+        journal: _container.read(draftJournalProvider),
+      ),
+    );
     if (!mounted) return;
     _stickToEnd = false;
     _page.textController.selection = const TextSelection.collapsed(offset: 0);

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../recovery/open_chapter.dart';
+import '../../../recovery/providers.dart';
 import '../../../server/dto/projects.dart';
 import '../../../server/errors.dart';
 import '../../../store/active_project.dart';
@@ -34,11 +35,17 @@ Future<void> showDocumentMenu(
   OpenChapter? open,
 }) async {
   final isNote = data.notes.any((n) => n.id == doc.id);
+  // The server keeps no versions of a note: there is only something to go back
+  // to when words of it were set aside on this phone.
+  final versions =
+      open != null &&
+      (!isNote || (await ref.read(draftJournalProvider).listAside(data.project.id, doc.id)).isNotEmpty);
+  if (!context.mounted) return;
   final action = await showRowMenu(
     context,
     label: doc.label,
     movable: !isNote,
-    versions: open != null && !isNote,
+    versions: versions,
   );
   if (!context.mounted || action == null) return;
 
@@ -71,21 +78,13 @@ Future<void> showDocumentMenu(
       );
     case RowAction.versions:
       if (open == null) return;
-      if (open.capturing) {
-        unawaited(
-          showRoomAlert(
-            context,
-            title: 'Still taking words down',
-            message: 'Finish the recording first, so nothing you said lands in an older version.',
-          ),
-        );
-        return;
-      }
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              ChapterVersionsScreen(projectId: data.project.id, documentId: doc.id, title: doc.label, open: open),
-        ),
+      await openChapterVersions(
+        context,
+        projectId: data.project.id,
+        documentId: doc.id,
+        kind: isNote ? DocumentKind.note : DocumentKind.chapter,
+        title: doc.label,
+        open: open,
       );
     case RowAction.delete:
       if (!await confirmDelete(context, label: doc.label, isNote: isNote) || !context.mounted) return;
