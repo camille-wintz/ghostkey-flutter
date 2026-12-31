@@ -13,13 +13,15 @@ import '../../server/projects/api.dart';
 import '../../server/projects/covers.dart';
 import '../../server/providers.dart';
 import '../../ui/button.dart';
+import '../../ui/confirm_sheet.dart';
 import '../../ui/field.dart';
 import '../../ui/press.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text.dart';
+import 'series/series_section.dart';
 
-/// The desktop's project settings, on a phone: cover, title, author and the
-/// quote style. The series picker stays on the desk.
+/// The desktop's project settings, on a phone: cover, title, author, series
+/// and the quote style.
 ///
 /// The cover and the quote style save the moment they are chosen. Title and
 /// author save when the sheet goes away, however it goes — typing is not a
@@ -184,6 +186,38 @@ class _ProjectSettingsSheetState extends ConsumerState<ProjectSettingsSheet> {
           _typographyError = messageFor(e);
         });
       }
+      return;
+    }
+    await _offerRestyle(mode);
+  }
+
+  /// What is already written keeps its old marks, so a new style asks about
+  /// them — only when the book has any.
+  Future<void> _offerRestyle(TypographyMode mode) async {
+    final QuoteCount count;
+    try {
+      count = await countQuotes(_projectId, mode);
+    } catch (e) {
+      // The setting itself is saved; without a count there is only no offer.
+      debugPrint('[project_settings] could not count the quotes: $e');
+      return;
+    }
+    if (count.marks == 0 || !mounted) return;
+    final still = count.chapters == 1 ? '1 chapter still has' : '${count.chapters} chapters still have';
+    final convert = await showConfirmSheet(
+      context,
+      eyebrow: 'Quote style',
+      title: 'Convert the quotes you already have?',
+      message: "$still quotes in another style. Only the marks change, and each chapter's history keeps the old text.",
+      confirmLabel: 'Convert quotes',
+      cancelLabel: 'Leave them',
+    );
+    if (!convert) return;
+    try {
+      await restyleQuotes(_projectId, mode);
+      widget.onSaved();
+    } catch (e) {
+      if (mounted) setState(() => _typographyError = messageFor(e));
     }
   }
 
@@ -226,6 +260,8 @@ class _ProjectSettingsSheetState extends ConsumerState<ProjectSettingsSheet> {
             autofillHints: const [AutofillHints.name],
             textInputAction: TextInputAction.done,
           ),
+          const SizedBox(height: 26),
+          SeriesSection(projectId: _projectId, seriesId: project?.seriesId ?? widget.project.seriesId),
           const SizedBox(height: 26),
           const Eyebrow('Quote style'),
           const SizedBox(height: 4),

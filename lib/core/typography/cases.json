@@ -1308,5 +1308,26 @@
       ],
       "expect": "guillemets"
     }
+  ],
+  "restyle": [
+    { "name": "curly to low-high", "mode": "german", "text": "“Hi,” she said. “It’s ‘fine’.”", "expect": "„Hi,“ she said. „It’s ‚fine‘.“" },
+    { "name": "low-high to curly", "mode": "curly", "text": "„Hi,“ she said. „It’s ‚fine‘.“", "expect": "“Hi,” she said. “It’s ‘fine’.”" },
+    { "name": "straight to curly", "mode": "curly", "text": "\"Don't,\" he said. \"The dogs' bowls.\"", "expect": "“Don’t,” he said. “The dogs’ bowls.”" },
+    { "name": "mixed marks become one style", "mode": "curly", "text": "\"One.\" „Two.“ «Three.» »Four.« “Five.”", "expect": "“One.” “Two.” “Three.” “Four.” “Five.”" },
+    { "name": "curly to French spacing", "mode": "guillemets", "text": "“Viens!” dit-il. “Quoi?”", "expect": "«\u202fViens\u202f!\u202f» dit-il. «\u202fQuoi\u202f?\u202f»" },
+    { "name": "French spacing to curly", "mode": "curly", "text": "«\u202fViens\u202f!\u202f» dit-il\u00a0: «\u202fQuoi\u202f?\u202f»", "expect": "“Viens!” dit-il: “Quoi?”" },
+    { "name": "plain-spaced guillemets to curly", "mode": "curly", "text": "« Viens. » « Oui. »", "expect": "“Viens.” “Oui.”" },
+    { "name": "tight to reversed guillemets", "mode": "guillemetsReversed", "text": "«Ja», sagte sie. «Er rief ‹Halt›.»", "expect": "»Ja«, sagte sie. »Er rief ›Halt‹.«" },
+    { "name": "reversed guillemets to low-high", "mode": "german", "text": "»Ja«, sagte sie. »Er rief ›Halt‹.«", "expect": "„Ja“, sagte sie. „Er rief ‚Halt‘.“" },
+    { "name": "curly marks nested in guillemets become single", "mode": "curly", "text": "«\u202fIl a dit “non” hier.\u202f»", "expect": "“Il a dit ‘non’ hier.”" },
+    { "name": "a nested quotation right after the spaced mark", "mode": "curly", "text": "«\u202f‘Stop’ est un mot.\u202f»", "expect": "“‘Stop’ est un mot.”" },
+    { "name": "a speech over two paragraphs", "mode": "german", "text": "“One.\n\n“Two.” He left.", "expect": "„One.\n\n„Two.“ He left." },
+    { "name": "a dash cuts the speech off", "mode": "german", "text": "“But—” she said. “—no.”", "expect": "„But—“ she said. „—no.“" },
+    { "name": "elisions are not quotations", "mode": "german", "text": "“Get 'em,” he said, in the '90s.", "expect": "„Get ’em,“ he said, in the ’90s." },
+    { "name": "marks beside emphasis", "mode": "german", "text": "*“Run!”* “*Now.*”", "expect": "*„Run!“* „*Now.*“" },
+    { "name": "code, links and measures stay", "mode": "german", "text": "`\"a\"` [x](u \"t\") a 6\" nail", "expect": "`\"a\"` [x](u \"t\") a 6\" nail" },
+    { "name": "a clock and an address keep their colon", "mode": "guillemets", "text": "12:30 https://a.b Oui: non", "expect": "12:30 https://a.b Oui\u00a0: non" },
+    { "name": "dashes and dots stay as typed", "mode": "curly", "text": "\"Wait...\" -- he -- \"No – yes.\"", "expect": "“Wait...” -- he -- “No – yes.”" },
+    { "name": "none moves nothing", "mode": "none", "text": "“a” „b“ \"c\"", "expect": "“a” „b“ \"c\"" }
   ]
 }
