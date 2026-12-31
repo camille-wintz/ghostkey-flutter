@@ -12,7 +12,7 @@ const _titleChars = 60;
 /// web to search, the book read only) and the page the block came from rides
 /// under the quote.
 Future<ChatArrival> askAbout(String projectId, BlockFace face, {ResearchRun? run}) async {
-  final source = _sourceOf(face, run);
+  final source = face.source?.url;
   final String draft;
   final String title;
   if (face.isPicture) {
@@ -38,12 +38,3 @@ Future<ChatArrival> askAbout(String projectId, BlockFace face, {ResearchRun? run
   );
   return ChatArrival(sessionId: session.id, draft: draft);
 }
-
-/// The run's source a block names at its end, matched by site or host.
-ResearchSource? sourceFor(BlockFace face, ResearchRun? run) {
-  final named = face.sourceName?.toLowerCase();
-  if (named == null || run == null) return null;
-  return run.sources.where((s) => s.site.toLowerCase() == named || s.host.toLowerCase() == named).firstOrNull;
-}
-
-String? _sourceOf(BlockFace face, ResearchRun? run) => sourceFor(face, run)?.url;

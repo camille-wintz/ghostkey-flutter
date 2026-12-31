@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../corkboard/block_face.dart';
 import '../../corkboard/board_editor.dart';
 import '../../ds/tokens.dart';
+import '../../server/dto/corkboard.dart';
 import '../../server/dto/media.dart';
 import '../../ui/button.dart';
 import '../../ui/press.dart';
@@ -22,21 +23,23 @@ Future<IdeaAction?> showIdeaSheet(
   required BoardEditor editor,
   required Map<String, MediaItem> items,
   required String blockId,
+  ResearchRun? run,
 }) {
   final block = editor.blocks.firstWhere((b) => b.id == blockId);
   final eyebrow = block.isNote ? 'Idea on ${editor.name}' : 'From your library';
   return showGkSheet<IdeaAction>(
     context,
     header: SheetHeader(eyebrow: eyebrow, onClose: () => Navigator.of(context).pop()),
-    builder: (sheet) => _IdeaSheet(editor: editor, items: items, blockId: blockId),
+    builder: (sheet) => _IdeaSheet(editor: editor, items: items, blockId: blockId, run: run),
   );
 }
 
 class _IdeaSheet extends StatefulWidget {
-  const _IdeaSheet({required this.editor, required this.items, required this.blockId});
+  const _IdeaSheet({required this.editor, required this.items, required this.blockId, this.run});
   final BoardEditor editor;
   final Map<String, MediaItem> items;
   final String blockId;
+  final ResearchRun? run;
 
   @override
   State<_IdeaSheet> createState() => _IdeaSheetState();
@@ -59,11 +62,11 @@ class _IdeaSheetState extends State<_IdeaSheet> {
   Widget build(BuildContext context) {
     final editor = widget.editor;
     final block = editor.blocks.firstWhere((b) => b.id == widget.blockId);
-    final face = faceOf(block, widget.items);
+    final face = faceOf(block, widget.items, run: widget.run);
     final parent = editor.blocks.where((b) => b.id == block.plugged?.into).firstOrNull;
     final kids = editor.blocks.where((b) => b.plugged?.into == block.id).toList();
     String label(String id) {
-      final f = faceOf(editor.blocks.firstWhere((b) => b.id == id), widget.items);
+      final f = faceOf(editor.blocks.firstWhere((b) => b.id == id), widget.items, run: widget.run);
       final text = f.title.isNotEmpty ? f.title : f.words;
       return text.trim().isEmpty ? 'An empty idea' : text.trim().split('\n').first;
     }

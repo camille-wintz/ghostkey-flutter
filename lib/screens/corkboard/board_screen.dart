@@ -66,7 +66,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   Future<void> _openIdea(String id) async {
     final editor = _editor!;
     editor.pick(id);
-    final action = await showIdeaSheet(context, editor: editor, items: _items, blockId: id);
+    final action = await showIdeaSheet(context, editor: editor, items: _items, blockId: id, run: _run);
     if (!mounted || action == null) return;
     switch (action) {
       case IdeaAction.grow:
@@ -82,7 +82,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
 
   void _grow(String id) {
     final editor = _editor!;
-    final grown = editor.growFrom(id, heightsOf(editor.blocks, _items));
+    final grown = editor.growFrom(id, heightsOf(editor.blocks, _items, run: _run));
     _viewer.currentState?.reveal(grown);
     _openIdea(grown);
   }
@@ -106,7 +106,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     if (block == null) return;
     final navigator = Navigator.of(context);
     try {
-      final arrival = await askAbout(widget.projectId, faceOf(block, _items), run: _run);
+      final arrival = await askAbout(widget.projectId, faceOf(block, _items, run: _run), run: _run);
       await navigator.pushNamed(PhantomScreen.route, arguments: arrival);
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(messageFor(e))));
@@ -220,10 +220,10 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         body: ListenableBuilder(
           listenable: editor,
           builder: (context, _) {
-            final heights = heightsOf(editor.blocks, items);
-            final faces = {for (final b in editor.blocks) b.id: faceOf(b, items)};
+            final heights = heightsOf(editor.blocks, items, run: run);
+            final faces = {for (final b in editor.blocks) b.id: faceOf(b, items, run: run)};
             final picked = editor.pickedBlock;
-            final source = picked == null ? null : sourceFor(faces[picked.id]!, run);
+            final source = picked == null ? null : faces[picked.id]!.source;
             return Stack(
               children: [
                 Positioned.fill(

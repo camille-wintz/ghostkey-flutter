@@ -131,8 +131,14 @@ class BoardViewerState extends State<BoardViewer> {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => editor.pick(null),
-                    child: RepaintBoundary(
-                      child: CustomPaint(painter: _DotGrid(origin: _frame!.topLeft)),
+                    child: ListenableBuilder(
+                      listenable: _camera,
+                      // Below half size the grid runs together into a wash;
+                      // the bare ground reads better there.
+                      builder: (context, grid) => Opacity(opacity: _scale < 0.5 ? 0 : 1, child: grid),
+                      child: RepaintBoundary(
+                        child: CustomPaint(painter: _DotGrid(origin: _frame!.topLeft)),
+                      ),
                     ),
                   ),
                 ),
@@ -160,7 +166,8 @@ class BoardViewerState extends State<BoardViewer> {
   }
 }
 
-/// The board's ground: a faint dot every 22 world units.
+/// The board's ground: a dot every 22 world units, at a whisper — the marks
+/// are the only light on it.
 class _DotGrid extends CustomPainter {
   _DotGrid({required this.origin});
   final Offset origin;
@@ -168,8 +175,8 @@ class _DotGrid extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Ds.edge
-      ..strokeWidth = 2.4
+      ..color = Ds.accentMix(8)
+      ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     const step = 22.0;
     final startX = -(origin.dx % step), startY = -(origin.dy % step);

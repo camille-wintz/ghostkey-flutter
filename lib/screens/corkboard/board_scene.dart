@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../corkboard/block_face.dart';
 import '../../corkboard/board_math.dart';
+import '../../corkboard/wires.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/corkboard.dart';
 import 'block_tile.dart';
@@ -28,6 +29,7 @@ class BoardScene extends StatelessWidget {
     this.onDrag,
     this.onDragEnd,
     this.frame,
+    this.grounded = true,
   });
 
   final List<BoardBlock> blocks;
@@ -46,11 +48,17 @@ class BoardScene extends StatelessWidget {
   /// Default: the blocks' bounds and a margin.
   final Rect? frame;
 
+  /// Whether words clear the ground under them. Off where the board is drawn
+  /// on something other than the window.
+  final bool grounded;
+
   Rect get _frame {
     if (frame != null) return frame!;
     final b = boundsOf(blocks, heights);
     return Rect.fromLTRB(b.x - sceneMargin, b.y - sceneMargin, b.right + sceneMargin, b.bottom + sceneMargin);
   }
+
+  BlockFace _faceOf(BoardBlock b) => faces[b.id] ?? const BlockFace(title: '', body: '');
 
   /// The world point at the scene's top-left.
   Offset get origin => _frame.topLeft;
@@ -60,6 +68,8 @@ class BoardScene extends StatelessWidget {
   Widget build(BuildContext context) {
     final o = origin;
     final ordered = [...blocks]..sort((a, b) => a.z.compareTo(b.z));
+    final branches = branchCounts(blocks);
+    WordsRole role(BoardBlock b) => roleOf(b, _faceOf(b), branches[b.id] ?? 0);
     final pickedBlock = blocks.where((b) => b.id == picked).firstOrNull;
     return SizedBox.fromSize(
       size: size,
@@ -68,7 +78,7 @@ class BoardScene extends StatelessWidget {
         children: [
           Positioned.fill(
             child: CustomPaint(
-              painter: WirePainter(blocks: blocks, heights: heights, origin: o, picked: picked),
+              painter: WirePainter(wires: wiresOf(blocks, faces, heights), origin: o),
             ),
           ),
           for (final b in ordered)
@@ -81,18 +91,25 @@ class BoardScene extends StatelessWidget {
                 onDrag: onDrag,
                 onDragEnd: onDragEnd,
                 child: BlockTile(
-                  face: faces[b.id] ?? const BlockFace(title: '', body: ''),
+                  face: _faceOf(b),
+                  role: role(b),
+                  branches: branches[b.id] ?? 0,
+                  color: markColor(b),
                   width: b.width,
                   height: heights[b.id] ?? 80,
                   picked: b.id == picked,
-                  tint: b.tint,
+                  grounded: grounded,
                 ),
               ),
             ),
           if (pickedBlock != null && onGrow != null)
             Positioned(
               left: pickedBlock.x + pickedBlock.width - o.dx - 8,
-              top: pickedBlock.y + (heights[pickedBlock.id] ?? 80) / 2 - o.dy - 22,
+              top:
+                  pickedBlock.y +
+                  sideY(_faceOf(pickedBlock), role(pickedBlock), heights[pickedBlock.id] ?? 80) -
+                  o.dy -
+                  22,
               child: _GrowKnob(onPressed: () => onGrow!(pickedBlock.id)),
             ),
         ],

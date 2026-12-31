@@ -30,7 +30,8 @@ class BoardHero extends ConsumerWidget {
     final pictures = blocks.where((b) => !b.isNote && items[b.itemId]?.isImage == true).length;
     final ideas = blocks.length - pictures;
 
-    final heights = heightsOf(blocks, items);
+    final run = ref.watch(researchRunsProvider(projectId)).value?.where((r) => r.boardId == board.id).firstOrNull;
+    final heights = heightsOf(blocks, items, run: run);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -50,8 +51,9 @@ class BoardHero extends ConsumerWidget {
                     child: FittedBox(
                       child: BoardScene(
                         blocks: blocks,
-                        faces: {for (final b in blocks) b.id: faceOf(b, items)},
+                        faces: {for (final b in blocks) b.id: faceOf(b, items, run: run)},
                         heights: heights,
+                        grounded: false,
                         frame: _previewFrame(blocks, heights),
                       ),
                     ),

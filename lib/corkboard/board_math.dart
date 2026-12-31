@@ -108,6 +108,16 @@ List<BoardBlock> wireUnder(List<BoardBlock> blocks, String childId, String paren
   return [for (final b in blocks) b.id == childId ? b.copyWith(plugged: Plug(parentId, Slot.right)) : b];
 }
 
+/// How many blocks branch from each block.
+Map<String, int> branchCounts(List<BoardBlock> blocks) {
+  final out = <String, int>{};
+  for (final b in blocks) {
+    final into = b.plugged?.into;
+    if (into != null) out[into] = (out[into] ?? 0) + 1;
+  }
+  return out;
+}
+
 Map<String, List<BoardBlock>> _children(List<BoardBlock> blocks) {
   final ids = {for (final b in blocks) b.id};
   final out = <String, List<BoardBlock>>{};
