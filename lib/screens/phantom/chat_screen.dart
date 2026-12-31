@@ -44,6 +44,7 @@ import 'review/review_screen.dart';
 import 'work_mode_ask.dart';
 
 /// The room: its list of chats, which it opens on, and the one opened from it.
+/// With no chat to list it opens on a new one, and back leaves the room.
 /// One widget holds both, so what the author typed, attached and picked
 /// survives a look at the list.
 ///
@@ -70,6 +71,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// The list's search is open.
   bool _searching = false;
+
+  /// The lists were kept from an earlier visit and are not being read again yet.
+  late bool _stale;
 
   /// What the author picked — session-wide, not persisted, applied per send.
   /// Null until they pick: the turn then names no model and the server's
@@ -119,10 +123,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (widget.arrival case final arrival?) WidgetsBinding.instance.addPostFrameCallback((_) => _arrive(arrival));
     // Events only reach the list while the room is open, so one kept from an
     // earlier visit is read again on the way in.
-    final kept = ref.exists(chatSessionsProvider(_projectId));
-    if (kept) {
+    _stale = ref.exists(chatSessionsProvider(_projectId));
+    if (_stale) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        _stale = false;
         ref.invalidate(chatSessionsProvider(_projectId));
       });
     }
@@ -205,6 +210,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (held == null) return;
     setState(() => _held = null);
     unawaited(_send(held.override));
+  }
+
+  /// Whether the list is known to have nothing in it: read, and no newer read
+  /// on its way. Not said of an empty book, whose new chat has no question to
+  /// open on.
+  bool _nothingSaved() {
+    final sessions = ref.watch(chatSessionsProvider(_projectId));
+    if (_stale || sessions.isLoading || sessions.hasError) return false;
+    final list = sessions.value;
+    return list != null && !list.emptyBook && list.sessions.isEmpty;
   }
 
   void _openThread() => setState(() {
@@ -337,6 +352,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       (_, _) => _scrollToEnd(),
     );
 
+    final nothingSaved = _nothingSaved();
+    if (_listing && nothingSaved) {
+      // Kept, not derived: the first message makes a chat to list, and must
+      // not bring the list up over it.
+      _listing = false;
+      _searching = false;
+    }
+    final backLeaves = widget.arrival != null || nothingSaved;
+
     if (_listing) {
       // Back closes the search before it leaves the room.
       return PopScope(
@@ -385,7 +409,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   title: title,
                   titleLabel: '$title, open your chats',
                   onBack: () => Navigator.of(context).maybePop(),
-                  backLabel: widget.arrival == null ? 'Back to your chats' : 'Back',
+                  backLabel: backLeaves ? 'Back' : 'Back to your chats',
                   onTitle: _openChats,
                   overArt: asking,
                   subtitle: switch ((opening, shownMode)) {
@@ -461,9 +485,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ),
     );
 
-    // The phone's own back leaves a chat for the list first.
+    // The phone's own back leaves a chat for the list first, when there is one.
     return PopScope(
-      canPop: widget.arrival != null,
+      canPop: backLeaves,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) _toList();
       },

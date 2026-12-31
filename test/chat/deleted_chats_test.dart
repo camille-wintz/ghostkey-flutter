@@ -103,7 +103,10 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+/// With no chat saved the room is on a new one, whose name unfolds the list.
 Future<void> _openTrash(WidgetTester tester) async {
+  await tester.tap(find.text('Phantom Memory'));
+  await _settle(tester);
   await tester.tap(find.text('Archive'));
   await _settle(tester);
 }
@@ -112,8 +115,6 @@ void main() {
   testWidgets('restoring a chat opens it and puts it back in the list', (tester) async {
     final server = _Server();
     await _openRoom(tester, server);
-    expect(find.text('No saved chats yet.'), findsOneWidget);
-
     await _openTrash(tester);
     expect(find.textContaining('12 messages'), findsOneWidget);
     await tester.tap(find.text('The lighthouse'));
