@@ -77,18 +77,25 @@ Future<JobOutcome> awaitJob(String projectId, JobSnapshot job, JobWatch watch) a
 /// finished in the gap, `JobFinished(null)`. A kind whose running slot is per
 /// subject (`book_analysis`, `edit_pass`) passes it, so the run attached to is
 /// this subject's and not a sibling's.
+///
+/// With [join] false the refusal is thrown instead: for a kind whose one slot
+/// is shared by different asks, where the run underway may be another's.
+/// [onStarted] is called with the first snapshot of the run this call started.
 Future<JobOutcome> runJobToCompletion(
   String projectId,
   String kind,
   Map<String, dynamic> params,
   JobWatch watch, {
   String? subject,
+  bool join = true,
+  void Function(JobSnapshot job)? onStarted,
 }) async {
   JobSnapshot job;
   try {
     job = await startJob(projectId, kind, params: params);
+    onStarted?.call(job);
   } on ServerError catch (e) {
-    if (e.code != 'job_running') rethrow;
+    if (e.code != 'job_running' || !join) rethrow;
     final running = (await listJobs(projectId))
         .where((j) => j.kind == kind && j.subject == subject && j.isRunning)
         .firstOrNull;

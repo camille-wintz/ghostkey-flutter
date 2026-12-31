@@ -43,6 +43,33 @@ QuoteRange? findUniqueQuoteRange(String doc, String quote) {
   return (from: foldedDoc.map[at], to: foldedDoc.map[at + foldedQuote.length - 1] + 1);
 }
 
+/// How many leading words of a quote the last tier of [findQuoteRange] looks for.
+const int _prefixWords = 4;
+
+/// Where to SCROLL for `quote` — the desk's `findQuoteRange`. Best effort,
+/// since a wrong guess costs a jump and not a sentence: the first copy when it
+/// repeats, and its opening words when the tail has drifted. Never for
+/// replacing text.
+QuoteRange? findQuoteRange(String doc, String quote) {
+  final trimmed = quote.trim();
+  if (trimmed.isEmpty) return null;
+  final exact = doc.indexOf(trimmed);
+  if (exact != -1) return (from: exact, to: exact + trimmed.length);
+
+  final foldedDoc = fold(doc);
+  final foldedQuote = fold(trimmed).text.trim();
+  if (foldedQuote.isEmpty) return null;
+  QuoteRange? find(String needle) {
+    final at = foldedDoc.text.indexOf(needle);
+    return at == -1 ? null : (from: foldedDoc.map[at], to: foldedDoc.map[at + needle.length - 1] + 1);
+  }
+
+  final whole = find(foldedQuote);
+  if (whole != null) return whole;
+  final words = foldedQuote.split(RegExp(r'\s+'));
+  return words.length <= _prefixWords ? null : find(words.take(_prefixWords).join(' '));
+}
+
 /// Why a note has no Accept.
 enum Unappliable {
   /// The model saw a problem and offered no wording, or offered what is

@@ -4,6 +4,30 @@ import 'package:ghostkey/core/locate_quote.dart';
 void main() {
   // findUniqueQuoteRange is pinned by the shared case list
   // (typography_test.dart, lib/core/typography/cases.json).
+  group('findQuoteRange, for scrolling', () {
+    String? found(String doc, String quote) => switch (findQuoteRange(doc, quote)) {
+      final r? => doc.substring(r.from, r.to),
+      null => null,
+    };
+
+    test('the first copy of a repeated quote', () {
+      expect(findQuoteRange('She smiled. She smiled.', 'She smiled.'), (from: 0, to: 11));
+    });
+
+    test('through typography', () {
+      expect(found('Then: “Don’t go.” He went.', '"Don\'t go."'), '“Don’t go.”');
+    });
+
+    test('by its opening words when the tail drifted', () {
+      expect(found('The lamp went out before dawn.', 'The lamp went out before she came.'), 'The lamp went out');
+    });
+
+    test('gone', () {
+      expect(findQuoteRange('A dog.', 'cat'), null);
+      expect(findQuoteRange('A dog.', '  '), null);
+    });
+  });
+
   group('resolveNote', () {
     test('no suggestion', () {
       expect((resolveNote('A cat.', 'cat', null) as NotApplicable).reason, Unappliable.noSuggestion);

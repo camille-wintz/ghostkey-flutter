@@ -56,6 +56,20 @@ abstract class JobRun extends Notifier<JobRunState> {
   /// result points.
   void onFinished(Object? result) {}
 
+  /// Whether a start refused with `job_running` watches the run underway. False
+  /// where that run may be for something else, and the refusal is said instead.
+  bool get joins => true;
+
+  /// A run this page started, as the server took it. Called even when the page
+  /// has gone meanwhile.
+  void onStarted(JobSnapshot job) {}
+
+  /// The run a page opened now takes up: the one going in this slot. A finished
+  /// row may be answered too; it settles at once.
+  Future<JobSnapshot?> findRun() async => (await listJobs(
+    key.projectId,
+  )).where((j) => j.kind == key.kind && j.subject == key.subject && j.isRunning).firstOrNull;
+
   @override
   JobRunState build() {
     Future.microtask(_attach);
@@ -64,8 +78,7 @@ abstract class JobRun extends Notifier<JobRunState> {
 
   Future<void> _attach() async {
     try {
-      final jobs = await listJobs(key.projectId);
-      final running = jobs.where((j) => j.kind == key.kind && j.subject == key.subject && j.isRunning).firstOrNull;
+      final running = await findRun();
       if (running == null || !ref.mounted || state.running) return;
       await _watch(() async => awaitJob(key.projectId, running, _watcher()), null);
     } catch (_) {
@@ -76,7 +89,18 @@ abstract class JobRun extends Notifier<JobRunState> {
   /// Start a run with the kind's own `params`.
   Future<void> start(Map<String, dynamic> params, {Object? tag}) async {
     if (state.running) return;
-    await _watch(() => runJobToCompletion(key.projectId, key.kind, params, _watcher(), subject: key.subject), tag);
+    await _watch(
+      () => runJobToCompletion(
+        key.projectId,
+        key.kind,
+        params,
+        _watcher(),
+        subject: key.subject,
+        join: joins,
+        onStarted: onStarted,
+      ),
+      tag,
+    );
   }
 
   /// Wait for the run underway to save its main answer

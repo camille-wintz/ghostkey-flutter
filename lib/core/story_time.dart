@@ -181,10 +181,16 @@ int _alignDown(int at, Precision unit, int n) {
   };
 }
 
+/// "12 Nov", as the ruler writes a day that needs its month.
+String formatDayMonth(int at) {
+  final p = toParts(at);
+  return '${p.day} ${_monthsShort[p.month - 1]}';
+}
+
 String _tickLabel(int at, Precision unit) {
   final p = toParts(at);
   final month = _monthsShort[p.month - 1];
-  final dayMonth = '${p.day} $month';
+  final dayMonth = formatDayMonth(at);
   return switch (unit) {
     Precision.year => '${p.year}',
     Precision.month => p.month == 1 ? '$month ${p.year}' : month,

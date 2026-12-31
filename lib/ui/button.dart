@@ -25,9 +25,13 @@ class GkButton extends StatelessWidget {
     this.wide = false,
     this.lit = false,
     this.leading,
+    this.semanticLabel,
   });
 
   final String label;
+
+  /// Said in place of [label] where the drawn word is cut short.
+  final String? semanticLabel;
   final VoidCallback? onPressed;
   final ButtonVariant variant;
 
@@ -63,11 +67,13 @@ class GkButton extends StatelessWidget {
     return Press(
       onPressed: onPressed,
       enabled: !inert,
-      semanticLabel: label,
+      semanticLabel: semanticLabel ?? label,
       builder: (context, pressed) => AnimatedContainer(
         duration: DsMotion.duration,
         height: wide ? 44 : DsGeom.ctl,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        // A wide one is sized by its page and centres its label: the inset is
+        // only what a long label may not run into.
+        padding: EdgeInsets.symmetric(horizontal: wide ? 10 : 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(DsGeom.radius),
           border: Border.all(

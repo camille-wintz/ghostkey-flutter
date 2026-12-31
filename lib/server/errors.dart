@@ -96,6 +96,7 @@ const Map<String, String> _messages = {
   'email_send_failed': "The mail didn't go out. Try again in a moment.",
   'network_error': 'Could not reach the server. Check your connection.',
   'upstream_error': 'The transcription service is unavailable right now.',
+  'render_unavailable': 'The PDF could not be made just now. Try again in a moment.',
   'server_error': 'The server hit a problem. Try again in a moment.',
   'content_too_large': 'That capture is too large.',
   'quota_exceeded': "You've used up this week's credits.",
@@ -104,6 +105,9 @@ const Map<String, String> _messages = {
   'invalid_model': 'That model is not available.',
   'refusal': 'The model declined to answer that one.',
   'empty_response': 'The model returned nothing. Try again.',
+  'empty_bible': 'There are no cards to export yet.',
+  'too_big_for_pdf': 'This bible holds too many pictures for a PDF made here. Send it as a web page, or make the PDF on a computer.',
+  'invalid_series': 'That series no longer exists.',
   'name_taken': 'Something else already goes by that name.',
   'unsupported_format': 'That is not a manuscript this can read. Import a .docx, an .epub, a .pdf or a .txt.',
   'scrivener_index': "That is Scrivener's .scrivx file, which only lists the project's documents. Import a .docx, an .epub, a .pdf or a .txt exported from Scrivener instead.",
@@ -112,7 +116,21 @@ const Map<String, String> _messages = {
   'no_text':
       'There is no text in that file to import. A scanned PDF is pictures of pages — '
       'export the manuscript from the program you wrote it in and import that.',
+  'unsupported_file':
+      'A world bible can come in as .docx, .pdf, .md or .txt, as a spreadsheet '
+      '(.csv, .tsv or .xlsx), or as a .zip of those files.',
+  'invalid_file': "That file couldn't be read. A scanned PDF has no text in it to import.",
+  'empty_body': 'That file is empty.',
+  'no_sections':
+      'That document has no headings to read entries from. Give each character, place or thing its own '
+      'heading — or import a spreadsheet, where each row is one entry.',
+  'no_entities': 'Nothing in that file read as a world bible entry.',
   'turn_running': 'PhantomMemory is still answering your last message here. Reopen this conversation in a minute to read the answer, then send again.',
+  'version_limit': 'A book holds fifty versions. Delete one you no longer need, then tag this one.',
+  'not_deleted': 'That chapter is already back in the book.',
+  'draft_is_active': 'That is the draft you are writing in. Switch to another one before you delete it.',
+  'last_draft': 'A book keeps at least one draft, so its last one cannot be deleted.',
+  'draft_deleted': 'The draft this chapter was in is gone, so it has nowhere to go back to.',
   'unknown': 'Something went wrong. Please try again.',
 };
 

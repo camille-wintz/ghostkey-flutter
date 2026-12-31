@@ -5,10 +5,11 @@ import '../ds/tokens.dart';
 /// The brand's voice in a heading: Newsreader, semibold, on the brightest ink.
 /// Titles sound like a book; the app's own words do not.
 class BrandTitle extends StatelessWidget {
-  const BrandTitle(this.text, {super.key, this.size = BrandTitleSize.page, this.align});
+  const BrandTitle(this.text, {super.key, this.size = BrandTitleSize.page, this.align, this.maxLines});
   final String text;
   final BrandTitleSize size;
   final TextAlign? align;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +24,8 @@ class BrandTitle extends StatelessWidget {
       child: Text(
         text,
         textAlign: align,
+        maxLines: maxLines,
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
         style: DsStyle.prose(step, weight: FontWeight.w600),
       ),
     );

@@ -54,6 +54,11 @@ class Mirror {
   /// wipe would put the last account's book back.
   Future<void> _ops = Future.value();
 
+  /// A widget test's clock dies with the test, and work queued under it never
+  /// finishes; the next test starts its own line.
+  @visibleForTesting
+  void debugNewLine() => _ops = Future.value();
+
   static Future<Directory> _defaultRoot() async =>
       Directory('${(await getApplicationSupportDirectory()).path}${Platform.pathSeparator}mirror');
 
@@ -131,6 +136,20 @@ class Mirror {
       } catch (e) {
         // Best-effort: a missed write costs this copy offline, nothing online.
         debugPrint('[mirror] write failed for $key: $e');
+      }
+    });
+  }
+
+  /// Drop the copy under [key]: what it says is known to be wrong, and there
+  /// is no newer answer to keep yet.
+  Future<void> forget(String key) {
+    final file = _file(key);
+    return _ops = _ops.then((_) async {
+      try {
+        final target = await file;
+        if (target != null && await target.exists()) await target.delete();
+      } catch (e) {
+        debugPrint('[mirror] forget failed for $key: $e');
       }
     });
   }

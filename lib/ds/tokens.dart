@@ -74,6 +74,8 @@ abstract final class Ds {
   static final Color attention = _hex(0xd9a441);
   static final Color attention300 = _hex(0xedc888);
   static final Color attention400 = _hex(0xe2b45e);
+  /// The foot of a gold column in the words ledger; its head is attention400.
+  static final Color ledgerRoot = _hex(0x75521a);
   static final Color destructive = _hex(0xd4536a);
   static final Color done = _hex(0x45ad8a);
 

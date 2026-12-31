@@ -22,9 +22,25 @@ Future<ProjectFull> getProject(String id) async {
   final json = await mirror.readThrough(
     'project:$id',
     () async => (await apiFetch('/api/projects/$id', timeout: mirroredReadTimeout)).jsonObject(),
+    version: _metadataVersion,
   );
   return ProjectFull.fromJson(json);
 }
+
+/// [getProject] with no offline copy to fall back on: what the server says
+/// now, or a refusal.
+Future<ProjectFull> getProjectNow(String id) async {
+  final json = (await apiFetch('/api/projects/$id', timeout: mirroredReadTimeout)).jsonObject();
+  await mirror.remember('project:$id', json, version: _metadataVersion(json));
+  return ProjectFull.fromJson(json);
+}
+
+/// Drop the offline copy of a project whose chapters are no longer its own.
+Future<void> forgetHeldProject(String id) => mirror.forget('project:$id');
+
+/// Moves with every change of draft, so an answer asked for before one cannot
+/// be kept over an answer from after it.
+int? _metadataVersion(Json json) => asJson(json['project'])['metadata_version'] as int?;
 
 /// `starterChapter` asks the server to create the manuscript's first empty
 /// chapter, so a new book opens on something to write in.
@@ -68,6 +84,34 @@ Future<ProjectMeta> patchProject(
       'notes': ?notes?.map((n) => n.toJson()).toList(),
     },
   );
+  return ProjectMeta.fromJson(asJson(res.jsonObject()['project']));
+}
+
+/// How many quotation marks in the manuscript are not in [typography].
+Future<QuoteCount> countQuotes(String id, TypographyMode typography) async =>
+    QuoteCount.fromJson((await apiFetch('/api/projects/$id/quotes?typography=${typography.name}')).jsonObject());
+
+/// Sets every quotation mark in the manuscript in [typography]. Each changed
+/// chapter keeps its old text in its history.
+Future<QuoteCount> restyleQuotes(String id, TypographyMode typography) async => QuoteCount.fromJson(
+  (await apiFetch(
+    '/api/projects/$id/quotes',
+    method: 'POST',
+    body: {'typography': typography.name},
+    timeout: const Duration(minutes: 2),
+  )).jsonObject(),
+);
+
+/// Moves a book into a series. What follows it there is the server's to decide
+/// (its `lib/series/move.ts`); lib/series/moves.dart words it.
+Future<ProjectMeta> moveProjectToSeries(String id, String seriesId) async {
+  final res = await apiFetch('/api/projects/$id', method: 'PATCH', body: {'series_id': seriesId});
+  return ProjectMeta.fromJson(asJson(res.jsonObject()['project']));
+}
+
+/// Takes a book out of its series, into one of its own.
+Future<ProjectMeta> makeProjectStandalone(String id) async {
+  final res = await apiFetch('/api/projects/$id/standalone', method: 'POST');
   return ProjectMeta.fromJson(asJson(res.jsonObject()['project']));
 }
 
@@ -165,6 +209,14 @@ Future<DocumentDto> putDocument(String projectId, String documentId, String cont
   return _rememberDocument(projectId, asJson(res.jsonObject()['document']));
 }
 
+/// What moved in a chapter since its last saved version, in a sentence or two;
+/// null when there is no earlier version. The server keeps it against the
+/// chapter's `version`, so asking again costs no model call.
+Future<String?> getChangeNote(String projectId, String documentId) async {
+  final res = await apiFetch('/api/projects/$projectId/documents/$documentId/change-note', method: 'POST');
+  return res.jsonObject()['note'] as String?;
+}
+
 Future<DocumentDto> renameDocument(String projectId, String documentId, String filename) async {
   final res = await apiFetch(
     '/api/projects/$projectId/documents/$documentId',
@@ -259,6 +311,20 @@ Future<DocxImportStart> importProjectDocx(
     project: ProjectMeta.fromJson(asJson(json['project'])),
     job: JobSnapshot.fromJson(asJson(json['job'])),
   );
+}
+
+/// POST /api/projects/{id}/import-bible — file the author's own world bible
+/// into the series' cards. Additive, and unlike the manuscript's the cards
+/// commit in batches as the returned `bible_import` job runs. [filename] is
+/// required: its extension is what picks the reader.
+Future<JobSnapshot> importProjectBible(String projectId, Uint8List bytes, String filename) async {
+  final res = await apiFetch(
+    '/api/projects/$projectId/import-bible?name=${Uri.encodeQueryComponent(filename)}',
+    method: 'POST',
+    headers: {'Content-Type': 'application/octet-stream'},
+    body: bytes,
+  );
+  return JobSnapshot.fromJson(asJson(res.jsonObject()['job']));
 }
 
 /// The project's plan (the chapters' worklist), or null when it was never

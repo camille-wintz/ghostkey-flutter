@@ -31,6 +31,8 @@ class RoomTitleBar extends StatefulWidget {
     this.onTitle,
     this.titleLabel,
     this.trailing,
+    this.overArt = false,
+    this.line = true,
   });
 
   final String title;
@@ -52,6 +54,13 @@ class RoomTitleBar extends StatefulWidget {
 
   /// The one action this room's chrome carries, if it carries any.
   final Widget? trailing;
+
+  /// The bar lies on a picture that runs up behind it: no line under it.
+  final bool overArt;
+
+  /// The line that parts the bar from the page; off where the page opens on a
+  /// title of its own.
+  final bool line;
 
   @override
   State<RoomTitleBar> createState() => _RoomTitleBarState();
@@ -75,7 +84,7 @@ class _RoomTitleBarState extends State<RoomTitleBar> {
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Ds.edge)),
+        border: Border(bottom: BorderSide(color: widget.overArt || !widget.line ? const Color(0x00000000) : Ds.edge)),
       ),
       child: Row(
         children: [

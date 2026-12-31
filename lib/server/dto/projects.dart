@@ -449,6 +449,24 @@ class Series {
   );
 }
 
+/// One book of a series, as its reading order lists it.
+class SeriesBook {
+  const SeriesBook({required this.id, required this.title, required this.seriesIndex});
+  final String id;
+
+  /// The book's title, or its name when it has none.
+  final String title;
+
+  /// Its number in the series once ordered; books never ordered may share 0.
+  final int seriesIndex;
+
+  static SeriesBook fromJson(Json json) => SeriesBook(
+    id: asString(json['id']),
+    title: asString(json['title']),
+    seriesIndex: asInt(json['series_index']),
+  );
+}
+
 // ── The plan (the chapters' worklist; Mara's Chapters edits it) ──────────
 // Client-owned JSON server-side: the server validates `format_version` and
 // each chapter's `id`/`title` and passes everything else through. The full
@@ -490,6 +508,15 @@ enum PlanActionKind {
     PlanActionKind.lineEdit => 'To line edit',
     PlanActionKind.move => 'To move',
     PlanActionKind.delete => 'To delete',
+  };
+
+  /// The label at its shortest, where it stands beside others of its kind.
+  String get shortLabel => switch (this) {
+    PlanActionKind.write => 'To write',
+    PlanActionKind.rewrite => 'Rewrite',
+    PlanActionKind.lineEdit => 'Line edit',
+    PlanActionKind.move => 'Move',
+    PlanActionKind.delete => 'Delete',
   };
 
   /// Past tense, shown on a clean row as its last completed action.
@@ -848,4 +875,15 @@ class ProjectPlan {
   }
 
   Json toJson() => raw;
+}
+
+/// What moving a manuscript's quotation marks into one style changes: the
+/// chapters with a mark in another style, and those marks in all.
+class QuoteCount {
+  const QuoteCount({required this.chapters, required this.marks});
+
+  final int chapters;
+  final int marks;
+
+  static QuoteCount fromJson(Json json) => QuoteCount(chapters: asInt(json['chapters']), marks: asInt(json['marks']));
 }

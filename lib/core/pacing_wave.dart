@@ -19,23 +19,22 @@ List<Offset> wavePoints(List<double> values, Size box, {double pad = 12}) {
 
 /// A Catmull-Rom curve through the points as cubic Béziers — it passes through
 /// every chapter's value, so a peak on the curve is a chapter.
-Path wavePath(List<Offset> points) {
-  final path = Path();
-  if (points.isEmpty) return path;
-  path.moveTo(points.first.dx, points.first.dy);
+Iterable<({Offset c1, Offset c2, Offset to})> waveCurves(List<Offset> points) sync* {
   for (var i = 0; i < points.length - 1; i++) {
     final p0 = i > 0 ? points[i - 1] : points[i];
     final p1 = points[i];
     final p2 = points[i + 1];
     final p3 = i + 2 < points.length ? points[i + 2] : p2;
-    path.cubicTo(
-      p1.dx + (p2.dx - p0.dx) / 6,
-      p1.dy + (p2.dy - p0.dy) / 6,
-      p2.dx - (p3.dx - p1.dx) / 6,
-      p2.dy - (p3.dy - p1.dy) / 6,
-      p2.dx,
-      p2.dy,
-    );
+    yield (c1: p1 + (p2 - p0) / 6, c2: p2 - (p3 - p1) / 6, to: p2);
+  }
+}
+
+Path wavePath(List<Offset> points) {
+  final path = Path();
+  if (points.isEmpty) return path;
+  path.moveTo(points.first.dx, points.first.dy);
+  for (final c in waveCurves(points)) {
+    path.cubicTo(c.c1.dx, c.c1.dy, c.c2.dx, c.c2.dy, c.to.dx, c.to.dy);
   }
   return path;
 }

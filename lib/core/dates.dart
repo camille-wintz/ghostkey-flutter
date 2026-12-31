@@ -65,6 +65,34 @@ String relativeTime(String iso, {DateTime? now}) {
   return '${_longMonths[local.month - 1]} ${local.day}';
 }
 
+/// The block a list puts a stamp in: "Today", "This week" for the six days
+/// before it, then the month, with its year once that is not this one.
+String ageLabel(String iso, {DateTime? now}) {
+  final then = DateTime.tryParse(iso)?.toLocal();
+  if (then == null) return 'Undated';
+  final today = now ?? DateTime.now();
+  if (!then.isBefore(DateTime(today.year, today.month, today.day))) return 'Today';
+  if (!then.isBefore(DateTime(today.year, today.month, today.day - 6))) return 'This week';
+  final month = _longMonths[then.month - 1];
+  return then.year == today.year ? month : '$month ${then.year}';
+}
+
+/// A row's time at its shortest, for a list under [ageLabel]'s headings: "now",
+/// "5 min", "2 h" today, "Mon" this week, then "12 Dec".
+String formatListTime(String iso, {DateTime? now}) {
+  final then = DateTime.tryParse(iso)?.toLocal();
+  if (then == null) return '';
+  final today = now ?? DateTime.now();
+  if (!then.isBefore(DateTime(today.year, today.month, today.day))) {
+    final minutes = today.difference(then).inMinutes;
+    if (minutes < 1) return 'now';
+    return minutes < 60 ? '$minutes min' : '${minutes ~/ 60} h';
+  }
+  if (!then.isBefore(DateTime(today.year, today.month, today.day - 6))) return _weekdays[then.weekday - 1];
+  final day = '${then.day} ${_months[then.month - 1]}';
+  return then.year == today.year ? day : '$day ${then.year}';
+}
+
 /// A stored `YYYY-MM-DD` day as a plain date. It is already the author's
 /// local calendar day, so it is never passed through a timezone.
 DateTime? parseDay(String day) {
