@@ -1,7 +1,7 @@
 name: ghostkey
 description: Ghostkey — the writing app, on a phone.
 publish_to: 'none'
-version: 11.4.0+35
+version: 12.0.0+36
 
 environment:
   sdk: ^3.13.0
@@ -47,6 +47,9 @@ flutter:
     - assets/ectoplasm/
     # The signed-out opening screen: a drawing for each slide, and the suite's mark.
     - assets/landing/
+    # PhantomMemory before the first message: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/phantom/art).
+    - assets/phantom/
+    - assets/phantom/emblems/
   fonts:
     - family: Manrope
       fonts:

@@ -13,31 +13,45 @@ Cloud-only: sign-in required, every project lives on `../ghostkey-server`.
 **The editor, dictation and scan are the selling point; quality is
 load-bearing, feature count is not.**
 
-The rooms this app carries: **Apparition** (the editor; its home, above the
-chapter list, holds where you left off, the words chart, the manuscript band
-and the latest cat — Poltergeist's dashboard, folded in when that room and its
-tasks were removed on 2026-10-02; since 2026-10-08 the manuscript band, the
-range switch, the streak, the cat line and the daily target are hidden, their
-widgets kept, and the latest cat is a tile beside where you left off; "Find me
-a scene to write" was removed on 2026-10-14), **Veil** (the world
-bible), **Ectoplasm** (the series' maps, out of Veil on 2026-12-30: drawn from the
+The rooms this app carries: **Apparition** (the editor; its home, the
+Streaks tab, is the desk's landing in one column since 2026-12-30: the book's
+name under a moon, the chapter last edited as one big card, the word columns
+with their target line and range switch, the latest cat over the week's
+figures and the daily target, the snippets kept on the desk, and the
+manuscript band. The card says what changed in the chapter last: the server's
+change note, `changeNoteProvider`. A chapter with a critique has its margin
+notes in the "Notes & characters" sheet, read-only, each a tap from its passage:
+`chapter_comments_pane.dart`), **Veil** (the world
+bible; a character's page reads their arc in each book and asks Mara for one,
+`lib/veil/arcs.dart`, `arc_run.dart`), **Ectoplasm** (the series' maps, out of Veil on 2026-12-30: drawn from the
 book or a sketch, who is where, trips; Veil leads to it), **PhantomMemory** (chat), **Mara** (plot: since 2026-12-07 the desk's landing — Find plot
 (`plots_from_book`: the lines the book runs, then the pick made as an outline
 or a board, or talked through), start one by hand, and the book's plots, each
-opening on its page; `lib/mara/plots.dart`, `screens/mara/plots/`. Under it: the Outline, Cards — a board as a list, its order and
+opening on its page; `lib/mara/plots.dart`, `screens/mara/plots/`; since
+2026-12-30 also Plot your series, on a shape or read from the books in the
+order set there (`series_plot`; `lib/mara/series_plot.dart`), whose Generate
+chapters opens a `series` conversation). Under it: the Outline, Cards — a board as a list, its order and
 labels drawn as the desk's chains — and Chapters: the proposal or changeset
 the chat wrote, reviewed and committed, then the book's chapters with their
 notes and targets; since 2026-09-24, spec `../ghost-key/docs/mara-phone-plan.md`),
-**Wisp** (editing: line edits per chapter, continuity, the theme /
+**Wisp** (editing: a critique's margin notes read on the book's pages,
+the note under the page and its passage lit, `screens/wisp/critique/margin/`;
+line edits per chapter, continuity, the theme /
 pacing / genre analyses, the reverse outline — its chapter review is
-PhantomMemory's; a line edit from the chat over several chapters is a batch,
+PhantomMemory's; a whole report is kept as a note or shared as a PDF the
+server draws, `screens/wisp/report_tools.dart`; a line edit from the chat over several chapters is a batch,
 `screens/phantom/review/batch_review.dart`, `../ghostkey-server/docs/batch-jobs-plan.md`),
 **Ouija Board** (corkboards: a board drawn as the desk's mind map, read
 again as an outline; ideas grow from the picked one with the plus and are
 wired by picking, never dragged; and research — a question, the sources to
 keep, a board drawn from them; since 2026-12-07), **Revenant** (the series'
-timelines one at a time, read-only, plus Find timelines since 2026-12-14:
-`lib/timelines/find.dart`; dating and editing stay on the desk), plus dictation and scan
+timelines one at a time, plus Find timelines since 2026-12-14:
+`lib/timelines/find.dart`; since 2026-12-30 an event is dated, edited and
+deleted in the sheet a tap opens — `lib/timelines/point_draft.dart`,
+`point_writes.dart` — or held and dragged to another date on the board,
+`event_carry.dart`; a typed date is read by the
+server's `…/when`, not here; making timelines and events, and eras, stay on
+the desk), plus dictation and scan
 landing in the editor. Glamour is a desk room and never comes here. The chat's review views mount
 Mara's own components (the card list, the outline editor, the Chapters view);
 a Mara board's writes are the server's one-card routes, never a whole-map PUT
@@ -126,6 +140,9 @@ lib/
   core/                     pure modules (see above)
   access/                   capability (optimistic until the snapshot lands) · plans
   editor/ autosave/         editor_controller · inline_markdown | the autosave owner · draft journal
+  inline_edit/              the selected-text tools (Rephrase, Thesaurus, Format dialogue): an answer
+                            belongs to the exact selection in the exact text it was asked about, and
+                            only EditorController.replaceIfUnchanged writes it, one edit, undone whole
   rewards/                  the writing rewards as the phone sees them: RewardClaimer (the
                             chapter editor calls it after a save lands; the SERVER decides
                             every reward — ghostkey-server lib/rewards) · the strike (strike.dart
@@ -135,7 +152,18 @@ lib/
                             the ticks, the cat shelf — reads from rewards/providers.dart
                             (rewardsProvider by window: 30 days, 365 only while Apparition's home
                             shows the year), account-wide; ledger.dart cuts it into week / month /
-                            year columns, week_line.dart words the week.
+                            year columns, week_stats.dart words the week.
+  scenes/                   one scene of a chapter on its own: SceneView (the chapter's controller stays the
+                            one text; a scene is a second controller over its slice, synced both ways),
+                            the slicing (scene_slice), chapterScenesProvider
+  snippets/                 a kept passage beside the chapter it came from (read-only here)
+  drafts/                   the book's drafts: save everything first, ask, read the book again
+                            (pages in screens/apparition/drafts/). A switch changes every
+                            chapter id, and the server still takes a write to the old one
+  recovery/                 what the book used to be: a chapter's versions, the book's, deleted
+                            chapters (pages in screens/apparition/recovery/). An open chapter is
+                            only ever restored through its editor (OpenChapter → Autosave.replace):
+                            its words are saved and kept as a version before the older ones land
   dictation/ scan/          recorder channel · session (live first, chunks when it fails, with
                             the audio live never answered sent on) · live.dart (the
                             /ws/dictation socket) · policy + room meter · silence pass ·
@@ -160,7 +188,9 @@ lib/
     shelf/ account/         the shelf (home, cards, the new-novel sheet, notices) · account
     project/                project_root · project_home · cover · backdrop · room_row · room_entering
     apparition/ veil/ phantom/ mara/ wisp/ corkboard/ ectoplasm/   the rooms (apparition/home/: the home's sections
-                            and the pushed cats screen)
+                            and the pushed cats screen; apparition/nav/: the
+                            Chapters and Notes pages — nav_extents owns every row's height, so
+                            the drag, the landing and the pinned folder heading agree)
     media/                  the library picker (openLibraryPicker): Veil's portrait and gallery
                             and the chat's picture door open it
 ```
