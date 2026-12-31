@@ -30,7 +30,12 @@ Future<T?> showAnchoredPanel<T>(
   /// control to unfold from — a room with nothing selected opening its own
   /// list — and the panel then grows from the top of the screen instead.
   Rect? anchor,
+
+  /// A dropdown of a few rows rather than a long list: as wide as its control,
+  /// as tall as its rows, and above the control when that is where the room is.
+  bool fit = false,
 }) {
+  final above = fit && _opensAbove(context, anchor);
   return showGeneralDialog<T>(
     context: context,
     useRootNavigator: false,
@@ -40,6 +45,8 @@ Future<T?> showAnchoredPanel<T>(
     transitionDuration: DsMotion.screenIn,
     pageBuilder: (context, _, _) => _Panel(
       anchor: anchor,
+      fit: fit,
+      above: above,
       child: Builder(builder: builder),
     ),
     transitionBuilder: (context, animation, _, child) {
@@ -48,15 +55,20 @@ Future<T?> showAnchoredPanel<T>(
         opacity: curved,
         child: ScaleTransition(
           scale: Tween(begin: 0.94, end: 1.0).animate(curved),
-          // Along the panel's top edge, over the middle of what opened it: the
+          // Along the panel's near edge, over the middle of what opened it: the
           // growth reads as coming out of the control, not out of the screen.
-          alignment: Alignment(_originX(context, anchor), -1),
+          alignment: Alignment(fit ? 0 : _originX(context, anchor), above ? 1 : -1),
           child: child,
         ),
       );
     },
   );
 }
+
+/// Whether a dropdown has more room over its control than under it, once the
+/// control is far enough down that the rows may not fit below.
+bool _opensAbove(BuildContext context, Rect? anchor) =>
+    anchor != null && anchor.bottom > MediaQuery.sizeOf(context).height * 0.6;
 
 /// The anchor's centre as a fraction of the panel's width, in `Alignment`'s
 /// -1..1. Centred when there is no anchor.
@@ -76,27 +88,40 @@ Rect? anchorRectOf(GlobalKey key) {
 }
 
 /// The surface: hung under the anchor and run to the bottom of the screen,
-/// because what it holds is a list long enough to need the room.
+/// because what it holds is a list long enough to need the room. A [fit] one
+/// hugs its rows instead.
 class _Panel extends StatelessWidget {
-  const _Panel({required this.anchor, required this.child});
+  const _Panel({required this.anchor, required this.fit, required this.above, required this.child});
   final Rect? anchor;
+  final bool fit;
+  final bool above;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
     final top = (anchor?.bottom ?? padding.top) + _gap;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(_margin, top, _margin, _margin + padding.bottom),
-      child: Material(
-        color: Ds.panel,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DsGeom.radius),
-          side: BorderSide(color: Ds.edgeHi),
-        ),
-        child: child,
+    final surface = Material(
+      color: Ds.panel,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DsGeom.radius),
+        side: BorderSide(color: Ds.edgeHi),
       ),
+      child: child,
+    );
+    if (!fit) {
+      return Padding(padding: EdgeInsets.fromLTRB(_margin, top, _margin, _margin + padding.bottom), child: surface);
+    }
+    final screen = MediaQuery.sizeOf(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        anchor?.left ?? _margin,
+        above ? _margin + padding.top : top,
+        anchor == null ? _margin : screen.width - anchor!.right,
+        above ? screen.height - anchor!.top + _gap : _margin + padding.bottom,
+      ),
+      child: Align(alignment: above ? Alignment.bottomCenter : Alignment.topCenter, child: surface),
     );
   }
 }

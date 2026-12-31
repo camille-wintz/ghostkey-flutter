@@ -25,6 +25,7 @@ class GkButton extends StatelessWidget {
     this.wide = false,
     this.lit = false,
     this.leading,
+    this.trailing,
     this.semanticLabel,
   });
 
@@ -52,6 +53,9 @@ class GkButton extends StatelessWidget {
   /// it; hand it something already the size it should be. An icon without a
   /// colour of its own takes the label's.
   final Widget? leading;
+
+  /// A mark after the label: the chevron of a button that unfolds a menu.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +124,13 @@ class GkButton extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (trailing != null) ...[
+                        const SizedBox(width: 10),
+                        IconTheme.merge(
+                          data: IconThemeData(color: ink),
+                          child: trailing!,
+                        ),
+                      ],
                     ],
                   ),
           ),

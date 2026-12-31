@@ -7,16 +7,20 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../ds/tokens.dart';
 import '../../server/errors.dart';
 import '../../server/providers.dart';
+import '../../ui/anchored_panel.dart';
 import '../../ui/button.dart';
+import '../../ui/menu_sheet.dart';
 import '../../ui/text.dart';
 import '../../wisp/report_pdf.dart';
 import '../../wisp/save_note.dart';
 
 enum _Note { idle, saving, saved }
 
-/// One row over a finished report: keep it as a note in the book, or take it
-/// out of the app as a PDF. A preview has neither: both are padlocked and say
-/// which plan opens the whole report.
+enum _Way { note, pdf, word }
+
+/// Export over a finished report: one button that unfolds the ways to keep it —
+/// a note in the book, a PDF, and the Word file where it has one. On a preview
+/// the first two are padlocked and say which plan opens the whole report.
 class ReportTools extends ConsumerStatefulWidget {
   const ReportTools({
     super.key,
@@ -33,7 +37,7 @@ class ReportTools extends ConsumerStatefulWidget {
   final String noteName;
   final String noteText;
 
-  /// What to print, asked when the button is pressed; null when the author
+  /// What to print, asked when its row is picked; null when the author
   /// closed the question instead.
   final FutureOr<ReportPdf?> Function() pdf;
 
@@ -51,6 +55,7 @@ class ReportTools extends ConsumerStatefulWidget {
 }
 
 class _ReportToolsState extends ConsumerState<ReportTools> {
+  final _button = GlobalKey();
   _Note _note = _Note.idle;
   bool _exporting = false;
   bool _wording = false;
@@ -120,56 +125,63 @@ class _ReportToolsState extends ConsumerState<ReportTools> {
     }
   }
 
+  Future<void> _open() async {
+    final locked = widget.onLocked;
+    IconData icon(IconData open) => locked == null ? open : LucideIcons.lock;
+    final way = await showAnchoredPanel<_Way>(
+      context,
+      anchor: anchorRectOf(_button),
+      label: 'Export',
+      fit: true,
+      builder: (panel) {
+        void pick(_Way way) => Navigator.of(panel).pop(way);
+        return SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MenuRow(icon: icon(LucideIcons.filePlus2), label: 'Save as note', onPressed: () => pick(_Way.note)),
+              MenuRow(icon: icon(LucideIcons.fileText), label: 'Save as PDF', onPressed: () => pick(_Way.pdf)),
+              if (widget.word != null)
+                MenuRow(
+                  icon: LucideIcons.fileDown,
+                  label: 'Download DOCX with comments',
+                  onPressed: () => pick(_Way.word),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (way == null || !mounted) return;
+    switch (way) {
+      case _Way.note:
+        locked == null ? await _save() : locked();
+      case _Way.pdf:
+        locked == null ? await _export() : locked();
+      case _Way.word:
+        await _word();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final locked = widget.onLocked;
     final saved = _note == _Note.saved;
-    Icon icon(IconData open) => Icon(locked == null ? open : LucideIcons.lock, size: 14, color: Ds.mid);
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: GkButton(
-                  label: saved ? 'Saved' : 'Note',
-                  semanticLabel: saved ? 'Saved to notes' : 'Save as note',
-                  variant: ButtonVariant.outline,
-                  wide: true,
-                  busy: _note == _Note.saving,
-                  onPressed: locked ?? (saved ? () {} : _save),
-                  leading: saved ? Icon(LucideIcons.check, size: 14, color: Ds.done) : icon(LucideIcons.filePlus2),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: GkButton(
-                  label: 'PDF',
-                  semanticLabel: 'Export PDF',
-                  variant: ButtonVariant.outline,
-                  wide: true,
-                  busy: _exporting,
-                  onPressed: locked ?? _export,
-                  leading: icon(LucideIcons.share),
-                ),
-              ),
-              if (widget.word != null) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: GkButton(
-                    label: 'Word',
-                    semanticLabel: 'Word file with comments',
-                    variant: ButtonVariant.outline,
-                    wide: true,
-                    busy: _wording,
-                    onPressed: _word,
-                    leading: Icon(LucideIcons.fileDown, size: 14, color: Ds.mid),
-                  ),
-                ),
-              ],
-            ],
+          GkButton(
+            key: _button,
+            label: saved ? 'Saved to notes' : 'Export',
+            variant: ButtonVariant.outline,
+            wide: true,
+            busy: _note == _Note.saving || _exporting || _wording,
+            onPressed: _open,
+            leading: saved
+                ? Icon(LucideIcons.check, size: 14, color: Ds.done)
+                : const Icon(LucideIcons.share, size: 14),
+            trailing: const Icon(LucideIcons.chevronDown, size: 14),
           ),
           if (_error case final error?) ...[
             const SizedBox(height: 10),

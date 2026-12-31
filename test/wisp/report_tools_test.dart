@@ -15,26 +15,39 @@ Finder _button(String label) => find.byWidgetPredicate((w) => w is GkButton && (
 void main() {
   late List<String> did;
 
-  Future<void> show(WidgetTester tester, {VoidCallback? onLocked, ReportPdf? pdf = _pdf, Object? failure}) async {
+  Future<void> show(
+    WidgetTester tester, {
+    VoidCallback? onLocked,
+    ReportPdf? pdf = _pdf,
+    Object? failure,
+    bool word = false,
+    bool low = false,
+  }) async {
     did = [];
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
           home: Scaffold(
-            body: ReportTools(
-              projectId: 'p',
-              noteName: 'Pacing',
-              noteText: 'It climbs.',
-              pdf: () => pdf,
-              onLocked: onLocked,
-              save: (projectId, {required name, required text}) async {
-                if (failure != null) throw failure;
-                did.add('note $projectId $name: $text');
-              },
-              share: (report) async {
-                if (failure != null) throw failure;
-                did.add('pdf ${report.bookTitle} ${report.name}');
-              },
+            body: Column(
+              children: [
+                if (low) const Spacer(),
+                ReportTools(
+                  projectId: 'p',
+                  noteName: 'Pacing',
+                  noteText: 'It climbs.',
+                  pdf: () => pdf,
+                  onLocked: onLocked,
+                  word: word ? () async => did.add('word') : null,
+                  save: (projectId, {required name, required text}) async {
+                    if (failure != null) throw failure;
+                    did.add('note $projectId $name: $text');
+                  },
+                  share: (report) async {
+                    if (failure != null) throw failure;
+                    did.add('pdf ${report.bookTitle} ${report.name}');
+                  },
+                ),
+              ],
             ),
           ),
         ),
@@ -42,42 +55,66 @@ void main() {
     );
   }
 
+  Future<void> pick(WidgetTester tester, String way) async {
+    await tester.tap(_button('Export'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(way));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('a whole report is saved as a note and shared as a PDF', (tester) async {
     await show(tester);
-    await tester.tap(_button('Save as note'));
-    await tester.pump();
+    await pick(tester, 'Save as note');
     expect(_button('Saved to notes'), findsOneWidget);
-    // A second tap while it says so makes no second note.
-    await tester.tap(_button('Saved to notes'));
     await tester.pump(const Duration(seconds: 2));
-    expect(_button('Save as note'), findsOneWidget);
-    await tester.tap(_button('Export PDF'));
-    await tester.pump();
+    await pick(tester, 'Save as PDF');
     expect(did, ['note p Pacing: It climbs.', 'pdf The Lamp Pacing']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Word file is offered only where there is one, on every plan', (tester) async {
+    await show(tester);
+    await tester.tap(_button('Export'));
+    await tester.pumpAndSettle();
+    expect(find.text('Download DOCX with comments'), findsNothing);
+    await tester.tapAt(const Offset(5, 590));
+    await tester.pumpAndSettle();
+    expect(find.text('Save as PDF'), findsNothing);
+
+    var walls = 0;
+    await show(tester, onLocked: () => walls++, word: true);
+    await pick(tester, 'Download DOCX with comments');
+    expect(did, ['word']);
+    expect(walls, 0);
+  });
+
+  testWidgets('low on the page the menu opens above its button', (tester) async {
+    await show(tester, word: true, low: true);
+    await tester.tap(_button('Export'));
+    await tester.pumpAndSettle();
+    final button = tester.getRect(_button('Export'));
+    expect(tester.getRect(find.text('Download DOCX with comments')).bottom, lessThan(button.top));
   });
 
   testWidgets('a preview has neither: both raise the wall', (tester) async {
     var walls = 0;
     await show(tester, onLocked: () => walls++);
-    await tester.tap(_button('Save as note'));
-    await tester.tap(_button('Export PDF'));
-    await tester.pump();
+    await pick(tester, 'Save as note');
+    await pick(tester, 'Save as PDF');
     expect(walls, 2);
     expect(did, isEmpty);
   });
 
-  testWidgets('a refusal is said under the buttons', (tester) async {
+  testWidgets('a refusal is said under the button', (tester) async {
     await show(tester, failure: ServerError('render_unavailable', 503));
-    await tester.tap(_button('Export PDF'));
-    await tester.pump();
+    await pick(tester, 'Save as PDF');
     expect(find.textContaining('The PDF could not be made'), findsOneWidget);
-    expect(_button('Export PDF'), findsOneWidget);
+    expect(_button('Export'), findsOneWidget);
   });
 
   testWidgets('closing the question exports nothing', (tester) async {
     await show(tester, pdf: null);
-    await tester.tap(_button('Export PDF'));
-    await tester.pump();
+    await pick(tester, 'Save as PDF');
     expect(did, isEmpty);
   });
 
