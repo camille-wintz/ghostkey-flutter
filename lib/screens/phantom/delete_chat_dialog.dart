@@ -12,11 +12,6 @@ Future<bool> confirmDeleteChat(BuildContext context, {required String title}) =>
   body: '“$title” moves to the Archive. You can restore it from there.',
 );
 
-/// A work plan's delete. Its conversations are not deleted with it — they
-/// return to the flat list — and the dialog says so.
-Future<bool> confirmDeletePlan(BuildContext context, {required String name}) =>
-    _confirmDelete(context, heading: 'Delete the plan “$name”?', body: 'Its conversations stay.');
-
 Future<bool> _confirmDelete(BuildContext context, {required String heading, required String body}) async {
   final confirmed = await showDialog<bool>(
     context: context,

@@ -16,7 +16,7 @@ void main() {
   final now = DateTime(2026, 12, 30, 14);
 
   test('blocks: today, the six days before it, then months', () {
-    final entries = drawerEntries(const [], [
+    final entries = drawerEntries([
       _chat('a', at: DateTime(2026, 12, 30, 0, 5)),
       _chat('b', at: DateTime(2026, 12, 29, 23, 50)),
       _chat('c', at: DateTime(2026, 12, 24, 1)),

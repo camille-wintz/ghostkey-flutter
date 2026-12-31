@@ -17,15 +17,12 @@ import 'chat_search_list.dart';
 import 'deleted_chats_door.dart';
 import 'deleted_chats_sheet.dart';
 import 'new_chat_button.dart';
-import 'plan_row.dart';
 import 'session_actions.dart';
 import 'session_row.dart';
 
 /// The room's chats — its first screen ([page], under the room's own bar), and
-/// unfolded from an open chat's title: the work plans with their conversations
-/// set in under each (tap a plan for a new chat under it), the saved sessions
-/// under no plan by age, newest first (long-press either to rename or delete),
-/// the door to the deleted ones, and under them all the press that starts a new
+/// unfolded from an open chat's title: the saved sessions by age, newest first
+/// (long-press one to rename or delete), the door to the deleted ones, and under them all the press that starts a new
 /// one, with the weekly quota line.
 ///
 /// Unfolded, its head is Apparition's — the same [PanelHead] the chapter list
@@ -60,10 +57,9 @@ class ChatSessionsPanel extends ConsumerWidget {
     final title = ref.watch(projectProvider(projectId)).value?.project.displayTitle ?? 'Project';
     final count = sessions.value?.sessions.length;
 
-    SessionRow row(ChatSessionSummary session, {bool nested = false, String? passage}) => SessionRow(
+    SessionRow row(ChatSessionSummary session, {String? passage}) => SessionRow(
       key: ValueKey(session.id),
       session: session,
-      nested: nested,
       passage: passage,
       active: session.id == activeId,
       onPressed: () {
@@ -120,11 +116,8 @@ class ChatSessionsPanel extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     AsyncValue<ChatSessionList> sessions,
-    SessionRow Function(ChatSessionSummary session, {bool nested}) row,
+    SessionRow Function(ChatSessionSummary session) row,
   ) {
-    // A plans listing that fails leaves the chats as they were: flat.
-    final plans = ref.watch(workPlansProvider(projectId)).value ?? const [];
-    final activePlanId = ref.watch(conversationProvider(projectId).select((s) => s.workPlanId));
     final deleted = ref.watch(deletedChatsProvider(projectId)).value?.length;
     final conversation = ref.read(conversationProvider(projectId).notifier);
 
@@ -138,7 +131,7 @@ class ChatSessionsPanel extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         switch (sessions) {
-          AsyncValue(value: (:final sessions, emptyBook: _)?) => switch (drawerEntries(plans, sessions)) {
+          AsyncValue(value: (:final sessions, emptyBook: _)?) => switch (drawerEntries(sessions)) {
             final entries when entries.isEmpty => note('No saved chats yet.'),
             final entries => SliverList.builder(
               itemCount: entries.length,
@@ -147,17 +140,7 @@ class ChatSessionsPanel extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(ChatListRow.margin, 12, ChatListRow.margin, 4),
                   child: Semantics(header: true, child: Eyebrow(label)),
                 ),
-                DrawerPlan(:final plan) => PlanRow(
-                  key: ValueKey('plan:${plan.id}'),
-                  plan: plan,
-                  active: plan.id == activePlanId,
-                  onPressed: () {
-                    conversation.newChat(plan: (id: plan.id, name: plan.name));
-                    onOpened();
-                  },
-                  onLongPress: () => showPlanActions(context, ref, projectId: projectId, plan: plan),
-                ),
-                DrawerSession(:final session, :final nested) => row(session, nested: nested),
+                DrawerSession(:final session) => row(session),
               },
             ),
           },

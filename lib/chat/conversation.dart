@@ -70,7 +70,6 @@ class ConversationState {
     this.loading = false,
     this.error,
     this.view,
-    this.workPlanId,
     this.workMode,
     this.pickedMode,
   });
@@ -100,10 +99,6 @@ class ConversationState {
   /// What this conversation's tools last opened — the session row's `view`,
   /// and what the Review button shows.
   final ChatView? view;
-
-  /// The work plan this conversation works under: the session row's, or the
-  /// one the author started a fresh chat from (the first message carries it).
-  final String? workPlanId;
 
   /// What the conversation is for, as its row keeps it — null for a new
   /// conversation or one made before modes.
@@ -139,8 +134,6 @@ class ConversationState {
     bool clearError = false,
     ChatView? view,
     bool clearView = false,
-    String? workPlanId,
-    bool clearWorkPlan = false,
     ChatWorkMode? workMode,
     ChatWorkMode? pickedMode,
   }) => ConversationState(
@@ -153,7 +146,6 @@ class ConversationState {
     loading: loading ?? this.loading,
     error: clearError ? null : (error ?? this.error),
     view: clearView ? null : (view ?? this.view),
-    workPlanId: clearWorkPlan ? null : (workPlanId ?? this.workPlanId),
     workMode: workMode ?? this.workMode,
     pickedMode: pickedMode ?? this.pickedMode,
   );
@@ -174,7 +166,6 @@ class ConversationApi {
     String? model,
     required String manuscript,
     ChatView? view,
-    String? workPlanId,
     String? approves,
     ChatWorkMode? mode,
   }) => sendMessage(
@@ -186,7 +177,6 @@ class ConversationApi {
     model: model,
     manuscript: manuscript,
     view: view,
-    workPlanId: workPlanId,
     approves: approves,
     mode: mode,
   );
@@ -285,7 +275,6 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
         model: model,
         manuscript: manuscript,
         view: state.view,
-        workPlanId: state.workPlanId,
         approves: approves,
         mode: state.workMode == null ? state.pickedMode : null,
       );
@@ -301,7 +290,6 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
         live: state.live ?? LiveAnswer(),
         posting: false,
         view: session?.view,
-        workPlanId: session?.workPlanId,
         workMode: session?.workMode,
       );
       _armSilence();
@@ -352,17 +340,10 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
     await _reread();
   }
 
-  /// A fresh conversation — under [plan] when the author started it from
-  /// one: the plan is open beside it from the first message, and the
-  /// conversation that message starts is filed under it.
-  void newChat({({String id, String name})? plan}) {
+  /// A fresh conversation.
+  void newChat() {
     _switch();
-    state = plan == null
-        ? const ConversationState()
-        : ConversationState(
-            view: ChatView(kind: ChatViewKind.workPlan, id: plan.id, title: plan.name),
-            workPlanId: plan.id,
-          );
+    state = const ConversationState();
   }
 
   /// Bring a deleted conversation back into the list. Throws what the server
@@ -371,15 +352,6 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
     await _api.restore(projectId, sessionId);
     _invalidateSessions();
     ref.invalidate(deletedChatsProvider(projectId));
-  }
-
-  /// A plan was deleted: this conversation is no longer under it, and a
-  /// fresh one must not name it in its first message (the server would 404).
-  void forgetPlan(String planId) {
-    final view = state.view;
-    final showing = view?.kind == ChatViewKind.workPlan && view?.id == planId;
-    if (state.workPlanId != planId && !showing) return;
-    state = state.copyWith(clearWorkPlan: state.workPlanId == planId, clearView: showing);
   }
 
   /// The author's pick of what the conversation is for. One whose row has a
@@ -544,7 +516,6 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
       stopping: state.stopping && conversation.status != ConversationStatus.idle,
       error: state.error,
       view: session.view,
-      workPlanId: session.workPlanId,
       workMode: session.workMode,
       pickedMode: state.pickedMode,
     );
@@ -561,7 +532,6 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
           ref.invalidate(authoredOutlineProvider(projectId));
         case ChatRole.assistant:
           ref.invalidate(quotaProvider);
-          if (m.result?.workPlanId != null) ref.invalidate(workPlansProvider(projectId));
         case ChatRole.user || ChatRole.unknown:
           break;
       }

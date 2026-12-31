@@ -20,7 +20,7 @@ class _QuietConversation extends ConversationNotifier {
   ConversationState build() => const ConversationState();
 
   @override
-  void newChat({({String id, String name})? plan}) => state = const ConversationState();
+  void newChat() => state = const ConversationState();
 
   @override
   Future<void> selectSession(String id) async => state = ConversationState(sessionId: id);
@@ -47,7 +47,6 @@ void main() {
         overrides: [
           projectProvider('p').overrideWith((ref) async => project),
           chatSessionsProvider('p').overrideWith((ref) async => (sessions: [session], emptyBook: false)),
-          workPlansProvider('p').overrideWith((ref) async => const []),
           quotaProvider.overrideWith((ref) async => throw StateError('no server')),
           chatModelsProvider.overrideWith((ref) => null),
           conversationProvider('p').overrideWith(_QuietConversation.new),

@@ -35,7 +35,6 @@ Future<ProjectFull> readChangedBook(ProviderContainer container, String projectI
     ..invalidate(projectPlanProvider(projectId))
     ..invalidate(projectDraftsProvider(projectId))
     ..invalidate(chatSessionsProvider(projectId))
-    ..invalidate(workPlansProvider(projectId))
     ..invalidate(chapterMomentsProvider)
     ..invalidate(projectsProvider);
   return drawn;

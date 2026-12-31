@@ -2,7 +2,6 @@ import '../client.dart';
 import '../dto/chat.dart';
 import '../dto/chat_conversation.dart';
 import '../dto/json.dart';
-import '../dto/work_plan.dart';
 
 // /api/projects/:id/chat/* — sessions, messages and the conversation read.
 // The chat's whole engine (prompts, tools, model protocols, the transcript
@@ -34,20 +33,13 @@ Future<ChatSession> createSession(String projectId, {required String title, Chat
   return ChatSession.fromJson(asJson(res.jsonObject()['session']));
 }
 
-/// `workPlanId` moves the conversation under a plan; this app never moves one
-/// out, so null means "leave it". `workMode` is the author's pick of what it
-/// is for. The transcript is the server's: a PATCH never carries messages.
-Future<ChatSession> patchSession(
-  String projectId,
-  String sessionId, {
-  String? title,
-  String? workPlanId,
-  ChatWorkMode? workMode,
-}) async {
+/// `workMode` is the author's pick of what the conversation is for. The
+/// transcript is the server's: a PATCH never carries messages.
+Future<ChatSession> patchSession(String projectId, String sessionId, {String? title, ChatWorkMode? workMode}) async {
   final res = await apiFetch(
     '${_base(projectId)}/sessions/${Uri.encodeComponent(sessionId)}',
     method: 'PATCH',
-    body: {'title': ?title, 'work_plan_id': ?workPlanId, 'work_mode': ?workMode?.wire},
+    body: {'title': ?title, 'work_mode': ?workMode?.wire},
   );
   return ChatSession.fromJson(asJson(res.jsonObject()['session']));
 }
@@ -76,35 +68,6 @@ Future<void> restoreSession(String projectId, String sessionId) async {
   await apiFetch('${_base(projectId)}/sessions/${Uri.encodeComponent(sessionId)}/restore', method: 'POST');
 }
 
-String _plans(String projectId) => '/api/projects/${Uri.encodeComponent(projectId)}/work-plans';
-
-/// The project's work plans, most recently changed first.
-Future<List<WorkPlanSummary>> listWorkPlans(String projectId) async {
-  final res = await apiFetch(_plans(projectId));
-  return asJsonList(res.jsonObject()['work_plans']).map(WorkPlanSummary.fromJson).toList();
-}
-
-Future<WorkPlan> getWorkPlan(String projectId, String planId) async {
-  final res = await apiFetch('${_plans(projectId)}/${Uri.encodeComponent(planId)}');
-  return WorkPlan.fromJson(asJson(res.jsonObject()['work_plan']));
-}
-
-/// Rename and/or save the text. `baseVersion` makes a text save conditional:
-/// a miss is 409 `version_conflict` (the chat wrote the plan meanwhile).
-Future<WorkPlan> patchWorkPlan(String projectId, String planId, {String? name, String? text, int? baseVersion}) async {
-  final res = await apiFetch(
-    '${_plans(projectId)}/${Uri.encodeComponent(planId)}',
-    method: 'PATCH',
-    body: {'name': ?name, 'text': ?text, 'base_version': ?baseVersion},
-  );
-  return WorkPlan.fromJson(asJson(res.jsonObject()['work_plan']));
-}
-
-/// For good. Its conversations stay, under no plan.
-Future<void> deleteWorkPlan(String projectId, String planId) async {
-  await apiFetch('${_plans(projectId)}/${Uri.encodeComponent(planId)}', method: 'DELETE');
-}
-
 /// Ask the server to reflect over sessions updated since the last pass. It
 /// gates on staleness itself, so calling it on every room open is cheap.
 Future<void> postReflect(String projectId) async {
@@ -119,9 +82,8 @@ Future<void> postReflect(String projectId) async {
 /// answered by the server whether or not this app stays to watch. [id] is the
 /// client's and makes a resend the same message (200 `resent`), so a send
 /// that failed on the network is retried with the id it had. No [sessionId]:
-/// the message starts a conversation, created under [workPlanId] with [view]
-/// beside it. A 402 / 403 refusal records nothing and throws the
-/// [ServerError] the client parses (`quota` / `denial`).
+/// the message starts a conversation, created with [view] beside it. A 402 /
+/// 403 refusal records nothing and throws the [ServerError] the client parses (`quota` / `denial`).
 Future<ChatSendResult> sendMessage(
   String projectId, {
   required String id,
@@ -131,7 +93,6 @@ Future<ChatSendResult> sendMessage(
   String? model,
   required String manuscript,
   ChatView? view,
-  String? workPlanId,
   String? approves,
   ChatWorkMode? mode,
 }) async {
@@ -146,7 +107,6 @@ Future<ChatSendResult> sendMessage(
       model: model,
       manuscript: manuscript,
       view: view,
-      workPlanId: workPlanId,
       approves: approves,
       mode: mode,
     ),
@@ -154,8 +114,8 @@ Future<ChatSendResult> sendMessage(
   return ChatSendResult.fromJson(res.jsonObject());
 }
 
-/// The send's body. [view] and [workPlanId] belong to a conversation the
-/// message starts, so they go only without a [sessionId]; `manuscript`
+/// The send's body. [view] belongs to a conversation the message starts, so it
+/// goes only without a [sessionId]; `manuscript`
 /// ("write" / "read_only") goes every time — the server's default is
 /// read-only, the app's is write. [mode] is what the conversation is for, sent
 /// on a conversation's first message and on the next one of a conversation
@@ -168,7 +128,6 @@ Json sendMessageBody({
   String? model,
   required String manuscript,
   ChatView? view,
-  String? workPlanId,
   String? approves,
   ChatWorkMode? mode,
 }) => {
@@ -186,7 +145,6 @@ Json sendMessageBody({
   'approves': ?approves,
   'mode': ?mode?.wire,
   if (sessionId == null) 'view': ?view?.toJson(),
-  if (sessionId == null) 'work_plan_id': ?workPlanId,
 };
 
 /// The conversation as it stands: every message in order, a running answer

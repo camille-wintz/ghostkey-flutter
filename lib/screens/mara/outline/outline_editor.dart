@@ -17,7 +17,7 @@ class OutlineEditor extends StatelessWidget {
   final FieldAutosave autosave;
   final bool readOnly;
 
-  /// What an empty page says. The chat's work plan wears this editor too.
+  /// What an empty page says.
   final String hint;
 
   /// Why it is read-only, said where the save line goes.

@@ -10,8 +10,7 @@ import 'pulse.dart';
 
 /// One saved chat in the list: its drawing, its title, when it last moved, and
 /// how the last thing said in it begins — or, while the server is answering
-/// in it, that it is. Long-press for rename / delete. [nested] sets it in
-/// under the work plan it belongs to.
+/// in it, that it is. Long-press for rename / delete.
 class SessionRow extends StatelessWidget {
   const SessionRow({
     super.key,
@@ -19,7 +18,6 @@ class SessionRow extends StatelessWidget {
     required this.active,
     required this.onPressed,
     required this.onLongPress,
-    this.nested = false,
     this.passage,
   });
 
@@ -27,7 +25,6 @@ class SessionRow extends StatelessWidget {
   final bool active;
   final VoidCallback onPressed;
   final VoidCallback onLongPress;
-  final bool nested;
 
   /// Found by a search: the passage that holds the words, in place of the
   /// chat's last line and given the room to show them.
@@ -39,11 +36,10 @@ class SessionRow extends StatelessWidget {
     final answering = passage == null && session.status != ConversationStatus.idle;
     final line = passage ?? session.preview;
     return ChatListRow(
-      leading: EmblemTile(chatEmblem(session.id, session.workMode).name, size: nested ? 36 : ChatListRow.tile),
+      leading: EmblemTile(chatEmblem(session.id, session.workMode).name, size: ChatListRow.tile),
       title: title,
       semanticLabel: title,
       active: active,
-      inset: nested ? 20 : 0,
       onPressed: onPressed,
       onLongPress: onLongPress,
       trailing: Text(formatListTime(session.updatedAt)),

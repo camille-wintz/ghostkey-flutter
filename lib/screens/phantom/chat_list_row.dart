@@ -15,7 +15,6 @@ class ChatListRow extends StatelessWidget {
     this.onLongPress,
     this.trailing,
     this.line,
-    this.inset = 0,
     this.active = false,
   });
 
@@ -26,7 +25,7 @@ class ChatListRow extends StatelessWidget {
   static const double margin = 24;
 
   /// The drawing's side.
-  static const double tile = 44;
+  static const double tile = 50;
 
   final Widget leading;
   final String title;
@@ -35,9 +34,6 @@ class ChatListRow extends StatelessWidget {
   final VoidCallback? onLongPress;
   final Widget? trailing;
   final Widget? line;
-
-  /// Set in under the row above by this much.
-  final double inset;
 
   /// The open one.
   final bool active;
@@ -49,8 +45,8 @@ class ChatListRow extends StatelessWidget {
     semanticLabel: semanticLabel,
     builder: (context, pressed) => AnimatedContainer(
       duration: DsMotion.duration,
-      constraints: const BoxConstraints(minHeight: 50),
-      padding: EdgeInsets.fromLTRB(margin + inset, 3, margin, 3),
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(horizontal: margin, vertical: 7),
       color: pressed ? Ds.veil : (active ? Ds.accentMix(10) : const Color(0x00000000)),
       child: Row(
         children: [

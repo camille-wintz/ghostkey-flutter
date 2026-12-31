@@ -59,7 +59,6 @@ class ReviewButton extends StatelessWidget {
     ChatViewKind.board => LucideIcons.layoutGrid,
     ChatViewKind.outline || ChatViewKind.chapters => LucideIcons.listTree,
     ChatViewKind.image => LucideIcons.image,
-    ChatViewKind.workPlan => LucideIcons.listChecks,
     ChatViewKind.batch => LucideIcons.penLine,
     ChatViewKind.map => LucideIcons.map,
     ChatViewKind.ad || ChatViewKind.brand || ChatViewKind.illusion => LucideIcons.palette,
@@ -75,7 +74,6 @@ String reviewTitle(ChatView view) => switch (view.title?.trim()) {
     ChatViewKind.outline => 'Outline',
     ChatViewKind.chapters => 'Chapters',
     ChatViewKind.image => 'Picture',
-    ChatViewKind.workPlan => 'Plan',
     ChatViewKind.batch => 'Line edit',
     ChatViewKind.map => 'Map',
     ChatViewKind.ad => 'Ad',
@@ -85,13 +83,12 @@ String reviewTitle(ChatView view) => switch (view.title?.trim()) {
 };
 
 /// Whether the phone can open what a view names: a chapter, a board, a
-/// picture, a work plan and a map need their id; the outline and the chapters are the book's one of
-/// each.
+/// picture and a map need their id; the outline and the chapters are the
+/// book's one of each.
 bool canReview(ChatView view) => switch (view.kind) {
   ChatViewKind.chapter ||
   ChatViewKind.board ||
   ChatViewKind.image ||
-  ChatViewKind.workPlan ||
   ChatViewKind.batch ||
   ChatViewKind.map => view.id != null,
   ChatViewKind.outline || ChatViewKind.chapters => true,

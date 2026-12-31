@@ -84,7 +84,6 @@ Future<void> _openRoom(WidgetTester tester, _Server server, {bool Function()? li
               DeletedChatSession.fromJson({'id': id, 'title': id, 'message_count': 12, 'deleted_at': _stamp}),
           ];
         }),
-        workPlansProvider('p').overrideWith((ref) async => const []),
         quotaProvider.overrideWith((ref) async => throw StateError('no server')),
         chatModelsProvider.overrideWith((ref) => null),
         realtimeProvider.overrideWithValue(_SilentFeed()),

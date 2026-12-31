@@ -124,7 +124,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.invalidate(chatSessionsProvider(_projectId));
-        ref.invalidate(workPlansProvider(_projectId));
       });
     }
   }

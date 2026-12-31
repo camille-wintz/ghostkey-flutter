@@ -134,7 +134,6 @@ class FakeApi extends ConversationApi {
     String? model,
     required String manuscript,
     ChatView? view,
-    String? workPlanId,
     String? approves,
     ChatWorkMode? mode,
   }) async {

@@ -129,7 +129,6 @@ class ChatSessionSummary {
     required this.title,
     required this.version,
     required this.updatedAt,
-    this.workPlanId,
     this.workMode,
     this.status = ConversationStatus.idle,
     this.preview,
@@ -138,9 +137,6 @@ class ChatSessionSummary {
   final String title;
   final int version;
   final String updatedAt;
-
-  /// The work plan this conversation works under, or null.
-  final String? workPlanId;
 
   /// What it is for; null for one made before modes.
   final ChatWorkMode? workMode;
@@ -158,7 +154,6 @@ class ChatSessionSummary {
     title: asString(json['title']),
     version: asInt(json['version']),
     updatedAt: asString(json['updated_at']),
-    workPlanId: nonEmptyString(json['work_plan_id']),
     workMode: ChatWorkMode.fromWire(json['work_mode']),
     status: ConversationStatus.fromWire(json['status']),
     preview: nonEmptyString(json['preview']),
@@ -214,10 +209,8 @@ enum ConversationStatus {
 /// What a turn opened for the author to look at: a chapter (`id` is the
 /// document id), one of their boards (`id` is the StoryMap id), the Outline
 /// page or the Chapters page (neither carries an id), or a picture (`id` is
-/// the media item id), or a work plan (`id` is the plan id), or a design: a
-/// map, an ad, the brand, a print layout. The desk seats
-/// it beside
-/// the conversation; the phone reviews it behind a button. `title` is a
+/// the media item id), or a design: a map, an ad, the brand, a print layout.
+/// The desk seats it beside the conversation; the phone reviews it behind a button. `title` is a
 /// courtesy for a header; the id is the address.
 class ChatView {
   const ChatView({required this.kind, this.id, this.title});
@@ -242,7 +235,6 @@ enum ChatViewKind {
   outline('outline'),
   chapters('chapters'),
   image('image'),
-  workPlan('work_plan'),
   batch('batch'),
   map('map', design: true),
   ad('ad', design: true),
@@ -266,7 +258,6 @@ class ChatSession extends ChatSessionSummary {
     required super.updatedAt,
     required this.projectId,
     required this.createdAt,
-    super.workPlanId,
     super.workMode,
     this.view,
   });
@@ -281,7 +272,6 @@ class ChatSession extends ChatSessionSummary {
     updatedAt: asString(json['updated_at']),
     projectId: asString(json['project_id']),
     createdAt: asString(json['created_at']),
-    workPlanId: nonEmptyString(json['work_plan_id']),
     workMode: ChatWorkMode.fromWire(json['work_mode']),
     view: ChatView.fromJson(json['view']),
   );
@@ -397,7 +387,6 @@ class ChatAnswerResult {
     this.batches = const [],
     this.model,
     this.switchedFrom,
-    this.workPlanId,
   });
   final List<ChatSavedNote> savedNotes;
   final List<ChatChapterEdit> chapterEdits;
@@ -411,10 +400,6 @@ class ChatAnswerResult {
   /// that model can't see and [model] answered instead.
   final String? switchedFrom;
 
-  /// The work plan this answer worked under — started, taken up, or the one
-  /// the conversation already had.
-  final String? workPlanId;
-
   ChatTurnEdits get edits => ChatTurnEdits(chapterEdits: chapterEdits, bibleEdits: bibleEdits, batches: batches);
 
   static ChatAnswerResult? fromJson(Object? json) {
@@ -427,7 +412,6 @@ class ChatAnswerResult {
       batches: _list(map['batches']).map(ChatBatchStart.fromJson).toList(),
       model: nonEmptyString(map['model']),
       switchedFrom: nonEmptyString(map['switched_from']),
-      workPlanId: nonEmptyString(map['workPlanId']),
     );
   }
 }
