@@ -36,7 +36,9 @@ class ResearchSourcesRun extends JobRun {
   @override
   Duration get patience => const Duration(minutes: 10);
 
-  Future<void> research(String prompt) => start({'prompt': prompt});
+  /// [urls] are the author's own links, read and checked like the rest.
+  Future<void> research(String prompt, {List<String> urls = const []}) =>
+      start({'prompt': prompt, if (urls.isNotEmpty) 'urls': urls});
 
   @override
   void onFinished(Object? result) {

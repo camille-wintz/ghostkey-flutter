@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 400" width="390" height="400">
+<defs><clipPath id="lens"><circle cx="195" cy="210" r="80"/></clipPath></defs>
+<g clip-path="url(#lens)"><path d="M105,276c30-16,56-10,84,0s66,12,96-10v40H105Z" fill="#2fae9a"/></g>
+<path d="M122,196c4-21,15-38,32-48" fill="none" stroke="#d3f3ea" stroke-width="6" stroke-linecap="round"/>
+<circle cx="195" cy="318" r="4" fill="#d3f3ea"/><path d="M195,335q1.4,7.6,9,9-7.6,1.4-9,9-1.4-7.6-9-9Q193.6,342.6,195,335Z" fill="#d3f3ea"/>
+<circle cx="166" cy="314" r="3" fill="#d3f3ea"/><circle cx="224" cy="314" r="3" fill="#a3d8cb"/>
+</svg>

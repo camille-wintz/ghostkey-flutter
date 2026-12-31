@@ -10,23 +10,29 @@ import '../../ui/text.dart';
 import 'research_gathering.dart';
 import 'research_run_screen.dart';
 
-/// "What do you need to know?" — one question, one button. While the
+/// "What do you need to know?" — one question, the author's own links if they
+/// have some, one button. While the
 /// sources are gathered this page shows the gathering, and it keeps going if
 /// the author leaves; when it lands, the sources take its place.
 class ResearchStartScreen extends ConsumerStatefulWidget {
-  const ResearchStartScreen({super.key, required this.projectId});
+  const ResearchStartScreen({super.key, required this.projectId, this.question = ''});
   final String projectId;
+
+  /// Asked already, on the page that led here.
+  final String question;
 
   @override
   ConsumerState<ResearchStartScreen> createState() => _ResearchStartScreenState();
 }
 
 class _ResearchStartScreenState extends ConsumerState<ResearchStartScreen> {
-  final _question = TextEditingController();
+  late final _question = TextEditingController(text: widget.question);
+  final _links = TextEditingController();
 
   @override
   void dispose() {
     _question.dispose();
+    _links.dispose();
     super.dispose();
   }
 
@@ -34,7 +40,9 @@ class _ResearchStartScreenState extends ConsumerState<ResearchStartScreen> {
     final prompt = _question.text.trim();
     if (prompt.isEmpty) return;
     FocusScope.of(context).unfocus();
-    await ref.read(researchSourcesRunProvider(widget.projectId).notifier).research(prompt);
+    await ref
+        .read(researchSourcesRunProvider(widget.projectId).notifier)
+        .research(prompt, urls: _links.text.split(RegExp(r'\s+')).where((l) => l.isNotEmpty).toList());
   }
 
   void _landed(String? runId) {
@@ -103,6 +111,17 @@ class _ResearchStartScreenState extends ConsumerState<ResearchStartScreen> {
                         Text(
                           'Say what you want to know, in up to 2,000 characters.',
                           style: DsStyle.ui(DsText.ui, color: Ds.low),
+                        ),
+                        const SizedBox(height: 24),
+                        const Eyebrow('Links of your own, if you have some'),
+                        const SizedBox(height: 8),
+                        GkField(
+                          controller: _links,
+                          placeholder: 'One web address a line',
+                          keyboardType: TextInputType.multiline,
+                          autocorrect: false,
+                          minLines: 2,
+                          maxLines: 5,
                         ),
                         if (job.error != null) ...[
                           const SizedBox(height: 16),

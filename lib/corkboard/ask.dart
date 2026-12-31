@@ -31,10 +31,20 @@ Future<ChatArrival> askAbout(String projectId, BlockFace face, {ResearchRun? run
     ].join('\n');
     title = [face.title, face.body].where((s) => s.isNotEmpty).join(' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   }
-  final session = await createSession(
-    projectId,
-    title: title.length > _titleChars ? '${title.substring(0, _titleChars - 1)}…' : title,
-    workMode: run == null ? null : 'research',
-  );
+  final session = await createSession(projectId, title: _short(title), workMode: run == null ? null : 'research');
   return ChatArrival(sessionId: session.id, draft: draft);
 }
+
+/// "Ask the board": a fresh research conversation with the question sent. It
+/// reads the book, the boards' sources and the web, and can draw a board from
+/// what it finds.
+Future<ChatArrival> askTheBoard(String projectId, String question) async {
+  final session = await createSession(
+    projectId,
+    title: _short(question.replaceAll(RegExp(r'\s+'), ' ')),
+    workMode: 'research',
+  );
+  return ChatArrival(sessionId: session.id, ask: question);
+}
+
+String _short(String title) => title.length > _titleChars ? '${title.substring(0, _titleChars - 1)}…' : title;

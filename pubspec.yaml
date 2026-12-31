@@ -48,6 +48,8 @@ flutter:
     - assets/ectoplasm/
     # Mara before the first plot: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/mara/art).
     - assets/mara/
+    # Ouija Board before its first board: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/corkboard/art).
+    - assets/corkboard/
     # The signed-out opening screen: a drawing for each slide, and the suite's mark.
     - assets/landing/
     # PhantomMemory before the first message: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/phantom/art).
