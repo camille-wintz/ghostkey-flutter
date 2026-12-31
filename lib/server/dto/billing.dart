@@ -50,14 +50,24 @@ class PlanGrant {
   );
 }
 
-/// The Stripe subscription as the account screen needs it.
+/// The subscription as the account screen needs it.
 class SubscriptionRecord {
   const SubscriptionRecord({
     required this.plan,
     required this.status,
     required this.cancelAtPeriodEnd,
     required this.currentPeriodEnd,
+    this.provider = 'stripe',
+    this.pendingPlan,
+    this.pendingPlanAt,
   });
+
+  /// Who bills it: `google_play` when it was bought in this app.
+  final String provider;
+
+  /// The plan it moves to at [pendingPlanAt], when a move is booked.
+  final Plan? pendingPlan;
+  final String? pendingPlanAt;
 
   final Plan plan;
   final String status;
@@ -69,6 +79,9 @@ class SubscriptionRecord {
     status: asString(json['status']),
     cancelAtPeriodEnd: asBool(json['cancel_at_period_end']),
     currentPeriodEnd: asString(json['current_period_end']),
+    provider: json['provider'] as String? ?? 'stripe',
+    pendingPlan: json['pending_plan'] == null ? null : Plan.fromWire(json['pending_plan'] as String?),
+    pendingPlanAt: json['pending_plan_at'] as String?,
   );
 }
 
@@ -291,9 +304,6 @@ class FeatureQuota {
   /// Runs bought and not yet spent. They sit outside the window — a top-up pack
   /// does not expire with it — so a meter reading "5 / 5" can still have runs
   /// behind it. Shown beside the bar rather than folded into it.
-  ///
-  /// Mobile does not sell packs (Play bills digital goods its own way); this is
-  /// here so the balance an author bought elsewhere is visible on the phone.
   final int extras;
 
   /// The size of the newest pack or grant behind [extras] — what a bought bar

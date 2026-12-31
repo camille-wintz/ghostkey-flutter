@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../access/web_account.dart';
 import '../../core/dates.dart';
 import '../../ds/tokens.dart';
+import '../../purchases/plans_link.dart';
 import '../../ui/surface.dart';
 import '../../server/dto/billing.dart';
 import '../../ui/notice_modal.dart';
-import '../../ui/press.dart';
 
 /// The 402 face, for every room: which counter ran out, how much of it was
-/// used, when it comes back, and the way to the website where the plan is
-/// managed. The link is a pointer, not a sell — mobile reports and never
-/// sells, so the one button only dismisses.
+/// used, when it comes back, and the way to the plans and credits the app
+/// sells. The one button only dismisses.
 ///
 /// `snapshot` is the counter as the cached quota read has it, for its cadence
 /// and extras; `refused` is the 402 body when the server refused, whose
@@ -51,7 +49,7 @@ Future<void> showQuotaNotice(BuildContext context, {required FeatureQuota? snaps
               ? null
               : 'Resets on $resets',
         ),
-      const _ManageLink(),
+      const PlansLink(),
     ],
   );
 }
@@ -99,35 +97,6 @@ class _QuotaFacts extends StatelessWidget {
             Text(resets, style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _ManageLink extends StatelessWidget {
-  const _ManageLink();
-
-  @override
-  Widget build(BuildContext context) {
-    return Press(
-      onPressed: () => openWebAccount(context),
-      semanticLabel: 'Manage your account options on ghost-key.app',
-      builder: (context, pressed) => Text.rich(
-        TextSpan(
-          style: DsStyle.ui(DsText.body, color: Ds.mid),
-          children: [
-            const TextSpan(text: 'Manage your account options '),
-            TextSpan(
-              text: 'here',
-              style: TextStyle(
-                color: pressed ? Ds.hi : Ds.accent,
-                decoration: TextDecoration.underline,
-                decorationColor: Ds.accent,
-              ),
-            ),
-            const TextSpan(text: ', on ghost-key.app.'),
-          ],
-        ),
       ),
     );
   }

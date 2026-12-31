@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ghostkey/access/quota_refusals.dart';
+import 'package:ghostkey/purchases/shelf.dart';
 import 'package:ghostkey/screens/project/project_root.dart';
 import 'package:ghostkey/screens/veil/entity_arcs.dart';
 import 'package:ghostkey/server/config.dart';
 import 'package:ghostkey/server/dto/bible.dart';
+import 'package:ghostkey/server/dto/store.dart';
 import 'package:ghostkey/server/plots/api.dart';
 import 'package:ghostkey/server/providers.dart';
 import 'package:ghostkey/ui/button.dart';
@@ -158,6 +160,7 @@ Future<void> _open(WidgetTester tester, BibleEntity entity) async {
         accessProvider.overrideWith((ref) => throw UnimplementedError()),
         quotaProvider.overrideWith((ref) => throw UnimplementedError()),
         arcMemoryProvider.overrideWithValue(_memory),
+        storeShelfProvider.overrideWith((ref) async => StoreShelf.empty),
       ],
       child: MaterialApp(
         home: ProjectScope(

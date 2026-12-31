@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../access/capability.dart';
 import '../../access/plans.dart';
+import '../../purchases/plans_link.dart';
 import '../../server/dto/bible.dart';
 import '../../server/errors.dart';
 import '../../ui/notice_modal.dart';
@@ -47,8 +48,8 @@ Future<void> unhideEntity(BuildContext context, WidgetRef ref, String projectId,
   }
 }
 
-/// What a locked Generate says when tapped: which plan opens it, and nothing
-/// to buy — mobile reports and never sells.
+/// What a locked Generate says when tapped: which plan opens it, and the way
+/// to it.
 void _explainLock(BuildContext context, CapabilityState state) {
   final plan = state.requiredPlan != null ? planName(state.requiredPlan!) : null;
   final what = state.label ?? 'Generating the world bible';
@@ -63,6 +64,7 @@ void _explainLock(BuildContext context, CapabilityState state) {
             ? '$plan and the plans above it can read the manuscript for its characters, places and terms. Reading a bible that already exists works on every plan.'
             : 'A higher plan can read the manuscript for its characters, places and terms. Reading a bible that already exists works on every plan.',
       ),
+      const PlansLink(),
     ],
   );
 }

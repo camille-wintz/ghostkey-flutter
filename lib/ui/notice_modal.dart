@@ -4,8 +4,8 @@ import '../ds/tokens.dart';
 import 'button.dart';
 
 /// The shell the notices share: a dimmed page, a card that grows with its
-/// content, an eyebrow, a title and one dismiss button. Mobile sells nothing,
-/// so there is never a second, competing action.
+/// content, an eyebrow, a title and one dismiss button. Any
+/// other way on is a quiet line among the children, never a second button.
 Future<void> showNoticeModal(
   BuildContext context, {
   required String eyebrow,

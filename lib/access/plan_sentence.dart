@@ -3,8 +3,7 @@ import 'plans.dart';
 
 /// What put the account on its plan, in a line; null when there is nothing to
 /// say. The words of the desk's `billingSentence`, except that a failed renewal
-/// points at no purchase: "Manage plan" under it opens the web account, where
-/// the way back is offered.
+/// points at no purchase.
 String? planSentence(SubscriptionSnapshot? snapshot) {
   if (snapshot == null) return null;
   final SubscriptionSnapshot(:grant, :subscription) = snapshot;
@@ -14,6 +13,10 @@ String? planSentence(SubscriptionSnapshot? snapshot) {
 
   final date = formatBillingDate(subscription.currentPeriodEnd);
   if (subscription.cancelAtPeriodEnd) return 'Ends on $date.';
+  if (subscription.pendingPlan case final next?) {
+    final on = subscription.pendingPlanAt == null ? date : formatBillingDate(subscription.pendingPlanAt!);
+    return 'You keep ${planName(subscription.plan)} until $on, then move to ${planName(next)}.';
+  }
   return switch (subscription.status) {
     'past_due' || 'unpaid' => 'Payment failed, so you\'re on Free until it goes through.',
     'canceled' => 'Ended $date.',

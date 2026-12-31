@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ghostkey/access/quota_refusals.dart';
+import 'package:ghostkey/purchases/shelf.dart';
 import 'package:ghostkey/screens/account/quota_notice.dart';
 import 'package:ghostkey/server/dto/billing.dart';
+import 'package:ghostkey/server/dto/store.dart';
 import 'package:ghostkey/server/errors.dart';
 import 'package:ghostkey/ui/button.dart';
 
@@ -24,13 +27,21 @@ QuotaExceeded _refused({
   unit: unit,
 );
 
-Future<void> _open(WidgetTester tester, {FeatureQuota? snapshot, required QuotaExceeded refused}) async {
+Future<void> _open(
+  WidgetTester tester, {
+  FeatureQuota? snapshot,
+  required QuotaExceeded refused,
+  StoreShelf shelf = StoreShelf.empty,
+}) async {
   await tester.pumpWidget(
-    MaterialApp(
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () => showQuotaNotice(context, snapshot: snapshot, refused: refused),
-          child: const Text('open'),
+    ProviderScope(
+      overrides: [storeShelfProvider.overrideWith((ref) async => shelf)],
+      child: MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showQuotaNotice(context, snapshot: snapshot, refused: refused),
+            child: const Text('open'),
+          ),
         ),
       ),
     ),
@@ -40,14 +51,14 @@ Future<void> _open(WidgetTester tester, {FeatureQuota? snapshot, required QuotaE
 }
 
 void main() {
-  testWidgets('says the quota is used up, with the counter and the web link', (tester) async {
+  testWidgets('says the quota is used up, with the counter, and nothing to buy where nothing is sold', (tester) async {
     await _open(tester, refused: _refused());
     expect(find.text('QUOTA USED UP'), findsOneWidget);
     expect(find.text("You've used up your proofreads and line edits this week"), findsOneWidget);
     expect(find.text('Proofreads and line edits'), findsOneWidget);
     expect(find.text('3 / 3'), findsOneWidget);
     expect(find.text('Resets on 29 September 2026'), findsOneWidget);
-    expect(find.textContaining('Manage your account options', findRichText: true), findsOneWidget);
+    expect(find.text('See plans and credits'), findsNothing);
 
     await tester.tap(find.byWidgetPredicate((w) => w is GkButton && w.label == 'Got it'));
     await tester.pumpAndSettle();

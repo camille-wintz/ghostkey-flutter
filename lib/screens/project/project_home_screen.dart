@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../access/capability.dart';
 import '../../access/plans.dart';
+import '../../purchases/plans_link.dart';
 import '../../rooms/rooms.dart';
 import '../../server/dto/billing.dart';
 import '../../server/projects/covers.dart';
@@ -95,8 +96,8 @@ class _RoomEntry extends StatelessWidget {
   }
 }
 
-/// What a locked room says when tapped: which plan opens it, and nothing to
-/// buy — mobile reports and never sells.
+/// What a locked room says when tapped: which plan opens it, and the way
+/// to it.
 void _explainLock(BuildContext context, Room room, Plan? requiredPlan) {
   final plan = requiredPlan != null ? planName(requiredPlan) : null;
   showNoticeModal(
@@ -110,6 +111,7 @@ void _explainLock(BuildContext context, Room room, Plan? requiredPlan) {
             ? '$plan and the plans above it open ${room.title}. Your plan follows your account rather than this phone, and Account always says which one you are on.'
             : 'A higher plan opens ${room.title}. Your plan follows your account rather than this phone, and Account always says which one you are on.',
       ),
+      const PlansLink(),
     ],
   );
 }

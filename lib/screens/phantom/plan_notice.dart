@@ -2,10 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../access/plans.dart';
 import '../../chat/refusals.dart';
+import '../../purchases/plans_link.dart';
 import '../../ui/notice_modal.dart';
 
 /// "`Model` is part of `Plan`" — a locked picker row, or a 403 from a send.
-/// Nothing to buy: mobile reports and never sells.
 Future<void> showPlanNotice(BuildContext context, PlanDenied denied) {
   final what = denied.what;
   final plan = denied.requiredPlan == null ? null : planName(denied.requiredPlan!);
@@ -23,6 +23,7 @@ Future<void> showPlanNotice(BuildContext context, PlanDenied denied) {
       // The server's wall on a turn that changes several chapters at once
       // (2026-11-12): one chapter at a time is open on every plan.
       if (denied.capability == 'phantom.batch_book') const NoticeText('On your plan, ask for one chapter at a time.'),
+      const PlansLink(),
     ],
   );
 }

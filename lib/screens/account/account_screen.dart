@@ -4,9 +4,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../access/plan_sentence.dart';
 import '../../access/plans.dart';
-import '../../access/web_account.dart';
 import '../../auth/session.dart';
 import '../../ds/tokens.dart';
+import '../../purchases/plans_screen.dart';
+import '../../purchases/shelf.dart';
 import '../../ui/surface.dart';
 import '../../server/auth/api.dart';
 import '../../server/dto/billing.dart';
@@ -95,8 +96,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     await ref.read(sessionProvider.notifier).clearSession();
   }
 
-  Future<void> _manage() => openWebAccount(context);
-
   Future<void> _password() => showPasswordDialog(context, email: ref.read(sessionProvider).user?.email ?? '');
 
   @override
@@ -104,6 +103,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final user = ref.watch(sessionProvider.select((s) => s.user));
     final snapshot = ref.watch(subscriptionProvider).value;
     final quota = ref.watch(quotaProvider).value;
+    final selling = ref.watch(storeShelfProvider).value?.open ?? false;
     final plan = snapshot?.plan;
     final suspension = ref.watch(accessProvider).value?.suspension;
     final initial = (user?.email ?? '?').trim().isEmpty ? '?' : (user?.email ?? '?').trim()[0].toUpperCase();
@@ -238,8 +238,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    GkButton(label: 'Manage plan', wide: true, variant: ButtonVariant.outline, onPressed: _manage),
+                    if (selling) ...[
+                      const SizedBox(height: 20),
+                      GkButton(
+                        label: 'Plans and credits',
+                        wide: true,
+                        onPressed: () =>
+                            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PlansScreen())),
+                      ),
+                    ],
                   ],
                   const SizedBox(height: 24),
                   ConnectorSection(canConnect: suspension == null),

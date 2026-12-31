@@ -142,6 +142,11 @@ lib/
   auth/ store/              session · active project
   core/                     pure modules (see above)
   access/                   capability (optimistic until the snapshot lands) · plans
+  purchases/                plans and credits sold through Google Play: till.dart (RevenueCat, and the
+                            only file that knows it; the account id is all it is told) · shelf.dart
+                            (what the server says may be sold, and buying it: the SERVER decides what a
+                            purchase gives, POST /api/billing/store/sync) · plans_screen. No link in
+                            the app may lead to another way to pay: Play rejects the build
   editor/ autosave/         editor_controller · inline_markdown | the autosave owner · draft journal
   inline_edit/              the selected-text tools (Rephrase, Thesaurus, Format dialogue): an answer
                             belongs to the exact selection in the exact text it was asked about, and
