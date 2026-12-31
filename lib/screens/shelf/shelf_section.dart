@@ -19,7 +19,7 @@ import 'project_card.dart';
 /// covers, because an author picks the book they mean by recognising it.
 /// Folders keep a row apiece above the grid, because a folder has no cover.
 /// The grid's first cell is the book not written yet, as on the desk; an
-/// author with no shelf at all gets one door instead.
+/// author with no shelf at all gets the three ways to start one instead.
 class ShelfSection extends ConsumerWidget {
   const ShelfSection({super.key});
 
@@ -69,7 +69,7 @@ class ShelfSection extends ConsumerWidget {
             ],
           )
         else if (empty)
-          EmptyShelfCard(onPressed: () => showNewNovelSheet(context))
+          EmptyShelfCard(onPick: (step) => showNewNovelSheet(context, step: step))
         else ...[
           if (folderList.isNotEmpty)
             Padding(

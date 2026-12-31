@@ -13,23 +13,30 @@ import '../../ui/button.dart';
 import '../../ui/field.dart';
 import '../../ui/sheet.dart';
 import '../../ui/text.dart';
+import 'bible_import.dart';
 import 'docx_import.dart';
+import 'empty_shelf_card.dart';
+import 'file_import.dart';
 
 /// The desk's New novel modal (ghost-key `NewNovelModal`), as a sheet: first
-/// the question — a work in progress, or from scratch — then, for scratch,
-/// the title. Import goes straight to the file picker; the book is named
-/// after its file.
+/// the question, as three doors, then the one picked. A book from scratch and
+/// one started from a world bible are named by the author; a manuscript's is
+/// named after its file. The empty shelf's doors open it past the question.
 ///
-/// Both ways end in an open project, which swaps the whole shelf (and this
+/// Every way ends in an open project, which swaps the whole shelf (and this
 /// sheet with it) for the book. So the sheet holds while a request is going:
 /// the project is being made either way, and the sheet is what opens it.
-Future<void> showNewNovelSheet(BuildContext context) =>
-    showGkSheet<void>(context, builder: (context) => const _NewNovel());
+Future<void> showNewNovelSheet(BuildContext context, {NewNovelStep step = NewNovelStep.choose}) =>
+    showGkSheet<void>(context, builder: (context) => _NewNovel(origin: step));
 
-enum _Step { choose, scratch }
+enum NewNovelStep { choose, scratch, manuscript, bible }
 
 class _NewNovel extends ConsumerStatefulWidget {
-  const _NewNovel();
+  const _NewNovel({required this.origin});
+
+  /// Where the sheet opened. Opened straight at one way in, there is no
+  /// question to go back to.
+  final NewNovelStep origin;
 
   @override
   ConsumerState<_NewNovel> createState() => _NewNovelState();
@@ -37,7 +44,7 @@ class _NewNovel extends ConsumerStatefulWidget {
 
 class _NewNovelState extends ConsumerState<_NewNovel> {
   final _title = TextEditingController();
-  _Step _step = _Step.choose;
+  late NewNovelStep _step = widget.origin;
   bool _creating = false;
   bool _importing = false;
   String? _importStatus;
@@ -79,9 +86,22 @@ class _NewNovelState extends ConsumerState<_NewNovel> {
     }
   }
 
-  /// A Word document from a desk becomes a project of its own. The flow —
-  /// pick, create, upload, follow the job — lives in docx_import.dart.
-  Future<void> _import() async {
+  Future<void> _importManuscript() =>
+      _runImport(() => importDocxAsProject(onProgress: _say, isAlive: () => mounted));
+
+  Future<void> _importBible() async {
+    final title = _title.text.trim();
+    if (title.isEmpty) return;
+    await _runImport(() => importBibleAsProject(title: title, onProgress: _say, isAlive: () => mounted));
+  }
+
+  void _say(String line) {
+    if (mounted) setState(() => _importStatus = line);
+  }
+
+  /// A file from a desk becomes a project of its own. The flow — pick, create,
+  /// upload, follow the job — lives in file_import.dart.
+  Future<void> _runImport(Future<FileImport> Function() import) async {
     if (_pending) return;
     setState(() {
       _importing = true;
@@ -90,25 +110,20 @@ class _NewNovelState extends ConsumerState<_NewNovel> {
       _handoff = null;
     });
     try {
-      final result = await importDocxAsProject(
-        onProgress: (line) {
-          if (mounted) setState(() => _importStatus = line);
-        },
-        isAlive: () => mounted,
-      );
+      final result = await import();
       if (!mounted) return;
       switch (result) {
         // Closing the picker is not a failure and says nothing.
-        case DocxImportCancelled():
+        case FileImportCancelled():
           break;
-        case DocxImportFailed(:final message, :final handoff):
-          // A handed-off import kept its book, and the shelf should show it.
-          if (handoff != null) ref.invalidate(projectsProvider);
+        case FileImportFailed(:final message, :final kept, :final handoff):
+          // The book was kept, and the shelf should show it.
+          if (kept || handoff != null) ref.invalidate(projectsProvider);
           setState(() {
             _error = message;
             _handoff = handoff;
           });
-        case DocxImportDone(project: final project):
+        case FileImportDone(:final project):
           _open(project);
       }
     } finally {
@@ -133,6 +148,12 @@ class _NewNovelState extends ConsumerState<_NewNovel> {
     if (!_pending) Navigator.of(context).pop();
   }
 
+  void _goTo(NewNovelStep step) => setState(() {
+    _step = step;
+    _error = null;
+    _handoff = null;
+  });
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !_pending,
@@ -142,21 +163,17 @@ class _NewNovelState extends ConsumerState<_NewNovel> {
       children: [
         SheetHeader(
           eyebrow: 'New novel',
-          onBack: _step == _Step.scratch && !_pending
-              ? () => setState(() {
-                  _step = _Step.choose;
-                  _error = null;
-                  _handoff = null;
-                })
-              : null,
+          onBack: _step != widget.origin && !_pending ? () => _goTo(widget.origin) : null,
           onClose: _close,
         ),
         Flexible(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: switch (_step) {
-              _Step.choose => _choose(),
-              _Step.scratch => _scratch(),
+              NewNovelStep.choose => EmptyShelfCard(onPick: _goTo),
+              NewNovelStep.scratch => _scratch(),
+              NewNovelStep.manuscript => _manuscript(),
+              NewNovelStep.bible => _bible(),
             },
           ),
         ),
@@ -164,57 +181,12 @@ class _NewNovelState extends ConsumerState<_NewNovel> {
     ),
   );
 
-  Widget _choose() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      UiText('Do you have a work in progress, or do you want to start from scratch?', color: Ds.soft),
-      const SizedBox(height: 16),
-      ?_errorLine(),
-      ?_handoffBlock(),
-      GkButton(
-        label: 'Start from scratch',
-        variant: ButtonVariant.outline,
-        wide: true,
-        disabled: _pending,
-        onPressed: () => setState(() {
-          _step = _Step.scratch;
-          _error = null;
-          _handoff = null;
-        }),
-      ),
-      const SizedBox(height: 8),
-      GkButton(
-        label: 'Import manuscript',
-        variant: ButtonVariant.outline,
-        wide: true,
-        busy: _importing,
-        disabled: _creating,
-        onPressed: _import,
-      ),
-      // A hundred-chapter manuscript is minutes of a spinner otherwise,
-      // and a spinner that long reads as a hang.
-      if (_importStatus != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: UiText(_importStatus!, step: DsText.ui, color: Ds.low, align: TextAlign.center),
-        ),
-    ],
-  );
-
   Widget _scratch() => ListenableBuilder(
     listenable: _title,
     builder: (context, _) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GkField(
-          controller: _title,
-          placeholder: 'Title',
-          autofocus: true,
-          autocorrect: false,
-          enabled: !_pending,
-          textInputAction: TextInputAction.go,
-          onSubmitted: (_) => _create(),
-        ),
+        _titleField(onSubmitted: _create),
         const SizedBox(height: 16),
         ?_errorLine(),
         GkButton(
@@ -227,6 +199,60 @@ class _NewNovelState extends ConsumerState<_NewNovel> {
       ],
     ),
   );
+
+  Widget _manuscript() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      UiText('Word, EPUB, PDF or text.', color: Ds.soft),
+      const SizedBox(height: 16),
+      ?_errorLine(),
+      ?_handoffBlock(),
+      GkButton(label: 'Import manuscript', wide: true, busy: _importing, onPressed: _importManuscript),
+      ?_statusLine(),
+    ],
+  );
+
+  Widget _bible() => ListenableBuilder(
+    listenable: _title,
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _titleField(onSubmitted: _importBible),
+        const SizedBox(height: 10),
+        UiText('Word, PDF, text, a spreadsheet, or a .zip of them.', step: DsText.ui, color: Ds.mid),
+        const SizedBox(height: 16),
+        ?_errorLine(),
+        ?_handoffBlock(),
+        GkButton(
+          label: 'Import world bible',
+          wide: true,
+          busy: _importing,
+          disabled: _title.text.trim().isEmpty,
+          onPressed: _importBible,
+        ),
+        ?_statusLine(),
+      ],
+    ),
+  );
+
+  Widget _titleField({required VoidCallback onSubmitted}) => GkField(
+    controller: _title,
+    placeholder: 'Title',
+    autofocus: true,
+    autocorrect: false,
+    enabled: !_pending,
+    textInputAction: TextInputAction.go,
+    onSubmitted: (_) => onSubmitted(),
+  );
+
+  /// A hundred-chapter manuscript is minutes of a spinner otherwise, and a
+  /// spinner that long reads as a hang.
+  Widget? _statusLine() => _importStatus == null
+      ? null
+      : Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: UiText(_importStatus!, step: DsText.ui, color: Ds.low, align: TextAlign.center),
+        );
 
   /// Hidden without the chat: the file stays in the library either way.
   Widget? _handoffBlock() {

@@ -1,71 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../ds/tokens.dart';
 import '../../rooms/rooms.dart';
-import '../../ui/surface.dart';
+import 'new_novel_sheet.dart';
+import 'shelf_door.dart';
 
 /// What the shelf shows when there is no shelf (the desk's `EmptyShelfCard`):
-/// an author with no books gets one door, drawn the way a room's row is — a
-/// card with an arrow — because a lone blank cover in an empty grid reads as
-/// a placeholder, not as the thing to tap. Opens the same New novel sheet
-/// the card does.
+/// the three ways to start a book, standing on the shelf itself, because one
+/// card with the choices a tap behind it hid that a world bible is a way in at
+/// all. Each opens the New novel sheet at its own step; the sheet's first
+/// question is these same doors.
 class EmptyShelfCard extends StatelessWidget {
-  const EmptyShelfCard({super.key, required this.onPressed});
-  final VoidCallback onPressed;
+  const EmptyShelfCard({super.key, required this.onPick});
+  final ValueChanged<NewNovelStep> onPick;
 
   @override
-  Widget build(BuildContext context) {
-    // Apparition's plate, as the desk draws it: where a new book is written.
-    final tile = rooms.firstWhere((r) => r.key == RoomKey.apparition).tile;
-    return LitSurface(
-      onPressed: onPressed,
-      semanticLabel: 'Import or write your novel',
-      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(17 / 60 * 52),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: const Alignment(0.1, 1),
-                  colors: [tile.start, tile.end],
-                ),
-              ),
-              child: const Icon(LucideIcons.plus, size: 25, color: Color(0xFFFFFFFF)),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Import or write your novel',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: DsStyle.ui(const DsStep(17, 23), color: Ds.hi, weight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Bring in a manuscript, or start one from scratch.',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: DsStyle.ui(DsText.body, color: Ds.mid),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Icon(LucideIcons.arrowRight, size: 16, color: Ds.mid),
-          ],
-        ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ShelfDoor(
+        lit: true,
+        room: RoomKey.apparition,
+        icon: LucideIcons.plus,
+        title: 'Start from scratch',
+        text: 'Name it and begin on a blank page.',
+        onPressed: () => onPick(NewNovelStep.scratch),
       ),
-    );
-  }
+      const SizedBox(height: 12),
+      ShelfDoor(
+        room: RoomKey.wisp,
+        icon: LucideIcons.fileUp,
+        title: 'Import my manuscript',
+        text: 'Word, EPUB, PDF or text.',
+        onPressed: () => onPick(NewNovelStep.manuscript),
+      ),
+      const SizedBox(height: 12),
+      ShelfDoor(
+        room: RoomKey.veil,
+        icon: LucideIcons.bookOpen,
+        title: 'Import my world bible',
+        text: 'Your characters, places and lore.',
+        onPressed: () => onPick(NewNovelStep.bible),
+      ),
+    ],
+  );
 }
