@@ -13,6 +13,7 @@ class PageRow extends StatelessWidget {
     required this.label,
     required this.description,
     required this.onOpen,
+    this.onHold,
     this.status,
     this.trailingLabel,
     this.descriptionLines = 1,
@@ -21,6 +22,9 @@ class PageRow extends StatelessWidget {
   final String label;
   final String description;
   final VoidCallback onOpen;
+
+  /// Held: what else can be done to it.
+  final VoidCallback? onHold;
 
   /// A run going, or something waiting on the author. Replaces the
   /// description.
@@ -36,6 +40,7 @@ class PageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Press(
     onPressed: onOpen,
+    onLongPress: onHold,
     semanticLabel: status == null ? label : '$label, $status',
     builder: (context, pressed) => AnimatedContainer(
       duration: DsMotion.duration,

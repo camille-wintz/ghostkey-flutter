@@ -5,7 +5,7 @@ import '../../ds/tokens.dart';
 import '../../rooms/icons.dart';
 import '../../ui/room_back_button.dart';
 import '../../ui/text.dart';
-import 'veil_bar_button.dart';
+import '../../ui/tile_button.dart';
 
 /// The front page's bar: the way back to the book, the room's mark, whose
 /// world this is, and the menu for the bible as a whole.
@@ -30,7 +30,7 @@ class VeilHomeBar extends StatelessWidget {
           Expanded(child: UiText(book, step: DsText.ui, color: Ds.low, maxLines: 1)),
           if (onMore case final onMore?) ...[
             const SizedBox(width: 10),
-            VeilBarButton(icon: LucideIcons.ellipsis, onPressed: onMore, semanticLabel: 'More'),
+            TileButton(icon: LucideIcons.ellipsis, onPressed: onMore, semanticLabel: 'More'),
           ],
         ],
       ),

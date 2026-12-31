@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import '../../chat/work_modes.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/chat.dart';
+import '../../ui/scene.dart';
 import '../../ui/surface.dart';
 import '../../ui/text.dart';
-import 'phantom_scene.dart';
 
 // The empty thread: what the conversation is for, under the room's picture
 // (phantom_scene.dart), then that mode's starter prompts, without it
@@ -83,7 +83,7 @@ class ChatIntro extends StatelessWidget {
 
   List<Widget> _doors(BuildContext context) => [
     // The picture's room (chat_screen.dart draws it behind).
-    SizedBox(height: max(0, PhantomScene.heightIn(context) - MediaQuery.paddingOf(context).top - PhantomScene.bar)),
+    SizedBox(height: Scene.spaceIn(context)),
     ..._head(
       'What is this conversation for?',
       waitingOnMode

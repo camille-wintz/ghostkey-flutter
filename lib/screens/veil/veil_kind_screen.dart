@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../ds/tokens.dart';
+import '../../rooms/icons.dart';
 import '../../server/dto/bible.dart';
 import '../../server/dto/projects.dart';
 import '../../server/providers.dart';
+import '../../ui/book_bar.dart';
 import '../../ui/room_bar_action.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
@@ -14,7 +16,6 @@ import '../../veil/world_bible_run.dart';
 import '../project/project_root.dart';
 import 'add_entity_sheet.dart';
 import 'veil_kind_empty.dart';
-import 'veil_kind_empty_bar.dart';
 import 'veil_moves.dart';
 import 'veil_roster.dart';
 import 'veil_run_banner.dart';
@@ -48,7 +49,12 @@ class VeilKindScreen extends ConsumerWidget {
         child: Column(
           children: [
             if (empty)
-              VeilKindEmptyBar(book: project?.project.displayTitle ?? 'Project', onBack: back)
+              BookBar(
+                book: project?.project.displayTitle ?? 'Project',
+                mark: RoomMark.veil,
+                onBack: back,
+                backLabel: 'Back to Veil',
+              )
             else
               RoomTitleBar(
                 title: type.plural,
