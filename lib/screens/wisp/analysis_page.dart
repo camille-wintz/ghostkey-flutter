@@ -6,7 +6,6 @@ import '../../access/capability.dart';
 import '../../chat/quota_feature.dart';
 import '../../core/dates.dart';
 import '../../ds/tokens.dart';
-import '../../server/dto/projects.dart';
 import '../../server/dto/wisp.dart';
 import '../../server/errors.dart';
 import '../../server/providers.dart';
@@ -19,6 +18,7 @@ import '../../wisp/wisp_run.dart';
 import '../project/project_root.dart';
 import 'genre_report.dart';
 import 'pacing_report.dart';
+import 'empty_book.dart';
 import 'report_preview.dart';
 import 'report_tools.dart';
 import 'run_again.dart';
@@ -62,7 +62,6 @@ class AnalysisPage extends ConsumerWidget {
     final projectId = ProjectScope.of(context);
     final copy = _copyFor(analysis);
     final project = ref.watch(projectProvider(projectId)).value;
-    final hasChapters = project != null && chaptersInTree(project.chapters).isNotEmpty;
     final tooShort = tooShortForWholeBook(project);
     final readKey = (projectId: projectId, analysis: analysis.wire);
     final report = ref.watch(analysisProvider(readKey));
@@ -86,8 +85,8 @@ class AnalysisPage extends ConsumerWidget {
     }
 
     final Widget body;
-    if (project != null && !hasChapters) {
-      body = const PageNotice('The manuscript has no chapters yet. Add some in Apparition and come back to Wisp.');
+    if (bookIsEmpty(project)) {
+      body = const EmptyBook();
     } else if (run.running) {
       body = JobRunning(progress: run.progress, starting: 'Starting');
     } else if (report.hasError && !report.hasValue) {

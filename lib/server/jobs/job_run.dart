@@ -103,6 +103,13 @@ abstract class JobRun extends Notifier<JobRunState> {
     );
   }
 
+  /// Watch a run [send] starts by a route of its own rather than the jobs
+  /// one — an upload. A refused send is said like a refused [start].
+  Future<void> follow(Future<JobSnapshot> Function() send) async {
+    if (state.running) return;
+    await _watch(() async => awaitJob(key.projectId, await send(), _watcher()), null);
+  }
+
   /// Wait for the run underway to save its main answer
   /// ([JobProgress.ready]) or to settle, whichever comes first. Returns at
   /// once when nothing runs.

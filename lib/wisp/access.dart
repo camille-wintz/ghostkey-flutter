@@ -87,6 +87,10 @@ int? manuscriptWords(List<ChaptersListEntry> chapters) {
   return total;
 }
 
+/// Whether the book has nothing in it to read: no chapters, or only blank
+/// ones — a book started on the phone has its first chapter before a word.
+bool bookIsEmpty(ProjectFull? project) => project != null && manuscriptWords(project.chapters) == 0;
+
 /// Whether the whole-book passes are withheld: known, and under the floor.
 bool tooShortForWholeBook(ProjectFull? project) {
   final words = project == null ? null : manuscriptWords(project.chapters);

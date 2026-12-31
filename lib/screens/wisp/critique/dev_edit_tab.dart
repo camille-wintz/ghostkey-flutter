@@ -19,6 +19,7 @@ import '../../../wisp/critique.dart';
 import '../../../wisp/providers.dart';
 import '../../../wisp/wisp_run.dart';
 import '../../project/project_root.dart';
+import '../empty_book.dart';
 import 'critique_card.dart';
 import 'critique_report_screen.dart';
 
@@ -88,7 +89,7 @@ class DevEditTab extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: CritiqueCard(
+            child: bookIsEmpty(project) ? const EmptyBook() : CritiqueCard(
               label: 'Book critique',
               children: [
                 Wrap(

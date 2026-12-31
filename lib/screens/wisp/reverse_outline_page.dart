@@ -6,7 +6,6 @@ import '../../access/capability.dart';
 import '../../chat/quota_feature.dart';
 import '../../core/chapter_title.dart';
 import '../../ds/tokens.dart';
-import '../../server/dto/projects.dart';
 import '../../server/dto/wisp.dart';
 import '../../server/errors.dart';
 import '../../server/providers.dart';
@@ -20,6 +19,7 @@ import 'chapter_outline_card.dart';
 import 'condensed_outline_view.dart';
 import 'export_chapters_sheet.dart';
 import 'outline_length_tabs.dart';
+import 'empty_book.dart';
 import 'report_preview.dart';
 import 'report_tools.dart';
 import 'run_again.dart';
@@ -67,7 +67,6 @@ class _ReverseOutlinePageState extends ConsumerState<ReverseOutlinePage> {
   Widget build(BuildContext context) {
     final projectId = ProjectScope.of(context);
     final project = ref.watch(projectProvider(projectId)).value;
-    final hasChapters = project != null && chaptersInTree(project.chapters).isNotEmpty;
     final tooShort = tooShortForWholeBook(project);
     final outline = ref.watch(outlineProvider(projectId));
     final runKey = outlineRunKey(projectId);
@@ -123,8 +122,8 @@ class _ReverseOutlinePageState extends ConsumerState<ReverseOutlinePage> {
     }
 
     final Widget body;
-    if (project != null && !hasChapters) {
-      body = const PageNotice('The manuscript has no chapters yet. Add some in Apparition and come back to Wisp.');
+    if (bookIsEmpty(project)) {
+      body = const EmptyBook();
     } else if (runningHere) {
       final outlined = run.progress?.current ?? 0;
       body = JobRunning(

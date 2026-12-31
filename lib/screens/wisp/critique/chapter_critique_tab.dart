@@ -19,6 +19,7 @@ import '../../../wisp/providers.dart';
 import '../../../wisp/wisp_run.dart';
 import '../../phantom/chapter_picker_sheet.dart';
 import '../../project/project_root.dart';
+import '../empty_book.dart';
 import 'chapter_numbers.dart';
 import 'critique_card.dart';
 import 'critique_report_screen.dart';
@@ -47,9 +48,13 @@ class _ChapterCritiqueTabState extends ConsumerState<ChapterCritiqueTab> {
     final active = ref.watch(activeProjectProvider.select((s) => s.activeChapter));
     final chapter = chapters.where((c) => c.id == _picked).firstOrNull ?? openingChapter(chapters, active);
 
+    final empty = bookIsEmpty(project);
+
     final Widget card;
     if (project == null) {
       card = const SizedBox.shrink();
+    } else if (empty) {
+      card = const EmptyBook();
     } else if (chapter == null) {
       card = const PageNotice('The manuscript has no chapters yet. Add some in Apparition and come back to Wisp.');
     } else {
@@ -67,15 +72,17 @@ class _ChapterCritiqueTabState extends ConsumerState<ChapterCritiqueTab> {
         padding: EdgeInsets.only(top: 16, bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: card),
-          const SizedBox(height: 14),
-          Center(
-            child: TextButton.icon(
-              onPressed: widget.onWholeBook,
-              iconAlignment: IconAlignment.end,
-              icon: Icon(LucideIcons.chevronRight, size: 16, color: Ds.accent300),
-              label: UiText('Or have the whole book read', step: DsText.ui, color: Ds.accent300, weight: FontWeight.w600),
+          if (!empty) ...[
+            const SizedBox(height: 14),
+            Center(
+              child: TextButton.icon(
+                onPressed: widget.onWholeBook,
+                iconAlignment: IconAlignment.end,
+                icon: Icon(LucideIcons.chevronRight, size: 16, color: Ds.accent300),
+                label: UiText('Or have the whole book read', step: DsText.ui, color: Ds.accent300, weight: FontWeight.w600),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

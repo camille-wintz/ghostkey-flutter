@@ -16,6 +16,7 @@ import '../../wisp/report_markdown.dart';
 import '../../wisp/report_pdf.dart';
 import '../../wisp/wisp_run.dart';
 import '../project/project_root.dart';
+import 'empty_book.dart';
 import '../phantom/chapter_picker_sheet.dart';
 import 'continuity_report_view.dart';
 import 'continuity_scope.dart';
@@ -129,8 +130,8 @@ class _ContinuityPageState extends ConsumerState<ContinuityPage> {
     ];
 
     final Widget body;
-    if (project != null && !hasChapters) {
-      body = const PageNotice('The manuscript has no chapters yet. Add some in Apparition and come back to Wisp.');
+    if (bookIsEmpty(project)) {
+      body = const EmptyBook();
     } else if (run.running) {
       body = JobRunning(
         progress: run.progress,

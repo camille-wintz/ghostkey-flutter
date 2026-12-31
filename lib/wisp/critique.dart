@@ -113,6 +113,9 @@ List<DocumentSummary> critiqueChapters(List<ChaptersListEntry> tree) =>
     chaptersInTree(tree).where((c) => c.kind == DocumentKind.chapter && c.element == null).toList();
 
 /// The chapter a critique opens on: the one the author was last in, else
-/// the first.
-DocumentSummary? openingChapter(List<DocumentSummary> chapters, String? activeFilename) =>
-    chapters.where((c) => c.filename == activeFilename).firstOrNull ?? chapters.firstOrNull;
+/// the first. A blank chapter is passed over while another has words.
+DocumentSummary? openingChapter(List<DocumentSummary> chapters, String? activeFilename) {
+  final written = chapters.where((c) => c.wordCount != 0);
+  final from = written.isEmpty ? chapters : written;
+  return from.where((c) => c.filename == activeFilename).firstOrNull ?? from.firstOrNull;
+}

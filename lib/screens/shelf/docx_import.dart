@@ -1,3 +1,4 @@
+import '../../server/dto/jobs.dart';
 import '../../server/projects/api.dart';
 import 'file_import.dart';
 
@@ -18,6 +19,21 @@ const Map<String, String> _mimeTypes = {
   'json': 'application/json',
 };
 
+/// Opens the picker on the manuscripts the server reads. Null when it was
+/// closed; throws an [ImportRefused] for a file that cannot be sent.
+Future<PickedFile?> pickManuscript() => pickImportFile(
+  dialogTitle: 'Choose a manuscript',
+  extensions: _mimeTypes.keys.toList(),
+  wrongKind:
+      'That is not a manuscript this can read. Ghostkey imports .docx files — the format '
+      'Word, Pages and Google Docs all export — .epub books, .pdf, .txt and .md files.',
+  tooBigAdvice: 'A manuscript that large is usually carrying images — save a copy without them and import that.',
+);
+
+/// Start the import of a picked manuscript into a book that exists.
+Future<JobSnapshot> sendManuscript(String projectId, PickedFile file) async =>
+    (await importProjectDocx(projectId, file.bytes, file.name, mimeType: _mimeTypes[file.extension]!)).job;
+
 /// Pick a manuscript file, make a project of it, and follow the import to the
 /// end. The book is named after its file.
 Future<FileImport> importDocxAsProject({
@@ -27,26 +43,17 @@ Future<FileImport> importDocxAsProject({
   onProgress('Choosing a file…');
   final PickedFile? file;
   try {
-    file = await pickImportFile(
-      dialogTitle: 'Choose a manuscript',
-      extensions: _mimeTypes.keys.toList(),
-      wrongKind:
-          'That is not a manuscript this can read. Ghostkey imports .docx files — the format '
-          'Word, Pages and Google Docs all export — .epub books, .pdf, .txt and .md files.',
-      tooBigAdvice:
-          'A manuscript that large is usually carrying images — save a copy without them and import that.',
-    );
+    file = await pickManuscript();
   } on ImportRefused catch (e) {
     return FileImportFailed(e.message);
   }
   if (file == null) return const FileImportCancelled();
 
-  final (:name, :extension, :bytes) = file;
+  final picked = file;
   return importIntoNewBook(
-    title: _titleFrom(name),
-    filename: name,
-    send: (projectId) async =>
-        (await importProjectDocx(projectId, bytes, name, mimeType: _mimeTypes[extension]!)).job,
+    title: _titleFrom(picked.name),
+    filename: picked.name,
+    send: (projectId) => sendManuscript(projectId, picked),
     onProgress: onProgress,
     isAlive: isAlive,
   );
