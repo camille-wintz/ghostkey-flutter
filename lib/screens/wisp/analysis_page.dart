@@ -11,12 +11,16 @@ import '../../server/dto/wisp.dart';
 import '../../server/errors.dart';
 import '../../server/providers.dart';
 import '../../wisp/access.dart';
+import '../../wisp/pacing_svg.dart';
 import '../../wisp/providers.dart';
+import '../../wisp/report_markdown.dart';
+import '../../wisp/report_pdf.dart';
 import '../../wisp/wisp_run.dart';
 import '../project/project_root.dart';
 import 'genre_report.dart';
 import 'pacing_report.dart';
 import 'report_preview.dart';
+import 'report_tools.dart';
 import 'run_again.dart';
 import 'theme_report.dart';
 import 'wisp_intro.dart';
@@ -26,18 +30,21 @@ import 'wisp_page_loading.dart';
 import '../../ui/job_running.dart';
 
 /// The desk's words for each analysis, before its first run.
-({String intro, String action, IconData icon}) _copyFor(AnalysisId analysis) => switch (analysis) {
+({String title, String intro, String action, IconData icon}) _copyFor(AnalysisId analysis) => switch (analysis) {
   AnalysisId.theme => (
+    title: 'Theme',
     intro: "Reads the whole book's outline and its first two and last two chapters in full, then names every theme it carries — what it says, the machinery behind it, and how it moves from the opening to the close.",
     action: 'Analyze theme',
     icon: LucideIcons.sparkles,
   ),
   AnalysisId.pacing => (
+    title: 'Pacing',
     intro: "Reads the whole book's outline and charts how hard each chapter pulls the reader forward with a tension tied to the main plot. Then it reads the book, and each of its acts, for how soon the reader is caught, how soon the tension climbs, whether the ending grows out of the main plot, and how to keep the reader engaged.",
     action: 'Analyze pacing',
     icon: LucideIcons.activity,
   ),
   AnalysisId.genre => (
+    title: 'Genre expectations',
     intro: "Reads the whole book's outline, names the genres a reader will shelve it under, and lists each genre's expectations as met, subverted, or not addressed.",
     action: 'Analyze genre expectations',
     icon: LucideIcons.library,
@@ -45,7 +52,7 @@ import '../../ui/job_running.dart';
 };
 
 /// One book analysis's page, whichever analysis: the report once there is
-/// one, with Run again under it; otherwise what a run does and the button.
+/// one, with the ways to keep it and Run again under it; otherwise what a run does and the button.
 class AnalysisPage extends ConsumerWidget {
   const AnalysisPage({super.key, required this.analysis});
   final AnalysisId analysis;
@@ -91,6 +98,18 @@ class AnalysisPage extends ConsumerWidget {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          ReportTools(
+            projectId: projectId,
+            noteName: copy.title,
+            noteText: analysisMarkdown(analysis, r),
+            pdf: () => ReportPdf(
+              bookTitle: project?.project.displayTitle ?? 'Book',
+              name: copy.title,
+              markdown: analysisMarkdown(analysis, r),
+              figure: r.beats.isEmpty ? null : waveSvg([for (final beat in r.beats) beat.intensity]),
+            ),
+            onLocked: fullGate.granted ? null : () => explainLock(context, fullGate, fullReportsLabel),
+          ),
           Text(
             'Read ${formatShortDate(r.generatedAt)} · ${r.chapterCount} chapters',
             style: DsStyle.ui(DsText.eyebrow, color: Ds.low),

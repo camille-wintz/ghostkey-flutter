@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../client.dart';
 import '../dto/wisp.dart';
 
@@ -17,6 +19,24 @@ Future<AnalysisRead> getAnalysis(String projectId, String analysis, {String? cha
 Future<AnalysisEstimate> getAnalysisEstimate(String projectId, String analysis, {String? chapter}) async {
   final res = await apiFetch('/api/projects/$projectId/analyses/$analysis/estimate${_range(chapter)}');
   return AnalysisEstimate.fromJson(res.jsonObject());
+}
+
+/// GET /api/projects/{id}/analyses/{analysis}/pages — the chapters a critique
+/// read, cut into pages, each margin note on the page that holds its passage.
+Future<AnalysisPages> getAnalysisPages(String projectId, String analysis, {String? chapter}) async {
+  final res = await apiFetch('/api/projects/$projectId/analyses/$analysis/pages${_range(chapter)}');
+  return AnalysisPages.fromJson(res.jsonObject());
+}
+
+/// GET /api/projects/{id}/analyses/{analysis}/docx — the chapters a critique
+/// read as a Word document, each margin note a comment on its passage. Below
+/// `wisp.full_reports` it carries the preview's notes.
+Future<Uint8List> getAnalysisDocx(String projectId, String analysis, {String? chapter}) async {
+  final res = await apiFetch(
+    '/api/projects/$projectId/analyses/$analysis/docx${_range(chapter)}',
+    timeout: const Duration(seconds: 300),
+  );
+  return res.bodyBytes;
 }
 
 String _range(String? chapter) {

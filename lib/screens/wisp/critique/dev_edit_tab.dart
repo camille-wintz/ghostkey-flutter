@@ -21,11 +21,6 @@ import '../../../wisp/wisp_run.dart';
 import '../../project/project_root.dart';
 import 'critique_card.dart';
 import 'critique_report_screen.dart';
-import 'tab_head.dart';
-
-/// What a developmental edit reads for, said on the card before a run. The
-/// report's own sections are the intent's; these are its usual ones.
-const List<String> _reads = ['Theme', 'Pacing', 'Genre promises', 'Prose', 'What works'];
 
 /// The developmental edit: the whole book read as one, by an editor —
 /// Standard, at a flat price confirmed before each run.
@@ -89,13 +84,8 @@ class DevEditTab extends ConsumerWidget {
         ref.invalidate(critiqueEstimateProvider(key));
       },
       child: ListView(
-        padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.only(top: 16, bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
-          const TabHead(
-            eyebrow: 'Wisp · Developmental edit',
-            title: 'The whole book, read as one',
-            line: 'What already works, and what to develop next.',
-          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: CritiqueCard(
@@ -113,19 +103,6 @@ class DevEditTab extends ConsumerWidget {
                         style: DsStyle.prose(const DsStep(17, 24), color: Ds.soft).copyWith(fontStyle: FontStyle.italic),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final r in _reads)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(color: Ds.veil, borderRadius: BorderRadius.circular(DsGeom.radiusRound)),
-                        child: UiText(r, step: DsText.ui, color: Ds.soft),
-                      ),
                   ],
                 ),
                 const SizedBox(height: 16),

@@ -33,6 +33,11 @@ final critiqueProvider = FutureProvider.autoDispose.family<AnalysisRead, Critiqu
   (ref, key) => getAnalysis(key.projectId, key.analysis, chapter: key.chapter),
 );
 
+/// The pages that critique read, its notes placed on them.
+final critiquePagesProvider = FutureProvider.autoDispose.family<AnalysisPages, CritiqueKey>(
+  (ref, key) => getAnalysisPages(key.projectId, key.analysis, chapter: key.chapter),
+);
+
 /// What a run of that critique would cost.
 final critiqueEstimateProvider = FutureProvider.autoDispose.family<AnalysisEstimate, CritiqueKey>(
   (ref, key) => getAnalysisEstimate(key.projectId, key.analysis, chapter: key.chapter),

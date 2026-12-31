@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../ui/dock/dock_mark.dart';
+
 /// Wisp's tasks, in the desk's menu order: from the book as it stands to what it adds up to. The descriptions are the desk's
 /// page subtitles.
 enum WispPage {
@@ -17,17 +19,17 @@ enum WispPage {
   final IconData icon;
 }
 
-/// The room's bottom bar, in its order: the chapter critique (where Wisp
+/// The room's dock, in its order: the chapter critique (where Wisp
 /// opens), the book's reports, the reverse outline, the developmental edit.
 enum WispTab {
-  chapters('Chapters', LucideIcons.listOrdered),
-  reports('Reports', LucideIcons.fileChartColumn),
-  outline('Outline', LucideIcons.listTree),
-  devEdit('Dev edit', LucideIcons.bookOpen);
+  chapters('Chapters', DockMark.list),
+  reports('Reports', DockMark.report),
+  outline('Outline', DockMark.tree),
+  devEdit('Dev edit', DockMark.book);
 
-  const WispTab(this.label, this.icon);
+  const WispTab(this.label, this.mark);
   final String label;
-  final IconData icon;
+  final DockMark mark;
 }
 
 /// The reports tab's list: every task with a page of its own, the reverse

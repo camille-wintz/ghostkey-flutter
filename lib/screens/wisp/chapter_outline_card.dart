@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/book_elements.dart';
 import '../../core/chapter_title.dart';
 import '../../core/words.dart';
 import '../../ds/tokens.dart';
@@ -7,10 +8,13 @@ import '../../server/dto/wisp.dart';
 import 'report_card.dart';
 
 /// One chapter of the detailed outline, numbered on the book's spine: an
-/// ordered list, because chapter order is the information.
+/// ordered list, because chapter order is the information. Front matter and
+/// Part titles stand on the spine under their own name, with no number.
 class ChapterOutlineCard extends StatelessWidget {
   const ChapterOutlineCard({super.key, required this.chapter, required this.index, required this.isLast});
   final ChapterOutline chapter;
+
+  /// Its place among the numbered chapters, from 0.
   final int index;
   final bool isLast;
 
@@ -32,7 +36,11 @@ class ChapterOutlineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heading = chapterTitle(chapter.chapter, index);
+    final numbered = chapterTitle(chapter.chapter, index);
+    final (label, title) = switch (chapter.element) {
+      final element? => (bookElementName(element), numbered.source),
+      null => (numbered.label, numbered.title),
+    };
     final style = DsStyle.prose(DsText.body, color: Ds.soft);
     final paragraphs = chapter.summary.split(RegExp(r'\n{2,}')).map((p) => p.trim()).where((p) => p.isNotEmpty);
 
@@ -45,20 +53,23 @@ class ChapterOutlineCard extends StatelessWidget {
             child: Column(
               children: [
                 const SizedBox(height: 14),
-                Container(
-                  width: 30,
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Ds.surf,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Ds.edge),
+                if (chapter.isElement)
+                  Container(width: 1, height: 30, color: Ds.edgeHi)
+                else
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Ds.surf,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Ds.edge),
+                    ),
+                    child: Text(
+                      '${index + 1}',
+                      style: DsStyle.ui(DsText.ui, color: Ds.accent, weight: FontWeight.w600),
+                    ),
                   ),
-                  child: Text(
-                    '${index + 1}',
-                    style: DsStyle.ui(DsText.ui, color: Ds.accent, weight: FontWeight.w600),
-                  ),
-                ),
                 if (!isLast) Expanded(child: Container(width: 1, color: Ds.edgeHi)),
               ],
             ),
@@ -76,7 +87,7 @@ class ChapterOutlineCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            heading.label.toUpperCase(),
+                            label.toUpperCase(),
                             style: DsStyle.eyebrow(color: Ds.accent, weight: FontWeight.w600),
                           ),
                         ),
@@ -84,7 +95,7 @@ class ChapterOutlineCard extends StatelessWidget {
                           Text('${formatWords(words)} words', style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
                       ],
                     ),
-                    if (heading.title case final title?) ...[
+                    if (title != null) ...[
                       const SizedBox(height: 3),
                       Text(title, style: DsStyle.prose(const DsStep(18, 24), color: Ds.hi)),
                     ],

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../core/chapter_title.dart';
-import '../../core/words.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/wisp.dart';
+import '../../wisp/pacing_words.dart';
 import 'pacing_wave.dart';
 import 'report_card.dart';
 
@@ -45,25 +44,23 @@ class PacingReport extends StatelessWidget {
 
 /// Hue is state, as on the genre chips: what works is done, what is worth a
 /// look is attention, the middle carries no hue.
-(String, Color) _pace(PacingPace pace) => switch (pace) {
-  PacingPace.quick => ('Quick', Ds.done),
-  PacingPace.steady => ('Steady', Ds.low),
-  PacingPace.slow => ('Slow', Ds.attention),
-};
+(String, Color) _pace(PacingPace pace) => (
+  paceLabel(pace),
+  switch (pace) {
+    PacingPace.quick => Ds.done,
+    PacingPace.steady => Ds.low,
+    PacingPace.slow => Ds.attention,
+  },
+);
 
-(String, Color) _connection(PacingConnection c) => switch (c) {
-  PacingConnection.tight => ('Tight', Ds.done),
-  PacingConnection.partial => ('Partly tied', Ds.low),
-  PacingConnection.loose => ('Loose', Ds.attention),
-};
-
-/// "Chapter 3 · 8 400 words in (12%)" — with only what the report could count.
-String _where(PacingMilestone m) {
-  final wordsIn = m.wordsIn;
-  if (wordsIn == null) return chapterLabel(m.chapter);
-  final share = m.share == null ? '' : ' (${(m.share! * 100).round()}%)';
-  return '${chapterLabel(m.chapter)} · ${formatWords(wordsIn)} words in$share';
-}
+(String, Color) _connection(PacingConnection c) => (
+  connectionLabel(c),
+  switch (c) {
+    PacingConnection.tight => Ds.done,
+    PacingConnection.partial => Ds.low,
+    PacingConnection.loose => Ds.attention,
+  },
+);
 
 /// The three questions, then the tips — the same for the book and each act.
 class _Reading extends StatelessWidget {
@@ -78,8 +75,8 @@ class _Reading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (hook != null) _Milestone(title: 'Engaging the reader', milestone: hook, divider: false),
-        if (rise != null) _Milestone(title: 'Tension rising', milestone: rise, divider: hook != null),
+        if (hook != null) _Milestone(title: hookTitle, milestone: hook, divider: false),
+        if (rise != null) _Milestone(title: riseTitle, milestone: rise, divider: hook != null),
         if (resolution != null)
           _Question(
             title: 'The resolution',
@@ -138,7 +135,7 @@ class _Milestone extends StatelessWidget {
   Widget build(BuildContext context) => _Question(
     title: title,
     verdict: _pace(milestone.pace),
-    where: _where(milestone),
+    where: milestoneWhere(milestone),
     divider: divider,
     children: [
       if (milestone.reading.isNotEmpty) ...[
@@ -276,12 +273,7 @@ class _ActCardState extends State<_ActCard> {
                             style: DsStyle.prose(const DsStep(18, 24), color: Ds.hi),
                           ),
                           const SizedBox(height: 2),
-                          Text(
-                            act.from == act.to
-                                ? chapterLabel(act.from)
-                                : '${chapterLabel(act.from)} → ${chapterLabel(act.to)}',
-                            style: DsStyle.ui(DsText.eyebrow, color: Ds.low),
-                          ),
+                          Text(actSpan(act), style: DsStyle.ui(DsText.eyebrow, color: Ds.low)),
                           if (verdicts.isNotEmpty) ...[
                             const SizedBox(height: 8),
                             Wrap(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/chapter_title.dart';
 import '../../../core/dates.dart';
 import '../../../ds/tokens.dart';
 import '../../../server/dto/wisp.dart';
@@ -8,12 +7,12 @@ import '../../../ui/text.dart';
 import '../../../wisp/critique.dart';
 import '../report_preview.dart';
 import 'critique_figure.dart';
-import 'critique_note_view.dart';
 import 'critique_section_view.dart';
 
 /// The editor's report — a chapter critique's or the whole book's
 /// developmental edit: the letter, the checks counted, then each focus
-/// problems first, and every note from the margin last.
+/// problems first. The notes in the margin are read on their pages
+/// (`margin/margin_reader_screen.dart`).
 class CritiqueReport extends StatelessWidget {
   const CritiqueReport({super.key, required this.read});
   final AnalysisRead read;
@@ -25,7 +24,6 @@ class CritiqueReport extends StatelessWidget {
     final checks = [for (final s in report.sections) ...s.checks];
     int count(CheckStatus s) => checks.where((c) => c.status == s).length;
     final letter = report.overview.split(RegExp(r'\n\s*\n')).where((p) => p.trim().isNotEmpty);
-    final spansChapters = report.chapters.length > 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,14 +53,6 @@ class CritiqueReport extends StatelessWidget {
         for (final section in sections) ...[
           const SizedBox(height: 32),
           CritiqueSectionView(section: section, note: noteFor(report.marginNotes, section.focus)),
-        ],
-        if (report.marginNotes.isNotEmpty) ...[
-          const SizedBox(height: 36),
-          Eyebrow('In the margin · ${report.marginNotes.length}'),
-          for (final note in report.marginNotes) ...[
-            const SizedBox(height: 10),
-            CritiqueNoteView(note: note, chapter: spansChapters ? chapterLabel(note.chapter) : null),
-          ],
         ],
         if (read.preview case final cut?) ReportPreview(cut: cut, subject: 'critique'),
       ],

@@ -38,14 +38,6 @@ void main() {
     expect(ordered.map((s) => s.focus), ['c', 'b', 'd', 'a']);
   });
 
-  test('nearby chapters centre on the pick and stay inside the book', () {
-    expect(nearbyChapters(6, 32), [4, 5, 6, 7]);
-    expect(nearbyChapters(0, 32), [0, 1, 2, 3]);
-    expect(nearbyChapters(31, 32), [28, 29, 30, 31]);
-    expect(nearbyChapters(1, 3), [0, 1, 2]);
-    expect(nearbyChapters(0, 0), isEmpty);
-  });
-
   test('a margin note pinned to a passage is the one quoted', () {
     final notes = [
       CritiqueNote.fromJson({'chapter': 'c', 'focus': 'pov', 'note': 'whole', 'quote': null}),

@@ -12,12 +12,15 @@ import '../../server/providers.dart';
 import '../../wisp/access.dart';
 import '../../wisp/continuity_answer.dart';
 import '../../wisp/providers.dart';
+import '../../wisp/report_markdown.dart';
+import '../../wisp/report_pdf.dart';
 import '../../wisp/wisp_run.dart';
 import '../project/project_root.dart';
 import '../phantom/chapter_picker_sheet.dart';
 import 'continuity_report_view.dart';
 import 'continuity_scope.dart';
 import 'job_question_card.dart';
+import 'report_tools.dart';
 import 'run_again.dart';
 import 'wisp_intro.dart';
 import '../../ui/lock_notice.dart';
@@ -141,6 +144,17 @@ class _ContinuityPageState extends ConsumerState<ContinuityPage> {
     } else if (read.value?.report case final r?) {
       body = Column(
         children: [
+          ReportTools(
+            projectId: projectId,
+            noteName: 'Plot holes report',
+            noteText: continuityMarkdown(r),
+            pdf: () => ReportPdf(
+              bookTitle: project?.project.displayTitle ?? 'Book',
+              name: 'Plot holes report',
+              markdown: continuityMarkdown(r),
+            ),
+            onLocked: fullGate.granted ? null : () => explainLock(context, fullGate, fullReportsLabel),
+          ),
           if (read.value case final value? when value.stale) PageNotice(continuityStaleLine(value.changedChapters)),
           if (r.extractionFailures.isNotEmpty)
             PageNotice(

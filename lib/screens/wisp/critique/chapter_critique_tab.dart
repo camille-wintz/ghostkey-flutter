@@ -22,10 +22,9 @@ import '../../project/project_root.dart';
 import 'chapter_numbers.dart';
 import 'critique_card.dart';
 import 'critique_report_screen.dart';
-import 'tab_head.dart';
 
 /// Where Wisp opens: one chapter read by an editor. The card picks the
-/// chapter (its neighbours by number, or any from the list), runs the
+/// chapter (by number, or from the list), runs the
 /// critique, and opens it once there is one.
 class ChapterCritiqueTab extends ConsumerStatefulWidget {
   const ChapterCritiqueTab({super.key, required this.onWholeBook});
@@ -65,13 +64,8 @@ class _ChapterCritiqueTabState extends ConsumerState<ChapterCritiqueTab> {
         ref.invalidate(critiqueEstimateProvider);
       },
       child: ListView(
-        padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.only(top: 16, bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
-          const TabHead(
-            eyebrow: 'Wisp · Editing',
-            title: 'What would an editor say?',
-            line: 'One chapter at a time, with notes in the margin.',
-          ),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: card),
           const SizedBox(height: 14),
           Center(
@@ -148,14 +142,14 @@ class _ChapterCritiqueTabState extends ConsumerState<ChapterCritiqueTab> {
           step: const DsStep(14, 21),
           color: Ds.soft,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 16 - ChapterNumbers.glowRoom),
         ChapterNumbers(
-          indexes: nearbyChapters(index, chapters.length),
+          count: chapters.length,
           picked: index,
           onPick: (i) => setState(() => _picked = chapters[i].id),
           onAll: pickFromList,
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 18 - ChapterNumbers.glowRoom),
         if (runningHere)
           JobRunning(progress: run.progress, starting: 'Reading the chapter')
         else if (hasReport) ...[

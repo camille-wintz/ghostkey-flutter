@@ -49,6 +49,25 @@ String? focusLine(String focus) => switch (focus) {
   _ => null,
 };
 
+/// A margin note's focus in a word or two (the desk's `FOCUS_SHORT`).
+String focusShort(String focus) => switch (focus) {
+  'genre' => 'Genre',
+  'satisfaction' => 'Satisfaction',
+  'attention' => 'Attention',
+  'originality' => 'Originality',
+  'hook' => 'Hook',
+  'question' => 'Question',
+  'faster' => 'Sooner',
+  'prologue' => 'Prologue',
+  'chapter_hook' => 'First lines',
+  'description' => 'Description',
+  'pov' => 'POV',
+  'showing' => 'Show / tell',
+  'rhythm' => 'Rhythm',
+  'ending' => 'Last lines',
+  _ => focusTitle(focus),
+};
+
 /// A check's own word.
 String checkLabel(CheckStatus status) => switch (status) {
   CheckStatus.fits => 'Fits',
@@ -86,17 +105,6 @@ String? creditsLine(AnalysisEstimate? estimate) {
   final credits = estimate?.credits;
   if (credits == null) return null;
   return 'About $credits ${credits == 1 ? 'credit' : 'credits'}';
-}
-
-/// The chapters a chapter critique picks from — the book's chapters in
-/// reading order — and up to four numbers around [index] for the card's row.
-List<int> nearbyChapters(int index, int count, {int span = 4}) {
-  if (count <= 0) return const [];
-  final width = span > count ? count : span;
-  var start = index - width ~/ 2;
-  if (start < 0) start = 0;
-  if (start + width > count) start = count - width;
-  return [for (var i = start; i < start + width; i++) i];
 }
 
 /// The pages a chapter critique numbers and picks from: the book's

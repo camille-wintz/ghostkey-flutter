@@ -6,7 +6,8 @@ import '../../access/plans.dart';
 import '../../ds/tokens.dart';
 import '../../rooms/rooms.dart';
 import '../../server/providers.dart';
-import '../../ui/room_tab_bar.dart';
+import '../../ui/dock/dock_fade.dart';
+import '../../ui/dock/room_dock.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
 import '../../wisp/pages.dart';
@@ -16,8 +17,8 @@ import 'critique/dev_edit_tab.dart';
 import 'critique/outline_tab.dart';
 import 'critique/reports_tab.dart';
 
-/// The room once it has arrived: the book in the bar, and four tabs under a
-/// bottom bar — the chapter critique first, where Wisp opens, then the
+/// The room once it has arrived: the book in the bar, and four tabs over
+/// the dock — the chapter critique first, where Wisp opens, then the
 /// reports, the reverse outline and the developmental edit. Each tab keeps
 /// its place while another is shown.
 class WispRoom extends ConsumerStatefulWidget {
@@ -52,27 +53,33 @@ class _WispRoomState extends ConsumerState<WispRoom> {
     return Scaffold(
       backgroundColor: Ds.void_,
       extendBody: true,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            RoomTitleBar(title: bookTitle ?? 'Project', onBack: back),
-            Expanded(
-              child: IndexedStack(
-                index: _tab.index,
-                children: [
-                  ChapterCritiqueTab(onWholeBook: () => _select(WispTab.devEdit)),
-                  const ReportsTab(),
-                  const OutlineTab(),
-                  const DevEditTab(),
-                ],
-              ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                RoomTitleBar(title: bookTitle ?? 'Project', onBack: back),
+                Expanded(
+                  child: IndexedStack(
+                    index: _tab.index,
+                    children: [
+                      ChapterCritiqueTab(onWholeBook: () => _select(WispTab.devEdit)),
+                      const ReportsTab(),
+                      const OutlineTab(),
+                      const DevEditTab(),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          const DockFade(),
+        ],
       ),
-      bottomNavigationBar: RoomTabBar(
-        tabs: [for (final t in WispTab.values) (label: t.label, icon: t.icon)],
+      bottomNavigationBar: RoomDock(
+        tabs: [for (final t in WispTab.values) (label: t.label, mark: t.mark)],
         current: _tab.index,
         onSelect: (i) => _select(WispTab.values[i]),
       ),

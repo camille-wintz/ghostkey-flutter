@@ -394,6 +394,104 @@ class CritiqueNote {
   );
 }
 
+enum PageBlockKind {
+  heading,
+  paragraph,
+  sceneBreak;
+
+  static PageBlockKind fromWire(String wire) => switch (wire) {
+    'heading' => heading,
+    'break' => sceneBreak,
+    _ => paragraph,
+  };
+}
+
+/// One block of a book page, its markdown's emphasis taken out. Empty for a
+/// scene break.
+class PageBlock {
+  const PageBlock({required this.kind, required this.text, this.continued = false});
+  final PageBlockKind kind;
+  final String text;
+
+  /// A paragraph that began on the page before.
+  final bool continued;
+
+  static PageBlock fromJson(Json json) => PageBlock(
+    kind: PageBlockKind.fromWire(asString(json['kind'])),
+    text: asString(json['text']),
+    continued: asBool(json['continued']),
+  );
+}
+
+/// One page of the book, about 300 words. A chapter always starts a page.
+class BookPage {
+  const BookPage({required this.chapter, required this.blocks});
+  final String chapter;
+  final List<PageBlock> blocks;
+
+  static BookPage fromJson(Json json) => BookPage(
+    chapter: asString(json['chapter']),
+    blocks: asJsonList(json['blocks']).map(PageBlock.fromJson).toList(),
+  );
+}
+
+/// Where a note's passage sits on its page: a block, and the run of its text.
+typedef NoteSpot = ({int block, int from, int to});
+
+/// A note in the margin as the pages place it. [at] is null when the note is
+/// about its chapter, or its passage has since been rewritten.
+class MarginNote {
+  const MarginNote({required this.focus, required this.note, required this.quote, required this.page, required this.at});
+  final String? focus;
+  final String note;
+  final String? quote;
+  final int page;
+  final NoteSpot? at;
+
+  static MarginNote fromJson(Json json) {
+    final at = json['at'] is Map ? asJson(json['at']) : null;
+    return MarginNote(
+      focus: json['focus'] is String ? json['focus'] as String : null,
+      note: asString(json['note']),
+      quote: json['quote'] is String && (json['quote'] as String).trim().isNotEmpty ? json['quote'] as String : null,
+      page: asInt(json['page']),
+      at: at == null ? null : (block: asInt(at['block']), from: asInt(at['from']), to: asInt(at['to'])),
+    );
+  }
+}
+
+/// The book as pages with a report's notes on them (GET
+/// /analyses/{analysis}/pages). [notes] are in reading order.
+class MarginBook {
+  const MarginBook({required this.pages, required this.notes, required this.unplaced});
+  final List<BookPage> pages;
+  final List<MarginNote> notes;
+
+  /// Notes on chapters no longer in the book.
+  final int unplaced;
+
+  static MarginBook fromJson(Json json) => MarginBook(
+    pages: asJsonList(json['pages']).map(BookPage.fromJson).toList(),
+    notes: asJsonList(json['comments']).map(MarginNote.fromJson).toList(),
+    unplaced: asInt(json['unplaced']),
+  );
+}
+
+class AnalysisPages {
+  const AnalysisPages({required this.book, required this.hiddenNotes});
+
+  /// Null when no report is stored for that range.
+  final MarginBook? book;
+
+  /// Notes a preview held back.
+  final int hiddenNotes;
+
+  static AnalysisPages fromJson(Json json) => AnalysisPages(
+    book: json['book'] is Map ? MarginBook.fromJson(asJson(json['book'])) : null,
+    hiddenNotes: asInt(json['hidden_comments']),
+  );
+}
+
 /// What one run of an analysis is expected to cost, before it runs
 /// (GET /analyses/{analysis}/estimate). Null `credits` when the analysis has
 /// no estimate.
@@ -446,15 +544,26 @@ enum OutlineLength {
 /// One chapter of the detailed reverse outline. The entry carries more
 /// (POV, interior track, relational beat); the page reads only these.
 class ChapterOutline {
-  const ChapterOutline({required this.chapter, required this.summary, required this.wordCount});
+  const ChapterOutline({
+    required this.chapter,
+    required this.summary,
+    required this.wordCount,
+    this.element,
+  });
   final String chapter;
   final String summary;
   final int? wordCount;
+
+  /// What the page is when it isn't a chapter — front matter, a Part title: it
+  /// keeps its place and takes no number.
+  final String? element;
+  bool get isElement => element != null;
 
   static ChapterOutline fromJson(Json json) => ChapterOutline(
     chapter: asString(json['chapter']),
     summary: asString(json['summary']),
     wordCount: json['word_count'] is num ? asInt(json['word_count']) : null,
+    element: json['element'] is String ? asString(json['element']) : null,
   );
 }
 

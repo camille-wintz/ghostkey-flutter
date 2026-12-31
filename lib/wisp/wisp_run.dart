@@ -42,6 +42,7 @@ class WispRun extends JobRun {
         // The critiques are read per chapter; which one landed, the job
         // snapshot does not say, so every scope is read again.
         ref.invalidate(critiqueProvider);
+        ref.invalidate(critiquePagesProvider);
         ref.invalidate(critiqueEstimateProvider);
       case 'reverse_outline':
         ref.invalidate(outlineProvider(key.projectId));
