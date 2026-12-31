@@ -46,6 +46,8 @@ flutter:
     - assets/veil/
     # Ectoplasm before its first map: the corner of a drawn map (the same file as ghost-key/src/mobile/rooms/ectoplasm/art).
     - assets/ectoplasm/
+    # Revenant before its first timeline (the same file as ghost-key/src/mobile/rooms/revenant/art).
+    - assets/revenant/
     # Mara before the first plot: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/mara/art).
     - assets/mara/
     # Ouija Board before its first board: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/corkboard/art).

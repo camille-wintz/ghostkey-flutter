@@ -10,6 +10,36 @@ Future<List<Timeline>> listTimelines(String seriesId) async {
   return asJsonList(res.jsonObject()['timelines']).map(Timeline.fromJson).toList();
 }
 
+/// POST /api/series/{id}/timelines — a new, empty timeline at the bottom of
+/// the stack. 409 `too_many_timelines` past 40 a series.
+Future<Timeline> createTimeline(String seriesId, String name) async {
+  final res = await apiFetch('/api/series/$seriesId/timelines', method: 'POST', body: {'name': name});
+  return Timeline.fromJson(asJson(res.jsonObject()['timeline']));
+}
+
+/// PATCH /api/series/{id}/timelines/{timelineId} — a new name for a timeline.
+Future<Timeline> renameTimeline(String seriesId, String timelineId, String name) async {
+  final res = await apiFetch('/api/series/$seriesId/timelines/$timelineId', method: 'PATCH', body: {'name': name});
+  return Timeline.fromJson(asJson(res.jsonObject()['timeline']));
+}
+
+/// DELETE /api/series/{id}/timelines/{timelineId} — the timeline and its
+/// points, for good. The chapters are untouched.
+Future<void> deleteTimeline(String seriesId, String timelineId) async {
+  await apiFetch('/api/series/$seriesId/timelines/$timelineId', method: 'DELETE');
+}
+
+/// POST …/points — an event at the end of a timeline, undated until the author
+/// says when it is. 409 `too_many_points` past 3,000 a timeline.
+Future<TimelinePoint> addTimelineEvent(String seriesId, String timelineId, String title) async {
+  final res = await apiFetch(
+    '/api/series/$seriesId/timelines/$timelineId/points',
+    method: 'POST',
+    body: {'title': title},
+  );
+  return TimelinePoint.fromJson(asJson(res.jsonObject()['point']));
+}
+
 String _point(String seriesId, TimelinePoint point) =>
     '/api/series/$seriesId/timelines/${point.timelineId}/points/${point.id}';
 

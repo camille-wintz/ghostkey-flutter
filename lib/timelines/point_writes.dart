@@ -8,13 +8,24 @@ import '../server/providers.dart';
 import '../server/timelines/api.dart';
 import 'providers.dart';
 
-/// The changes an author makes to one event of a series, each followed by
+/// What an author writes on a series' timelines — a new timeline, a new event,
+/// the changes to one — each followed by
 /// the timelines read again: a new date moves the event, so what the board
 /// draws is always what is stored.
 class PointWrites {
   PointWrites(this._ref, this.seriesId);
   final Ref _ref;
   final String seriesId;
+
+  Future<Timeline> create(String name) => _then(createTimeline(seriesId, name));
+
+  Future<Timeline> rename(String timelineId, String name) => _then(renameTimeline(seriesId, timelineId, name));
+
+  /// The timeline and its events, for good.
+  Future<void> removeTimeline(String timelineId) => _then(deleteTimeline(seriesId, timelineId));
+
+  /// An event at the end of the timeline, undated.
+  Future<TimelinePoint> add(String timelineId, String title) => _then(addTimelineEvent(seriesId, timelineId, title));
 
   Future<TimelinePoint> update(TimelinePoint point, Json patch) => _then(patchTimelinePoint(seriesId, point, patch));
 

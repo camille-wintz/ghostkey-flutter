@@ -10,6 +10,7 @@ import 'package:ghostkey/server/jobs/job_run.dart';
 import 'package:ghostkey/server/providers.dart';
 import 'package:ghostkey/timelines/find.dart';
 import 'package:ghostkey/timelines/providers.dart';
+import 'package:ghostkey/ui/button.dart';
 
 // Find timelines in Revenant, with no server behind it: the list read off a
 // run, read against the timelines there are, and the way from the button to
@@ -76,6 +77,9 @@ Future<void> _open(
   tester.view.physicalSize = const Size(400, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  // The empty room's stars twinkle for as long as it is open.
+  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -117,9 +121,10 @@ void main() {
 
   testWidgets('a book too short to read says when Find opens', (tester) async {
     await _open(tester, timelines: const [], words: 100);
-    expect(find.text('When does it all happen?'), findsOneWidget);
-    expect(find.text('FIND TIMELINES'), findsNothing);
+    expect(find.text('Nothing has happened yet'), findsOneWidget);
     expect(find.textContaining('500 words'), findsOneWidget);
+    expect(tester.widget<GkButton>(find.widgetWithText(GkButton, 'FIND THE TIMELINES IN YOUR BOOK')).disabled, isTrue);
+    expect(find.text('Start one by hand'), findsOneWidget);
   });
 
   testWidgets('an undated series asks when the story starts, then lays the pick out', (tester) async {
@@ -141,7 +146,7 @@ void main() {
     expect(calls, [('The story', '14 March 1998')]);
   });
 
-  testWidgets('a dated series adds straight from the list under the title', (tester) async {
+  testWidgets('a dated series adds straight from the foot of the list', (tester) async {
     final calls = <(String, String?)>[];
     await _open(
       tester,
@@ -152,9 +157,7 @@ void main() {
       ],
       calls: calls,
     );
-    await tester.tap(find.text('The story').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('1 FOUND TO ADD'));
+    await tester.tap(find.text('1 TO ADD'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('The heist'));
     await tester.pumpAndSettle();

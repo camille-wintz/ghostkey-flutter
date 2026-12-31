@@ -99,6 +99,9 @@ String formatDate(int at, Precision precision) {
   };
 }
 
+/// "January", for a moment whose year goes without saying.
+String formatMonth(int at) => _months[toParts(at).month - 1];
+
 /// `at` moved by n whole units. Months and years are calendar steps.
 int step(int at, Precision unit, int n) {
   switch (unit) {

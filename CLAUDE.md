@@ -30,8 +30,8 @@ book or a sketch, who is where, trips; Veil leads to it), **PhantomMemory** (cha
 or a board, or talked through), start one by hand, and the book's plots, each
 opening on its page, a held one renamed or deleted (`plots/plot_menu.dart`); `lib/mara/plots.dart`, `screens/mara/plots/`;
 since 2026-12-31 each a card drawn as its beats on its structure's curve, whose
-heights are the server's `TemplateBeat.rise` (`lib/mara/plot_shape.dart`, the
-card `ui/strip_card.dart`); since
+heights are the server's `TemplateBeat.rise` (`lib/mara/plot_shape.dart`; the
+card, `ui/strip_card.dart`, is Revenant's timelines' too); since
 2026-12-30 also Plot your series, on a shape or read from the books in the
 order set there (`series_plot`; `lib/mara/series_plot.dart`), whose Generate
 chapters opens a `series` conversation). Under it: the Outline, Cards — a board as a list, its order and
@@ -48,14 +48,17 @@ server draws, `screens/wisp/report_tools.dart`; a line edit from the chat over s
 **Ouija Board** (corkboards: a board drawn as the desk's mind map, read
 again as an outline; ideas grow from the picked one with the plus and are
 wired by picking, never dragged; and research — a question, the sources to
-keep, a board drawn from them; since 2026-12-07), **Revenant** (the series'
-timelines one at a time, plus Find timelines since 2026-12-14:
+keep, a board drawn from them; since 2026-12-07. With no boards the room is
+`board_landing.dart`, whose question opens a research chat, `ask_board.dart`), **Revenant** (the series'
+timelines: since 2026-12-31 a list of cards, each a strip on one shared
+calendar, `lib/timelines/timeline_strip.dart`, that opens as an upright board;
+a timeline and its events can be started here by hand, a held card renamed or
+deleted (`timeline_menu.dart`), plus Find timelines:
 `lib/timelines/find.dart`; since 2026-12-30 an event is dated, edited and
 deleted in the sheet a tap opens — `lib/timelines/point_draft.dart`,
 `point_writes.dart` — or held and dragged to another date on the board,
 `event_carry.dart`; a typed date is read by the
-server's `…/when`, not here; making timelines and events, and eras, stay on
-the desk), plus dictation and scan
+server's `…/when`, not here; eras stay on the desk), plus dictation and scan
 landing in the editor. Glamour is a desk room and never comes here. The chat's review views mount
 Mara's own components (the card list, the outline editor, the Chapters view);
 a Mara board's writes are the server's one-card routes, never a whole-map PUT

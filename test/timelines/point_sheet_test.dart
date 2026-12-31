@@ -113,6 +113,9 @@ Future<void> _open(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
+  // The room opens on the list; its first card is the story.
+  await tester.tap(find.text('The story'));
+  await tester.pumpAndSettle();
 }
 
 Finder _mark(String title) => find.byWidgetPredicate((w) => w is LanePointMark && w.draw.point.title == title);
