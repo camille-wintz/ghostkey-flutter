@@ -309,7 +309,7 @@ void main() {
     expect(container.read(duplicateCardsProvider('p')), isEmpty);
   });
 
-  testWidgets("a language's words are shown, and named among what goes", (tester) async {
+  testWidgets("a language's words are shown, and join the card kept", (tester) async {
     _server
       ..cards = [_card('l1', 'Old Tongue', type: 'language'), _card('l2', 'The Old Tongue', type: 'language')]
       ..twins = [('l1', 'l2')]
@@ -318,13 +318,15 @@ void main() {
       ];
     await _open(tester);
     await _press(tester, 'Yes, compare them');
+    expect(find.text("The other's words, names, chapters and pictures join it. Its dossier goes."), findsOneWidget);
     expect(find.text('sael0'), findsNWidgets(2));
     expect(find.text('sael8'), findsNothing);
     await tester.tap(find.text('SHOW ALL 9 WORDS').first);
     await _settle(tester);
     expect(find.text('sael8'), findsOneWidget);
     await _press(tester, 'Keep Old Tongue');
-    expect(find.text('9 words in its dictionary'), findsOneWidget);
+    expect(find.text('The card The Old Tongue goes. No writing is lost with it.'), findsOneWidget);
+    expect(find.text('What joins Old Tongue: its names, 9 dictionary words.'), findsOneWidget);
   });
 
   testWidgets('the question and the comparison fit a small phone', (tester) async {
@@ -353,9 +355,10 @@ void main() {
       );
     });
 
-    test('says so when the words could not be counted', () {
-      expect(writingLost(card({}), ties: 0, languageWords: unknownWords), ['Every word in its dictionary']);
-      expect(writingLost(card({}), ties: 0, languageWords: 0), isEmpty);
+    test('leaves out a language\'s words, which join the card kept', () {
+      expect(whatJoins(card({}), languageWords: 1), 'names, 1 dictionary word');
+      expect(whatJoins(card({}), languageWords: 0), 'names');
+      expect(whatJoins(card({}), languageWords: unknownWords), 'names, dictionary words');
     });
   });
 

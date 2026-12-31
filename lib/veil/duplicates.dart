@@ -132,9 +132,8 @@ int chaptersAcrossBooks(BibleEntity entity) =>
 int picturesOn(BibleEntity entity) => {?entity.imageItemId, for (final image in entity.images) image.itemId}.length;
 
 /// What is deleted with a card when the other one is kept, a line each. Empty
-/// when nothing is written on it. [languageWords] is null for any kind but a
-/// language, and [unknownWords] when its words could not be read.
-List<String> writingLost(BibleEntity entity, {required int ties, int? languageWords}) {
+/// when nothing is lost with it.
+List<String> writingLost(BibleEntity entity, {required int ties}) {
   final dossier = countWords(entity.notes);
   final gmc = entity.gmc.values.where((v) => v.trim().isNotEmpty).length;
   return [
@@ -142,21 +141,22 @@ List<String> writingLost(BibleEntity entity, {required int ties, int? languageWo
     if (entity.description.trim().isNotEmpty) 'Its description',
     if (gmc > 0) plural(gmc, 'GMC answer'),
     if (ties > 0) plural(ties, 'tie'),
-    if (languageWords == unknownWords)
-      'Every word in its dictionary'
-    else if (languageWords != null && languageWords > 0)
-      '${plural(languageWords, 'word')} in its dictionary',
   ];
 }
 
 const unknownWords = -1;
 
-/// What of [entity] joins the card kept.
-String whatJoins(BibleEntity entity) {
+/// What of [entity] joins the card kept. [languageWords] is null for any kind
+/// but a language, and [unknownWords] when its words could not be read.
+String whatJoins(BibleEntity entity, {int? languageWords}) {
   final chapters = chaptersAcrossBooks(entity);
   final pictures = picturesOn(entity);
   return [
     'names',
+    if (languageWords == unknownWords)
+      'dictionary words'
+    else if (languageWords != null && languageWords > 0)
+      plural(languageWords, 'dictionary word'),
     if (chapters > 0) plural(chapters, 'chapter'),
     if (pictures > 0) plural(pictures, 'picture'),
   ].join(', ');

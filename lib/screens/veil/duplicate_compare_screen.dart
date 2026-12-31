@@ -120,7 +120,9 @@ class _DuplicateCompareScreenState extends ConsumerState<DuplicateCompareScreen>
                       const BrandTitle('Which one do you keep?'),
                       const SizedBox(height: 8),
                       Text(
-                        "The other's names, chapters and pictures join it. Its writing goes.",
+                        a.type == BibleEntityType.language
+                            ? "The other's words, names, chapters and pictures join it. Its dossier goes."
+                            : "The other's names, chapters and pictures join it. Its writing goes.",
                         style: DsStyle.prose(DsText.prose, color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
                       ),
                       const SizedBox(height: 32),

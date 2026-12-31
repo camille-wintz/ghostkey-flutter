@@ -88,7 +88,7 @@ class _DuplicateKeepBodyState extends ConsumerState<DuplicateKeepBody> {
         ? ref.watch(glossaryProvider((projectId: widget.projectId, entityId: widget.drop.id))).value?.length ??
               unknownWords
         : null;
-    final lost = writingLost(widget.drop, ties: widget.ties, languageWords: words);
+    final lost = writingLost(widget.drop, ties: widget.ties);
     return PopScope(
       canPop: !_busy,
       child: Padding(
@@ -100,14 +100,14 @@ class _DuplicateKeepBodyState extends ConsumerState<DuplicateKeepBody> {
             Text('Keep $keep?', style: DsStyle.prose(DsText.title, weight: FontWeight.w600)),
             const SizedBox(height: 10),
             if (lost.isEmpty)
-              UiText('The card $drop goes. Nothing is written on it.', color: Ds.mid)
+              UiText('The card $drop goes. No writing is lost with it.', color: Ds.mid)
             else ...[
               UiText('The card $drop goes for good, and with it:', color: Ds.mid),
               const SizedBox(height: 10),
               for (final line in lost) Padding(padding: const EdgeInsets.only(bottom: 6), child: NoticeBullet(line)),
             ],
             const SizedBox(height: 8),
-            UiText('What joins $keep: its ${whatJoins(widget.drop)}.', color: Ds.mid),
+            UiText('What joins $keep: its ${whatJoins(widget.drop, languageWords: words)}.', color: Ds.mid),
             if (_error case final error?) ...[
               const SizedBox(height: 12),
               UiText(error, step: DsText.ui, color: Ds.destructive),
