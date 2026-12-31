@@ -17,6 +17,7 @@ import '../../ui/button.dart';
 import '../../ui/notice_modal.dart';
 import '../../ui/press.dart';
 import '../../ui/text.dart';
+import 'connector/connector_section.dart';
 import 'delete_account_dialog.dart';
 import 'password_dialog.dart';
 import 'suspension_notice.dart';
@@ -240,7 +241,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     const SizedBox(height: 20),
                     GkButton(label: 'Manage plan', wide: true, variant: ButtonVariant.outline, onPressed: _manage),
                   ],
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 24),
+                  ConnectorSection(canConnect: suspension == null),
+                  const SizedBox(height: 24),
                   Press(
                     onPressed: _password,
                     enabled: !_deleting && !_signingOut,

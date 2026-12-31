@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auth/api.dart';
 import 'billing/api.dart';
+import 'connector/api.dart';
 import 'dto/auth.dart';
 import 'dto/billing.dart';
+import 'dto/connector.dart';
 import 'dto/models.dart';
 import 'dto/projects.dart';
 import 'folders/api.dart';
@@ -70,6 +72,11 @@ final accessProvider = FutureProvider<AccessSnapshot>((ref) => getAccess());
 final preferencesProvider = FutureProvider<Preferences>((ref) => getPreferences());
 
 final quotaProvider = FutureProvider<QuotaSnapshot>((ref) => getQuota());
+
+/// The outside apps (Claude, ChatGPT) connected to the account. Let go with the
+/// account screen, its only reader: connecting happens in a browser, so every
+/// visit asks again.
+final connectionsProvider = FutureProvider.autoDispose<List<Connection>>((ref) => listConnections());
 
 final planCatalogProvider = FutureProvider<PlanCatalog>((ref) => getPlanCatalog());
 
