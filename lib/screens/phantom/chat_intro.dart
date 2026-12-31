@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../chat/work_modes.dart';
@@ -5,10 +7,11 @@ import '../../ds/tokens.dart';
 import '../../server/dto/chat.dart';
 import '../../ui/surface.dart';
 import '../../ui/text.dart';
-import 'work_mode_switch.dart';
+import 'phantom_scene.dart';
 
-// The empty thread: what the conversation is for, then that mode's starter
-// prompts (lib/chat/work_modes.dart). /m/ draws the same screen,
+// The empty thread: what the conversation is for, under the room's picture
+// (phantom_scene.dart), then that mode's starter prompts, without it
+// (lib/chat/work_modes.dart); the settings change the mode after that. /m/ draws the same screen,
 // ghost-key src/mobile/rooms/phantom/ChatIntro.tsx.
 
 class ChatIntro extends StatelessWidget {
@@ -43,31 +46,54 @@ class ChatIntro extends StatelessWidget {
   Widget build(BuildContext context) {
     final mode = this.mode;
     return Padding(
-      padding: const EdgeInsets.only(left: 20, right: 20, top: 36, bottom: 20),
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: switch ((quiet, mode)) {
-          (true, _) => [if (mode != null) Eyebrow(workModeChoice(mode).label, color: Ds.accent)],
-          (false, null) => _doors(),
-          (false, final mode?) => _starters(mode),
-        },
+        children: [
+          ...switch ((quiet, mode)) {
+            (true, _) => const [],
+            (false, null) => _doors(context),
+            (false, final mode?) => _starters(context, mode),
+          },
+        ],
       ),
     );
   }
 
-  List<Widget> _doors() => [
-    Eyebrow('Phantom Memory', color: Ds.accent),
-    const SizedBox(height: 8),
-    Text('What is this conversation for?', style: DsStyle.prose(DsText.title, weight: FontWeight.w600)),
-    if (waitingOnMode) ...[
-      const SizedBox(height: 8),
-      Text(
-        'Pick one and your message goes.',
-        style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
+  /// The question and the line under it, midway between what is above and the
+  /// rows, which stand on the composer.
+  List<Widget> _head(String title, Widget? line) => [
+    const Spacer(),
+    const SizedBox(height: 16),
+    Semantics(
+      header: true,
+      // One line on a narrow phone too: a second would push the last row off.
+      // Centred rather than stretched: a stretched FittedBox grows with the width.
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(title, maxLines: 1, softWrap: false, style: DsStyle.prose(const DsStep(30, 38))),
+        ),
       ),
-    ],
-    const SizedBox(height: 18),
+    ),
+    if (line != null) ...[const SizedBox(height: 8), line],
+    const SizedBox(height: 16),
+    const Spacer(),
+  ];
+
+  List<Widget> _doors(BuildContext context) => [
+    // The picture's room (chat_screen.dart draws it behind).
+    SizedBox(height: max(0, PhantomScene.heightIn(context) - MediaQuery.paddingOf(context).top - PhantomScene.bar)),
+    ..._head(
+      'What is this conversation for?',
+      waitingOnMode
+          ? Text(
+              'Pick one and your message goes.',
+              textAlign: TextAlign.center,
+              style: DsStyle.prose(DsText.body, color: Ds.mid).copyWith(fontStyle: FontStyle.italic),
+            )
+          : null,
+    ),
     for (final (i, door) in workModeDoors().indexed)
       Padding(
         padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
@@ -78,43 +104,46 @@ class ChatIntro extends StatelessWidget {
           onPressed: () => onMode(door.mode),
         ),
       ),
+    // No composer under the doors to clear the system bar for them.
+    SizedBox(height: MediaQuery.paddingOf(context).bottom),
   ];
 
-  List<Widget> _starters(ChatWorkMode mode) {
-    final research = mode == ChatWorkMode.research;
-    final suggestions = startersFor(mode, planning: planning);
+  List<Widget> _starters(BuildContext context, ChatWorkMode mode) {
+    final (title, line) = mode == ChatWorkMode.research
+        ? (
+            'Ask the world outside your book.',
+            'It searches the web, reads the sources, and checks what they say against your chapters.',
+          )
+        : planning
+        ? ('Consult the memory of your plan.', 'It reads your outline and story map, and answers from them.')
+        : ('What’s haunting this draft?', 'Ask about a character, a plot hole, or why the middle drags.');
     return [
-      Eyebrow(workModeChoice(mode).label, color: Ds.accent),
-      const SizedBox(height: 8),
-      Text(
-        research
-            ? 'Ask the world outside your book.'
-            : planning
-            ? 'Consult the memory of your plan.'
-            : 'Consult the memory of your manuscript.',
-        style: DsStyle.prose(DsText.title, weight: FontWeight.w600),
+      ..._head(
+        title,
+        // Held to 300 by padding: the thread sizes the intro by its intrinsic
+        // height, and a ConstrainedBox measures that at the full width.
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: max(0, (MediaQuery.sizeOf(context).width - 48 - 300) / 2)),
+          child: UiText(line, color: Ds.mid, align: TextAlign.center),
+        ),
       ),
-      const SizedBox(height: 8),
-      UiText(
-        research
-            ? 'It searches the web, reads the sources, and checks what they say against your chapters.'
-            : planning
-            ? 'It reads your outline and story map, and answers from them.'
-            : 'It reads your chapters as it needs them, and answers from the book itself.',
-        color: Ds.mid,
-      ),
-      const SizedBox(height: 18),
-      WorkModeSwitch(value: mode, onChanged: onMode, enabled: !disabled),
-      const SizedBox(height: 12),
-      for (final (i, text) in suggestions.indexed)
+      for (final (i, starter) in startersFor(mode, planning: planning).indexed)
         Padding(
           padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
           child: Surface(
-            onPressed: disabled ? null : () => onPick(text),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            onPressed: disabled ? null : () => onPick(starter.text),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
             child: Opacity(
               opacity: disabled ? 0.5 : 1,
-              child: UiText(text, step: DsText.ui, color: Ds.soft),
+              child: Row(
+                children: [
+                  Icon(starter.icon, size: 20, color: Ds.accent),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: UiText(starter.text, color: Ds.hi, weight: FontWeight.w500),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

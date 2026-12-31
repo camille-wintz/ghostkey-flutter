@@ -14,9 +14,8 @@ import '../project/project_root.dart';
 import '../project/room_entering.dart';
 import 'chat_screen.dart';
 
-/// The PhantomMemory room: the chat, with your other chats one press of its
-/// name away — the same idiom as Apparition, "the title opens the room's
-/// list". The room gates itself on `room.phantom` again (the home already
+/// The PhantomMemory room: your chats, and the one opened from them. A
+/// door elsewhere ([arrival]) opens straight onto its conversation. The room gates itself on `room.phantom` again (the home already
 /// did) for the downgrade-while-open case, the desktop's RoomGate behaviour.
 ///
 /// Built after the push lands rather than during it (`Entered`): the turn

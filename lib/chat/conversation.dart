@@ -196,6 +196,8 @@ class ConversationApi {
 
   Future<ChatConversation> read(String projectId, String sessionId) => readConversation(projectId, sessionId);
 
+  Future<void> restore(String projectId, String sessionId) => restoreSession(projectId, sessionId);
+
   /// Cancel the running answer's job. It ends `stopped` with what it had.
   Future<void> stop(String projectId, String jobId) => dismissJob(projectId, jobId);
 }
@@ -361,6 +363,14 @@ class ConversationNotifier extends Notifier<ConversationState> with WidgetsBindi
             view: ChatView(kind: ChatViewKind.workPlan, id: plan.id, title: plan.name),
             workPlanId: plan.id,
           );
+  }
+
+  /// Bring a deleted conversation back into the list. Throws what the server
+  /// said; opening it is the caller's.
+  Future<void> restore(String sessionId) async {
+    await _api.restore(projectId, sessionId);
+    _invalidateSessions();
+    ref.invalidate(deletedChatsProvider(projectId));
   }
 
   /// A plan was deleted: this conversation is no longer under it, and a

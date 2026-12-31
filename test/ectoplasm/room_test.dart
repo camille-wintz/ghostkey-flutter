@@ -14,7 +14,7 @@ import 'package:ghostkey/server/dto/projects.dart';
 import 'package:ghostkey/server/providers.dart';
 import 'package:ghostkey/veil/providers.dart';
 
-// The maps as a room of their own, over fixed reads: Veil's plus leads to it
+// The maps as a room of their own, over fixed reads: Veil's menu leads to it
 // and back from it is Veil. A phone is still the proof.
 
 Widget host() => ProviderScope(
@@ -48,10 +48,10 @@ void main() {
     expect(roomFor(RoomKey.ectoplasm).capability, 'room.ectoplasm');
   });
 
-  testWidgets("Veil's plus opens Ectoplasm, and back is Veil", (tester) async {
+  testWidgets("Veil's menu opens Ectoplasm, and back is Veil", (tester) async {
     await tester.pumpWidget(host());
     await arrive(tester);
-    await tester.tap(find.bySemanticsLabel('Add to your world'));
+    await tester.tap(find.bySemanticsLabel('More'));
     await arrive(tester);
     await tester.tap(find.text('Maps'));
     await arrive(tester);
@@ -61,7 +61,7 @@ void main() {
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await arrive(tester);
     expect(find.byType(EctoplasmScreen), findsNothing);
-    expect(find.bySemanticsLabel('Add to your world'), findsOneWidget);
+    expect(find.bySemanticsLabel('More'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

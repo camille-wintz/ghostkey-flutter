@@ -26,6 +26,14 @@ void main() {
     expect(workModeDoors().first.mode, leadWorkMode);
   });
 
+  test('a series conversation keeps its mode, and no picker offers it otherwise', () {
+    expect(ChatWorkMode.fromWire('series'), ChatWorkMode.series);
+    expect(workModeChoices(ChatWorkMode.series).first.mode, ChatWorkMode.series);
+    expect(workModeChoices(null).map((c) => c.mode), isNot(contains(ChatWorkMode.series)));
+    final s = workModeState(kept: ChatWorkMode.series, picked: null, emptyBook: false, loading: false);
+    expect((s.mode, s.needed), (ChatWorkMode.series, false));
+  });
+
   group('workModeState', () {
     test('a conversation with no mode waits on a pick', () {
       final s = workModeState(kept: null, picked: null, emptyBook: false, loading: false);
@@ -43,6 +51,23 @@ void main() {
     test("an empty book's conversation is the server's plot, nothing to pick", () {
       final s = workModeState(kept: null, picked: null, emptyBook: true, loading: false);
       expect((s.mode, s.needed, s.locked), (ChatWorkMode.plot, false, true));
+    });
+
+    test('a conversation about a map is for the map: nothing to pick, whatever the book', () {
+      final view = ChatView.fromJson({'kind': 'map', 'id': 'm1', 'title': 'The north'});
+      for (final emptyBook in [false, true, null]) {
+        final s = workModeState(kept: null, picked: null, emptyBook: emptyBook, loading: false, beside: view?.kind);
+        expect((s.mode, s.needed, s.locked, s.unsure), (null, false, true, false));
+      }
+      // A page open beside a chat about the book does not make it a design.
+      final board = workModeState(
+        kept: null,
+        picked: null,
+        emptyBook: false,
+        loading: false,
+        beside: ChatViewKind.board,
+      );
+      expect(board.needed, isTrue);
     });
 
     test('nothing is asked while the conversation or the list is still loading', () {

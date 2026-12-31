@@ -1,146 +1,195 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chat/drawer_entries.dart';
 import '../../chat/models.dart';
 import '../../chat/providers.dart';
 import '../../chat/quota_feature.dart';
 import '../../ds/tokens.dart';
+import '../../server/dto/chat.dart';
 import '../../server/providers.dart';
-import '../../ui/press.dart';
-import '../../ui/text.dart';
 import '../../ui/panel_head.dart';
+import '../../ui/text.dart';
+import 'chat_list_row.dart';
+import 'chat_search_list.dart';
+import 'deleted_chats_door.dart';
+import 'deleted_chats_sheet.dart';
+import 'new_chat_button.dart';
 import 'plan_row.dart';
 import 'session_actions.dart';
 import 'session_row.dart';
 
-/// The room's chats, unfolded from the title above them: which book they
-/// belong to, new chat, the work plans with their conversations set in under
-/// each (tap a plan for a new chat under it), the saved sessions under no
-/// plan newest first (long-press either to rename or delete), and the weekly
-/// quota line.
+/// The room's chats — its first screen ([page], under the room's own bar), and
+/// unfolded from an open chat's title: the work plans with their conversations
+/// set in under each (tap a plan for a new chat under it), the saved sessions
+/// under no plan by age, newest first (long-press either to rename or delete),
+/// the door to the deleted ones, and under them all the press that starts a new
+/// one, with the weekly quota line.
 ///
-/// The head is Apparition's — the same [PanelHead] the chapter list wears —
-/// and like it, it is a label and not a door: the way out of the room is the
-/// chevron in the room's own chrome.
+/// Unfolded, its head is Apparition's — the same [PanelHead] the chapter list
+/// wears — and like it, it is a label and not a door: the way out of the room
+/// is the chevron in the room's own chrome.
 class ChatSessionsPanel extends ConsumerWidget {
-  const ChatSessionsPanel({super.key, required this.projectId});
+  const ChatSessionsPanel({
+    super.key,
+    required this.projectId,
+    required this.onOpened,
+    this.page = false,
+    this.searching = false,
+  });
   final String projectId;
+
+  /// A chat was picked or started: the conversation is on it now.
+  final VoidCallback onOpened;
+
+  /// The room's own screen rather than a panel: no head, the bar above
+  /// says it.
+  final bool page;
+
+  /// The bar's search is open: its field stands over the list.
+  final bool searching;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sessions = ref.watch(chatSessionsProvider(projectId));
-    // A plans listing that fails leaves the chats as they were: flat.
-    final plans = ref.watch(workPlansProvider(projectId)).value ?? const [];
     final activeId = ref.watch(conversationProvider(projectId).select((s) => s.sessionId));
-    final activePlanId = ref.watch(conversationProvider(projectId).select((s) => s.workPlanId));
     final quota = quotaLine(ref.watch(quotaProvider).value?.lineFor(chatQuotaFeature));
     final conversation = ref.read(conversationProvider(projectId).notifier);
     final title = ref.watch(projectProvider(projectId)).value?.project.displayTitle ?? 'Project';
     final count = sessions.value?.sessions.length;
 
-    void close() => Navigator.of(context).pop();
+    SessionRow row(ChatSessionSummary session, {bool nested = false, String? passage}) => SessionRow(
+      key: ValueKey(session.id),
+      session: session,
+      nested: nested,
+      passage: passage,
+      active: session.id == activeId,
+      onPressed: () {
+        conversation.selectSession(session.id);
+        onOpened();
+      },
+      onLongPress: () => showSessionActions(context, ref, projectId: projectId, session: session),
+    );
 
+    final list = _list(context, ref, sessions, row);
     return ColoredBox(
-      color: Ds.panel,
+      color: page ? Ds.void_ : Ds.panel,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PanelHead(title: title, meta: count == null ? null : '$count ${count == 1 ? 'chat' : 'chats'}'),
-          Padding(
-            padding: const EdgeInsets.only(left: 14, right: 14, top: 14, bottom: 6),
-            child: Press(
-              onPressed: () {
-                conversation.newChat();
-                close();
-              },
-              semanticLabel: 'New chat',
-              builder: (context, pressed) => AnimatedContainer(
-                duration: DsMotion.duration,
-                height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: pressed ? Ds.accentMix(12) : Ds.surf,
-                  border: Border.all(color: Ds.edge),
-                  borderRadius: BorderRadius.circular(DsGeom.radius),
-                ),
-                child: Row(
-                  children: [
-                    Icon(LucideIcons.plus, size: 18, color: Ds.accent),
-                    const SizedBox(width: 8),
-                    UiText('New chat', step: DsText.ui, color: Ds.soft, weight: FontWeight.w600),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          if (!page) PanelHead(title: title, meta: count == null ? null : '$count ${count == 1 ? 'chat' : 'chats'}'),
           Expanded(
-            child: switch (sessions) {
-              AsyncValue(value: (:final sessions, emptyBook: _)?) => switch (drawerEntries(plans, sessions)) {
-                final entries when entries.isEmpty => Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: UiText('No saved chats yet.', step: DsText.ui, color: Ds.mid),
-                ),
-                final entries => ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-                  itemCount: entries.length,
-                  itemBuilder: (context, i) => switch (entries[i]) {
-                    DrawerHeading(:final label) => Padding(
-                      padding: EdgeInsets.only(left: 14, right: 14, top: i == 0 ? 4 : 14, bottom: 6),
-                      child: Eyebrow(label, color: Ds.faint),
-                    ),
-                    DrawerPlan(:final plan) => PlanRow(
-                      key: ValueKey('plan:${plan.id}'),
-                      plan: plan,
-                      active: plan.id == activePlanId,
-                      onPressed: () {
-                        conversation.newChat(plan: (id: plan.id, name: plan.name));
-                        close();
-                      },
-                      onLongPress: () => showPlanActions(context, ref, projectId: projectId, plan: plan),
-                    ),
-                    DrawerSession(:final session, :final nested) => SessionRow(
-                      key: ValueKey(session.id),
-                      session: session,
-                      nested: nested,
-                      active: session.id == activeId,
-                      onPressed: () {
-                        conversation.selectSession(session.id);
-                        close();
-                      },
-                      onLongPress: () => showSessionActions(context, ref, projectId: projectId, session: session),
-                    ),
-                  },
-                ),
-              },
-              AsyncValue(hasError: true) => Padding(
-                padding: const EdgeInsets.all(14),
-                child: UiText('Could not load your chats.', step: DsText.ui, color: Ds.mid),
-              ),
-              _ => Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Center(
-                  child: SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent),
-                  ),
-                ),
-              ),
-            },
+            child: searching
+                ? ChatSearchList(
+                    projectId: projectId,
+                    sessions: sessions.value?.sessions ?? const [],
+                    row: (found) => row(found.session, passage: found.line),
+                    idle: list,
+                  )
+                : list,
           ),
-          if (quota != null)
-            Container(
-              padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 12),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: Ds.edge)),
+          // Out of the keyboard's way while a search is typed.
+          if (!searching)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(ChatListRow.margin, 0, ChatListRow.margin, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  NewChatButton(
+                    onPressed: () {
+                      conversation.newChat();
+                      onOpened();
+                    },
+                  ),
+                  if (quota != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: UiText(quota, step: DsText.eyebrow, color: Ds.low, align: TextAlign.center),
+                    ),
+                ],
               ),
-              alignment: Alignment.centerLeft,
-              child: UiText(quota, step: DsText.eyebrow, color: Ds.faint),
             ),
         ],
       ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<ChatSessionList> sessions,
+    SessionRow Function(ChatSessionSummary session, {bool nested}) row,
+  ) {
+    // A plans listing that fails leaves the chats as they were: flat.
+    final plans = ref.watch(workPlansProvider(projectId)).value ?? const [];
+    final activePlanId = ref.watch(conversationProvider(projectId).select((s) => s.workPlanId));
+    final deleted = ref.watch(deletedChatsProvider(projectId)).value?.length;
+    final conversation = ref.read(conversationProvider(projectId).notifier);
+
+    Widget note(String text) => SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ChatListRow.margin, vertical: 12),
+        child: UiText(text, color: Ds.mid),
+      ),
+    );
+
+    return CustomScrollView(
+      slivers: [
+        switch (sessions) {
+          AsyncValue(value: (:final sessions, emptyBook: _)?) => switch (drawerEntries(plans, sessions)) {
+            final entries when entries.isEmpty => note('No saved chats yet.'),
+            final entries => SliverList.builder(
+              itemCount: entries.length,
+              itemBuilder: (context, i) => switch (entries[i]) {
+                DrawerHeading(:final label) => Padding(
+                  padding: const EdgeInsets.fromLTRB(ChatListRow.margin, 12, ChatListRow.margin, 4),
+                  child: Semantics(header: true, child: Eyebrow(label)),
+                ),
+                DrawerPlan(:final plan) => PlanRow(
+                  key: ValueKey('plan:${plan.id}'),
+                  plan: plan,
+                  active: plan.id == activePlanId,
+                  onPressed: () {
+                    conversation.newChat(plan: (id: plan.id, name: plan.name));
+                    onOpened();
+                  },
+                  onLongPress: () => showPlanActions(context, ref, projectId: projectId, plan: plan),
+                ),
+                DrawerSession(:final session, :final nested) => row(session, nested: nested),
+              },
+            ),
+          },
+          AsyncValue(hasError: true) => note('Could not load your chats.'),
+          _ => SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Center(
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent),
+                ),
+              ),
+            ),
+          ),
+        },
+        SliverPadding(
+          padding: const EdgeInsets.only(top: 20, bottom: NewChatButton.ghost + 12),
+          sliver: SliverToBoxAdapter(
+            child: DeletedChatsDoor(
+              count: deleted,
+              onPressed: () async {
+                final restored = await showDeletedChatsSheet(context, projectId: projectId);
+                if (restored == null || !context.mounted) return;
+                unawaited(conversation.selectSession(restored));
+                onOpened();
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

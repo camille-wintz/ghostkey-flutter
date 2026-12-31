@@ -14,6 +14,7 @@ import '../../chat/quota_feature.dart';
 import '../../chat/refusals.dart';
 import '../../chat/work_modes.dart';
 import '../../ds/tokens.dart';
+import '../../rooms/rooms.dart';
 import '../../server/analytics/gate.dart';
 import '../../server/dto/chat.dart';
 import '../../server/dto/projects.dart';
@@ -36,14 +37,19 @@ import 'chat_settings_sheet.dart';
 import 'chat_thread.dart';
 import 'error_bar.dart';
 import 'long_thread_note.dart';
+import 'phantom_scene.dart';
 import 'plan_notice.dart';
 import 'review/review_button.dart';
 import 'review/review_screen.dart';
 import 'work_mode_ask.dart';
 
-/// Top bar (back · the chat's name · settings) · the thread · the pending
-/// turn · composer. It also owns the chat list, because the name in that bar
-/// is what opens it.
+/// The room: its list of chats, which it opens on, and the one opened from it.
+/// One widget holds both, so what the author typed, attached and picked
+/// survives a look at the list.
+///
+/// A chat is top bar (back · the chat's name · settings) · the thread · the
+/// pending turn · composer. Its name unfolds the same list, for going from
+/// chat to chat.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, required this.projectId, this.arrival});
   final String projectId;
@@ -57,6 +63,13 @@ class ChatScreen extends ConsumerStatefulWidget {
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   String get _projectId => widget.projectId;
+
+  /// Showing the list rather than a chat. A door elsewhere opens on its
+  /// conversation, and its way back is out to that door.
+  late bool _listing = widget.arrival == null;
+
+  /// The list's search is open.
+  bool _searching = false;
 
   /// What the author picked — session-wide, not persisted, applied per send.
   /// Null until they pick: the turn then names no model and the server's
@@ -83,6 +96,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       picked: chat.pickedMode,
       emptyBook: ref.read(chatSessionsProvider(_projectId)).value?.emptyBook,
       loading: chat.loading,
+      beside: chat.view?.kind,
     );
   }
 
@@ -103,6 +117,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void initState() {
     super.initState();
     if (widget.arrival case final arrival?) WidgetsBinding.instance.addPostFrameCallback((_) => _arrive(arrival));
+    // Events only reach the list while the room is open, so one kept from an
+    // earlier visit is read again on the way in.
+    final kept = ref.exists(chatSessionsProvider(_projectId));
+    if (kept) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.invalidate(chatSessionsProvider(_projectId));
+        ref.invalidate(workPlansProvider(_projectId));
+      });
+    }
   }
 
   Future<void> _arrive(ChatArrival arrival) async {
@@ -184,12 +208,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     unawaited(_send(held.override));
   }
 
+  void _openThread() => setState(() {
+    _listing = false;
+    _searching = false;
+  });
+
+  /// Back to the list, leaving the chat: it goes on answering on the server,
+  /// and its row says so. A message held for a mode belonged to that chat.
+  void _toList() {
+    ref.read(conversationProvider(_projectId).notifier).newChat();
+    setState(() {
+      _listing = true;
+      _held = null;
+    });
+  }
+
   void _openChats(Rect? anchor) {
     showAnchoredPanel<void>(
       context,
       anchor: anchor,
       label: 'Chats',
-      builder: (context) => ChatSessionsPanel(projectId: _projectId),
+      builder: (context) => ChatSessionsPanel(projectId: _projectId, onOpened: () => Navigator.of(context).pop()),
     );
   }
 
@@ -271,20 +310,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // Watched here too so the catalog is fetching before the settings open.
     final modelLabel = chatModelLabel(ref.watch(chatModelsProvider), _model);
     final conversation = ref.read(conversationProvider(_projectId).notifier);
-    final chapters = ref.watch(projectProvider(_projectId)).value?.chapters;
+    final project = ref.watch(projectProvider(_projectId)).value;
+    final chapters = project?.chapters;
     final planning = chapters != null && chaptersInTree(chapters).isEmpty;
     final list = ref.watch(chatSessionsProvider(_projectId)).value;
     final activeId = chat.sessionId;
+    // Nothing said yet: the room's name, over the book's.
+    final opening = !chat.loading && threadIsEmpty(chat.messages, chat.live);
     final title = activeId == null
-        ? 'New chat'
+        ? (opening ? roomFor(RoomKey.phantom).title : 'New conversation')
         : (list?.sessions.where((s) => s.id == activeId).firstOrNull?.title ?? 'Chat');
     final mode = workModeState(
       kept: chat.workMode,
       picked: chat.pickedMode,
       emptyBook: list?.emptyBook,
       loading: chat.loading,
+      beside: chat.view?.kind,
     );
     final shownMode = mode.mode;
+    // The picture belongs to the question of what the conversation is for.
+    final asking = opening && mode.needed;
 
     // A message landing or a conversation opening is the one time the
     // thread must show its end regardless of where the author had scrolled.
@@ -293,81 +338,137 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       (_, _) => _scrollToEnd(),
     );
 
-    return ColoredBox(
-      color: Ds.void_,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            RoomTitleBar(
-              title: title,
-              titleLabel: '$title, open your chats',
-              onBack: () => Navigator.of(context).pop(),
-              onTitle: _openChats,
-              subtitle: shownMode == null ? null : RoomSubtitle(workModeChoice(shownMode).label),
-              trailing: RoomBarAction(
-                icon: LucideIcons.settings,
-                onPressed: () => _openSettings(mode.locked ? null : shownMode),
-                semanticLabel:
-                    'Chat settings: ${[if (shownMode != null) workModeChoice(shownMode).label, ?modelLabel, _manuscriptWrites ? 'writing in the manuscript' : 'read only'].join(', ')}',
-              ),
-            ),
-            Expanded(
-              child: ChatThread(
-                projectId: _projectId,
-                onApprove: _approve,
-                messages: chat.messages,
-                live: chat.live,
-                busy: chat.busy,
-                loading: chat.loading,
-                controller: _scroll,
-                intro: ChatIntro(
-                  planning: planning,
-                  mode: shownMode,
-                  onMode: _pickMode,
-                  onPick: _send,
-                  waitingOnMode: _held != null,
-                  disabled: chat.busy,
-                  quiet: mode.locked || mode.unsure,
+    if (_listing) {
+      // Back closes the search before it leaves the room.
+      return PopScope(
+        canPop: !_searching,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) setState(() => _searching = false);
+        },
+        child: SafeArea(
+          child: Column(
+            children: [
+              RoomTitleBar(
+                title: roomFor(RoomKey.phantom).title,
+                subtitle: project == null ? null : RoomSubtitle(project.project.title),
+                onBack: () => Navigator.of(context).maybePop(),
+                line: false,
+                trailing: RoomBarAction(
+                  icon: _searching ? LucideIcons.x : LucideIcons.search,
+                  onPressed: () => setState(() => _searching = !_searching),
+                  semanticLabel: _searching ? 'Close search' : 'Search conversations',
                 ),
-                onAnswer: _send,
               ),
-            ),
-            if (chat.error case final error?) ErrorBar(message: error, onDismiss: conversation.clearError),
-            if (_attachError case final error?)
-              ErrorBar(message: error, onDismiss: () => setState(() => _attachError = null)),
-            if (chat.messages.length > longThread) const LongThreadNote(),
-            ListenableBuilder(
-              listenable: _composer,
-              builder: (context, _) => Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (chat.view case final view? when canReview(view))
-                    ReviewButton(view: view, onPressed: () => _openReview(view)),
-                  if (mode.needed && chat.messages.isNotEmpty)
-                    WorkModeAsk(onPick: _pickMode, waiting: _held != null, enabled: !chat.busy),
-                  // Nothing goes until the author says what the conversation
-                  // is for: the intro's doors, or the ask above.
-                  if (!mode.needed) ...[
-                    AttachmentTray(attachments: _composer.attachments, onRemove: _composer.remove),
-                    ChatComposerBar(
-                      controller: _composer.text,
-                      pasteInterceptor: _composer.pasteInterceptor,
-                      onSend: _send,
-                      onStop: conversation.stop,
-                      onAttach: _attach,
-                      answering: chat.answering,
-                      posting: chat.posting,
-                      stopping: chat.stopping,
-                      canSend: _composer.canSend,
-                    ),
-                  ],
-                ],
+              Expanded(
+                child: ChatSessionsPanel(
+                  projectId: _projectId,
+                  page: true,
+                  searching: _searching,
+                  onOpened: _openThread,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+      );
+    }
+
+    final thread = ColoredBox(
+      color: Ds.void_,
+      child: Stack(
+        children: [
+          if (asking) Positioned(top: 0, left: 0, right: 0, child: PhantomScene(scroll: _scroll)),
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                RoomTitleBar(
+                  title: title,
+                  titleLabel: '$title, open your chats',
+                  onBack: () => Navigator.of(context).maybePop(),
+                  backLabel: widget.arrival == null ? 'Back to your chats' : 'Back',
+                  onTitle: _openChats,
+                  overArt: asking,
+                  subtitle: switch ((opening, shownMode)) {
+                    (true, _) => project == null ? null : RoomSubtitle(project.project.title),
+                    (false, final mode?) => RoomSubtitle(workModeChoice(mode).label),
+                    (false, null) => null,
+                  },
+                  trailing: RoomBarAction(
+                    icon: LucideIcons.settings,
+                    onPressed: () => _openSettings(mode.locked ? null : shownMode),
+                    semanticLabel:
+                        'Chat settings: ${[if (shownMode != null) workModeChoice(shownMode).label, ?modelLabel, _manuscriptWrites ? 'writing in the manuscript' : 'read only'].join(', ')}',
+                  ),
+                ),
+                Expanded(
+                  child: ChatThread(
+                    projectId: _projectId,
+                    onApprove: _approve,
+                    messages: chat.messages,
+                    live: chat.live,
+                    busy: chat.busy,
+                    loading: chat.loading,
+                    controller: _scroll,
+                    intro: ChatIntro(
+                      planning: planning,
+                      mode: shownMode,
+                      onMode: _pickMode,
+                      onPick: _send,
+                      waitingOnMode: _held != null,
+                      disabled: chat.busy,
+                      quiet: mode.locked || mode.unsure,
+                    ),
+                    onAnswer: _send,
+                  ),
+                ),
+                if (chat.error case final error?) ErrorBar(message: error, onDismiss: conversation.clearError),
+                if (_attachError case final error?)
+                  ErrorBar(message: error, onDismiss: () => setState(() => _attachError = null)),
+                if (chat.messages.length > longThread) const LongThreadNote(),
+                ListenableBuilder(
+                  listenable: _composer,
+                  builder: (context, _) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (chat.view case final view? when canReview(view))
+                        ReviewButton(view: view, onPressed: () => _openReview(view)),
+                      if (mode.needed && chat.messages.isNotEmpty)
+                        WorkModeAsk(onPick: _pickMode, waiting: _held != null, enabled: !chat.busy),
+                      // Nothing goes until the author says what the conversation
+                      // is for: the intro's doors, or the ask above.
+                      if (!mode.needed) ...[
+                        AttachmentTray(attachments: _composer.attachments, onRemove: _composer.remove),
+                        ChatComposerBar(
+                          controller: _composer.text,
+                          pasteInterceptor: _composer.pasteInterceptor,
+                          onSend: _send,
+                          onStop: conversation.stop,
+                          onAttach: _attach,
+                          answering: chat.answering,
+                          posting: chat.posting,
+                          stopping: chat.stopping,
+                          canSend: _composer.canSend,
+                          onPage: opening,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
+    );
+
+    // The phone's own back leaves a chat for the list first.
+    return PopScope(
+      canPop: widget.arrival != null,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _toList();
+      },
+      child: thread,
     );
   }
 }

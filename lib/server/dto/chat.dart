@@ -101,7 +101,11 @@ enum ChatWorkMode {
   world('world'),
   manuscript('manuscript'),
   chapters('chapters'),
-  research('research');
+  research('research'),
+
+  /// Across the books of the series, every book a folder (Mara's series plot
+  /// opens one).
+  series('series');
 
   const ChatWorkMode(this.wire);
   final String wire;
@@ -128,6 +132,7 @@ class ChatSessionSummary {
     this.workPlanId,
     this.workMode,
     this.status = ConversationStatus.idle,
+    this.preview,
   });
   final String id;
   final String title;
@@ -144,6 +149,10 @@ class ChatSessionSummary {
   /// it idle (the conversation read carries its own).
   final ConversationStatus status;
 
+  /// How the last thing said in it begins; the list's alone, and null while
+  /// nothing has been said.
+  final String? preview;
+
   static ChatSessionSummary fromJson(Json json) => ChatSessionSummary(
     id: asString(json['id']),
     title: asString(json['title']),
@@ -152,6 +161,39 @@ class ChatSessionSummary {
     workPlanId: nonEmptyString(json['work_plan_id']),
     workMode: ChatWorkMode.fromWire(json['work_mode']),
     status: ConversationStatus.fromWire(json['status']),
+    preview: nonEmptyString(json['preview']),
+  );
+}
+
+/// A passage of a conversation that holds the words searched for.
+class ChatSearchHit {
+  const ChatSearchHit({required this.sessionId, required this.snippet});
+  final String sessionId;
+  final String snippet;
+
+  static ChatSearchHit fromJson(Json json) =>
+      ChatSearchHit(sessionId: asString(json['session_id']), snippet: asString(json['snippet']));
+}
+
+/// A deleted conversation as the trash lists it; restorable, every message
+/// kept.
+class DeletedChatSession {
+  const DeletedChatSession({
+    required this.id,
+    required this.title,
+    required this.messageCount,
+    required this.deletedAt,
+  });
+  final String id;
+  final String title;
+  final int messageCount;
+  final String deletedAt;
+
+  static DeletedChatSession fromJson(Json json) => DeletedChatSession(
+    id: asString(json['id']),
+    title: asString(json['title']),
+    messageCount: asInt(json['message_count']),
+    deletedAt: asString(json['deleted_at']),
   );
 }
 
@@ -172,7 +214,8 @@ enum ConversationStatus {
 /// What a turn opened for the author to look at: a chapter (`id` is the
 /// document id), one of their boards (`id` is the StoryMap id), the Outline
 /// page or the Chapters page (neither carries an id), or a picture (`id` is
-/// the media item id), or a work plan (`id` is the plan id). The desk seats
+/// the media item id), or a work plan (`id` is the plan id), or a design: a
+/// map, an ad, the brand, a print layout. The desk seats
 /// it beside
 /// the conversation; the phone reviews it behind a button. `title` is a
 /// courtesy for a header; the id is the address.
@@ -200,10 +243,19 @@ enum ChatViewKind {
   chapters('chapters'),
   image('image'),
   workPlan('work_plan'),
-  batch('batch');
+  batch('batch'),
+  map('map', design: true),
+  ad('ad', design: true),
+  brand('brand', design: true),
+  illusion('illusion', design: true);
 
-  const ChatViewKind(this.wire);
+  const ChatViewKind(this.wire, {this.design = false});
   final String wire;
+
+  /// The conversation is about this one design and works with its tools
+  /// whatever its mode, so nobody is asked what it is for (the server's
+  /// `isDesignView`).
+  final bool design;
 }
 
 class ChatSession extends ChatSessionSummary {

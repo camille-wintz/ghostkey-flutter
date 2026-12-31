@@ -23,6 +23,7 @@ class ChatComposerBar extends StatelessWidget {
     required this.stopping,
     required this.canSend,
     this.focusNode,
+    this.onPage = false,
   });
 
   final TextEditingController controller;
@@ -46,11 +47,15 @@ class ChatComposerBar extends StatelessWidget {
   /// For a page that starts a sentence in the field and hands it the cursor.
   final FocusNode? focusNode;
 
+  /// In an empty chat the field sits on the page itself rather
+  /// than in a bar.
+  final bool onPage;
+
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: Ds.panel,
-      border: Border(top: BorderSide(color: Ds.edge)),
+      color: onPage ? Ds.void_ : Ds.panel,
+      border: Border(top: BorderSide(color: onPage ? const Color(0x00000000) : Ds.edge)),
     ),
     child: SafeArea(
       top: false,
@@ -83,7 +88,7 @@ class ChatComposerBar extends StatelessWidget {
                   isDense: true,
                   filled: true,
                   fillColor: Ds.void_,
-                  hintText: 'Ask about your book…',
+                  hintText: 'Ask your book…',
                   hintStyle: DsStyle.ui(DsText.body, color: Ds.faint),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   enabledBorder: _border(Ds.edge),

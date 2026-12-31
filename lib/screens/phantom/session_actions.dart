@@ -87,6 +87,7 @@ Future<void> _delete(
   try {
     await deleteSession(projectId, session.id);
     ref.invalidate(chatSessionsProvider(projectId));
+    ref.invalidate(deletedChatsProvider(projectId));
     final conversation = ref.read(conversationProvider(projectId).notifier);
     if (ref.read(conversationProvider(projectId)).sessionId == session.id) conversation.newChat();
   } catch (e) {

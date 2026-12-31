@@ -86,9 +86,9 @@ void main() {
     ChatSessionSummary session(String id, {String? plan}) =>
         ChatSessionSummary(id: id, title: id, version: 1, updatedAt: '', workPlanId: plan);
 
-    test('no plans: the chats as they were', () {
+    test('no plans: the chats alone', () {
       final entries = drawerEntries(const [], [session('a'), session('b')]);
-      expect(entries.map((e) => (e as DrawerSession).session.id), ['a', 'b']);
+      expect(entries.whereType<DrawerSession>().map((e) => e.session.id), ['a', 'b']);
     });
 
     test('a conversation under a plan is listed there once, not loose', () {
@@ -109,7 +109,7 @@ void main() {
             DrawerSession(:final session, :final nested) => '${nested ? 'n' : 's'}:${session.id}',
           },
         ),
-        ['h:Plans', 'p:p1', 'n:a', 'h:Chats', 's:b'],
+        ['h:Plans', 'p:p1', 'n:a', 'h:Undated', 's:b'],
       );
     });
   });

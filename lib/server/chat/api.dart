@@ -56,6 +56,26 @@ Future<void> deleteSession(String projectId, String sessionId) async {
   await apiFetch('${_base(projectId)}/sessions/${Uri.encodeComponent(sessionId)}', method: 'DELETE');
 }
 
+/// The project's deleted conversations, newest deletion first. Deleting one
+/// only marks it, so every one listed can come back.
+/// The messages that hold every word of [query], newest first. Names are the
+/// session list's own matching.
+Future<List<ChatSearchHit>> searchChats(String projectId, String query) async {
+  final res = await apiFetch('${_base(projectId)}/search?q=${Uri.encodeQueryComponent(query)}');
+  return asJsonList(res.jsonObject()['messages']).map(ChatSearchHit.fromJson).toList();
+}
+
+Future<List<DeletedChatSession>> listDeletedSessions(String projectId) async {
+  final res = await apiFetch('${_base(projectId)}/deleted-sessions');
+  return asJsonList(res.jsonObject()['sessions']).map(DeletedChatSession.fromJson).toList();
+}
+
+/// Bring a deleted conversation back with everything said in it. The server
+/// dates it now, so it heads the list again.
+Future<void> restoreSession(String projectId, String sessionId) async {
+  await apiFetch('${_base(projectId)}/sessions/${Uri.encodeComponent(sessionId)}/restore', method: 'POST');
+}
+
 String _plans(String projectId) => '/api/projects/${Uri.encodeComponent(projectId)}/work-plans';
 
 /// The project's work plans, most recently changed first.

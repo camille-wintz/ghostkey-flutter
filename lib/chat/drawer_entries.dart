@@ -1,9 +1,10 @@
+import '../core/dates.dart';
 import '../server/dto/chat.dart';
 import '../server/dto/work_plan.dart';
 
 // The chats drawer as a list: the work plans first, each with the
 // conversations under it set in beneath, then every conversation under no
-// plan. A conversation is listed once — under its plan, or loose.
+// plan, by age. A conversation is listed once — under its plan, or loose.
 
 sealed class DrawerEntry {
   const DrawerEntry();
@@ -28,8 +29,9 @@ class DrawerSession extends DrawerEntry {
 /// The plans listing is the address of what sits under a plan; a row the
 /// sessions listing also carries is taken from there, so a rename shows
 /// wherever it landed first.
-List<DrawerEntry> drawerEntries(List<WorkPlanSummary> plans, List<ChatSessionSummary> sessions) {
-  if (plans.isEmpty) return [for (final s in sessions) DrawerSession(s)];
+List<DrawerEntry> drawerEntries(List<WorkPlanSummary> plans, List<ChatSessionSummary> sessions, {DateTime? now}) {
+  final at = now ?? DateTime.now();
+  if (plans.isEmpty) return _byAge(sessions, at);
   final byId = {for (final s in sessions) s.id: s};
   final nested = {
     for (final p in plans)
@@ -47,6 +49,19 @@ List<DrawerEntry> drawerEntries(List<WorkPlanSummary> plans, List<ChatSessionSum
           nested: true,
         ),
     ],
-    if (loose.isNotEmpty) ...[const DrawerHeading('Chats'), for (final s in loose) DrawerSession(s)],
+    ..._byAge(loose, at),
   ];
+}
+
+/// In the order given (newest first), a heading wherever the age changes.
+List<DrawerEntry> _byAge(List<ChatSessionSummary> sessions, DateTime now) {
+  final out = <DrawerEntry>[];
+  String? last;
+  for (final s in sessions) {
+    final label = ageLabel(s.updatedAt, now: now);
+    if (label != last) out.add(DrawerHeading(label));
+    last = label;
+    out.add(DrawerSession(s));
+  }
+  return out;
 }

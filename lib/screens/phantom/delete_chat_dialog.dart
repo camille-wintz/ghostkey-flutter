@@ -6,8 +6,11 @@ import '../../ui/notice_modal.dart';
 import '../../ui/text.dart';
 
 /// "Delete this chat?" — resolves true when the author confirms.
-Future<bool> confirmDeleteChat(BuildContext context, {required String title}) =>
-    _confirmDelete(context, heading: 'Delete this chat?', body: '“$title” cannot be recovered.');
+Future<bool> confirmDeleteChat(BuildContext context, {required String title}) => _confirmDelete(
+  context,
+  heading: 'Delete this chat?',
+  body: '“$title” moves to the Archive. You can restore it from there.',
+);
 
 /// A work plan's delete. Its conversations are not deleted with it — they
 /// return to the flat list — and the dialog says so.

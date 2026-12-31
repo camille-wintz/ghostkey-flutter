@@ -8,6 +8,10 @@ import 'chat_message_view.dart';
 import 'pending_turn_view.dart';
 import 'task_message_row.dart';
 
+/// Nothing said and nothing on its way: the thread shows its intro.
+bool threadIsEmpty(List<ChatMessage> messages, LiveAnswer? live) =>
+    messages.isEmpty && (live == null || live.id != null);
+
 /// The conversation, newest at the bottom: the author's messages, the
 /// answers (the one being written drawn live), and the tasks answers handed
 /// off — and, between a send and its answer's first word, the wait.
@@ -59,16 +63,18 @@ class ChatThread extends StatelessWidget {
   Widget build(BuildContext context) {
     final live = this.live;
     final waiting = live != null && live.id == null;
-    if (messages.isEmpty && !waiting) {
+    if (threadIsEmpty(messages, live)) {
       if (loading) {
         return Center(
           child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Ds.accent)),
         );
       }
-      return SingleChildScrollView(
+      // At least as tall as the thread, so the intro can stand its rows on the
+      // composer.
+      return CustomScrollView(
         controller: controller,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: intro,
+        slivers: [SliverFillRemaining(hasScrollBody: false, child: intro)],
       );
     }
     final waitingRows = waiting ? 1 : 0;

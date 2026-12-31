@@ -16,6 +16,17 @@ final chatSessionsProvider = FutureProvider.family<ChatSessionList, String>(
   (ref, projectId) => listSessions(projectId),
 );
 
+/// What was said in the project's chats that holds these words.
+final chatSearchProvider = FutureProvider.autoDispose.family<List<ChatSearchHit>, ({String projectId, String query})>(
+  (ref, key) => searchChats(key.projectId, key.query),
+);
+
+/// The project's deleted chats, newest deletion first. Read while the list of
+/// chats is on screen, which counts them; a delete or a restore invalidates it.
+final deletedChatsProvider = FutureProvider.autoDispose.family<List<DeletedChatSession>, String>(
+  (ref, projectId) => listDeletedSessions(projectId),
+);
+
 /// The project's work plans, newest first, each with the conversations under
 /// it. Invalidated beside [chatSessionsProvider]: a plan's mutation, and a
 /// turn that started or took one up, move both.

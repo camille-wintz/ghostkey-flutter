@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../chat/emblems.dart';
 import '../../core/dates.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/chat.dart';
+import 'chat_list_row.dart';
+import 'emblem_tile.dart';
 import 'pulse.dart';
-import '../../ui/press.dart';
 
-/// One saved chat in the drawer: title and when it last moved — or, while
-/// the server is answering in it, that it is. Long-press for rename /
-/// delete. [nested] sets it in under the work plan it belongs to.
+/// One saved chat in the list: its drawing, its title, when it last moved, and
+/// how the last thing said in it begins — or, while the server is answering
+/// in it, that it is. Long-press for rename / delete. [nested] sets it in
+/// under the work plan it belongs to.
 class SessionRow extends StatelessWidget {
   const SessionRow({
     super.key,
@@ -18,6 +20,7 @@ class SessionRow extends StatelessWidget {
     required this.onPressed,
     required this.onLongPress,
     this.nested = false,
+    this.passage,
   });
 
   final ChatSessionSummary session;
@@ -26,54 +29,37 @@ class SessionRow extends StatelessWidget {
   final VoidCallback onLongPress;
   final bool nested;
 
+  /// Found by a search: the passage that holds the words, in place of the
+  /// chat's last line and given the room to show them.
+  final String? passage;
+
   @override
-  Widget build(BuildContext context) => Press(
-    onPressed: onPressed,
-    onLongPress: onLongPress,
-    semanticLabel: session.title,
-    builder: (context, pressed) => AnimatedContainer(
-      duration: DsMotion.duration,
-      constraints: const BoxConstraints(minHeight: 46),
-      padding: EdgeInsets.only(left: nested ? 36 : 12, right: 12, top: 6, bottom: 6),
-      decoration: BoxDecoration(
-        color: active ? Ds.accentMix(10) : (pressed ? Ds.veil : const Color(0x00000000)),
-        border: Border(left: BorderSide(color: active ? Ds.accent : const Color(0x00000000), width: 2.5)),
-      ),
-      child: Row(
-        children: [
-          Icon(LucideIcons.messageSquare, size: 15, color: active ? Ds.accent : Ds.faint),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  session.title.isEmpty ? 'Untitled chat' : session.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DsStyle.ui(
-                    DsText.ui,
-                    color: active ? Ds.accent : Ds.soft,
-                    weight: active ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                switch (session.status) {
-                  ConversationStatus.idle => Text(
-                    formatRelativeTime(session.updatedAt),
-                    style: DsStyle.ui(DsText.eyebrow, color: Ds.faint),
-                  ),
-                  ConversationStatus.running || ConversationStatus.queued => Pulse(
-                    active: true,
-                    child: Text('Answering…', style: DsStyle.ui(DsText.eyebrow, color: Ds.accent)),
-                  ),
-                },
-              ],
+  Widget build(BuildContext context) {
+    final title = session.title.isEmpty ? 'Untitled chat' : session.title;
+    final answering = passage == null && session.status != ConversationStatus.idle;
+    final line = passage ?? session.preview;
+    return ChatListRow(
+      leading: EmblemTile(chatEmblem(session.id, session.workMode).name, size: nested ? 36 : ChatListRow.tile),
+      title: title,
+      semanticLabel: title,
+      active: active,
+      inset: nested ? 20 : 0,
+      onPressed: onPressed,
+      onLongPress: onLongPress,
+      trailing: Text(formatListTime(session.updatedAt)),
+      line: answering
+          ? Pulse(
+              active: true,
+              child: Text('Answering…', style: DsStyle.ui(ChatListRow.lineStep, color: Ds.accent)),
+            )
+          : line == null
+          ? null
+          : Text(
+              line,
+              maxLines: passage == null ? 1 : 4,
+              overflow: TextOverflow.ellipsis,
+              style: DsStyle.ui(ChatListRow.lineStep, color: Ds.low),
             ),
-          ),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
