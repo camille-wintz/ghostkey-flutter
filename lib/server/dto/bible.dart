@@ -527,7 +527,7 @@ class DossierTie {
 }
 
 /// The server's cap on [BibleEntity.notes], the dossier text.
-const int maxEntityNotes = 20000;
+const int maxEntityNotes = 40000;
 
 /// The generated side of a dossier: the glance, appearance, timeline and ties.
 /// Its prose lives on the card as [BibleEntity.notes] — the wire object's
