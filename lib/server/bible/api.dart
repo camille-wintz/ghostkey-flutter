@@ -161,6 +161,8 @@ Future<Uint8List> getSeriesAsset(String seriesId, String assetId) async {
 /// onto the card verbatim, where the question's target says, before the next
 /// question is asked; `next: false` files and stops, and answers null. `dossier_full`
 /// when the answer would not fit — nothing is filed then.
+/// [done] says the interview is over, which is when the server draws a magic
+/// system's mind map.
 Future<InterviewStep> interviewEntity(
   String projectId,
   String entityId, {
@@ -171,6 +173,7 @@ Future<InterviewStep> interviewEntity(
   InterviewCourse? course,
   String? cursor,
   bool portrait = false,
+  bool done = false,
 }) async {
   final res = await apiFetch(
     '/api/projects/$projectId/bible/entities/$entityId/interview',
@@ -188,6 +191,7 @@ Future<InterviewStep> interviewEntity(
       if (course != null) 'course': course.name,
       'cursor': ?cursor,
       if (portrait) 'portrait': true,
+      if (done) 'done': true,
     },
   );
   return InterviewStep.fromJson(res.jsonObject());

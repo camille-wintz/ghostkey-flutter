@@ -14,6 +14,7 @@ import '../../ui/confirm_sheet.dart';
 import '../../ui/notice_modal.dart';
 import '../../ui/state_screen.dart';
 import '../../server/bible/api.dart';
+import '../../veil/card_map.dart';
 import '../../veil/cast.dart';
 import '../../veil/entity_writes.dart';
 import '../../veil/id_card/id_card.dart';
@@ -35,6 +36,7 @@ import 'entity_gmc_view.dart';
 import 'entity_header.dart';
 import 'entity_hero_portrait.dart';
 import 'entity_interview_screen.dart';
+import 'entity_mind_map.dart';
 import 'entity_pictures.dart';
 import 'entity_presence.dart';
 import 'face_down_page.dart';
@@ -125,6 +127,9 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
     final dossier = ref.watch(dossiersProvider(projectId)).value?[entity.key];
     final project = ref.watch(projectProvider(projectId)).value;
     final chapters = project != null ? chaptersInTree(project.chapters) : const <DocumentSummary>[];
+    final mindMap = hasMindMap(entity.type)
+        ? ref.watch(cardBoardProvider((projectId: projectId, entityId: entity.id)))
+        : null;
 
     // A language has a page of its own: its rules and its words.
     if (entity.type == BibleEntityType.language) {
@@ -134,7 +139,7 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
         seriesId: seriesId,
         deck: bible.value?.cardSet ?? CardSet.mystic,
         chapters: chapters,
-        onInterview: () => openEntityInterview(context, projectId: projectId, entity: entity),
+        onInterview: () => _interview(projectId, entity),
         onMore: () => showEntityActions(
           context,
           name: titleCase(entity.name),
@@ -158,7 +163,7 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
           setState(() => _editing = true);
           _editDossier(projectId, entity);
         },
-        onInterview: () => openEntityInterview(context, projectId: projectId, entity: entity),
+        onInterview: () => _interview(projectId, entity),
         onMore: () => showEntityActions(
           context,
           name: titleCase(entity.name),
@@ -182,7 +187,7 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
         setState(() => _editing = true);
         _editDossier(projectId, entity);
       },
-      onInterview: () => openEntityInterview(context, projectId: projectId, entity: entity),
+      onInterview: () => _interview(projectId, entity),
     );
     final sections = <Widget>[
       Column(
@@ -211,6 +216,7 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
       ),
       if (EntityFacts.hasContent(entity)) EntityFacts(entity: entity),
       if (!editing && EntityAppearanceLede.hasContent(entity)) EntityAppearanceLede(entity: entity),
+      if (!editing && mindMap != null) EntityMindMap(projectId: projectId, boardId: mindMap),
       if (!editing && chapters.isNotEmpty) EntityPresence(entity: entity, chapters: chapters),
       if (entity.type == BibleEntityType.character)
         if (editing)
@@ -353,6 +359,12 @@ class _EntityScreenState extends ConsumerState<EntityScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _interview(String projectId, BibleEntity entity) async {
+    await openEntityInterview(context, projectId: projectId, entity: entity);
+    if (!mounted || !hasMindMap(entity.type)) return;
+    unawaited(ref.read(cardMapRunProvider((projectId: projectId, entityId: entity.id)).notifier).lookAgain());
   }
 
   void _openIdCard(String projectId, String? seriesId, BibleEntity entity) {

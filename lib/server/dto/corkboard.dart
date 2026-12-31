@@ -6,17 +6,27 @@ import 'json.dart';
 // renamed, the routes were not.
 
 class BoardSummary {
-  const BoardSummary({required this.id, required this.name, required this.sortIndex, required this.updatedAt});
+  const BoardSummary({
+    required this.id,
+    required this.name,
+    required this.sortIndex,
+    required this.updatedAt,
+    this.entityId,
+  });
   final String id;
   final String name;
   final int sortIndex;
   final String updatedAt;
+
+  /// The world-bible card this board is the mind map of; null for every other.
+  final String? entityId;
 
   factory BoardSummary.fromJson(Json json) => BoardSummary(
     id: asString(json['id']),
     name: asString(json['name']),
     sortIndex: asInt(json['sort_index']),
     updatedAt: asString(json['updated_at']),
+    entityId: json['entity_id'] as String?,
   );
 }
 

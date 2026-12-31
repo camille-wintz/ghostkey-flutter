@@ -23,7 +23,8 @@ change note, `changeNoteProvider`. A chapter with a critique has its margin
 notes in the "Notes & characters" sheet, read-only, each a tap from its passage:
 `chapter_comments_pane.dart`), **Veil** (the world
 bible; a character's page reads their arc in each book and asks Mara for one,
-`lib/veil/arcs.dart`, `arc_run.dart`), **Ectoplasm** (the series' maps, out of Veil on 2026-12-30: drawn from the
+`lib/veil/arcs.dart`, `arc_run.dart`;
+a magic system's page shows its mind map, `lib/veil/card_map.dart`), **Ectoplasm** (the series' maps, out of Veil on 2026-12-30: drawn from the
 book or a sketch, who is where, trips; Veil leads to it), **PhantomMemory** (chat), **Mara** (plot: since 2026-12-07 the desk's landing — Find plot
 (`plots_from_book`: the lines the book runs, then the pick made as an outline
 or a board, or talked through), start one by hand, and the book's plots, each

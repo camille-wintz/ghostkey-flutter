@@ -77,6 +77,7 @@ Future<InterviewStep> interviewStep(
   InterviewCourse? course,
   String? cursor,
   bool portrait = false,
+  bool over = false,
 }) async {
   final text = answer.trim();
   final step = await interviewEntity(
@@ -89,6 +90,7 @@ Future<InterviewStep> interviewStep(
     course: course,
     cursor: cursor,
     portrait: portrait,
+    done: over,
   );
   if ((text.isNotEmpty && answering != null) || portrait) {
     ref.invalidate(bibleProvider(projectId));

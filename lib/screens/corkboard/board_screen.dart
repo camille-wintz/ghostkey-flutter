@@ -185,13 +185,23 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     }
   }
 
+  /// Save, then have whoever still shows this board (its preview, on the page
+  /// underneath) read it again.
+  Future<void> _saveOnLeaving(BoardEditor editor, {required bool reread}) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    await editor.flush();
+    if (reread) container.invalidate(boardProvider((projectId: widget.projectId, boardId: widget.boardId)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final board = ref.watch(boardProvider((projectId: widget.projectId, boardId: widget.boardId)));
     ref.watch(libraryProvider(widget.projectId));
     ref.watch(researchRunsProvider(widget.projectId));
 
-    if (_editor == null && board.hasValue) {
+    // Never from a copy still being read again: the first save sends every
+    // block, and would put the old ones back.
+    if (_editor == null && board.hasValue && !board.isLoading && !board.hasError) {
       _editor = BoardEditor(projectId: widget.projectId, board: board.value!);
     }
     final editor = _editor;
@@ -214,7 +224,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     final items = _items;
     final run = _run;
     return PopScope(
-      onPopInvokedWithResult: (_, _) => editor.flush(),
+      onPopInvokedWithResult: (didPop, _) => _saveOnLeaving(editor, reread: didPop),
       child: Scaffold(
         backgroundColor: Ds.void_,
         body: ListenableBuilder(

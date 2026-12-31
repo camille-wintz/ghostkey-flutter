@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../access/quota_refusals.dart';
+import '../corkboard/providers.dart' show boardsProvider;
 import '../server/dto/jobs.dart';
 import '../server/errors.dart';
 import '../server/jobs/run_job.dart';
@@ -121,6 +122,8 @@ class DossierBuild extends Notifier<DossierBuildState> {
         }
 
         ref.invalidate(bibleProvider(target.projectId));
+        // The run draws a magic system's mind map too.
+        ref.invalidate(boardsProvider(target.projectId));
         final fresh = await ref.refresh(dossiersProvider(target.projectId).future);
         if (!ref.mounted) return;
         if (fresh.containsKey(target.key)) {

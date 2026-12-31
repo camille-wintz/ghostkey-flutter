@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../corkboard/block_face.dart';
-import '../../corkboard/board_math.dart';
 import '../../corkboard/providers.dart';
 import '../../ds/tokens.dart';
 import '../../media/library.dart';
@@ -11,7 +9,7 @@ import '../../server/dto/media.dart';
 import '../../ui/button.dart';
 import '../../ui/surface.dart';
 import '../../ui/text.dart';
-import 'board_scene.dart';
+import 'board_preview.dart';
 
 /// The board last worked on, as the room's one big thing: the board itself
 /// in miniature, its name large, a soft line of what it holds, and the way in.
@@ -30,8 +28,6 @@ class BoardHero extends ConsumerWidget {
     final pictures = blocks.where((b) => !b.isNote && items[b.itemId]?.isImage == true).length;
     final ideas = blocks.length - pictures;
 
-    final run = ref.watch(researchRunsProvider(projectId)).value?.where((r) => r.boardId == board.id).firstOrNull;
-    final heights = heightsOf(blocks, items, run: run);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -45,19 +41,7 @@ class BoardHero extends ConsumerWidget {
           child: SizedBox(
             // 210 tall with the padding
             height: 186,
-            child: blocks.isEmpty
-                ? const SizedBox.shrink()
-                : IgnorePointer(
-                    child: FittedBox(
-                      child: BoardScene(
-                        blocks: blocks,
-                        faces: {for (final b in blocks) b.id: faceOf(b, items, run: run)},
-                        heights: heights,
-                        grounded: false,
-                        frame: _previewFrame(blocks, heights),
-                      ),
-                    ),
-                  ),
+            child: BoardPreview(projectId: projectId, boardId: board.id),
           ),
         ),
         const SizedBox(height: 16),
@@ -73,16 +57,6 @@ class BoardHero extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// The blocks and a little air: no room for the grow knob here, and never so
-/// narrow that one note fills the card at twice its size.
-Rect _previewFrame(List<BoardBlock> blocks, Heights heights) {
-  final b = boundsOf(blocks, heights);
-  final tight = Rect.fromLTRB(b.x - 24, b.y - 24, b.right + 24, b.bottom + 24);
-  const minWidth = 420.0;
-  if (tight.width >= minWidth) return tight;
-  return Rect.fromCenter(center: tight.center, width: minWidth, height: tight.height);
 }
 
 String _holds(int ideas, int pictures) {

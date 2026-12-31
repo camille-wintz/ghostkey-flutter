@@ -106,17 +106,29 @@ class EntityInterview extends ChangeNotifier {
 
   /// File [answer], if any, and stop — drawing the portrait when the sitting
   /// described the card (the server draws only onto one with none). False
-  /// when filing failed.
+  /// when filing failed. The server hears that the interview is over whenever
+  /// it filed anything: what is drawn from the finished text starts there.
   Future<bool> finish(String answer) async {
     final draws = _described && !_drawAsked;
     if (draws) {
       drawing = !_hadPortrait;
       _notify();
     }
-    final ok = answer.trim().isNotEmpty || draws ? await _step(answer, next: false, portrait: draws) : true;
+    final waits = answer.trim().isNotEmpty || draws;
+    final ok = waits ? await _step(answer, next: false, portrait: draws, over: true) : true;
+    // Everything is filed already, so leaving waits for nothing.
+    if (!waits && trail.contains(true)) unawaited(_tellOver());
     drawing = false;
     _notify();
     return ok;
+  }
+
+  Future<void> _tellOver() async {
+    try {
+      await interviewStep(_ref, projectId, entityId, asked: _asked, next: false, over: true);
+    } catch (e) {
+      debugPrint('[veil:interview] the end was not told: $e');
+    }
   }
 
   Future<bool> _step(
@@ -125,6 +137,7 @@ class EntityInterview extends ChangeNotifier {
     InterviewCourse? opening,
     bool? done,
     bool portrait = false,
+    bool over = false,
   }) async {
     final answering = opening == null ? question : null;
     final running = opening ?? course;
@@ -148,6 +161,7 @@ class EntityInterview extends ChangeNotifier {
         course: next ? running : null,
         cursor: next ? cursor : null,
         portrait: portrait,
+        over: over,
       );
       if (step.described) _described = true;
       _asked
