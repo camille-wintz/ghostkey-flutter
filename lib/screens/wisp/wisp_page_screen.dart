@@ -10,7 +10,6 @@ import '../project/project_root.dart';
 import 'analysis_page.dart';
 import 'continuity_page.dart';
 import 'line_editing_page.dart';
-import 'reverse_outline_page.dart';
 import '../../wisp/pages.dart';
 
 /// One Wisp task as a page pushed over the room's list: its name in the bar,
@@ -40,7 +39,6 @@ class WispPageScreen extends ConsumerWidget {
                 WispPage.pacing => const AnalysisPage(analysis: AnalysisId.pacing),
                 WispPage.genre => const AnalysisPage(analysis: AnalysisId.genre),
                 WispPage.continuity => const ContinuityPage(),
-                WispPage.reverseOutline => const ReverseOutlinePage(),
               },
             ),
           ],

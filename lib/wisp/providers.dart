@@ -88,20 +88,21 @@ final continuityQuestionsProvider = Provider.autoDispose.family<List<OpenQuestio
   ];
 });
 
-/// Which of Wisp's tasks have a run going, read off the job feed — so the
-/// room's list can say so before a page is opened.
-final wispRunningTasksProvider = Provider.autoDispose.family<Set<WispPage>, String>((ref, projectId) {
-  final jobs = ref.watch(wispJobsProvider(projectId)).value ?? const [];
-  return {
-    for (final job in jobs.where((j) => j.isRunning))
-      ...switch ((job.kind, job.subject)) {
-        ('edit_pass', _) => [WispPage.lineEditing],
-        ('book_analysis', 'theme') => [WispPage.theme],
-        ('book_analysis', 'pacing') => [WispPage.pacing],
-        ('book_analysis', 'genre') => [WispPage.genre],
-        ('continuity', _) => [WispPage.continuity],
-        ('reverse_outline', _) => [WispPage.reverseOutline],
-        _ => const <WispPage>[],
-      },
-  };
+/// Which of Wisp's tasks have a run going and how far each is, read off the
+/// job feed — so the room's list can say so before a page is opened.
+final wispRunningTasksProvider = Provider.autoDispose.family<Map<WispPage, JobProgress?>, String>((ref, projectId) {
+  final running = <WispPage, JobProgress?>{};
+  for (final job in ref.watch(wispJobsProvider(projectId)).value ?? const <JobSnapshot>[]) {
+    if (!job.isRunning) continue;
+    final page = switch ((job.kind, job.subject)) {
+      ('edit_pass', _) => WispPage.lineEditing,
+      ('book_analysis', 'theme') => WispPage.theme,
+      ('book_analysis', 'pacing') => WispPage.pacing,
+      ('book_analysis', 'genre') => WispPage.genre,
+      ('continuity', _) => WispPage.continuity,
+      _ => null,
+    };
+    if (page != null) running.putIfAbsent(page, () => job.progress);
+  }
+  return running;
 });

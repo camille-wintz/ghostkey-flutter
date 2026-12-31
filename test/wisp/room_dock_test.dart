@@ -51,7 +51,7 @@ void main() {
     }
     expect(find.bySemanticsLabel('Add to the book'), findsNothing);
 
-    await tester.drag(find.text('What the book carries'), const Offset(0, -2000));
+    await tester.drag(find.text('What the light turned up.'), const Offset(0, -2000));
     await settle();
     expect(
       tester.getBottomLeft(find.text('Genre expectations')).dy,

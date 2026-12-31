@@ -53,6 +53,9 @@ flutter:
     # PhantomMemory before the first message: one drawing, in the layers that move (the same files as ghost-key/src/mobile/rooms/phantom/art).
     - assets/phantom/
     - assets/phantom/emblems/
+    # Wisp's reports: the flame at their head, in the layers that move, and each report's drawing (the same files as ghost-key/src/mobile/rooms/wisp/art).
+    - assets/wisp/
+    - assets/wisp/emblems/
   fonts:
     - family: Manrope
       fonts:

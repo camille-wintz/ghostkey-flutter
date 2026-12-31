@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../ds/tokens.dart';
-import '../../../ui/page_row.dart';
 import '../../../wisp/pages.dart';
 import '../../../wisp/providers.dart';
 import '../../project/project_root.dart';
 import '../wisp_page_screen.dart';
-import 'tab_head.dart';
+import 'report_row.dart';
+import 'reports_head.dart';
 
 /// The book's reports, each a page pushed over the room: line editing, plot
 /// holes, pacing, theme, genre expectations.
@@ -20,8 +20,11 @@ class ReportsTab extends ConsumerWidget {
     final running = ref.watch(wispRunningTasksProvider(projectId));
     final questions = ref.watch(continuityQuestionsProvider(projectId)).length;
 
-    void open(WispPage page) =>
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WispPageScreen(page: page)));
+    Future<void> open(WispPage page) async {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WispPageScreen(page: page)));
+      // A run started on the page is on the feed by now.
+      if (context.mounted) ref.invalidate(wispJobsProvider(projectId));
+    }
 
     return RefreshIndicator(
       color: Ds.accent,
@@ -30,32 +33,18 @@ class ReportsTab extends ConsumerWidget {
       child: ListView(
         padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
-          const TabHead(
-            eyebrow: 'Wisp · Reports',
-            title: 'What the book carries',
-            line: 'Each one reads the whole book and keeps its report here.',
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Column(
-              children: [
-                for (final page in reportPages)
-                  PageRow(
-                    icon: page.icon,
-                    label: page.label,
-                    description: page.description,
-                    descriptionLines: 2,
-                    status: switch (page) {
-                      WispPage.continuity when questions > 0 =>
-                        '$questions ${questions == 1 ? 'question' : 'questions'} waiting',
-                      _ when running.contains(page) => 'Running…',
-                      _ => null,
-                    },
-                    onOpen: () => open(page),
-                  ),
-              ],
+          const ReportsHead(),
+          const SizedBox(height: 12),
+          for (final page in reportPages)
+            ReportRow(
+              page: page,
+              running: running.containsKey(page),
+              progress: running[page],
+              status: page == WispPage.continuity && questions > 0
+                  ? '$questions ${questions == 1 ? 'question' : 'questions'} waiting'
+                  : null,
+              onPressed: () => open(page),
             ),
-          ),
         ],
       ),
     );

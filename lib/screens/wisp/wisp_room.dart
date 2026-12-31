@@ -8,6 +8,7 @@ import '../../rooms/rooms.dart';
 import '../../server/providers.dart';
 import '../../ui/dock/dock_fade.dart';
 import '../../ui/dock/room_dock.dart';
+import '../../ui/room_subtitle.dart';
 import '../../ui/room_title_bar.dart';
 import '../../ui/state_screen.dart';
 import '../../wisp/pages.dart';
@@ -17,8 +18,8 @@ import 'critique/dev_edit_tab.dart';
 import 'critique/outline_tab.dart';
 import 'critique/reports_tab.dart';
 
-/// The room once it has arrived: the book in the bar, and four tabs over
-/// the dock — the chapter critique first, where Wisp opens, then the
+/// The room once it has arrived: its name over the book's in the bar, and
+/// four tabs over the dock — the chapter critique first, where Wisp opens, then the
 /// reports, the reverse outline and the developmental edit. Each tab keeps
 /// its place while another is shown.
 class WispRoom extends ConsumerStatefulWidget {
@@ -60,13 +61,19 @@ class _WispRoomState extends ConsumerState<WispRoom> {
             bottom: false,
             child: Column(
               children: [
-                RoomTitleBar(title: bookTitle ?? 'Project', onBack: back),
+                RoomTitleBar(
+                  title: room.title,
+                  subtitle: bookTitle == null ? null : RoomSubtitle(bookTitle),
+                  onBack: back,
+                  line: _tab != WispTab.reports,
+                ),
                 Expanded(
                   child: IndexedStack(
                     index: _tab.index,
                     children: [
                       ChapterCritiqueTab(onWholeBook: () => _select(WispTab.devEdit)),
-                      const ReportsTab(),
+                      // Its picture moves only while it is shown.
+                      TickerMode(enabled: _tab == WispTab.reports, child: const ReportsTab()),
                       const OutlineTab(),
                       const DevEditTab(),
                     ],

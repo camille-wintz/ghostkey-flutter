@@ -1,22 +1,33 @@
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../ui/dock/dock_mark.dart';
 
-/// Wisp's tasks, in the desk's menu order: from the book as it stands to what it adds up to. The descriptions are the desk's
-/// page subtitles.
-enum WispPage {
-  lineEditing('Line editing', 'Craft notes on each chapter, to accept one at a time', LucideIcons.penLine),
-  theme('Theme', 'The themes the book carries, and how they develop', LucideIcons.sparkles),
-  pacing('Pacing', "The book's rhythm as a wave", LucideIcons.activity),
-  genre('Genre expectations', 'Which promises of its genres the book keeps', LucideIcons.library),
-  continuity('Find plot holes', 'Contradictions across the book, and arcs that drift', LucideIcons.scanSearch),
-  reverseOutline('Reverse outline', 'The manuscript read back at the length you need', LucideIcons.listTree);
+/// A report's drawing, a file of `assets/wisp/emblems/`, and the light it gives
+/// off while a run is going.
+enum ReportEmblem {
+  hole(Color(0xffb98cff)),
+  wave(Color(0xff9fc2ff)),
+  chain(Color(0xff5ee0c8)),
+  pencil(Color(0xfff4b58a)),
+  shelf(Color(0xfff0a6c0));
 
-  const WispPage(this.label, this.description, this.icon);
+  const ReportEmblem(this.light);
+  final Color light;
+}
+
+/// Wisp's tasks with a page of their own, in the desk's menu order. The
+/// descriptions are the desk's page subtitles.
+enum WispPage {
+  lineEditing('Line editing', 'Craft notes on each chapter, to accept one at a time', ReportEmblem.pencil),
+  theme('Theme', 'The themes the book carries, and how they develop', ReportEmblem.chain),
+  pacing('Pacing', "The book's rhythm as a wave", ReportEmblem.wave),
+  genre('Genre expectations', 'Which promises of its genres the book keeps', ReportEmblem.shelf),
+  continuity('Find plot holes', 'Contradictions across the book, and arcs that drift', ReportEmblem.hole);
+
+  const WispPage(this.label, this.description, this.emblem);
   final String label;
   final String description;
-  final IconData icon;
+  final ReportEmblem emblem;
 }
 
 /// The room's dock, in its order: the chapter critique (where Wisp
@@ -32,8 +43,7 @@ enum WispTab {
   final DockMark mark;
 }
 
-/// The reports tab's list: every task with a page of its own, the reverse
-/// outline aside — it is a tab.
+/// The reports tab's list, in its order.
 const List<WispPage> reportPages = [
   WispPage.lineEditing,
   WispPage.continuity,
