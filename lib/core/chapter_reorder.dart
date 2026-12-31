@@ -16,8 +16,8 @@ List<T> moveItem<T>(List<T> list, int from, int to) {
 /// Where a dropped chapter lands decides which folder, if any, it belongs to:
 /// it takes the nesting of the row it now sits under. Under an open folder's
 /// heading it becomes that folder's first chapter; under one of a folder's
-/// chapters it joins the folder; under a top-level chapter, or under a
-/// collapsed folder, it sits at the top level. Collapsed folders travel as a
+/// chapters it joins the folder; under a top-level chapter, a folder's foot or
+/// a collapsed folder, it sits at the top level. Collapsed folders travel as a
 /// unit and keep their chapters. Only chapter rows move.
 List<ChaptersListEntry> moveChapterRow(
   List<ChaptersListEntry> tree,
@@ -35,6 +35,7 @@ List<ChaptersListEntry> moveChapterRow(
     null => false,
     FolderRow() => !isCollapsed(above.id),
     ChapterRow() => above.nested,
+    FolderEndRow() => false,
   };
   placed[to] = moved.withNested(nested);
 
@@ -64,6 +65,8 @@ List<ChaptersListEntry> _rowsToTree(
           continue;
         }
         out.add(row.doc);
+        open = null;
+      case FolderEndRow():
         open = null;
     }
   }

@@ -2,60 +2,92 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../ds/tokens.dart';
-import '../../../ui/add_button.dart';
 import '../../../ui/press.dart';
 import 'nav_extents.dart';
 
-/// A folder's heading in the chapter list, read as a part of the book: its
-/// name in the display face and an italic count beside it. Tap to fold or
-/// unfold; its own + adds a chapter last in it. It holds a slot others step
-/// past during a drag, but a hold on it lifts nothing.
+/// The heading of a panel of rows — a folder of chapters, the series' notes:
+/// its mark in the numbers' column, its name in the display face over what it
+/// holds. Tap to fold or unfold; hold for its menu, where it has one.
 class FolderTile extends StatelessWidget {
   const FolderTile({
     super.key,
+    required this.icon,
     required this.name,
-    required this.size,
+    required this.reading,
     required this.open,
     required this.onToggle,
-    this.onAdd,
+    this.lit = false,
+    this.onLongPress,
   });
+  final IconData icon;
   final String name;
 
-  /// Pages in the folder, chapters and elements alike.
-  final int size;
+  /// What it holds.
+  final String reading;
   final bool open;
-  final VoidCallback onToggle;
-  final VoidCallback? onAdd;
+
+  /// The chapter you're in is inside: the mark lights.
+  final bool lit;
+  final VoidCallback? onToggle;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) => Semantics(
     expanded: open,
     child: Press(
-      onPressed: onToggle,
-      semanticLabel: '$name, $size ${size == 1 ? 'chapter' : 'chapters'}',
+      onPressed: onToggle ?? () {},
+      onLongPress: onLongPress,
+      semanticLabel: '$name, $reading',
       builder: (context, pressed) => Container(
         height: folderRowHeight,
-        padding: EdgeInsets.only(left: 18, right: onAdd == null ? 20 : 13, top: 6),
-        color: pressed ? Ds.veil : const Color(0x00000000),
+        padding: const EdgeInsets.symmetric(horizontal: navRowInset),
+        decoration: BoxDecoration(
+          color: pressed ? Ds.surf : Ds.panel,
+          // Open, its foot is straight: its rows go on below it, or under it
+          // while it is pinned.
+          borderRadius: BorderRadius.vertical(
+            top: const Radius.circular(DsGeom.radius),
+            bottom: open ? Radius.zero : const Radius.circular(DsGeom.radius),
+          ),
+        ),
         child: Row(
           children: [
-            Icon(open ? LucideIcons.chevronDown : LucideIcons.chevronRight, size: 14, color: Ds.mid),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: DsStyle.prose(const DsStep(17, 26), color: Ds.hi, weight: FontWeight.w500),
+            SizedBox(
+              width: navLeadWidth,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Icon(icon, size: 20, color: lit ? Ds.accent : Ds.low),
               ),
             ),
-            const SizedBox(width: 8),
-            Text(
-              '$size ${size == 1 ? 'chapter' : 'chapters'}',
-              style: DsStyle.prose(const DsStep(14, 18), color: Ds.low).copyWith(fontStyle: FontStyle.italic),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DsStyle.prose(const DsStep(19, 24), color: Ds.hi, weight: FontWeight.w500),
+                  ),
+                  Text(
+                    reading,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DsStyle.ui(
+                      DsText.ui,
+                      color: Ds.low,
+                    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                  ),
+                ],
+              ),
             ),
-            const Spacer(),
-            if (onAdd != null) AddButton(semanticLabel: 'New chapter in $name', onPressed: onAdd!),
+            const SizedBox(width: 10),
+            AnimatedRotation(
+              turns: open ? 0.25 : 0,
+              duration: DsMotion.duration,
+              child: Icon(LucideIcons.chevronRight, size: 18, color: Ds.low),
+            ),
           ],
         ),
       ),

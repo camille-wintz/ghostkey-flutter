@@ -103,6 +103,20 @@ void main() {
     second.dispose();
   });
 
+  test('words taken back before they were saved do not return with the next open', () async {
+    text.text = 'base';
+    final autosave = make()..loaded(_doc('base', 1));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    text.text = 'base replaced';
+    await Future<void>.delayed(draftWriteDebounce + const Duration(milliseconds: 100));
+    expect((await journal.read('p', 'd'))?.content, 'base replaced');
+    text.text = 'base'; // undone
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(saves, isEmpty);
+    expect(await journal.read('p', 'd'), isNull);
+    autosave.dispose();
+  });
+
   test('dispose flushes what is dirty', () async {
     text.text = 'base';
     final autosave = make()..loaded(_doc('base', 1));
@@ -122,5 +136,90 @@ void main() {
     expect(saves, ['base edited']);
     expect(await journal.read('p', 'd'), isNull);
     autosave.dispose();
+  });
+
+  group('putting an older version back', () {
+    test('what is unsaved reaches the server and is kept before the older text lands', () async {
+      final order = <String>[];
+      text.text = 'base';
+      final autosave = make()..loaded(_doc('base', 1));
+      await Future<void>.delayed(Duration.zero);
+      text.text = 'base and a line nobody saved';
+      await autosave.replace(
+        'older',
+        keep: () async => order.add('keep, with the page on "${text.text}" and saved ${saves.last}'),
+      );
+      expect(order, ['keep, with the page on "base and a line nobody saved" and saved base and a line nobody saved']);
+      await autosave.settle();
+      expect(text.text, 'older');
+      expect(saves, ['base and a line nobody saved', 'older']);
+      autosave.dispose();
+    });
+
+    test('a save already on its way lands before the older text, never after it', () async {
+      final gate = Completer<void>();
+      text.text = 'base';
+      final autosave = make(gate: gate)..loaded(_doc('base', 1));
+      await Future<void>.delayed(Duration.zero);
+      text.text = 'typed';
+      autosave.flush();
+      final replaced = autosave.replace('older', keep: () async {});
+      await Future<void>.delayed(Duration.zero);
+      expect(text.text, 'typed');
+      gate.complete();
+      await replaced;
+      await autosave.settle();
+      expect(saves, ['typed', 'older']);
+      autosave.dispose();
+    });
+
+    test('words that arrive while the page is being kept are kept too', () async {
+      text.text = 'base';
+      final autosave = make()..loaded(_doc('base', 1));
+      await Future<void>.delayed(Duration.zero);
+      final kept = <String>[];
+      await autosave.replace(
+        'older',
+        keep: () async {
+          kept.add(text.text);
+          if (kept.length == 1) text.text = 'base, and a late word';
+        },
+      );
+      expect(kept, ['base', 'base, and a late word']);
+      expect(saves.first, 'base, and a late word');
+      expect(text.text, 'older');
+      autosave.dispose();
+    });
+
+    test('a page that cannot be saved is left alone', () async {
+      text.text = 'base';
+      var kept = false;
+      final autosave = Autosave(
+        projectId: 'p',
+        documentId: 'd',
+        text: text,
+        journal: journal,
+        onSaved: (_) {},
+        onRestore: restored.add,
+        save: (_, _, _) async => throw StateError('offline'),
+      )..loaded(_doc('base', 1));
+      await Future<void>.delayed(Duration.zero);
+      text.text = 'typed offline';
+      await expectLater(autosave.replace('older', keep: () async => kept = true), throwsStateError);
+      expect(kept, isFalse);
+      expect(restored, isEmpty);
+      expect(text.text, 'typed offline');
+      autosave.dispose();
+    });
+
+    test('a page that cannot be kept is left alone', () async {
+      text.text = 'base';
+      final autosave = make()..loaded(_doc('base', 1));
+      await Future<void>.delayed(Duration.zero);
+      await expectLater(autosave.replace('older', keep: () async => throw StateError('no route')), throwsStateError);
+      expect(text.text, 'base');
+      expect(saves, isEmpty);
+      autosave.dispose();
+    });
   });
 }

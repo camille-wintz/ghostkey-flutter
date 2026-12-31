@@ -11,6 +11,9 @@ import '../../ui/room_back_button.dart';
 const double _markSize = 12;
 const double _markSlot = 17;
 
+// The air under the block at full size.
+const double _blockFoot = 18;
+
 /// The chapter's name, how long it is, and the way back to the list.
 ///
 /// The title is the serif voice at display size — the one place in the room
@@ -53,6 +56,9 @@ class TitleBlock extends StatefulWidget {
     required this.collapsed,
     required this.onBack,
     required this.onMenu,
+    this.scenes = 0,
+    this.onScenes,
+    this.backLabel = 'Back to the chapters',
   });
 
   final String title;
@@ -65,6 +71,12 @@ class TitleBlock extends StatefulWidget {
 
   /// Rename or delete the open chapter.
   final VoidCallback onMenu;
+
+  /// How many scenes the chapter is in, when more than one: the count under
+  /// the title then opens their list.
+  final int scenes;
+  final VoidCallback? onScenes;
+  final String backLabel;
 
   @override
   State<TitleBlock> createState() => _TitleBlockState();
@@ -85,10 +97,18 @@ class _TitleBlockState extends State<TitleBlock> {
             final fontSize = lerp(30, 20);
             final lineHeight = lerp(38, DsGeom.row);
             // The count row with the air above it: 8 + the eyebrow's 14px line.
-            const countRow = 8 + 14.0;
+            // With scenes the row is a button, so it takes the air under it too:
+            // the same picture, tall enough for a thumb.
+            final opens = widget.scenes > 1;
+            final countRow = 8 + 14.0 + (opens ? _blockFoot : 0);
             final countHeight = lerp(countRow, 0);
             return Container(
-              padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + lerp(12, 6), 8, lerp(18, 0)),
+              padding: EdgeInsets.fromLTRB(
+                8,
+                MediaQuery.paddingOf(context).top + lerp(12, 6),
+                8,
+                lerp(opens ? 0 : _blockFoot, 0),
+              ),
               decoration: BoxDecoration(
                 color: Ds.void_,
                 border: Border(bottom: BorderSide(color: collapsed ? Ds.edge : const Color(0x00000000))),
@@ -96,7 +116,7 @@ class _TitleBlockState extends State<TitleBlock> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  RoomBackButton(onPressed: widget.onBack, semanticLabel: 'Back to the chapters'),
+                  RoomBackButton(onPressed: widget.onBack, semanticLabel: widget.backLabel),
                   Expanded(
                     child: Column(
                       children: [
@@ -131,9 +151,11 @@ class _TitleBlockState extends State<TitleBlock> {
                                 minHeight: countRow,
                                 maxHeight: countRow,
                                 alignment: Alignment.topCenter,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: _CountRow(words: widget.words, saved: widget.saved),
+                                child: _CountRow(
+                                  words: widget.words,
+                                  saved: widget.saved,
+                                  scenes: opens ? widget.scenes : 0,
+                                  onScenes: collapsed ? null : widget.onScenes,
                                 ),
                               ),
                             ),
@@ -167,12 +189,30 @@ class _TitleBlockState extends State<TitleBlock> {
 }
 
 class _CountRow extends StatelessWidget {
-  const _CountRow({required this.words, required this.saved});
+  const _CountRow({required this.words, required this.saved, required this.scenes, required this.onScenes});
   final ValueListenable<int> words;
   final ValueListenable<bool> saved;
+  final int scenes;
+  final VoidCallback? onScenes;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => scenes == 0
+      ? Padding(padding: const EdgeInsets.only(top: 8), child: _row(null))
+      : Press(
+          onPressed: onScenes,
+          semanticLabel: 'Scenes of this chapter',
+          builder: (context, pressed) => Container(
+            // An opaque box, so the whole row takes the press.
+            color: const Color(0x00000000),
+            alignment: Alignment.topCenter,
+            padding: const EdgeInsets.only(top: 8),
+            child: _row(
+              Text('$scenes SCENES', maxLines: 1, style: DsStyle.eyebrow(color: pressed ? Ds.accent300 : Ds.accent)),
+            ),
+          ),
+        );
+
+  Widget _row(Widget? scenes) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       const SizedBox(width: _markSlot),
@@ -180,6 +220,7 @@ class _CountRow extends StatelessWidget {
         valueListenable: words,
         builder: (context, count, _) => Text('${formatWords(count)} WORDS', maxLines: 1, style: DsStyle.eyebrow()),
       ),
+      if (scenes != null) ...[const SizedBox(width: 8), scenes],
       SizedBox(
         width: _markSlot,
         child: ValueListenableBuilder<bool>(

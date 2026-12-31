@@ -7,8 +7,34 @@ import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
 import '../../ui/press.dart';
 import '../../ui/sheet.dart';
+import '../../veil/roster.dart' show titleCase;
+import '../../wisp/providers.dart';
+import 'chapter_comments_door.dart';
+import 'chapter_comments_pane.dart';
 import 'entity_dossier_pane.dart';
 import 'providers.dart';
+
+/// How the author left the sheet, when it was for somewhere.
+sealed class NotesNamesExit {
+  const NotesNamesExit();
+}
+
+/// To a card's own page in Veil.
+class ToVeil extends NotesNamesExit {
+  const ToVeil(this.entity);
+  final BibleEntity entity;
+}
+
+/// To the passage a comment is about.
+class ToPassage extends NotesNamesExit {
+  const ToPassage(this.quote);
+  final String quote;
+}
+
+/// To the whole critique, in Wisp.
+class ToCritique extends NotesNamesExit {
+  const ToCritique();
+}
 
 /// This chapter's people and places: the ones the bible has not filed yet,
 /// and the ones it already knows — and, stacked on top of that list,
@@ -18,7 +44,8 @@ import 'providers.dart';
 /// author is mid-sentence — the page stays visible behind it, which is where
 /// the names came from. Opening a name stacks *inside* the sheet for the same
 /// reason: the way back is one tap to the list they were reading, not out of
-/// the room and back in.
+/// the room and back in. A chapter Wisp has critiqued leads with the door to
+/// that critique's comments, stacked the same way.
 ///
 /// Draws its own header (rather than handing one to the sheet shell) because
 /// the header changes with what is stacked.
@@ -26,14 +53,19 @@ class NotesNamesSheet extends ConsumerStatefulWidget {
   const NotesNamesSheet({
     super.key,
     required this.projectId,
+    required this.documentId,
     required this.filename,
     required this.candidates,
     required this.filing,
     required this.onAccept,
     required this.onDecline,
+    required this.critique,
+    required this.text,
+    this.start,
   });
 
   final String projectId;
+  final String documentId;
 
   /// The chapter's filename — what a bible card's `chapters` list holds.
   final String filename;
@@ -42,26 +74,46 @@ class NotesNamesSheet extends ConsumerStatefulWidget {
   final void Function(NameCandidate candidate) onAccept;
   final void Function(NameCandidate candidate) onDecline;
 
-  /// Opens the sheet over the page.
-  static Future<void> show(
+  /// This chapter's critique, null for a page Wisp doesn't critique.
+  final CritiqueKey? critique;
+
+  /// The chapter's words as they stand, which the comments' passages are
+  /// looked for in.
+  final String Function() text;
+
+  /// The name the sheet opens on, stacked over the list; the list itself when
+  /// null.
+  final BibleEntity? start;
+
+  /// Opens the sheet over the page. Answers where to go next when the author
+  /// left it for somewhere.
+  static Future<NotesNamesExit?> show(
     BuildContext context, {
     required String projectId,
+    required String documentId,
     required String filename,
     required ValueListenable<List<NameCandidate>> candidates,
     required ValueListenable<String?> filing,
     required void Function(NameCandidate candidate) onAccept,
     required void Function(NameCandidate candidate) onDecline,
-  }) => showGkSheet<void>(
+    required CritiqueKey? critique,
+    required String Function() text,
+    BibleEntity? start,
+  }) => showGkSheet<NotesNamesExit>(
     context,
     // A dossier is a page of prose, not a list of two answers.
     maxHeightFraction: 0.92,
     builder: (context) => NotesNamesSheet(
       projectId: projectId,
+      documentId: documentId,
       filename: filename,
       candidates: candidates,
       filing: filing,
       onAccept: onAccept,
       onDecline: onDecline,
+      critique: critique,
+      text: text,
+      start: start,
     ),
   );
 
@@ -70,7 +122,9 @@ class NotesNamesSheet extends ConsumerStatefulWidget {
 }
 
 class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
-  BibleEntity? _opened;
+  late BibleEntity? _opened = widget.start;
+
+  bool _comments = false;
 
   void _close() => Navigator.of(context).pop();
 
@@ -83,7 +137,43 @@ class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
         children: [
           SheetHeader(eyebrow: opened.type.label, onBack: () => setState(() => _opened = null), onClose: _close),
           Flexible(
-            child: EntityDossierPane(key: ValueKey(opened.key), projectId: widget.projectId, entity: opened),
+            child: EntityDossierPane(
+              key: ValueKey(opened.id),
+              projectId: widget.projectId,
+              documentId: widget.documentId,
+              entity: opened,
+              onOpenVeil: () => Navigator.of(context).pop(ToVeil(opened)),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Watched for as long as the sheet is up, so stacking a comment's pane
+    // doesn't read the critique again.
+    final read = switch (widget.critique) {
+      final key? => ref.watch(critiqueProvider(key)).value,
+      null => null,
+    };
+    final report = read?.report;
+    if (_comments && read != null && report != null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SheetHeader(
+            eyebrow: 'Comments',
+            trailing: report.marginNotes.isEmpty ? null : '${report.marginNotes.length}',
+            onBack: () => setState(() => _comments = false),
+            onClose: _close,
+          ),
+          Flexible(
+            child: ChapterCommentsPane(
+              notes: report.marginNotes,
+              cut: read.preview != null,
+              text: widget.text(),
+              onFind: (quote) => Navigator.of(context).pop(ToPassage(quote)),
+              onOpenCritique: () => Navigator.of(context).pop(const ToCritique()),
+            ),
           ),
         ],
       );
@@ -103,14 +193,20 @@ class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
         // than reporting its own emptiness, and the cast becomes what the
         // sheet is titled.
         final hasCandidates = candidates.isNotEmpty;
+        // With the comments' door on top, each list under it says its own name.
+        final hasDoor = report != null;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Stack(
               children: [
                 SheetHeader(
-                  eyebrow: hasCandidates ? 'New names' : 'In this chapter',
-                  trailing: '${hasCandidates ? candidates.length : cast.length}',
+                  eyebrow: hasDoor
+                      ? 'Notes & characters'
+                      : hasCandidates
+                      ? 'New names'
+                      : 'In this chapter',
+                  trailing: hasDoor ? null : '${hasCandidates ? candidates.length : cast.length}',
                   onClose: _close,
                 ),
                 Positioned(
@@ -135,6 +231,15 @@ class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (report != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+                        child: ChapterCommentsDoor(
+                          count: report.marginNotes.length,
+                          onOpen: () => setState(() => _comments = true),
+                        ),
+                      ),
+                    if (hasDoor && hasCandidates) _ListHead('New names', count: candidates.length),
                     if (hasCandidates)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -167,25 +272,10 @@ class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // The cast's own heading, only when the sweep's section
+                          // The cast's own heading, only when something
                           // is above it to be told apart from — otherwise the
                           // sheet's title is it.
-                          if (hasCandidates)
-                            SizedBox(
-                              height: DsGeom.row,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 20),
-                                child: Row(
-                                  children: [
-                                    Expanded(child: Text('IN THIS CHAPTER', style: DsStyle.eyebrow())),
-                                    Text(
-                                      '${cast.length}',
-                                      style: DsStyle.ui(DsText.eyebrow, color: Ds.mid, tracking: DsTracking.pill),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                          if (hasCandidates || hasDoor) _ListHead('In this chapter', count: cast.length),
                           for (final entity in cast)
                             _CastRow(entity: entity, onOpen: () => setState(() => _opened = entity)),
                           if (cast.isEmpty)
@@ -205,6 +295,30 @@ class _NotesNamesSheetState extends ConsumerState<NotesNamesSheet> {
       },
     );
   }
+}
+
+/// A list's name and how many are in it, when the sheet's title isn't it.
+class _ListHead extends StatelessWidget {
+  const _ListHead(this.label, {required this.count});
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: DsGeom.row,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        children: [
+          Expanded(child: Text(label.toUpperCase(), style: DsStyle.eyebrow())),
+          Text(
+            '$count',
+            style: DsStyle.ui(DsText.eyebrow, color: Ds.mid, tracking: DsTracking.pill),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _CandidateCard extends StatelessWidget {
@@ -351,7 +465,7 @@ class _CastRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Press(
     onPressed: onOpen,
-    semanticLabel: 'Open ${entity.name}',
+    semanticLabel: 'Open ${titleCase(entity.name)}',
     builder: (context, pressed) => Container(
       height: DsGeom.row,
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -360,7 +474,7 @@ class _CastRow extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              entity.name,
+              titleCase(entity.name),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: DsStyle.ui(DsText.body, color: Ds.soft),

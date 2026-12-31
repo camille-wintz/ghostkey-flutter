@@ -1,136 +1,253 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/dates.dart';
 import '../../../core/words.dart';
 import '../../../ds/tokens.dart';
 import '../../../rewards/ledger.dart';
 
-/// The columns' box. With figures above them the bars keep to a fixed scale
-/// so a label never collides with the rule; without, a column may fill it.
-const double _boxHeight = 96;
-const double _barMax = 68;
+/// How tall the busiest column can stand.
+const double _room = 170;
 
-/// The ruled baseline is drawn INSIDE the box, so a full-height column has
-/// one pixel less than the box to stand in. Without it a peak day overflows
-/// by exactly 1.0 and wears the debug stripes.
-const double _baseline = 1;
+/// The row naming the dashed line.
+const double _key = 16;
 
-/// The words chart: the ledger's amber fill stood upright, a column a day (a
-/// month, for the year). Each column rests on the ruled baseline; the current
-/// one burns brighter, and an empty one keeps a 2px ember so the span reads
-/// as its days, not gaps. Scaled to the busiest column shown.
+/// Headroom for a full column's figure.
+const double _figures = 26;
+const double _labels = 28;
+const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 14, 16, 14);
+
+/// The word ledger as glowing columns, a column a day (a month, for the
+/// year). A day that reached the target burns gold and gives off its light;
+/// today is the accent, lit softly; the rest are quiet wash, an empty one a
+/// sliver so the span still reads as its days. They rise into place on
+/// arrival, and the target is a dashed line across them.
 ///
-/// Amber, not the accent: the graph is a reading, and a reading is one of the
-/// few things allowed to carry colour — amber because words owed and words
-/// written are the same attention surface.
+/// Gold, not the accent, for a day that counted: a reading is one of the few
+/// things allowed to carry colour. The desk's WordChart.
 class WordColumns extends StatelessWidget {
-  const WordColumns({super.key, required this.columns, this.showValues = false, this.labelEvery = 1});
+  const WordColumns({super.key, required this.columns, required this.range, required this.target});
 
   /// Oldest first; the last is the current day or month.
   final List<WordColumn> columns;
+  final WordRange range;
 
-  /// Print each column's count above it — the week, which has the room.
-  final bool showValues;
+  /// Words a day; draws the line on a daily span.
+  final int? target;
 
-  /// A phone is too narrow to name thirty columns: label the current one and
-  /// every [labelEvery]th back from it.
-  final int labelEvery;
+  static final double height = _key + _figures + _room + _labels + _padding.vertical;
 
   @override
   Widget build(BuildContext context) {
-    final peak = columnPeak(columns);
+    final scale = columnScale(columns, range, target);
     final last = columns.length - 1;
-    // Seven columns can afford a gutter a month of thirty cannot.
-    final gap = showValues ? 4.0 : (columns.length > 12 ? 2.0 : 3.0);
-    final ticked = columns.any((c) => c.met);
+    final gap = switch (range) {
+      WordRange.week => 8.0,
+      WordRange.month => 2.0,
+      WordRange.year => 5.0,
+    };
+    // A phone is too narrow to name thirty days or print twelve figures.
+    final labelEvery = range == WordRange.month ? 5 : 1;
+    final week = range == WordRange.week;
 
-    Widget across(Widget Function(int i, WordColumn column) cell) => Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    Widget across(CrossAxisAlignment align, Widget Function(int i, WordColumn column) cell) => Row(
+      crossAxisAlignment: align,
       children: [
-        for (var i = 0; i < columns.length; i++) ...[
+        for (final (i, column) in columns.indexed) ...[
           if (i > 0) SizedBox(width: gap),
-          Expanded(child: cell(i, columns[i])),
+          Expanded(child: cell(i, column)),
         ],
       ],
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          height: _boxHeight,
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: Ds.edge)),
-          ),
-          child: across((i, c) => _Column(written: c.written, peak: peak, current: i == last, showValue: showValues)),
-        ),
-        const SizedBox(height: 6),
-        across(
-          (i, c) => Text(
-            (last - i) % labelEvery == 0 ? c.label : '',
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.clip,
-            style: DsStyle.ui(
-              showValues ? const DsStep(12, 16) : const DsStep(9, 12),
-              color: i == last ? Ds.attention : Ds.faint,
+    return Container(
+      height: height,
+      padding: _padding,
+      decoration: BoxDecoration(color: Ds.veil, borderRadius: BorderRadius.circular(DsGeom.radius)),
+      child: Column(
+        children: [
+          SizedBox(height: _key, child: scale.target == null ? null : const _TargetKey()),
+          SizedBox(
+            height: _figures + _room,
+            child: Stack(
+              children: [
+                if (scale.target case final share?)
+                  Positioned(left: 0, right: 0, bottom: share * _room, child: ExcludeSemantics(child: _TargetLine())),
+                Positioned.fill(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 900),
+                    curve: const Cubic(0.16, 1, 0.3, 1),
+                    builder: (context, risen, _) => across(
+                      CrossAxisAlignment.end,
+                      (i, c) => _Column(
+                        column: c,
+                        range: range,
+                        height: (c.written / scale.max * _room * risen).clamp(3, _room).toDouble(),
+                        current: i == last,
+                        showFigure: week,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        if (ticked) ...[
-          const SizedBox(height: 2),
-          ExcludeSemantics(
-            child: across(
-              (i, c) =>
-                  SizedBox(height: 10, child: c.met ? Icon(LucideIcons.check, size: 10, color: Ds.attention400) : null),
+          SizedBox(
+            height: _labels,
+            child: ExcludeSemantics(
+              child: across(
+                CrossAxisAlignment.end,
+                (i, c) => (last - i) % labelEvery != 0
+                    ? const SizedBox.shrink()
+                    // A two-figure date is wider than one of thirty columns.
+                    : OverflowBox(
+                        minWidth: 0,
+                        maxWidth: 48,
+                        alignment: Alignment.bottomCenter,
+                        child: Text(
+                          c.label,
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          textScaler: TextScaler.noScaling,
+                          style: DsStyle.ui(
+                            week ? const DsStep(12, 16) : const DsStep(10, 14),
+                            color: i == last
+                                ? Ds.accent
+                                : c.met
+                                ? Ds.attention300
+                                : Ds.low,
+                          ),
+                        ),
+                      ),
+              ),
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }
 
 class _Column extends StatelessWidget {
-  const _Column({required this.written, required this.peak, required this.current, required this.showValue});
-  final int written;
-  final int peak;
+  const _Column({
+    required this.column,
+    required this.range,
+    required this.height,
+    required this.current,
+    required this.showFigure,
+  });
+  final WordColumn column;
+  final WordRange range;
+  final double height;
   final bool current;
-  final bool showValue;
+  final bool showFigure;
 
   @override
   Widget build(BuildContext context) {
-    final worked = written > 0;
-    final share = written / peak;
-    const floor = _boxHeight - _baseline;
-    final height = showValue
-        ? (share * _barMax).round().clamp(2, _barMax.toInt()).toDouble()
-        : worked
-        ? (share * floor).clamp(_boxHeight * 0.03, floor)
-        : 2.0;
-    final fill = current
-        ? Ds.attention
-        : worked
-        ? Ds.attentionMix(38)
-        : Ds.attentionMix(14);
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        if (showValue)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Opacity(
-              opacity: worked ? 1 : 0,
-              child: Text(
-                formatWords(written),
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-                style: DsStyle.ui(const DsStep(10, 13), color: current ? Ds.attention400 : Ds.low, tracking: 0.4),
+    final met = column.met;
+    final when = range == WordRange.year ? column.label : dayLabel(column.key);
+    return Semantics(
+      label: '$when: ${plural(column.written, 'word')}${met ? ', target reached' : ''}',
+      excludeSemantics: true,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          if (showFigure && column.written > 0)
+            SizedBox(
+              height: 22,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  formatWords(column.written),
+                  style: DsStyle.prose(
+                    const DsStep(14, 18),
+                    color: met
+                        ? Ds.attention300
+                        : current
+                        ? Ds.accent300
+                        : Ds.low,
+                  ),
+                ),
               ),
             ),
+          Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: met ? null : (current ? Ds.accentMix(35) : Ds.veilHi),
+              gradient: met
+                  ? LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Ds.attention400, Ds.ledgerRoot],
+                    )
+                  : null,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(showFigure ? 10 : 4),
+                bottom: Radius.circular(showFigure ? 4 : 2),
+              ),
+              boxShadow: [
+                if (met)
+                  BoxShadow(color: Ds.attentionMix(42), blurRadius: showFigure ? 24 : 8)
+                else if (current)
+                  // Outside only: the fill is translucent and would show it.
+                  BoxShadow(color: Ds.accentMix(42), blurRadius: 16, blurStyle: BlurStyle.outer),
+              ],
+            ),
           ),
-        Container(height: height, color: fill),
-      ],
+        ],
+      ),
     );
   }
+}
+
+/// The daily target, dashed across the chart.
+class _TargetLine extends StatelessWidget {
+  const _TargetLine();
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size(double.infinity, 1), painter: _Dashes(Ds.attentionMix(50)));
+}
+
+/// What the dashes are, at the head of the panel: on the line itself the name
+/// landed on the figure of a first day just short of the target.
+class _TargetKey extends StatelessWidget {
+  const _TargetKey();
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: CustomPaint(size: const Size(20, 1), painter: _Dashes(Ds.attentionMix(50))),
+        ),
+        Text(
+          'TARGET',
+          textScaler: TextScaler.noScaling,
+          style: DsStyle.ui(const DsStep(10, 12), color: Ds.attention400),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Dashes extends CustomPainter {
+  const _Dashes(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var x = 0.0; x < size.width; x += 14) {
+      canvas.drawRect(Rect.fromLTWH(x, 0, 6, 1), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dashes old) => old.color != color;
 }

@@ -46,6 +46,7 @@ void main() {
 
     test('a lone half of ** is not an italic marker', () {
       expect(isWrapped('**ab', (start: 3, end: 3), InlineMarker.italic), isFalse);
+      expect(isWrapped('**ab', (start: 0, end: 0), InlineMarker.bold), isFalse);
       expect(isWrapped('**ab', (start: 3, end: 3), InlineMarker.bold), isTrue);
     });
 

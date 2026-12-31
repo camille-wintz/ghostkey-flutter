@@ -1,75 +1,58 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../core/chapter_numbers.dart';
 import '../../../core/chapter_search.dart';
 import '../../../core/plan_markers.dart';
 import '../../../core/words.dart';
 import '../../../ds/tokens.dart';
-import '../../../media/library.dart';
-import '../../../media/series_notes.dart';
-import '../../../server/dto/media.dart';
 import '../../../server/dto/projects.dart';
 import '../../../server/errors.dart';
 import '../../../server/providers.dart';
 import '../../../store/active_project.dart';
-import '../../../ui/press.dart';
-import '../../../ui/room_title_bar.dart';
 import '../document_resolve.dart';
 import '../room_alert.dart';
+import 'additions.dart';
 import 'chapter_nav_state.dart';
-import 'chapter_tile.dart';
+import 'chapter_rows.dart';
 import 'document_menu.dart';
-import 'nav_items.dart';
-import 'folder_tile.dart';
+import 'nav_bar.dart';
 import 'nav_extents.dart';
-import 'note_tile.dart';
-import 'open_chapter_card.dart';
-import '../../../ui/hold_to_drag.dart';
-import 'section_header.dart';
+import 'nav_message.dart';
+import 'plan_keys.dart';
 import 'start_writing.dart';
 
-/// The page Apparition opens on (Cleo, 2026-09-24 — it used to be a panel
-/// unfolded from the open chapter's title, which read as a menu over a
-/// chapter rather than the room itself): the book in the bar with its count
-/// under it, search (reaches notes too), plan dots, and the chapter you were
-/// last in marked. ONE scroll view over the room's home and both sections,
-/// every row a fixed extent — a hundred-chapter book mounts a screenful.
+/// The Chapters page: the book in the bar with its count under it and a
+/// search by title, the plan's dots with what they mean — each a filter —
+/// then the chapters. What the book can be given is the dock's plus.
 ///
-/// It opens at the top, on the home (2026-10-02): the list used to open
-/// scrolled to the last chapter, and the home's where-you-left-off card is
-/// that door now. A row opens its document as a page pushed on top
-/// ([onOpen]); the bar's chevron is the way out of the room.
+/// Folders open in place (Cleo's canvas, 2026-12-30; for a day before it each
+/// was a page of its own), and a folder's heading stays at the top while its
+/// chapters scroll under it. Every row is a fixed extent, so the page opens on
+/// the chapter you were last in, with what comes before it still in view. A
+/// row opens its document as a page pushed on top ([onOpen]).
 class ChapterNav extends ConsumerStatefulWidget {
   const ChapterNav({
     super.key,
     required this.state,
     required this.rename,
+    required this.shown,
     required this.onBack,
     required this.onOpen,
-    required this.onOpenSeriesNote,
-    this.head,
   });
   final ChapterNavState state;
   final RecentRename rename;
+
+  /// The room is on this page. It is kept built while another shows, and each
+  /// time it is come back to it starts over: no search, no filter, landed on
+  /// the open chapter.
+  final bool shown;
   final VoidCallback onBack;
 
-  /// Open a document (a chapter or a note), by filename, as its own page.
+  /// Open a chapter, by filename, as its own page.
   final ValueChanged<String> onOpen;
-
-  /// Open a series note — a library text every book of the series lists
-  /// after its own notes — as its own page.
-  final ValueChanged<MediaItem> onOpenSeriesNote;
-
-  /// Drawn above the Chapters header while the list isn't searched — the
-  /// room's home.
-  final Widget? head;
 
   @override
   ConsumerState<ChapterNav> createState() => _ChapterNavState();
@@ -77,38 +60,102 @@ class ChapterNav extends ConsumerStatefulWidget {
 
 class _ChapterNavState extends ConsumerState<ChapterNav> {
   final ScrollController _scroll = ScrollController();
-  late final TextEditingController _search = TextEditingController(text: widget.state.query);
+  late final NavSearch _search = NavSearch()..addListener(_searched);
+  PlanTally? _only;
+  String _query = '';
 
-  /// Where the last hold lifted a row from, per group; a drop back on the
-  /// same slot is the row's menu rather than a move — but only when the finger
-  /// stayed put. A drag that wanders off and comes back, or drops short of
-  /// half a row, meant to move and must not pop the menu.
-  int? _liftedChapter;
-  int? _liftedNote;
+  /// The rows as last built, for the scroll that follows a build.
+  NavRows _nav = NavRows(const [], active: null);
 
-  /// Where the finger went down, and the furthest it has been from there.
-  Offset? _downAt;
-  double _travel = 0;
+  /// Still to land on the open chapter: the book may not have been read yet.
+  bool _landing = false;
 
-  bool _heldInPlace(int dropped, int? lifted) => dropped == lifted && _travel < kTouchSlop;
+  /// The folder to land on instead: one just made.
+  String? _landingFolder;
 
   String get _projectId => widget.state.projectId;
 
   @override
+  void initState() {
+    super.initState();
+    _landing = widget.shown;
+    widget.state.addListener(_showNewFolder);
+  }
+
+  @override
+  void didUpdateWidget(ChapterNav old) {
+    super.didUpdateWidget(old);
+    if (widget.shown == old.shown) return;
+    _only = null;
+    // Its listeners rebuild, which a build in progress won't have.
+    if (_search.open) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _search.close() : null);
+    _landing = widget.shown;
+  }
+
+  @override
   void dispose() {
+    widget.state.removeListener(_showNewFolder);
     _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
 
-  NavLayout _layout(ProjectFull data) {
-    final state = widget.state;
-    final rows = filterChapterTree(state.chaptersOf(data), state.query, state.isCollapsed);
-    final notes = state.notesOf(data).where((n) => matchesQuery(n.label, state.query)).toList();
-    return layoutNav(rows, notes, state.query);
+  void _searched() {
+    setState(() {});
+    if (_search.query == _query) return;
+    _query = _search.query;
+    _query.isEmpty ? _landing = true : _toTop();
   }
 
-  void _select(String filename) => widget.onOpen(filename);
+  /// A folder just made is shown whatever the list was narrowed to.
+  void _showNewFolder() {
+    final id = widget.state.takeNewFolder();
+    if (id == null) return;
+    if (_search.open) _search.close();
+    setState(() {
+      _only = null;
+      _landingFolder = id;
+      _landing = true;
+    });
+  }
+
+  void _toTop() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _filter(PlanTally tally) {
+    final off = _only?.marker.kind == tally.marker.kind && _only != null;
+    setState(() {
+      _only = off ? null : tally;
+      _landing = off;
+    });
+    if (!off) _toTop();
+  }
+
+  /// Scrolls the row that [test] finds to a little above the middle of the
+  /// viewport, which runs under the dock: the middle of what shows.
+  void _land(bool Function(ChapterListRow row) test) {
+    if (!_scroll.hasClients) return;
+    final at = _nav.rows.indexWhere(test);
+    final position = _scroll.position;
+    final target = at < 0 ? 0.0 : _nav.offsets[at] - position.viewportDimension * 0.44;
+    _scroll.jumpTo(min(max(0, target), position.maxScrollExtent));
+  }
+
+  void _landWhenBuilt() {
+    if (!_landing) return;
+    _landing = false;
+    final folder = _landingFolder;
+    _landingFolder = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _land(
+        (row) => folder == null
+            ? row is ChapterRow && row.doc.filename == _nav.active
+            : row is FolderRow && row.id == folder,
+      );
+    });
+  }
 
   Future<void> _guard(Future<void> Function() action, String title) async {
     try {
@@ -118,18 +165,8 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
     }
   }
 
-  Future<void> _createChapter(ProjectFull data, {String? inFolder}) => _guard(() async {
-    final filename = await widget.state.createChapter(data, inFolder: inFolder);
-    if (mounted) _select(filename);
-  }, 'Could not create chapter');
-
-  Future<void> _createNote(ProjectFull data) => _guard(() async {
-    final filename = await widget.state.createNote(data);
-    if (mounted) _select(filename);
-  }, 'Could not create note');
-
-  Future<void> _rowMenu(ProjectFull data, DocumentSummary doc) =>
-      showDocumentMenu(context, ref, state: widget.state, recent: widget.rename, data: data, doc: doc);
+  Future<void> _createChapter(ProjectFull data, {String? inFolder}) =>
+      addChapter(context, state: widget.state, data: data, inFolder: inFolder, onOpen: widget.onOpen);
 
   @override
   Widget build(BuildContext context) {
@@ -137,212 +174,59 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
     final words = ref.watch(projectWordCountProvider(_projectId)).value;
     final markers = planMarkers(ref.watch(projectPlanProvider(_projectId)).value);
     final active = ref.watch(activeProjectProvider.select((p) => p.activeChapter));
-    final seriesNotes = seriesNotesOf(ref.watch(libraryProvider(_projectId)).value);
 
     return ListenableBuilder(
       listenable: widget.state,
       builder: (context, _) {
         final state = widget.state;
-        final project = data?.project;
-        final title = project?.displayTitle ?? 'Project';
         final tree = data == null ? const <ChaptersListEntry>[] : state.chaptersOf(data);
         final inBook = chaptersInTree(tree);
-        final chapterCount = inBook.length;
-        final heads = chapterHeads(tree);
-        final sizes = folderSizes(tree);
-        final done = inBook.where((d) => markers[d.id]?.done ?? false).length;
-        final layout = data == null ? layoutNav(const [], const [], state.query) : _layout(data);
-        final shownSeries = [
-          for (final item in seriesNotes)
-            if (matchesQuery(_seriesLabel(item), state.query)) item,
-        ];
-        // A search shows matches out of their places, so there is nowhere to drop.
-        final searching = state.query.isNotEmpty;
-        final canReorder = !searching && !state.pending;
-        // A book with no chapters: the whole list — the home, the Chapters
-        // header — gives way to the one thing to do, the desk's big "Write
-        // the first chapter" door (Cleo, 2026-10-08). Notes stay if the book
-        // has any — they are the author's, not furniture.
-        final bare = data != null && chapterCount == 0 && state.query.isEmpty;
+        final tallies = planTallies(markers, inBook);
+        // The last chapter that owed it may have been settled since.
+        final only = _only == null ? null : tallies.where((t) => t.marker.kind == _only!.marker.kind).firstOrNull;
+        final narrowed = only != null || _search.query.isNotEmpty;
+        _nav = NavRows(
+          filterChapterTree(
+            tree,
+            _search.query,
+            state.isCollapsed,
+            only: only == null
+                ? null
+                : (doc) => markers.containsKey(doc.id) && markers[doc.id]!.kind == only.marker.kind,
+          ),
+          active: active,
+        );
+        // A book with nothing in it: the page gives way to the one thing to
+        // do, the desk's big "Write the first chapter" door (Cleo, 2026-10-08).
+        final bare = data != null && tree.isEmpty;
+        if (data != null) _landWhenBuilt();
 
         return ColoredBox(
           color: Ds.void_,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              RoomTitleBar(
-                title: title,
-                onBack: widget.onBack,
-                subtitle: data == null
+              NavBar(
+                title: data?.project.displayTitle ?? 'Project',
+                reading: data == null
                     ? null
-                    : Text(
-                        '$chapterCount ${chapterCount == 1 ? 'chapter' : 'chapters'}'
-                        '${words != null ? ' · ${formatWords(words)} words' : ''}',
-                      ),
+                    : [plural(inBook.length, 'chapter'), if (words != null) '${formatWords(words)} words'].join(' · '),
+                findLabel: 'Find a chapter by its title',
+                search: _search,
+                onBack: widget.onBack,
               ),
-              _SearchRow(controller: _search, query: state.query, onChanged: state.setQuery),
+              if (tallies.isNotEmpty)
+                PlanKeys(tallies: tallies, current: only, onToggle: _filter)
+              else
+                const SizedBox(height: 8),
               Expanded(
-                child: Listener(
-                  onPointerDown: (e) {
-                    _downAt = e.position;
-                    _travel = 0;
-                  },
-                  onPointerMove: (e) {
-                    final from = _downAt;
-                    if (from != null) _travel = max(_travel, (e.position - from).distance);
-                  },
-                  child: CustomScrollView(
-                    controller: _scroll,
-                    slivers: [
-                      if (widget.head case final head? when state.query.isEmpty && !bare)
-                        SliverToBoxAdapter(child: head),
-                      if (bare) SliverToBoxAdapter(child: StartWriting(onStart: () => _createChapter(data))),
-                      // Each section is its own group, so its header stays pinned
-                      // while its rows scroll under it and the next header takes
-                      // its place — the + stays a thumb away.
-                      if (!bare)
-                        SliverMainAxisGroup(
-                          slivers: [
-                            PinnedHeaderSliver(
-                              child: SectionHeader(
-                                label: 'Chapters',
-                                reading: done > 0 && !searching ? '$done of $chapterCount done' : null,
-                                onAdd: data == null ? null : () => _createChapter(data),
-                              ),
-                            ),
-                            if (layout.chaptersMessage != null)
-                              SliverToBoxAdapter(child: _Message(layout.chaptersMessage!))
-                            else
-                              SliverReorderableList(
-                                itemCount: layout.chapterRows.length,
-                                itemExtentBuilder: (i, _) => i >= layout.chapterRows.length
-                                    ? null
-                                    : switch (layout.chapterRows[i]) {
-                                        FolderRow() => folderRowHeight,
-                                        ChapterRow(:final doc) =>
-                                          doc.filename == active ? openChapterHeight : chapterRowHeight,
-                                      },
-                                proxyDecorator: _carried,
-                                onReorderStart: (i) => _lift(() => _liftedChapter = i),
-                                onReorderEnd: (i) {
-                                  if (!_heldInPlace(i, _liftedChapter) || data == null) return;
-                                  final row = layout.chapterRows[i];
-                                  if (row is ChapterRow) _rowMenu(data, row.doc);
-                                },
-                                onReorderItem: (from, to) {
-                                  if (data == null) return;
-                                  _guard(
-                                    () => state.moveChapter(data, layout.chapterRows, from, to),
-                                    'Could not move chapter',
-                                  );
-                                },
-                                itemBuilder: (context, i) {
-                                  final row = layout.chapterRows[i];
-                                  return switch (row) {
-                                    FolderRow(:final id, :final name) => FolderTile(
-                                      key: ValueKey('g-$id'),
-                                      name: name,
-                                      size: sizes[id] ?? 0,
-                                      open: !state.isCollapsed(id),
-                                      onToggle: () => state.toggleFolder(id),
-                                      onAdd: data == null ? null : () => _createChapter(data, inFolder: id),
-                                    ),
-                                    ChapterRow(:final doc, :final nested) => HoldToDrag(
-                                      key: ValueKey('c-${doc.id}'),
-                                      index: i,
-                                      enabled: canReorder,
-                                      child: doc.filename == active
-                                          ? OpenChapterCard(
-                                              label: heads[doc.id]?.title ?? doc.label,
-                                              number: heads[doc.id]?.number,
-                                              words: doc.wordCount,
-                                              updatedAt: doc.updatedAt,
-                                              nested: nested,
-                                              marker: markers[doc.id],
-                                              onTap: () => _select(doc.filename),
-                                              onLongPress: !searching || data == null
-                                                  ? null
-                                                  : () => _rowMenu(data, doc),
-                                            )
-                                          : ChapterTile(
-                                              label: heads[doc.id]?.title ?? doc.label,
-                                              number: heads[doc.id]?.number,
-                                              words: doc.wordCount,
-                                              nested: nested,
-                                              marker: markers[doc.id],
-                                              onTap: () => _select(doc.filename),
-                                              onLongPress: !searching || data == null
-                                                  ? null
-                                                  : () => _rowMenu(data, doc),
-                                            ),
-                                    ),
-                                  };
-                                },
-                              ),
-                          ],
-                        ),
-                      if ((layout.showNotes || shownSeries.isNotEmpty) &&
-                          (!bare || layout.notes.isNotEmpty || shownSeries.isNotEmpty)) ...[
-                        const SliverToBoxAdapter(child: SizedBox(height: navGapHeight)),
-                        SliverMainAxisGroup(
-                          slivers: [
-                            PinnedHeaderSliver(
-                              child: SectionHeader(
-                                label: 'Notes',
-                                onAdd: data == null || state.query.isNotEmpty ? null : () => _createNote(data),
-                              ),
-                            ),
-                            SliverReorderableList(
-                              itemCount: layout.notes.length,
-                              itemExtent: noteRowHeight,
-                              proxyDecorator: _carried,
-                              onReorderStart: (i) => _lift(() => _liftedNote = i),
-                              onReorderEnd: (i) {
-                                if (!_heldInPlace(i, _liftedNote) || data == null) return;
-                                _rowMenu(data, layout.notes[i]);
-                              },
-                              onReorderItem: (from, to) {
-                                if (data == null) return;
-                                _guard(() => state.moveNote(data, from, to), 'Could not move note');
-                              },
-                              itemBuilder: (context, i) {
-                                final doc = layout.notes[i];
-                                return HoldToDrag(
-                                  key: ValueKey('n-${doc.id}'),
-                                  index: i,
-                                  enabled: canReorder,
-                                  child: NoteTile(
-                                    label: doc.label,
-                                    active: doc.filename == active,
-                                    onTap: () => _select(doc.filename),
-                                    onLongPress: !searching || data == null ? null : () => _rowMenu(data, doc),
-                                  ),
-                                );
-                              },
-                            ),
-                            // After the book's own notes, and not draggable: the
-                            // book's note order holds only its own.
-                            SliverFixedExtentList.builder(
-                              itemExtent: noteRowHeight,
-                              itemCount: shownSeries.length,
-                              itemBuilder: (context, i) {
-                                final item = shownSeries[i];
-                                return NoteTile(
-                                  key: ValueKey('s-${item.id}'),
-                                  label: _seriesLabel(item),
-                                  series: true,
-                                  active: false,
-                                  onTap: () => widget.onOpenSeriesNote(item),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                      // The page runs under the gesture bar; the last row clears it.
-                      SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 24)),
-                    ],
-                  ),
-                ),
+                child: data == null
+                    ? const SizedBox.shrink()
+                    : bare
+                    ? SingleChildScrollView(child: StartWriting(onStart: () => _createChapter(data)))
+                    : _nav.rows.isEmpty
+                    ? const NavMessage('No chapter by that name.')
+                    : _list(data, tree, markers, narrowed),
               ),
             ],
           ),
@@ -351,107 +235,56 @@ class _ChapterNavState extends ConsumerState<ChapterNav> {
     );
   }
 
-  void _lift(void Function() remember) {
-    remember();
-    unawaited(HapticFeedback.selectionClick());
-  }
-
-  /// The carried row: the row it lifted, raised a surface step.
-  ///
-  /// Front-loaded against Flutter's 250ms proxy animation, which is what
-  /// drives this: eased out, the raise has arrived in about 80ms, so the row
-  /// looks picked up when the hold ends rather than a quarter second later —
-  /// and lets go as promptly on the drop. No shadow and no edge: the house
-  /// parts surfaces by a step, and the list draws no lines.
-  static Widget _carried(Widget child, int index, Animation<double> animation) => AnimatedBuilder(
-    animation: animation,
-    builder: (context, _) {
-      final lift = Curves.easeOutQuart.transform(animation.value);
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: Color.lerp(Ds.void_, Ds.raise, lift),
-          borderRadius: BorderRadius.circular(DsGeom.radius * lift),
+  Widget _list(ProjectFull data, List<ChaptersListEntry> tree, Map<String, PlanMarker> markers, bool narrowed) {
+    final state = widget.state;
+    final nav = _nav;
+    final model = ChapterRowsModel(
+      nav: nav,
+      tree: tree,
+      markers: markers,
+      narrowed: narrowed,
+      pending: state.pending,
+      isCollapsed: state.isCollapsed,
+      onOpen: (doc) => widget.onOpen(doc.filename),
+      onMenu: (doc) =>
+          unawaited(showDocumentMenu(context, ref, state: state, recent: widget.rename, data: data, doc: doc)),
+      onMove: (from, to) =>
+          unawaited(_guard(() => state.moveChapter(data, nav.rows, from, to), 'Could not move chapter')),
+      onToggleFolder: state.toggleFolder,
+      onFolderMenu: (folder) =>
+          unawaited(showFolderMenu(context, state: state, data: data, folderId: folder.id, name: folder.name)),
+      onAddTo: (folderId) => unawaited(_createChapter(data, inFolder: folderId)),
+    );
+    return Stack(
+      children: [
+        CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            ChapterRows(model: model),
+            SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
+          ],
         ),
-        child: child,
-      );
-    },
-  );
-}
-
-String _seriesLabel(MediaItem item) => item.title.trim().isEmpty ? 'Untitled' : item.title;
-
-class _SearchRow extends StatelessWidget {
-  const _SearchRow({required this.controller, required this.query, required this.onChanged});
-  final TextEditingController controller;
-  final String query;
-  final ValueChanged<String> onChanged;
-
-  @override
-  // The house field: a surf well with its rim, the one line on this page —
-  // a control has to read as one.
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-    child: Container(
-      height: DsGeom.ctl + 6,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: Ds.surf,
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-        border: Border.all(color: Ds.edgeHi),
-      ),
-      child: Row(
-        children: [
-          Icon(LucideIcons.search, size: 15, color: Ds.faint),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              autocorrect: false,
-              textCapitalization: TextCapitalization.none,
-              textInputAction: TextInputAction.search,
-              cursorColor: Ds.accent,
-              style: DsStyle.ui(DsText.body, color: Ds.hi),
-              decoration: InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                hintText: 'Search chapters and notes',
-                hintStyle: DsStyle.ui(DsText.body, color: Ds.low),
-              ),
-            ),
+        // The heading of the folder being scrolled through, at the top until
+        // the folder's end pushes it off.
+        Positioned(
+          left: navMargin,
+          right: navMargin,
+          top: 0,
+          child: ListenableBuilder(
+            listenable: _scroll,
+            builder: (context, _) {
+              final pinned = _scroll.hasClients ? nav.pinnedAt(_scroll.offset) : null;
+              if (pinned == null) return const SizedBox.shrink();
+              return ClipRect(
+                child: Transform.translate(
+                  offset: Offset(0, -pinned.push),
+                  child: model.folderTile(nav.rows[pinned.index] as FolderRow),
+                ),
+              );
+            },
           ),
-          if (query.isNotEmpty)
-            Press(
-              onPressed: () {
-                controller.clear();
-                onChanged('');
-              },
-              semanticLabel: 'Clear search',
-              hitSlop: 10,
-              builder: (context, pressed) => Icon(LucideIcons.x, size: 15, color: Ds.mid),
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _Message extends StatelessWidget {
-  const _Message(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: navMessageHeight,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: DsStyle.ui(DsText.body, color: Ds.low),
-      ),
-    ),
-  );
+        ),
+      ],
+    );
+  }
 }

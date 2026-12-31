@@ -2,17 +2,17 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/chapter_reorder.dart';
 import '../../../core/chapter_search.dart';
+import '../../../core/ids.dart';
 import '../../../server/dto/projects.dart';
 import '../../../server/projects/api.dart';
 import 'tree_edits.dart';
 
 /// What the list remembers between opens, and every write it makes.
 ///
-/// Lives above the panel, in the room: the panel is a route that is gone the
-/// moment it closes, so the query, the folded folders and an order that has
-/// not landed yet would all go with it. Owned once so the two rows
-/// that can lift (chapters, notes) and the writes that follow a drop have
-/// one place to agree on what is pending.
+/// Lives in the room, above its pages: the folded folders and an order that
+/// has not landed yet. Owned once so the two rows that can lift (chapters,
+/// notes) and the writes that follow a drop have one place to agree on what
+/// is pending.
 ///
 /// Reorders are optimistic without a cache to patch: the moved order is held
 /// here and drawn in place of the server's until the server's own read has
@@ -37,27 +37,16 @@ class ChapterNavState extends ChangeNotifier {
     return draft;
   }
 
-  String _query = '';
   final Set<String> _collapsed = {};
   List<ChaptersListEntry>? _optimisticChapters;
   int _landedDraftVersion = 0;
   List<DocumentSummary>? _optimisticNotes;
   bool _pending = false;
 
-  String get query => _query;
-
   /// A write is in flight. A second lift meanwhile would be made against a
   /// draft version the first write is about to move, and be refused.
   bool get pending => _pending;
 
-  void setQuery(String value) {
-    if (value == _query) return;
-    _query = value;
-    notifyListeners();
-  }
-
-  /// Folders are expanded by default; tapping the row collapses them.
-  /// Keyed by folder id: two folders may share a name.
   bool isCollapsed(String folderId) => _collapsed.contains(folderId);
 
   void toggleFolder(String folderId) {
@@ -100,11 +89,45 @@ class ChapterNavState extends ChangeNotifier {
     return true;
   }
 
-  /// A chapter row dropped at a new slot rewrites the active draft's tree,
-  /// against the tree as it is drawn. Throws the server's refusal.
+  /// A chapter row dropped at a new slot: the row it lands under decides which
+  /// folder it is in, if any.
   Future<void> moveChapter(ProjectFull data, List<ChapterListRow> rows, int from, int to) async {
     if (from == to) return;
-    final chapters = moveChapterRow(chaptersOf(data), rows, from, to, isCollapsed);
+    await _rearrange(data, moveChapterRow(chaptersOf(data), rows, from, to, isCollapsed));
+  }
+
+  String? _newFolder;
+
+  /// The folder just made, once: the list that takes it scrolls to it.
+  String? takeNewFolder() {
+    final id = _newFolder;
+    _newFolder = null;
+    return id;
+  }
+
+  /// A new folder, empty, last in the book.
+  Future<void> createFolder(ProjectFull data, String name) {
+    final id = _newFolder = newId();
+    return _rearrange(data, [...chaptersOf(data), ChapterGroup(id: id, name: name, chapters: const [])]);
+  }
+
+  /// Move to: into a folder, or out of them all with null.
+  Future<void> moveToFolder(ProjectFull data, DocumentSummary doc, String? folderId) =>
+      _rearrange(data, moveDocumentToFolder(chaptersOf(data), doc, folderId));
+
+  Future<void> moveToNewFolder(ProjectFull data, DocumentSummary doc, String name) =>
+      _rearrange(data, moveDocumentToNewFolder(chaptersOf(data), doc, (id: newId(), name: name)));
+
+  Future<void> renameFolder(ProjectFull data, String folderId, String name) =>
+      _rearrange(data, renameFolderInTree(chaptersOf(data), folderId, name));
+
+  /// The folder goes; its chapters stay, in its place.
+  Future<void> deleteFolder(ProjectFull data, String folderId) =>
+      _rearrange(data, dissolveFolder(chaptersOf(data), folderId));
+
+  /// Rewrite the active draft's tree, against the tree as it is drawn, and
+  /// draw it at once. Throws the server's refusal.
+  Future<void> _rearrange(ProjectFull data, List<ChaptersListEntry> chapters) async {
     final base = draftVersionOf(data);
     _optimisticChapters = chapters;
     // Held until the write's version is read back. Before it lands that
@@ -148,9 +171,8 @@ class ChapterNavState extends ChangeNotifier {
 
   /// Chapter ordering lives on the active draft, not the project: append the
   /// freshly created document to the existing order and persist it via the
-  /// drafts PATCH. With [inFolder] — a folder's own + — it goes last in that
-  /// folder, which is opened if it was folded. Returns the new chapter's
-  /// filename.
+  /// drafts PATCH. With [inFolder] — a folder's own foot — it goes last in
+  /// that folder. Returns the new chapter's filename.
   Future<String> createChapter(ProjectFull data, {String? inFolder}) async {
     final chapters = chaptersOf(data);
     final filename = nextChapterFilename(chapterFilenamesInTree(chapters));
@@ -159,7 +181,6 @@ class ChapterNavState extends ChangeNotifier {
         ? [...chapters, document.summary]
         : appendChapterToFolder(chapters, inFolder, document.summary);
     final draft = await _writeTree(data, next);
-    if (inFolder != null && _collapsed.remove(inFolder)) notifyListeners();
     refreshProject();
     return draft.chapterNames[document.id] ?? filename;
   }
@@ -188,6 +209,17 @@ class ChapterNavState extends ChangeNotifier {
     await _writeTree(data, removeDocumentFromTree(chaptersOf(data), doc.id), baseVersion: draftVersionOf(data));
     _optimisticChapters = null;
     refreshProject();
+  }
+
+  /// The book's tree moved under the list — a version of the book or a deleted
+  /// chapter came back. A held order belongs to the tree before it, and a new
+  /// draft counts its versions from one, so it would never be let go.
+  void treeReplaced() {
+    _optimisticChapters = null;
+    _optimisticNotes = null;
+    _landedDraftVersion = 0;
+    refreshProject();
+    notifyListeners();
   }
 
   Future<void> deleteNote(ProjectFull data, DocumentSummary doc) async {

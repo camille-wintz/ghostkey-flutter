@@ -6,21 +6,16 @@ import '../../../ds/tokens.dart';
 import '../../../rewards/ledger.dart';
 import '../../../rewards/providers.dart';
 import 'home_section.dart';
+import 'soft_line.dart';
 import 'word_columns.dart';
+import 'word_range_switch.dart';
 
-/// The author's words over a week, a month or a year — what Poltergeist's
-/// week columns and its words page were, in one section. Counts words put
-/// down: added and rewritten land here, cuts don't, so revising still reads
-/// as work.
+/// The author's words over a week, a month or a year. Counts words put down:
+/// added and rewritten land here, cuts don't, so revising still reads as work.
 ///
-/// The AUTHOR's, not this book's: the columns, the streak and the ticks all
-/// read every book added up, the same figure the daily target is measured
-/// against. The week and month share one 30-day read; the year asks for its
-/// 365 days only while it is the one shown.
-///
-/// Since 2026-10-08 (Cleo) the phone shows only the week's columns and its
-/// total: the range switch, today · streak, the cat line and the daily
-/// target are hidden. Their widgets stay.
+/// The AUTHOR's, not this book's: every book added up, the same figure the
+/// daily target is measured against. The week and month share one 30-day read;
+/// the year asks for its 365 days only while it is the one shown.
 class WordsSection extends ConsumerStatefulWidget {
   const WordsSection({super.key});
 
@@ -29,33 +24,49 @@ class WordsSection extends ConsumerStatefulWidget {
 }
 
 class _WordsSectionState extends ConsumerState<WordsSection> {
-  final WordRange _range = WordRange.week;
+  WordRange _range = WordRange.week;
+
+  String get _span => switch (_range) {
+    WordRange.week => 'this week',
+    WordRange.month => 'this month',
+    WordRange.year => 'this year',
+  };
 
   @override
   Widget build(BuildContext context) {
-    final ledger = ref.watch(rewardsProvider(ledgerDays));
-    final shown = _range == WordRange.year ? ref.watch(rewardsProvider(yearDays)) : ledger;
-    final columns = shown.value == null ? null : wordColumns(shown.value!.days, _range, shown.value!.metDays.toSet());
+    final shown = ref.watch(rewardsProvider(daysFor(_range)));
+    final rewards = shown.value;
+    final columns = rewards == null ? null : wordColumns(rewards.days, _range, rewards.metDays.toSet());
 
     return HomeSection(
       eyebrow: 'Words',
-      action: columns == null
+      lead: columns == null
           ? null
-          : Text(
-              '${formatWords(columnsTotal(columns))} words'.toUpperCase(),
-              style: DsStyle.eyebrow(color: Ds.faint).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          : Text.rich(
+              TextSpan(
+                text: formatWords(columnsTotal(columns)),
+                style: DsStyle.prose(DsText.title).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                children: [
+                  TextSpan(
+                    text: ' $_span',
+                    style: SoftLine.style.copyWith(fontSize: DsText.title.size),
+                  ),
+                ],
+              ),
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
         children: [
+          WordRangeSwitch(value: _range, onChanged: (range) => setState(() => _range = range)),
           if (columns != null)
-            WordColumns(
-              columns: columns,
-              showValues: _range == WordRange.week,
-              labelEvery: _range == WordRange.month ? 5 : 1,
-            )
+            // Keyed by its span, so a new one rises into place.
+            WordColumns(key: ValueKey(_range), columns: columns, range: _range, target: rewards!.target)
           else
-            SectionNote(shown.hasError ? "The ledger didn't load." : 'Loading…'),
+            SizedBox(
+              height: WordColumns.height,
+              child: Center(child: SectionNote(shown.hasError ? "The ledger didn't load." : 'Loading…')),
+            ),
         ],
       ),
     );

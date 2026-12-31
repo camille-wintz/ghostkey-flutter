@@ -12,7 +12,7 @@ String nameList(List<String> names) {
   return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
 }
 
-/// The '+' fans into Line edit / Notes & names / Photo / Record over a
+/// The '+' fans into Line edit / Notes & characters / Photo / Record over a
 /// dimmed page — up a column in portrait, along a row to the left of the ✕ in
 /// landscape, where four stacked rows would climb past the top of the screen.
 ///
@@ -84,7 +84,7 @@ class _AddMenuState extends State<AddMenu> with SingleTickerProviderStateMixin {
         row: row,
         start: 0.08,
         icon: LucideIcons.bookMarked,
-        label: 'Notes & names',
+        label: 'Notes & characters',
         hint: widget.newNames.isEmpty ? "this chapter's people and places" : nameList(widget.newNames),
         badge: widget.newNames.length,
         onPressed: widget.onNames,

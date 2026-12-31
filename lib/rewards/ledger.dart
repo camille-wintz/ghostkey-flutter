@@ -77,5 +77,17 @@ List<WordColumn> _months(List<WordStatsDay> days) {
 /// against.
 int columnPeak(List<WordColumn> columns) => columns.fold(1, (peak, c) => c.written > peak ? c.written : peak);
 
+/// What the columns are drawn against, and how far up the target line sits
+/// (0–1), or null where there is no line. The scale runs to twice the target,
+/// or the busiest day if higher, so a day that just met it stands at half
+/// height; the year's monthly sums have no daily line and scale to their own
+/// peak. The desk's `wordColumns.ts`.
+({int max, double? target}) columnScale(List<WordColumn> columns, WordRange range, int? target) {
+  final peak = columnPeak(columns);
+  if (range == WordRange.year || target == null || target <= 0) return (max: peak, target: null);
+  final max = peak > target * 2 ? peak : target * 2;
+  return (max: max, target: target / max);
+}
+
 /// Words across the columns shown.
 int columnsTotal(List<WordColumn> columns) => columns.fold(0, (sum, c) => sum + c.written);

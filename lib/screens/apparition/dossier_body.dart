@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../../ds/tokens.dart';
 import '../../server/dto/bible.dart';
 import '../phantom/chat_markdown.dart';
-import '../veil/gmc_grid.dart';
 
-/// A written dossier, as the sheet reads it: the glance grid, the card's
-/// dossier text ([BibleEntity.notes] — markdown the author and the job both
-/// write), what the entity looks like, its ties, and the chapter-by-chapter
-/// timeline — in that order, widest answer first.
+/// A dossier under its quick facts: the card's dossier text
+/// ([BibleEntity.notes] — markdown the author and the job both write), what
+/// the entity looks like, its ties, and the chapter-by-chapter timeline — in
+/// that order, widest answer first. The text stands without a run behind it:
+/// the author may have written it by hand.
 ///
 /// Nothing here switches on a label or a section title. Both are chosen to
 /// fit the entity (a character is asked what it Wants, a place what it Runs
@@ -16,18 +16,19 @@ import '../veil/gmc_grid.dart';
 /// fixed field list the pipeline deliberately doesn't have.
 class DossierBody extends StatelessWidget {
   const DossierBody({super.key, required this.dossier, required this.notes});
-  final Dossier dossier;
+  final Dossier? dossier;
 
   /// The card's dossier text.
   final String notes;
 
   @override
   Widget build(BuildContext context) {
+    final dossier = this.dossier;
+    if (dossier == null) return notes.trim().isEmpty ? const SizedBox.shrink() : ChatMarkdown(notes.trim());
     final chapters = dossier.chaptersUsed.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (dossier.glance.isNotEmpty) ...[_GlanceGrid(cells: dossier.glance), const SizedBox(height: 22)],
         if (notes.trim().isNotEmpty) ...[ChatMarkdown(notes.trim()), const SizedBox(height: 22)],
         if (dossier.appearance.isNotEmpty) ...[
           _Band(title: 'Appearance', child: _Prose(dossier.appearance)),
@@ -145,67 +146,4 @@ class _Prose extends StatelessWidget {
       ],
     );
   }
-}
-
-class _GlanceGrid extends StatelessWidget {
-  const _GlanceGrid({required this.cells});
-  final List<DossierGlanceItem> cells;
-
-  @override
-  Widget build(BuildContext context) {
-    // Two columns on a hairline grid; an odd last cell spans the row rather
-    // than leaving a hole showing the grid's own hairline as a block. A
-    // character's GMC is sentences rather than phrases, so it stacks instead.
-    final gmc = gmcRows(cells);
-    if (gmc != null) return gmc.isEmpty ? const SizedBox.shrink() : GmcGrid(rows: gmc);
-    final rows = <Widget>[];
-    for (var i = 0; i < cells.length; i += 2) {
-      final left = cells[i];
-      final right = i + 1 < cells.length ? cells[i + 1] : null;
-      rows.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: _GlanceCell(left)),
-              if (right != null) ...[const SizedBox(width: 1), Expanded(child: _GlanceCell(right))],
-            ],
-          ),
-        ),
-      );
-      if (i + 2 < cells.length) rows.add(const SizedBox(height: 1));
-    }
-    return _glanceFrame(rows);
-  }
-
-  Widget _glanceFrame(List<Widget> rows) => ClipRRect(
-    borderRadius: BorderRadius.circular(DsGeom.radius),
-    child: Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Ds.edge),
-        borderRadius: BorderRadius.circular(DsGeom.radius),
-        color: Ds.edge,
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
-    ),
-  );
-}
-
-class _GlanceCell extends StatelessWidget {
-  const _GlanceCell(this.cell);
-  final DossierGlanceItem cell;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    color: Ds.surf,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(cell.label.toUpperCase(), style: DsStyle.eyebrow()),
-        const SizedBox(height: 4),
-        Text(cell.value, style: DsStyle.ui(DsText.body, color: Ds.hi)),
-      ],
-    ),
-  );
 }

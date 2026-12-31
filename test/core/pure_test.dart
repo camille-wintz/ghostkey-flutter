@@ -46,7 +46,8 @@ void main() {
         doc('d', 'Epilogue.md'),
       ];
       final open = filterChapterTree(tree, '', (_) => false);
-      expect(open.length, 5);
+      expect(open.length, 6);
+      expect(open[4], isA<FolderEndRow>());
       expect(open[1], isA<FolderRow>());
       expect((open[2] as ChapterRow).nested, isTrue);
 
@@ -54,8 +55,12 @@ void main() {
       expect(collapsed.length, 3);
 
       final searched = filterChapterTree(tree, 'two', (_) => true);
-      expect(searched.length, 1);
-      expect((searched.single as ChapterRow).nested, isFalse);
+      expect(searched.length, 2, reason: 'a match keeps its folder heading, folded or not, and has no foot');
+      expect(searched.first, isA<FolderRow>());
+      expect((searched.last as ChapterRow).nested, isTrue);
+
+      final only = filterChapterTree(tree, '', (_) => false, only: (d) => d.id == 'd');
+      expect((only.single as ChapterRow).doc.id, 'd', reason: 'a folder with no match is gone');
     });
   });
 
@@ -75,11 +80,25 @@ void main() {
     });
 
     test('a chapter dropped under a top-level chapter leaves the folder', () {
-      // rows: A, F, B, C, D → move B (index 2) to the end (index 4)
-      final next = moveChapterRow(tree, rows((_) => false), 2, 4, (_) => false);
+      // rows: A, F, B, C, foot, D → move B (index 2) to the end (index 5)
+      final next = moveChapterRow(tree, rows((_) => false), 2, 5, (_) => false);
       expect(next.last, isA<DocumentSummary>());
       expect((next.last as DocumentSummary).id, 'b');
       expect((next[1] as ChapterGroup).chapters.map((c) => c.id), ['c']);
+    });
+
+    test("above a folder's foot is last in it, below is out of it", () {
+      // rows: A, F, B, C, foot, D → D (5) onto the foot's slot, then B (2) just past the foot (4)
+      final into = moveChapterRow(tree, rows((_) => false), 5, 4, (_) => false);
+      expect((into[1] as ChapterGroup).chapters.map((c) => c.id), ['b', 'c', 'd']);
+      final out = moveChapterRow(tree, rows((_) => false), 2, 4, (_) => false);
+      expect(out.map((e) => e is ChapterGroup ? 'F' : (e as DocumentSummary).id), ['a', 'F', 'b', 'd']);
+    });
+
+    test('a chapter dropped in an empty folder joins it', () {
+      final empty = <ChaptersListEntry>[doc('a', 'A.md'), const ChapterGroup(id: 'gE', name: 'E', chapters: [])];
+      final next = moveChapterRow(empty, filterChapterTree(empty, '', (_) => false), 0, 1, (_) => false);
+      expect((next.single as ChapterGroup).chapters.map((c) => c.id), ['a']);
     });
 
     test('a collapsed folder travels as a unit and keeps its chapters', () {
@@ -112,7 +131,7 @@ void main() {
       test('collapse independently', () {
         // rows: Part(g1), X, Part(g2), C
         final drawn = filterChapterTree(twins, '', firstCollapsed);
-        expect(drawn.map((r) => r is FolderRow ? r.id : (r as ChapterRow).doc.id), ['g1', 'x', 'g2', 'c']);
+        expect(drawn.whereType<ChapterRow>().map((r) => r.doc.id), ['x', 'c']);
       });
 
       test('reorder independently, keeping their ids', () {
@@ -130,9 +149,9 @@ void main() {
 
       test('a collapsed twin keeps its own chapters, not its namesake\'s', () {
         bool secondCollapsed(String id) => id == 'g2';
-        // rows: Part(g1), A, B, X, Part(g2) → move X (3) to the top (0)
+        // rows: Part(g1), A, B, foot, X, Part(g2) → move X (4) to the top (0)
         final drawn = filterChapterTree(twins, '', secondCollapsed);
-        final next = moveChapterRow(twins, drawn, 3, 0, secondCollapsed);
+        final next = moveChapterRow(twins, drawn, 4, 0, secondCollapsed);
         expect(next.map((e) => e is ChapterGroup ? e.id : (e as DocumentSummary).id), ['x', 'g1', 'g2']);
         expect((next[2] as ChapterGroup).chapters.map((c) => c.id), ['c']);
       });

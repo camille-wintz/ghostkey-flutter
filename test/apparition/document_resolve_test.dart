@@ -49,4 +49,12 @@ void main() {
     expect(resolveDocumentId(data, 'renamed.md', recent), 'c2');
     expect(resolveDocumentId(data, 'other.md', recent), isNull);
   });
+
+  test('a move renumbers onto a name the stale tree still gives another chapter', () {
+    final data = _project();
+    final recent = RecentRename()..note('c1', 'two.md');
+    expect(resolveDocumentId(data, 'two.md', recent), 'c1');
+    recent.forget();
+    expect(resolveDocumentId(data, 'two.md', recent), 'c2');
+  });
 }

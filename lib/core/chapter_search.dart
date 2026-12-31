@@ -22,34 +22,41 @@ class ChapterRow extends ChapterListRow {
   ChapterRow withNested(bool value) => ChapterRow(doc, nested: value);
 }
 
-/// The chapter tree flattened for drawing, filtered by what was typed.
+/// The foot of an open folder, where a chapter is added to it. A chapter
+/// dropped above it is the folder's last; below it, out of the folder.
+class FolderEndRow extends ChapterListRow {
+  const FolderEndRow({required this.id, required this.name});
+  final String id;
+  final String name;
+}
+
+/// The chapter tree flattened for drawing: folders in place, their chapters
+/// nested under them and a [FolderEndRow] closing each; collapsed ones
+/// contributing only their heading.
 ///
-/// An empty query gives the tree: folders in place, their chapters nested
-/// under them, collapsed ones contributing only their heading. A query gives
-/// matches only, flat and unnested.
+/// Narrowed — by [query], or by [only] — it keeps what matches, still under
+/// its folder's heading. Every folder is then open, one with nothing to show
+/// is gone, and none has a foot: no chapter is added to a partial list.
 List<ChapterListRow> filterChapterTree(
   List<ChaptersListEntry> tree,
   String query,
-  bool Function(String folderId) isCollapsed,
-) {
-  final needle = fold(query);
+  bool Function(String folderId) isCollapsed, {
+  bool Function(DocumentSummary doc)? only,
+}) {
+  final narrowed = only != null || fold(query).isNotEmpty;
+  bool fits(DocumentSummary doc) => matchesQuery(doc.label, query) && (only?.call(doc) ?? true);
   final rows = <ChapterListRow>[];
   for (final entry in tree) {
     switch (entry) {
       case DocumentSummary():
-        if (matchesQuery(entry.label, query)) rows.add(ChapterRow(entry, nested: false));
-      case ChapterGroup():
-        if (needle.isNotEmpty) {
-          for (final doc in entry.chapters) {
-            if (matchesQuery(doc.label, query)) rows.add(ChapterRow(doc, nested: false));
-          }
-          continue;
-        }
-        rows.add(FolderRow(id: entry.id, name: entry.name));
-        if (isCollapsed(entry.id)) continue;
-        for (final doc in entry.chapters) {
-          rows.add(ChapterRow(doc, nested: true));
-        }
+        if (fits(entry)) rows.add(ChapterRow(entry, nested: false));
+      case ChapterGroup(:final id, :final name):
+        final shown = entry.chapters.where(fits);
+        if (narrowed && shown.isEmpty) continue;
+        rows.add(FolderRow(id: id, name: name));
+        if (!narrowed && isCollapsed(id)) continue;
+        rows.addAll(shown.map((doc) => ChapterRow(doc, nested: true)));
+        if (!narrowed) rows.add(FolderEndRow(id: id, name: name));
     }
   }
   return rows;

@@ -26,20 +26,15 @@ const Map<String, String> _jobErrors = {
       'The manuscript never names this one, so there are no passages to read. It will fill in once they appear.',
 };
 
-/// One entity's dossier, built on demand — the RN `useEntityDossier`.
+/// One entity's dossier: what is cached, and the runs that write it.
 ///
-/// Opening an entity that has none starts the job and holds a spinner,
-/// because a bible card carries no facts of its own — the dossier IS what an
-/// author opened the name to read, so making them press a button first would
-/// only ask them to confirm the thing they just asked for. A dossier that
-/// already exists is a cache hit and costs nothing, which is what makes that
-/// safe.
+/// Nothing runs on open, as on the desk's card beside a chapter: a run costs
+/// credits, so each is one the author pressed.
 class EntityDossierState extends ChangeNotifier {
   EntityDossierState({
     required this.projectId,
     required this.entityKey,
     required this.probe,
-    required this.canBuild,
     required this.onFresh,
   });
 
@@ -49,10 +44,6 @@ class EntityDossierState extends ChangeNotifier {
   /// The cache-only read of every dossier the server holds.
   final Future<Map<String, Dossier>> Function() probe;
 
-  /// Whether the plan lets a new one be written. Read when it matters, so a
-  /// snapshot landing late is still honoured.
-  final bool Function() canBuild;
-
   /// A build landed — the caller drops its cached dossier map and its bible
   /// (the card's dossier text may have changed server-side).
   final void Function() onFresh;
@@ -60,8 +51,8 @@ class EntityDossierState extends ChangeNotifier {
   Dossier? dossier;
 
   /// True until the cache-only read settles. A missing key on an unprobed
-  /// map means "not asked yet", not "no dossier" — building on that would
-  /// pay for a dossier the server already holds.
+  /// map means "not asked yet", not "no dossier" — offering to write one on
+  /// that would pay for a dossier the server already holds.
   bool probing = true;
   bool building = false;
 
@@ -70,9 +61,7 @@ class EntityDossierState extends ChangeNotifier {
   String? error;
 
   bool _alive = true;
-  bool _attempted = false;
 
-  /// Probe, then build on open once if nothing is cached and no error stands.
   Future<void> open() async {
     try {
       final map = await probe();
@@ -84,17 +73,24 @@ class EntityDossierState extends ChangeNotifier {
     if (!_alive) return;
     probing = false;
     notifyListeners();
-    if (!_attempted && dossier == null && error == null && canBuild()) {
-      _attempted = true;
-      await build();
-    }
   }
 
   /// Build this entity's dossier: the retry after a failure, and the update
   /// for a stale one (`force` re-reads the manuscript rather than trusting
   /// the cache's own verdict). The job files its prose into the card's
-  /// dossier text when that is empty; `fill` replaces what is there.
-  Future<void> build({bool force = false, bool fill = false}) async {
+  /// dossier text when that is empty; `fill` replaces what is there, and is
+  /// only sent after the author was warned.
+  Future<void> build({bool force = false, bool fill = false}) =>
+      _run({'force': force, if (fill) 'fill': true});
+
+  /// Write a first dossier. Prose goes only onto a card with none
+  /// ([hasText]), so this never replaces the author's words, and no picture is
+  /// drawn that nobody asked for.
+  Future<void> write({required bool hasText}) =>
+      _run({'force': true, 'fill': true, 'prose': !hasText, 'gmc': true, 'portrait': false});
+
+  Future<void> _run(Map<String, dynamic> parts) async {
+    if (building) return;
     building = true;
     progress = null;
     error = null;
@@ -104,7 +100,7 @@ class EntityDossierState extends ChangeNotifier {
         final outcome = await runJobToCompletion(
           projectId,
           'entity_dossier',
-          {'key': entityKey, 'force': force, if (fill) 'fill': true},
+          {'key': entityKey, ...parts},
           JobWatch(
             timeout: _wait,
             isAlive: () => _alive,

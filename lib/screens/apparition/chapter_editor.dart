@@ -5,11 +5,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../access/capability.dart';
+import '../../access/quota_refusals.dart';
 import '../../autosave/autosave.dart';
 import '../../rewards/claim.dart';
 import '../../rewards/strike.dart';
 import '../../rewards/strike_card.dart';
 import '../../rewards/strikes.dart';
+import '../../core/chapter_title.dart';
+import '../../core/locate_quote.dart';
 import '../../core/text_search.dart';
 import '../../core/words.dart';
 import '../../dictation/dock_height.dart';
@@ -17,14 +20,28 @@ import '../../ds/tokens.dart';
 import '../../editor/capture_launchers.dart';
 import '../../editor/editor_controller.dart';
 import '../../editor/inline_markdown.dart';
+import '../../inline_edit/answer.dart';
+import '../../inline_edit/inline_edit.dart';
+import '../../inline_edit/selected_text.dart';
 import '../../server/dto/bible.dart';
 import '../../server/dto/projects.dart';
 import '../../server/errors.dart';
+import '../../server/projects/recovery.dart';
+import '../../recovery/open_chapter.dart';
 import '../../scan/scan_context.dart';
+import '../../scenes/providers.dart';
+import '../../scenes/scene_view.dart';
+import '../../server/dto/scenes.dart';
 import '../../server/providers.dart';
 import '../../chat/review/providers.dart';
 import '../../server/dto/jobs.dart';
+import '../../ui/lock_notice.dart';
 import '../../ui/state_screen.dart';
+import '../../veil/name_finder.dart';
+import '../../wisp/access.dart';
+import '../../wisp/critique.dart';
+import '../veil/entity_screen.dart';
+import '../wisp/critique/critique_report_screen.dart';
 import '../wisp/line_edit_chapter_screen.dart';
 import '../wisp/line_edit_sheet.dart';
 import '../wisp/line_editing_page.dart';
@@ -35,7 +52,9 @@ import 'names_sweep.dart';
 import 'notes_names_sheet.dart';
 import 'providers.dart';
 import 'room_alert.dart';
+import 'scenes_sheet.dart';
 import 'scrolled_from_top.dart';
+import 'selection/selection_tray.dart';
 import 'title_block.dart';
 
 /// The air between the + and the bar under it.
@@ -56,6 +75,11 @@ const double _pageFoot = 120;
 /// the line as standing clear, not so much that it costs a screen of
 /// manuscript on a page the keyboard has already cut down.
 const double _tailAir = 48;
+
+/// What the selection's tools are gated and counted under.
+const String _inlineEditCapability = 'apparition.inline_edit';
+const String _inlineEditQuota = 'inline_edit';
+const String _inlineEditLabel = 'Inline edits';
 
 /// One document, open: the page, its head, its tools, and the two owners
 /// that outlive nothing but this widget — the text and its autosave.
@@ -103,8 +127,8 @@ class ChapterEditor extends ConsumerStatefulWidget {
 
   final VoidCallback onBack;
 
-  /// Rename or delete this chapter.
-  final VoidCallback onMenu;
+  /// This chapter's menu: rename it, its earlier versions, delete it.
+  final ValueChanged<OpenChapter> onMenu;
   final CaptureLauncher? onDictate;
   final CaptureLauncher? onScan;
 
@@ -112,8 +136,20 @@ class ChapterEditor extends ConsumerStatefulWidget {
   ConsumerState<ChapterEditor> createState() => _ChapterEditorState();
 }
 
-class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindingObserver {
+class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindingObserver implements OpenChapter {
+  /// The chapter's text, whole. What outlives a scene being open holds this
+  /// one: the autosave, the captures, a restore.
   late final EditorController _editor = EditorController(typography: widget.typography);
+
+  /// The text on the page: the chapter's, or one scene's slice of it. What
+  /// belongs to the page (the caret, the selection's tools, the count) holds
+  /// this one.
+  late EditorController _page = _editor;
+  SceneView? _scenes;
+
+  /// A scene is being fetched, over the page it will replace.
+  bool _openingScene = false;
+  late InlineEdit _inlineEdit = _toolsFor(_editor);
   late final NamesSweep _names = NamesSweep(projectId: widget.projectId, documentId: widget.documentId);
   late final ProviderContainer _container;
   final ValueNotifier<int> _words = ValueNotifier(0);
@@ -130,8 +166,17 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   // What it earned, struck one card at a time over the foot of the page.
   final RewardStrikes _strikes = RewardStrikes();
   ProviderSubscription<AsyncValue<DocumentDto>>? _docSub;
+
+  /// The known name the caret or the selection stands on: the format bar's way
+  /// to its dossier. Placing the caret asks; typing doesn't, so nothing in the
+  /// bar comes and goes under someone writing a name.
+  final ValueNotifier<BibleEntity?> _nameAtCaret = ValueNotifier(null);
+  NameFinder _finder = NameFinder(const []);
   bool _loaded = false;
   Object? _loadError;
+
+  /// The kind of answer the tray was last seen open on.
+  Type? _traySeen;
 
   /// The keyboard is up and the field takes keystrokes. Its opposite is not
   /// "no caret" — the caret is drawn either way.
@@ -153,6 +198,8 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   String _seen = '';
   TextSelection _seenSelection = const TextSelection.collapsed(offset: -1);
 
+  ChapterScenesKey get _scenesKey => (projectId: widget.projectId, documentId: widget.documentId);
+
   DocumentKey get _key => (projectId: widget.projectId, documentId: widget.documentId);
 
   @override
@@ -162,9 +209,14 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
     // State is gone, when the context can no longer answer.
     _container = ProviderScope.containerOf(context, listen: false);
     WidgetsBinding.instance.addObserver(this);
-    _editor.textController.addListener(_onValue);
+    _page.textController.addListener(_onValue);
+    _inlineEdit.addListener(_onInlineEdit);
     _scroll.addListener(_onScroll);
     dictationDockHeight.addListener(_onDock);
+    ref.listenManual(bibleProvider(widget.projectId), (prev, next) {
+      final entities = next.value?.entities;
+      if (entities != null) _finder = NameFinder(entities);
+    }, fireImmediately: true);
     _docSub = ref.listenManual(documentProvider(_key), (prev, next) {
       next.when(data: _load, error: (e, _) => setState(() => _loadError = e), loading: () {});
     }, fireImmediately: true);
@@ -174,6 +226,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   void didUpdateWidget(ChapterEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     _editor.typography = widget.typography;
+    _page.typography = widget.typography;
   }
 
   void _load(DocumentDto doc) {
@@ -195,8 +248,21 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
       documentId: widget.documentId,
       text: _editor.textController,
       onSaved: _onSaved,
-      onRestore: (content) => _editor.setText(content),
-    )..loaded(doc);
+      onRestore: (content) {
+        _scenes?.chapterReplaced();
+        _editor.setText(content);
+      },
+    );
+    final moveStart = ref.read(moveSceneStartProvider);
+    _scenes = SceneView(
+      chapter: _editor,
+      held: () => _container.read(chapterScenesProvider(_scenesKey)).value,
+      read: () => _container.refresh(chapterScenesProvider(_scenesKey).future),
+      settle: () async => _autosave?.settle(),
+      moveStart: (sceneId, {required start, required documentVersion}) =>
+          moveStart(widget.projectId, sceneId, start: start, documentVersion: documentVersion),
+    )..addListener(_onScenePage);
+    _autosave!.loaded(doc);
     _rewards = RewardClaimer(
       onAwarded: (claim) {
         if (!mounted) return;
@@ -216,6 +282,79 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
       if (land != null) _reveal(land.from);
     });
   }
+
+  InlineEdit _toolsFor(EditorController page) => InlineEdit(
+    projectId: widget.projectId,
+    editor: page,
+    calls: ref.read(inlineEditCallsProvider),
+    explain: _explainRefusal,
+    onSpent: () => _container.invalidate(quotaProvider),
+  );
+
+  /// Another part of the chapter is on the page: everything that belongs to
+  /// the page moves to it. A scene opens at its head; the whole chapter opens
+  /// where the author just was in it.
+  void _onScenePage() {
+    final scenes = _scenes;
+    if (!mounted || scenes == null || identical(scenes.page, _page)) return;
+    ContextMenuController.removeAny();
+    _page.textController.removeListener(_onValue);
+    _inlineEdit.dispose();
+    _page = scenes.page..textController.addListener(_onValue);
+    _inlineEdit = _toolsFor(_page)..addListener(_onInlineEdit);
+    _traySeen = null;
+    _nameAtCaret.value = null;
+    _seen = _page.text;
+    _seenSelection = _page.selection;
+    _words.value = countWords(_seen);
+    _syncFormat(_seen, _seenSelection);
+    _stickToEnd = false;
+    setState(() => _writing = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _keepCaret();
+      if (!mounted || !_scroll.hasClients || !identical(scenes.page, _page)) return;
+      scenes.scene == null ? _reveal(_page.caret) : _scroll.jumpTo(0);
+    });
+  }
+
+  /// The chapter's scenes, and the part of it picked there.
+  Future<void> _openScenes() async {
+    _rest();
+    final pick = await showScenesSheet(context, chapter: _title, scenes: _scenesKey, current: _scenes?.scene?.id);
+    if (!mounted) return;
+    switch (pick) {
+      case WholeChapter():
+        _scenes?.openWhole();
+      case OneScene(:final id):
+        await _openScene(id);
+      case null:
+        _keepCaret();
+    }
+  }
+
+  Future<void> _openScene(String id) async {
+    final scenes = _scenes;
+    if (scenes == null || scenes.scene?.id == id) return;
+    setState(() => _openingScene = true);
+    try {
+      final opened = await scenes.open(id);
+      if (!mounted || opened) return;
+      scenes.openWhole();
+      unawaited(
+        showRoomAlert(
+          context,
+          title: "That scene isn't there any more",
+          message: 'The chapter has changed since it was cut into scenes, so it is open whole.',
+        ),
+      );
+    } catch (e) {
+      if (mounted) unawaited(showRoomAlert(context, title: "That scene couldn't be opened", message: messageFor(e)));
+    } finally {
+      if (mounted) setState(() => _openingScene = false);
+    }
+  }
+
+  String get _title => widget.filename.replaceAll(RegExp(r'\.md$', caseSensitive: false), '');
 
   /// Scroll the page so [offset] sits a third of the way down. Flutter only
   /// chases the caret of a field that can be typed into, and this one is
@@ -243,6 +382,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   /// A write landed. The container rather than `ref`: this fires for the
   /// chapter-switch flush too, after this State is gone.
   void _onSaved(DocumentDto doc) {
+    _scenes?.saved(doc);
     _container.invalidate(projectProvider(widget.projectId));
     _container.invalidate(projectWordCountProvider(widget.projectId));
     if (mounted && _canSweep) _names.scheduleRescan();
@@ -251,18 +391,46 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
     if (mounted) _rewards?.saved();
   }
 
+  @override
+  String get text => _editor.text;
+
+  @override
+  bool get capturing => _editor.capturing;
+
+  @override
+  Future<void> settle() async => _autosave?.settle();
+
+  /// The page goes to its head with the older text: that is what changed, and
+  /// the place the author was in may not be in it.
+  @override
+  Future<void> restore(String content) async {
+    await _autosave?.replace(content, keep: () => keepChapterVersion(widget.projectId, widget.documentId));
+    if (!mounted) return;
+    _stickToEnd = false;
+    _page.textController.selection = const TextSelection.collapsed(offset: 0);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   void _onValue() {
-    final value = _editor.textController.value;
+    final value = _page.textController.value;
     final text = value.text;
-    if (!identical(text, _seen) && text != _seen) {
+    final typed = !identical(text, _seen) && text != _seen;
+    if (typed) {
       _seen = text;
+      _nameAtCaret.value = null;
       _words.value = countWords(text);
       _followEnd(value.selection, text);
     }
     if (value.selection != _seenSelection) {
       _seenSelection = value.selection;
       _syncFormat(text, value.selection);
+      if (!typed) _syncName(text, value.selection);
     }
+  }
+
+  void _syncName(String text, TextSelection selection) {
+    final granted = ref.read(capabilityProvider('mara.world_bible_manual')).granted;
+    _nameAtCaret.value = granted && selection.isValid ? _finder.at(text, selection.start, selection.end) : null;
   }
 
   void _syncFormat(String text, TextSelection selection) {
@@ -392,13 +560,62 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   }
 
   void _applyFormat(InlineMarker marker) {
-    final selection = _editor.selection;
+    final selection = _page.selection;
     if (!selection.isValid) return;
-    final result = toggleInline(_editor.text, (start: selection.start, end: selection.end), marker);
-    _editor.textController.value = TextEditingValue(
+    final result = toggleInline(_page.text, (start: selection.start, end: selection.end), marker);
+    _page.textController.value = TextEditingValue(
       text: result.text,
       selection: TextSelection(baseOffset: result.start, extentOffset: result.end),
     );
+  }
+
+  /// One of the selection's tools was pressed. Paid in credits on every plan,
+  /// so a spent week is said before the call where it is already known.
+  void _useTool(InlineEditKind kind) {
+    final gate = ref.read(capabilityProvider(_inlineEditCapability));
+    if (!gate.granted) return explainLock(context, gate, _inlineEditLabel);
+    final snapshot = ref.read(quotaProvider).value;
+    final line = snapshot?.lineFor(_inlineEditQuota);
+    if (line != null && !line.unlimited && line.remaining == 0) {
+      return reportQuotaSpent(_inlineEditQuota, snapshot: snapshot);
+    }
+    _inlineEdit.ask(kind);
+  }
+
+  bool _explainRefusal(Object error) {
+    if (reportQuotaRefusal(error)) return true;
+    if (error is! ServerError || error.code != 'plan_insufficient') return false;
+    final denial = error.denial;
+    if (denial == null || !mounted) return false;
+    explainDenial(context, denial, _inlineEditLabel);
+    return true;
+  }
+
+  /// The tray opens over the page's foot, which may be where the selection
+  /// is: bring its end back into view.
+  void _onInlineEdit() {
+    final open = _inlineEdit.answer?.runtimeType;
+    if (open == _traySeen) return;
+    _traySeen = open;
+    if (open == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final page = _pageKey.currentContext?.findRenderObject();
+      final editable = page == null ? null : _findEditable(page);
+      final selection = _page.selection;
+      if (!mounted || editable == null || !_scroll.hasClients || !selection.isValid) return;
+      final caret = editable.getLocalRectForCaret(TextPosition(offset: selection.end));
+      final clear = Rect.fromLTRB(caret.left, caret.top, caret.right, caret.bottom + 12);
+      final target = RenderAbstractViewport.of(editable).getOffsetToReveal(editable, 1, rect: clear).offset;
+      if (target <= _scroll.offset) return;
+      final to = target.clamp(0.0, _scroll.position.maxScrollExtent);
+      unawaited(_scroll.animateTo(to, duration: DsMotion.duration, curve: Curves.easeOut));
+    });
+  }
+
+  /// Android's own menu was up over a selection that is gone.
+  void _pick(Rewrite rewrite) {
+    ContextMenuController.removeAny();
+    _inlineEdit.pick(rewrite);
   }
 
   /// Opens a capture surface. The keyboard goes down for it — a session opens
@@ -410,15 +627,17 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
   /// down to open, so it answers for the reach that went through it.
   Future<void> _capture(CaptureLauncher launcher, {bool overPage = false}) async {
     final keepKeyboard = overPage && (_writing || _menuTookKeyboard);
-    // Dictating from the end of the chapter is asking to watch it grow, even
+    // The launcher gets the chapter, never a scene's slice: words still on their
+    // way must land where they were said after the author opens another scene.
+    // Dictating from the end of the page is asking to watch it grow, even
     // from a page parked at the top: the words land out of sight otherwise.
-    if (overPage && _editor.caret == _editor.text.length) _stickToEnd = true;
+    if (overPage && _page.caret == _page.text.length) _stickToEnd = true;
     _menuTookKeyboard = false;
     setState(() => _menuOpen = false);
     if (!keepKeyboard) _rest();
     // The scan review names the chapter it inserts into; the flow reads it
     // from this registry rather than from the editor.
-    ScanContext.chapterTitle = widget.filename.replaceAll(RegExp(r'\.md$', caseSensitive: false), '');
+    ScanContext.chapterTitle = _title;
     // Not awaited yet: a dictation resolves when its dock closes, and the dock
     // is in the tree as of this call — so the keyboard rises to meet it rather
     // than a whole session later.
@@ -431,20 +650,78 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
     _keepCaret();
   }
 
-  Future<void> _openNames() async {
+  /// The names sheet: the chapter's list, or on one name ([start]) when it was
+  /// the text that asked. That is a look in the middle of a sentence, so the
+  /// keyboard it took comes back with the page.
+  Future<void> _openNames([BibleEntity? start]) async {
+    final keyboardBack = start != null && _writing;
+    final chapters = critiqueChapters(ref.read(projectProvider(widget.projectId)).value?.chapters ?? const []);
+    final index = chapters.indexWhere((c) => c.id == widget.documentId);
+    final critique = index < 0
+        ? null
+        : (projectId: widget.projectId, analysis: chapterCritiqueAnalysis, chapter: widget.documentId);
     _menuTookKeyboard = false;
     setState(() => _menuOpen = false);
     _rest();
-    await NotesNamesSheet.show(
+    final exit = await NotesNamesSheet.show(
       context,
       projectId: widget.projectId,
+      documentId: widget.documentId,
       filename: widget.filename,
       candidates: _names.candidates,
       filing: _names.filing,
       onAccept: (c) => _file(c, hidden: false),
       onDecline: (c) => _file(c, hidden: true),
+      critique: critique,
+      text: () => _editor.text,
+      start: start,
     );
-    _keepCaret();
+    if (!mounted) return;
+    switch (exit) {
+      case ToPassage(:final quote):
+        // The keyboard stays down: it would come up over the passage.
+        _keepCaret();
+        return _showPassage(quote);
+      case ToCritique() when critique != null:
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => CritiqueReportScreen(critique: critique, title: chapterTitle(widget.filename, index).label),
+          ),
+        );
+        if (!mounted) return;
+      case ToVeil(:final entity):
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EntityScreen(entityKey: entity.key)));
+        if (!mounted) return;
+        // The card may have been renamed, written on or hidden in there.
+        ref
+          ..invalidate(bibleProvider(widget.projectId))
+          ..invalidate(dossiersProvider(widget.projectId));
+      case _:
+    }
+    keyboardBack ? _write() : _keepCaret();
+  }
+
+  /// Select [quote] and bring it into view, opening the chapter whole when it
+  /// is in another scene than the open one. The comments only offer passages
+  /// that are in the chapter, but a dictation can land words behind the sheet.
+  Future<void> _showPassage(String quote) async {
+    final range = findQuoteRange(_editor.text, quote);
+    if (range == null) {
+      return showRoomAlert(
+        context,
+        title: "That passage isn't here any more",
+        message: 'The chapter has changed since the critique read it.',
+      );
+    }
+    final passage = _editor.text.substring(range.from, range.to);
+    var at = _scenes?.scene == null ? range.from : _page.text.indexOf(passage);
+    if (at < 0) {
+      _scenes?.openWhole();
+      at = range.from;
+    }
+    _stickToEnd = false;
+    _page.textController.selection = TextSelection(baseOffset: at, extentOffset: at + passage.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(at));
   }
 
   /// This document's line edit, from the + menu: the notes on Wisp's page
@@ -495,6 +772,9 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
     _scrolled.dispose();
     _words.dispose();
     _format.dispose();
+    _nameAtCaret.dispose();
+    _inlineEdit.dispose();
+    _scenes?.dispose();
     _editor.dispose();
     super.dispose();
   }
@@ -509,7 +789,11 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
     }
 
     final bottomPad = MediaQuery.paddingOf(context).bottom;
-    final title = widget.filename.replaceAll(RegExp(r'\.md$', caseSensitive: false), '');
+    final scenes = ref.watch(chapterScenesProvider(_scenesKey)).value ?? const <Scene>[];
+    final open = _scenes!.scene;
+    // Its name as it is now: the server names scenes while they are open.
+    final title = open == null ? _title : (scenes.where((s) => s.id == open.id).firstOrNull ?? open).label;
+    void back() => open == null ? widget.onBack() : _scenes!.openWhole();
     final canSweep = ref.watch(capabilityProvider('veil.name_scan')).granted;
     final dictate = widget.onDictate;
     final scan = widget.onScan;
@@ -531,7 +815,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
         ? '$notes ${notes == 1 ? 'note' : 'notes'} waiting'
         : 'craft notes, plus the proofread';
 
-    return Stack(
+    final chapter = Stack(
       fit: StackFit.expand,
       children: [
         Column(
@@ -541,8 +825,11 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
               words: _words,
               saved: _autosave!.saved,
               collapsed: _scrolled,
-              onBack: widget.onBack,
-              onMenu: widget.onMenu,
+              onBack: back,
+              backLabel: open == null ? 'Back to the chapters' : 'Back to the whole chapter',
+              onMenu: () => widget.onMenu(this),
+              scenes: scenes.length,
+              onScenes: _openScenes,
             ),
             Expanded(
               child: Stack(
@@ -553,7 +840,7 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
                     valueListenable: dictationDockHeight,
                     builder: (context, dock, _) => _Page(
                       key: _pageKey,
-                      editor: _editor,
+                      editor: _page,
                       focus: _focus,
                       scroll: _scroll,
                       writing: _writing,
@@ -565,16 +852,20 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
                     Positioned(
                       right: 20,
                       bottom: _fabGap,
-                      child: ValueListenableBuilder<List<NameCandidate>>(
-                        valueListenable: _names.candidates,
-                        builder: (context, candidates, _) => Fab(
-                          semanticLabel: 'Add to this chapter',
-                          attention: canSweep && candidates.isNotEmpty,
-                          onPressed: () {
-                            _menuTookKeyboard = _writing;
-                            _rest();
-                            setState(() => _menuOpen = true);
-                          },
+                      // An answer takes the foot of the page while it is open.
+                      child: HiddenByTray(
+                        edit: _inlineEdit,
+                        child: ValueListenableBuilder<List<NameCandidate>>(
+                          valueListenable: _names.candidates,
+                          builder: (context, candidates, _) => Fab(
+                            semanticLabel: 'Add to this chapter',
+                            attention: canSweep && candidates.isNotEmpty,
+                            onPressed: () {
+                              _menuTookKeyboard = _writing;
+                              _rest();
+                              setState(() => _menuOpen = true);
+                            },
+                          ),
                         ),
                       ),
                     ),
@@ -602,18 +893,26 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
                       },
                     ),
                   ),
+                  if (_openingScene)
+                    const Positioned.fill(child: StateScreen(spinner: true, message: 'Opening the scene…')),
                 ],
               ),
             ),
             // Drawn through a dictation too, though the dock covers it: the
             // dock is the same panel at the same edge, and a bar that left for
             // the session would move the page's foot twice for nothing.
+            SelectionTray(edit: _inlineEdit, onPick: _pick),
             FormatBar(
               active: _format,
               words: _words,
               bottomInset: bottomPad,
               onBold: () => _applyFormat(InlineMarker.bold),
               onItalic: () => _applyFormat(InlineMarker.italic),
+              name: _nameAtCaret,
+              onName: _openNames,
+              tools: _inlineEdit.offers,
+              onTool: _useTool,
+              toolsLocked: !ref.watch(capabilityProvider(_inlineEditCapability)).granted,
             ),
           ],
         ),
@@ -639,6 +938,15 @@ class _ChapterEditorState extends ConsumerState<ChapterEditor> with WidgetsBindi
             ),
           ),
       ],
+    );
+    // Android's back is the corner's: from a scene, the chapter it is part of.
+    return PopScope(
+      canPop: open == null,
+      onPopInvokedWithResult: (popped, _) {
+        if (popped) return;
+        _menuOpen ? setState(() => _menuOpen = false) : back();
+      },
+      child: chapter,
     );
   }
 }
@@ -681,6 +989,8 @@ class _Page extends StatelessWidget {
           padding: const EdgeInsets.only(top: 8),
           sliver: SliverToBoxAdapter(
             child: TextField(
+              // A field per text: its undo history is that text's alone.
+              key: ObjectKey(editor),
               controller: editor.textController,
               focusNode: focus,
               readOnly: !writing,

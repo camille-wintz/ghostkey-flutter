@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/text_search.dart';
 import '../../ds/tokens.dart';
 import '../../editor/capture_launchers.dart';
+import '../../recovery/open_chapter.dart';
 import '../../server/dto/projects.dart';
 import '../../server/errors.dart';
 import '../../server/providers.dart';
@@ -37,12 +38,12 @@ class ChapterScreen extends ConsumerWidget {
 
   /// The open chapter's own menu. Read fresh on press: the tree the page
   /// last built from may already be behind a rename.
-  void _openMenu(BuildContext context, WidgetRef ref, String documentId) {
+  void _openMenu(BuildContext context, WidgetRef ref, String documentId, OpenChapter open) {
     final data = ref.read(projectProvider(ProjectScope.of(context))).value;
     if (data == null) return;
     final doc = [...chaptersInTree(data.chapters), ...data.notes].where((d) => d.id == documentId).firstOrNull;
     if (doc == null) return;
-    unawaited(showDocumentMenu(context, ref, state: nav, recent: rename, data: data, doc: doc));
+    unawaited(showDocumentMenu(context, ref, state: nav, recent: rename, data: data, doc: doc, open: open));
   }
 
   @override
@@ -54,7 +55,8 @@ class ChapterScreen extends ConsumerWidget {
     void back() => Navigator.of(context).maybePop();
 
     ref.listen(activeProjectProvider.select((p) => p.activeChapter), (_, next) {
-      if (next == null) back();
+      // Not asked of the page: from an open scene, back is only its chapter.
+      if (next == null) Navigator.of(context).pop();
     });
 
     return Scaffold(
@@ -83,7 +85,7 @@ class ChapterScreen extends ConsumerWidget {
             typography: data.project.typography,
             landAt: landAt,
             onBack: back,
-            onMenu: () => _openMenu(context, ref, documentId),
+            onMenu: (open) => _openMenu(context, ref, documentId, open),
             onDictate: onDictate,
             onScan: onScan,
           );

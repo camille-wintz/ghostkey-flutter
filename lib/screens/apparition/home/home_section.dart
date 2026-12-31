@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../ds/tokens.dart';
+import '../../../ui/text.dart';
 
-/// One panel of Apparition's home (Poltergeist's dashboard, folded in on
-/// 2026-10-02): an eyebrow, its link on the same baseline, content beneath.
-/// A desk blotter, not a card grid — no boxes, and no rule under the titles
-/// either: a page of sections reads as a stack of filing drawers once every
-/// heading is underlined.
-///
-/// The eyebrow is a step quieter than the house's (faint, not low) for the
-/// same reason — the readings come first and the filing second.
+/// One part of Apparition's home: an eyebrow, the line that says what it
+/// comes to, content beneath. No box and no rule — space parts the sections.
 class HomeSection extends StatelessWidget {
-  const HomeSection({super.key, required this.eyebrow, this.action, required this.child});
+  const HomeSection({super.key, required this.eyebrow, this.lead, this.action, required this.child});
   final String eyebrow;
 
-  /// A small trailing affordance beside the eyebrow — a link, or a figure.
+  /// The section's reading in words, under its name.
+  final Widget? lead;
+
+  /// A small trailing affordance beside the heading.
   final Widget? action;
   final Widget child;
 
@@ -25,37 +23,30 @@ class HomeSection extends StatelessWidget {
       Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // The same vertical padding the action beside it carries for its
-          // target, so the eyebrow and its link sit on one line instead
-          // of the label hanging 8px below the affordance beside it.
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(eyebrow.toUpperCase(), style: DsStyle.eyebrow(color: Ds.faint)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [Eyebrow(eyebrow), ?lead],
             ),
           ),
           ?action,
         ],
       ),
-      Padding(padding: const EdgeInsets.only(top: 4), child: child),
+      const SizedBox(height: 16),
+      child,
     ],
   );
 }
 
-/// The home's quiet line — "Loading…", "No chapters yet."
+/// The home's quiet line while something is not there — "Loading…".
 class SectionNote extends StatelessWidget {
-  const SectionNote(this.text, {super.key, this.italic = false});
+  const SectionNote(this.text, {super.key});
   final String text;
-  final bool italic;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Text(
-      text,
-      style: italic
-          ? DsStyle.prose(DsText.body, color: Ds.low).copyWith(fontStyle: FontStyle.italic)
-          : DsStyle.ui(DsText.ui, color: Ds.faint),
-    ),
+    child: Text(text, style: DsStyle.ui(DsText.ui, color: Ds.low)),
   );
 }

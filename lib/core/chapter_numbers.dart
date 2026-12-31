@@ -14,9 +14,13 @@ final RegExp _ownNumber = RegExp(r'^\s*(?:chapter|chapitre|ch\.)?\s*(\d+)\s*[:.\
 /// number on the rest (a prologue, a dedication). Otherwise chapters are
 /// counted in reading order across folders, and a book element (a
 /// dedication, a Part title) takes no number and doesn't move the count.
+///
+/// A bare "Chapter 12" standing twelfth says nothing the count doesn't: it is
+/// the name a new chapter is given, and one of them must not take the numbers
+/// off a book of titled chapters.
 Map<String, ChapterHead> chapterHeads(List<ChaptersListEntry> tree) {
   final docs = chaptersInTree(tree);
-  final authored = docs.any((d) => _ownNumber.hasMatch(d.label));
+  final authored = _carryNumbers(docs);
   final heads = <String, ChapterHead>{};
   var count = 0;
   for (final doc in docs) {
@@ -33,8 +37,20 @@ Map<String, ChapterHead> chapterHeads(List<ChaptersListEntry> tree) {
   return heads;
 }
 
-/// How many pages each folder holds, by folder id.
-Map<String, int> folderSizes(List<ChaptersListEntry> tree) => {
-  for (final entry in tree)
-    if (entry is ChapterGroup) entry.id: entry.chapters.length,
-};
+bool _carryNumbers(List<DocumentSummary> docs) {
+  var count = 0;
+  for (final doc in docs) {
+    if (doc.element == null) count++;
+    final match = _ownNumber.firstMatch(doc.label);
+    if (match == null) continue;
+    final bare = match.group(2)!.trim().isEmpty;
+    if (!bare || doc.element != null || int.parse(match.group(1)!) != count) return true;
+  }
+  return false;
+}
+
+final RegExp _defaultName = RegExp(r'^\s*(?:chapter|chapitre|ch\.)[ -]?\d+\s*$', caseSensitive: false);
+
+/// The title is only the name a new chapter is given ("Chapter 12"), which
+/// its number already says.
+bool isUntitledChapter(String title) => _defaultName.hasMatch(title);

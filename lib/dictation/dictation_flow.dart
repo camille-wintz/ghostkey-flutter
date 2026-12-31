@@ -33,6 +33,15 @@ import 'transcribe.dart';
 // anchor maps their edits and the paragraph pass lets their words win. The
 // session flag only keeps a SECOND capture from starting on this editor.
 
+/// The takes still landing words, each with what ends it.
+final Set<Future<void> Function()> _takes = {};
+
+/// Close any dictation that is running and wait for its last words to land.
+Future<void> endDictation() => Future.wait([for (final end in _takes.toList()) end()]).timeout(
+  const Duration(seconds: 60),
+  onTimeout: () => throw StateError('Dictation is still being written down. Try again in a moment.'),
+);
+
 Future<void> startDictation(BuildContext context, EditorController editor) async {
   if (editor.capturing) return;
   // Every plan since 2026-10-14 (free on fifteen minutes, ever), so this is
@@ -119,6 +128,14 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
   );
   overlay.insert(entry);
 
+  Future<void> end() async {
+    await close();
+    await session.drained;
+    await paragraphs.idle;
+  }
+
+  _takes.add(end);
+
   await session.start();
   await closed.future;
 
@@ -126,6 +143,7 @@ Future<void> startDictation(BuildContext context, EditorController editor) async
   // so it is still in flight here: the anchor maps its edit like any other.
   unawaited(
     session.drained.then((_) => paragraphs.idle).whenComplete(() {
+      _takes.remove(end);
       paragraphs.dispose();
       anchor.dispose();
       session.dispose();

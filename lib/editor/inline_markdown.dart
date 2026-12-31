@@ -81,6 +81,7 @@ bool isWrapped(String text, InlineRange sel, InlineMarker marker) {
     final state = _wrapState(text, start, end, marker);
     return state.inside || state.outside;
   }
+  if (start == 0) return false;
   final lineStart = text.lastIndexOf('\n', start - 1) + 1;
   var bold = false;
   var italic = false;

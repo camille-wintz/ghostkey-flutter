@@ -42,4 +42,38 @@ void main() {
     final next = appendChapterToFolder([_doc('a')], 'gone', _doc('n'));
     expect(chapterFilenamesInTree(next), ['a.md', 'n.md']);
   });
+
+  group('folders', () {
+    final tree = <ChaptersListEntry>[
+      _doc('a'),
+      ChapterGroup(id: 'g1', name: 'Part One', chapters: [_doc('b'), _doc('c')]),
+      _doc('d'),
+    ];
+    List<String> shape(List<ChaptersListEntry> t) => [
+      for (final e in t)
+        switch (e) {
+          DocumentSummary(:final id) => id,
+          ChapterGroup(:final name, :final chapters) => '$name(${chapters.map((c) => c.id).join(',')})',
+        },
+    ];
+
+    test('a chapter moves last into a folder', () {
+      expect(shape(moveDocumentToFolder(tree, _doc('a'), 'g1')), ['Part One(b,c,a)', 'd']);
+    });
+
+    test('a chapter moved out stands just after its folder', () {
+      expect(shape(moveDocumentToFolder(tree, _doc('b'), null)), ['a', 'Part One(c)', 'b', 'd']);
+    });
+
+    test('a new folder stands where the chapter was', () {
+      const folder = (id: 'g2', name: 'New');
+      expect(shape(moveDocumentToNewFolder(tree, _doc('d'), folder)), ['a', 'Part One(b,c)', 'New(d)']);
+      expect(shape(moveDocumentToNewFolder(tree, _doc('b'), folder)), ['a', 'Part One(c)', 'New(b)', 'd']);
+    });
+
+    test('a deleted folder leaves its chapters in its place; a renamed one keeps them', () {
+      expect(shape(dissolveFolder(tree, 'g1')), ['a', 'b', 'c', 'd']);
+      expect(shape(renameFolderInTree(tree, 'g1', 'Act I')), ['a', 'Act I(b,c)', 'd']);
+    });
+  });
 }

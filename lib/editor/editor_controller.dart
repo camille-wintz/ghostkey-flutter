@@ -3,15 +3,21 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../core/splice.dart';
 import '../core/typography.dart';
 
 /// One change to the document: the text before and the text after. Consumers
 /// that keep a position in the text (the dictation insertion point) map it
 /// through these, in order.
 class TextEdit {
-  const TextEdit(this.prev, this.next);
+  const TextEdit(this.prev, this.next, {this.splice});
   final String prev;
   final String next;
+
+  /// Exactly where it was made, when the writer said so. The two texts alone
+  /// can't always tell: a paragraph added between two blank lines reads the
+  /// same on either side of one.
+  final Splice? splice;
 }
 
 /// The page's text, owned once.
@@ -57,6 +63,10 @@ class EditorController extends ChangeNotifier {
   String _lastText;
   bool _capturing = false;
   bool _disposed = false;
+  _Replacement? _replacement;
+
+  /// The splice being written, for the edit it is reported as.
+  Splice? _splice;
 
   TextEditingController get textController => _textController;
 
@@ -88,6 +98,7 @@ class EditorController extends ChangeNotifier {
     _checkAlive();
     final offset = (caret ?? text.length).clamp(0, text.length);
     _lastText = text;
+    _replacement = null;
     _textController.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: offset),
@@ -104,7 +115,7 @@ class EditorController extends ChangeNotifier {
     final selection = moveCaret
         ? TextSelection.collapsed(offset: at + insert.length)
         : _shifted(_textController.selection, at, insert.length);
-    _textController.value = TextEditingValue(text: next, selection: selection);
+    _write((from: at, to: at, length: insert.length), TextEditingValue(text: next, selection: selection));
   }
 
   /// Replace `[start, end)` with `replacement`. With `moveCaret` the caret
@@ -116,12 +127,55 @@ class EditorController extends ChangeNotifier {
     final from = start.clamp(0, current.length);
     final to = end.clamp(from, current.length);
     final next = current.replaceRange(from, to, replacement);
-    _textController.value = TextEditingValue(
-      text: next,
-      selection: moveCaret
-          ? TextSelection.collapsed(offset: from + replacement.length)
-          : _replaced(_textController.selection, from, to, replacement.length),
+    _write(
+      (from: from, to: to, length: replacement.length),
+      TextEditingValue(
+        text: next,
+        selection: moveCaret
+            ? TextSelection.collapsed(offset: from + replacement.length)
+            : _replaced(_textController.selection, from, to, replacement.length),
+      ),
     );
+  }
+
+  void _write(Splice splice, TextEditingValue value) {
+    _splice = splice;
+    try {
+      _textController.value = value;
+    } finally {
+      _splice = null;
+    }
+  }
+
+  /// Replace `[from, to)` with `replacement`, raw, but only while the document
+  /// is still [document]; otherwise nothing is written and the answer is
+  /// false. One edit, which [undoReplacement] takes back whole, selecting
+  /// [reselect] (or what was replaced).
+  bool replaceIfUnchanged(String document, int from, int to, String replacement, {TextSelection? reselect}) {
+    _checkAlive();
+    final before = text;
+    if (before != document || from < 0 || to < from || to > before.length) return false;
+    // Set ahead of the write: whatever hears of the edit can ask about it.
+    _replacement = _Replacement(
+      before: before,
+      after: before.replaceRange(from, to, replacement),
+      selection: reselect ?? TextSelection(baseOffset: from, extentOffset: to),
+    );
+    replaceRange(from, to, replacement);
+    return true;
+  }
+
+  /// The last [replaceIfUnchanged] is still the last thing that happened to
+  /// the text.
+  bool get canUndoReplacement => _replacement?.after == text;
+
+  /// Put back exactly what the last [replaceIfUnchanged] replaced, and
+  /// the selection it was made from.
+  void undoReplacement() {
+    _checkAlive();
+    final replacement = _replacement;
+    if (replacement == null || replacement.after != text) return;
+    _textController.value = TextEditingValue(text: replacement.before, selection: replacement.selection);
   }
 
   void _onValue() {
@@ -129,7 +183,10 @@ class EditorController extends ChangeNotifier {
     if (identical(next, _lastText) || next == _lastText) return;
     final prev = _lastText;
     _lastText = next;
-    _edits.add(TextEdit(prev, next));
+    final splice = _splice;
+    // Only the write itself: a change made by whoever hears of it is its own.
+    _splice = null;
+    _edits.add(TextEdit(prev, next, splice: splice));
   }
 
   void _checkAlive() {
@@ -144,6 +201,19 @@ class EditorController extends ChangeNotifier {
     unawaited(_edits.close());
     super.dispose();
   }
+}
+
+/// A write [EditorController.replaceIfUnchanged] made.
+class _Replacement {
+  const _Replacement({required this.before, required this.after, required this.selection});
+  final String before;
+  final String after;
+
+  /// What to select in [before] when it comes back.
+  final TextSelection selection;
+
+  /// Whether going from [prev] to [next] is this write undone or redone.
+  bool isStep(String prev, String next) => (prev == after && next == before) || (prev == before && next == after);
 }
 
 /// A selection with every position at or past `at` moved by `by`.
@@ -172,6 +242,9 @@ class _SmartTypographyFormatter extends TextInputFormatter {
 
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    // The field's own undo comes through here as if it were typed, and must put
+    // back the author's marks as they were.
+    if (controller._replacement?.isStep(oldValue.text, newValue.text) ?? false) return newValue;
     final edit = applySmartEdit(oldValue.text, newValue.text, controller.typography);
     if (edit == null) return newValue;
     // The composing region is dropped: a substitution has rewritten what the

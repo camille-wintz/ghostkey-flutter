@@ -39,6 +39,20 @@ class Autosave with WidgetsBindingObserver {
     _text.addListener(_onText);
     _tick = Timer.periodic(autosaveInterval, (_) => flush());
     WidgetsBinding.instance.addObserver(this);
+    _instances.add(this);
+  }
+
+  /// Every autosave whose page is up, or whose last write is still on its way.
+  static final Set<Autosave> _instances = {};
+
+  /// Resolves once no page of the book is holding words the server lacks, and
+  /// throws what refused them. A page already closed cannot be asked again: a
+  /// last write of its that failed is in the journal.
+  static Future<void> settleProject(String projectId) async {
+    for (final autosave in _instances.where((a) => a.projectId == projectId).toList()) {
+      await autosave.settle();
+      await autosave._quiet();
+    }
   }
 
   final String projectId;
@@ -52,7 +66,8 @@ class Autosave with WidgetsBindingObserver {
   /// A write landed — the caller refreshes what reads word counts.
   final void Function(DocumentDto doc) onSaved;
 
-  /// A leftover draft is being put back into the editor.
+  /// Other text is being put into the editor: a leftover draft, or an older
+  /// version of the chapter.
   final void Function(String content) onRestore;
 
   /// A write is in flight.
@@ -66,6 +81,9 @@ class Autosave with WidgetsBindingObserver {
   String? _savedText;
   int _serverVersion = 0;
   String? _inFlight;
+
+  /// Every write on its way, each resolving with what refused it, or null.
+  final Set<Future<Object?>> _writes = {};
   String _seen = '';
   Timer? _tick;
   Timer? _journalTimer;
@@ -73,6 +91,10 @@ class Autosave with WidgetsBindingObserver {
   /// Journal writes and deletes, in order: a background write and the
   /// delete of the flush it precedes must not race on the file.
   Future<void> _journalOps = Future.value();
+
+  /// The text last journaled, and how many times one has been.
+  String? _journaled;
+  int _journalings = 0;
   bool _restored = false;
   bool _disposed = false;
 
@@ -96,22 +118,71 @@ class Autosave with WidgetsBindingObserver {
     _inFlight = current;
     _set(saving, true);
     _refreshSaved();
-    _save(projectId, documentId, current)
-        .then((doc) {
+    final journalings = _journalings;
+    final write = _save(projectId, documentId, current)
+        .then<Object?>((doc) {
           _serverVersion = doc.version;
           _savedText = current;
-          unawaited(_deleteJournal());
+          // Words journaled while this was away are newer than it, and are
+          // now typed against the version it made.
+          final journaled = _journaled;
+          final newer = _journalings != journalings && journaled != null && journaled != current;
+          unawaited(newer ? _writeJournal(journaled) : _deleteJournal());
           if (kDebugMode) debugPrint('[autosave] Flushed (${current.length} chars)');
           onSaved(doc);
+          return null;
         })
         .catchError((Object e) {
           debugPrint('[autosave] Flush failed — will retry on next tick: $e');
-        })
-        .whenComplete(() {
-          if (_inFlight == current) _inFlight = null;
-          _set(saving, false);
-          _refreshSaved();
+          return e;
         });
+    _writes.add(write);
+    unawaited(
+      write.whenComplete(() {
+        _writes.remove(write);
+        if (_inFlight == current) _inFlight = null;
+        _set(saving, false);
+        _refreshSaved();
+      }),
+    );
+  }
+
+  /// Resolves once everything typed is on the server and no write is still in
+  /// the air; throws what refused the last of them.
+  Future<void> settle() async {
+    while (!_disposed && (_dirty || _writes.isNotEmpty)) {
+      flush();
+      final refused = (await Future.wait(_writes.toList())).nonNulls.lastOrNull;
+      // The write's own bookkeeping runs before the next look at it.
+      await Future<void>.delayed(Duration.zero);
+      if (refused != null && _dirty) throw refused;
+    }
+  }
+
+  /// Put [content] in place of the page's text — an older version. The words
+  /// it replaces are never only on the page: they reach the server first, and
+  /// [keep] banks them there. Either failing throws with the page untouched.
+  /// The new text is then dirty like any typing, so the journal holds it and
+  /// the tick retries it if this first write fails.
+  Future<void> replace(String content, {required Future<void> Function() keep}) async {
+    String kept;
+    // Words can still land while these are away (a late dictated chunk).
+    do {
+      await settle();
+      kept = _text.text;
+      await keep();
+      if (_disposed) return;
+    } while (_text.text != kept || _dirty || _writes.isNotEmpty);
+    onRestore(content);
+    flush();
+  }
+
+  /// No write of this page's is in the air, to the server or to the disk.
+  Future<void> _quiet() async {
+    while (_writes.isNotEmpty) {
+      await Future.wait(_writes.toList());
+    }
+    await _journalOps;
   }
 
   void _onText() {
@@ -120,13 +191,23 @@ class Autosave with WidgetsBindingObserver {
     _seen = current;
     _refreshSaved();
     _journalTimer?.cancel();
-    if (!_dirty) return;
+    if (!_dirty) {
+      // Back to what the server has (an undo): a draft of the words taken
+      // back would return them the next time the page opens.
+      if (_journaled != null) {
+        _journaled = null;
+        unawaited(_deleteJournal());
+      }
+      return;
+    }
     // Journal dirty text as it's typed (debounced), so even a hard kill with
     // no background transition loses at most the debounce window.
     _journalTimer = Timer(draftWriteDebounce, () => unawaited(_writeJournal(current)));
   }
 
   Future<void> _writeJournal(String content) {
+    _journaled = content;
+    _journalings++;
     final draft = DocumentDraft(
       content: content,
       baseVersion: _serverVersion,
@@ -163,6 +244,7 @@ class Autosave with WidgetsBindingObserver {
     }
     if (_text.text != doc.content) return; // author already typed
     if (kDebugMode) debugPrint('[autosave] Restored draft (${draft.content.length} chars)');
+    _journaled = draft.content;
     onRestore(draft.content);
   }
 
@@ -176,15 +258,18 @@ class Autosave with WidgetsBindingObserver {
   }
 
   /// Flushes what is dirty, then stops. The flush in flight outlives this
-  /// object on purpose — it is the chapter-switch and room-exit save.
+  /// object on purpose — it is the chapter-switch and room-exit save. It is
+  /// journaled first: nothing is left to retry it if it fails.
   void dispose() {
     if (_disposed) return;
     _journalTimer?.cancel();
     _tick?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _text.removeListener(_onText);
+    if (_dirty) unawaited(_writeJournal(_text.text));
     flush();
     _disposed = true;
+    unawaited(_quiet().whenComplete(() => _instances.remove(this)));
     saving.dispose();
     saved.dispose();
   }

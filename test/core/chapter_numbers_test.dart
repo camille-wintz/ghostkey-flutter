@@ -32,7 +32,6 @@ void main() {
     expect([heads['one']!.number, heads['two']!.number, heads['three']!.number], [1, 2, 3]);
     expect(heads['part']!.number, isNull);
     expect(heads['two']!.title, 'two');
-    expect(folderSizes(tree), {'g2': 2});
   });
 
   test('titles that carry their own numbers are the numbering', () {
@@ -48,5 +47,19 @@ void main() {
     expect(heads['c1'], (number: 1, title: 'The Bonding Ceremony'));
     expect(heads['c2'], (number: 2, title: 'Flesh'));
     expect(heads['c12'], (number: 12, title: 'Chapitre 12'));
+  });
+
+  test('one chapter still under its default name leaves a counted book counted', () {
+    final heads = chapterHeads([_doc('a', name: 'Landfall'), _doc('b', name: 'Chapter 2'), _doc('c', name: 'Tide')]);
+    expect([heads['a']!.number, heads['b']!.number, heads['c']!.number], [1, 2, 3]);
+    expect(isUntitledChapter('Chapter 2'), isTrue);
+    expect(isUntitledChapter('chapter-49'), isTrue);
+    expect(isUntitledChapter('Chapter 2: Tide'), isFalse);
+  });
+
+  test('a prologue before default names keeps their own numbers', () {
+    final heads = chapterHeads([_doc('p', name: 'Prologue'), _doc('c1', name: 'Chapter 1')]);
+    expect(heads['p']!.number, isNull);
+    expect(heads['c1']!.number, 1);
   });
 }

@@ -26,6 +26,20 @@ void main() {
     });
   });
 
+  group('columnScale', () {
+    final columns = wordColumns(series(7, (i) => i * 100), WordRange.week, const {});
+    test('runs to twice the target, so a met day stands at half height', () {
+      expect(columnScale(columns, WordRange.week, 500), (max: 1000, target: 0.5));
+    });
+    test('a busier day sets the scale and lowers the line', () {
+      expect(columnScale(columns, WordRange.week, 150), (max: 600, target: 0.25));
+    });
+    test('no line without a target, nor on the year', () {
+      expect(columnScale(columns, WordRange.week, null), (max: 600, target: null));
+      expect(columnScale(columns, WordRange.year, 500), (max: 600, target: null));
+    });
+  });
+
   group('wordColumns', () {
     test('a week is the last seven days, weekday letters, ticks by day', () {
       final days = series(30, (i) => i);
