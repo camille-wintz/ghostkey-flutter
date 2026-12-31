@@ -6,6 +6,7 @@ import '../server/billing/api.dart' as billing;
 import '../server/billing/store.dart' as api;
 import '../server/dto/billing.dart';
 import '../server/dto/store.dart';
+import '../server/errors.dart';
 import '../server/providers.dart';
 import 'till.dart';
 
@@ -29,13 +30,26 @@ final storeSyncProvider = Provider<Future<StoreSync> Function()>((ref) => api.sy
 
 final planCancelProvider = Provider<Future<void> Function()>((ref) => billing.cancelAtPeriodEnd);
 
-/// Stop the renewal, and have the account say so before this returns.
-Future<void> cancelPlan(WidgetRef ref) async {
-  await ref.read(planCancelProvider)();
-  if (!ref.context.mounted) return;
+/// Read again what the account pays for. A plan can end while the app is open.
+void rereadPlan(WidgetRef ref) {
   ref.invalidate(storeShelfProvider);
   ref.invalidate(subscriptionProvider);
+}
+
+/// Stop the renewal, and have the account say so before this returns. False
+/// when the plan had already ended, so there was none to stop.
+Future<bool> cancelPlan(WidgetRef ref) async {
+  var stopped = true;
+  try {
+    await ref.read(planCancelProvider)();
+  } on ServerError catch (e) {
+    if (e.code != 'no_subscription') rethrow;
+    stopped = false;
+  }
+  if (!ref.context.mounted) return stopped;
+  rereadPlan(ref);
   await ref.read(subscriptionProvider.future);
+  return stopped;
 }
 
 enum PurchaseOutcome {

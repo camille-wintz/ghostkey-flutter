@@ -39,6 +39,10 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   @override
   void initState() {
     super.initState();
+    // What is in hand may be from an hour ago, and this screen acts on it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) rereadPlan(ref);
+    });
     _lifecycle = AppLifecycleListener(
       onResume: () {
         // The store's own page may have changed the plan, or a booked move may
@@ -87,15 +91,18 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     if (!sure || !mounted) return;
     setState(() => _busy = _cancelling);
     Object? failure;
+    var stopped = false;
     try {
-      await cancelPlan(ref);
+      stopped = await cancelPlan(ref);
     } catch (e) {
       debugPrint('[purchases] cancel failed: $e');
       failure = e;
     }
     if (!mounted) return;
     setState(() => _busy = null);
-    await (failure == null
+    await (failure == null && !stopped
+        ? _notice('$name had already ended', "There was nothing left to cancel, and you won't be charged again.")
+        : failure == null
         ? _notice('$name is cancelled', "You keep it until $until, and you won't be charged again.")
         : _notice(
             "We couldn't confirm that",

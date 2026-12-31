@@ -9,6 +9,7 @@ import 'package:ghostkey/purchases/till.dart';
 import 'package:ghostkey/server/dto/auth.dart';
 import 'package:ghostkey/server/dto/billing.dart';
 import 'package:ghostkey/server/dto/store.dart';
+import 'package:ghostkey/server/errors.dart';
 import 'package:ghostkey/server/providers.dart';
 import 'package:ghostkey/ui/button.dart';
 
@@ -84,6 +85,7 @@ Future<void> _show(
   Map<String, Object?> snapshot = const {'plan': 'free'},
   List<StoreSync> syncs = const [StoreSync(refused: false, plan: Plan.basic)],
   Future<void> Function()? cancel,
+  VoidCallback? onRead,
 }) async {
   tester.view.physicalSize = const Size(400, 1400);
   tester.view.devicePixelRatio = 1;
@@ -95,7 +97,10 @@ Future<void> _show(
         sessionProvider.overrideWith(_SignedIn.new),
         tillProvider.overrideWithValue(till),
         storeShelfProvider.overrideWith((ref) async => shelf),
-        subscriptionProvider.overrideWith((ref) async => SubscriptionSnapshot.fromJson(Map.of(snapshot))),
+        subscriptionProvider.overrideWith((ref) async {
+          onRead?.call();
+          return SubscriptionSnapshot.fromJson(Map.of(snapshot));
+        }),
         planCancelProvider.overrideWithValue(cancel ?? () async => fail('nothing was to be cancelled')),
         storeSyncProvider.overrideWithValue(
           () async => syncs[asked++ < syncs.length - 1 ? asked - 1 : syncs.length - 1],
@@ -264,6 +269,39 @@ void main() {
     expect(find.textContaining('Your move is booked'), findsOneWidget);
     expect(_button('Manage in Google Play'), findsOneWidget);
     expect(_button('Cancel subscription'), findsNothing);
+  });
+
+  testWidgets('cancelling a plan that ended meanwhile says it is over', (tester) async {
+    final held = <String, Object?>{
+      'provider': 'google_play',
+      'plan': 'basic',
+      'status': 'active',
+      'current_period_end': '2027-01-20',
+    };
+    await _show(
+      tester,
+      till: _FakeTill(),
+      shelf: _shelf([_plan('basic', refusal: 'current')]),
+      snapshot: {'plan': 'basic', 'subscription': held},
+      cancel: () async {
+        held['status'] = 'canceled';
+        throw ServerError('no_subscription', 400);
+      },
+    );
+    await tester.tap(_button('Cancel subscription'));
+    await tester.pumpAndSettle();
+    await tester.tap(_button('Cancel subscription').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Basic had already ended'), findsOneWidget);
+    await tester.tap(_button('OK'));
+    await tester.pumpAndSettle();
+    expect(_button('Cancel subscription'), findsNothing);
+  });
+
+  testWidgets('opening the screen reads the account again', (tester) async {
+    var reads = 0;
+    await _show(tester, till: _FakeTill(), shelf: _shelf([_plan('basic')]), onRead: () => reads++);
+    expect(reads, 2);
   });
 
   testWidgets('a cancellation that fails never says it worked', (tester) async {
