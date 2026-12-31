@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app.dart';
+import '../../rooms/room_visits.dart';
 import '../../rooms/rooms.dart';
 import '../../ds/tokens.dart';
+import '../../server/analytics/room_visit.dart';
 import '../../server/dto/projects.dart';
 import '../../server/errors.dart';
 import '../../server/providers.dart';
@@ -45,8 +47,22 @@ class ProjectRoot extends ConsumerStatefulWidget {
 
 class _ProjectRootState extends ConsumerState<ProjectRoot> {
   final _nav = GlobalKey<NavigatorState>();
+  final _visits = RoomVisits(roomForRoute: roomForRoute, send: sendRoomVisit);
+  late final AppLifecycleListener _lifecycle;
 
   bool _landing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onShow: _visits.report);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   void _close() => ref.read(activeProjectProvider.notifier).close();
 
@@ -107,6 +123,7 @@ class _ProjectRootState extends ConsumerState<ProjectRoot> {
         },
         child: Navigator(
           key: _nav,
+          observers: [_visits],
           onGenerateRoute: (settings) => MaterialPageRoute<void>(
             settings: settings,
             builder: (context) => switch (settings.name) {
@@ -167,3 +184,7 @@ String routeForRoom(RoomKey key) => switch (key) {
   RoomKey.ectoplasm => EctoplasmScreen.route,
   RoomKey.corkboard => CorkboardScreen.route,
 };
+
+/// The room a route hosts, [routeForRoom] read backwards; null for the project
+/// home and for a page pushed inside a room.
+RoomKey? roomForRoute(String? route) => RoomKey.values.where((key) => routeForRoom(key) == route).firstOrNull;
