@@ -96,11 +96,15 @@ class _RevenueCatTill implements Till {
               ? null
               : StoreProductChangeInfo(
                   replaces,
-                  // Up pays the difference now; down waits for the month
-                  // already paid for.
-                  replacementMode: offer.move == PlanMove.upgrade
-                      ? StoreReplacementMode.chargeProratedPrice
-                      : StoreReplacementMode.deferred,
+                  replacementMode: switch (offer.move) {
+                    // Pays the difference now.
+                    PlanMove.upgrade => StoreReplacementMode.chargeProratedPrice,
+                    // The month is paid for; the same price again at its end.
+                    // Play refuses `deferred` from a plan to itself.
+                    PlanMove.keep => StoreReplacementMode.withoutProration,
+                    // Waits for the month already paid for.
+                    _ => StoreReplacementMode.deferred,
+                  },
                 ),
         ),
       );

@@ -5,6 +5,9 @@ import 'json.dart';
 enum StoreRefusal {
   current,
   billedElsewhere,
+
+  /// The account moves to it when the paid month ends.
+  booked,
   manageInStore,
   suspended,
 
@@ -15,13 +18,21 @@ enum StoreRefusal {
     null => null,
     'current' => StoreRefusal.current,
     'billed_elsewhere' => StoreRefusal.billedElsewhere,
+    'booked' => StoreRefusal.booked,
     'manage_in_store' => StoreRefusal.manageInStore,
     'suspended' => StoreRefusal.suspended,
     _ => StoreRefusal.other,
   };
 }
 
-enum PlanMove { start, upgrade, downgrade }
+enum PlanMove {
+  start,
+  upgrade,
+  downgrade,
+
+  /// Stay on the plan in force, and call off the move away from it.
+  keep,
+}
 
 /// One product the store sells for us: a plan, or a pack of credits. No price:
 /// that is the store's, in the buyer's own currency.
@@ -62,6 +73,7 @@ class StoreOffer {
     move: switch (json['change']) {
       'upgrade' => PlanMove.upgrade,
       'downgrade' => PlanMove.downgrade,
+      'keep' => PlanMove.keep,
       _ => PlanMove.start,
     },
     replaces: json['replaces'] as String?,

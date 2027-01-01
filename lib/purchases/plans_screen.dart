@@ -34,6 +34,9 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   static const _restoring = 'restore';
   static const _cancelling = 'cancel';
 
+  /// Sent to the store's page, and not back yet.
+  bool _visiting = false;
+
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -47,7 +50,10 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
       onResume: () {
         // The store's own page may have changed the plan, or a booked move may
         // have come due. A purchase in flight asks for itself.
-        if (mounted && _busy == null) settlePurchases(ref);
+        if (!mounted || _busy != null) return;
+        final visited = _visiting;
+        _visiting = false;
+        visited ? settleStoreVisit(ref) : settlePurchases(ref);
       },
     );
   }
@@ -123,6 +129,10 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     PurchaseOutcome.done when offer!.move == PlanMove.downgrade => _notice(
       "You're moving to ${offer.label}",
       'Your plan stays as it is until the month you paid for ends.',
+    ),
+    PurchaseOutcome.done when offer!.move == PlanMove.keep => _notice(
+      "You're staying on ${offer.label}",
+      'The move is off, and your plan renews as before.',
     ),
     PurchaseOutcome.done => _notice(
       'Welcome to ${offer!.label}',
@@ -222,13 +232,13 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                       ),
                       const SizedBox(height: 14),
                     ],
-                    if (settling)
+                    if (settling || held?.pendingPlan != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4, bottom: 14),
                         child: UiText(
                           held?.pendingPlan == null
                               ? 'To change what happens next with your plan, open it in Google Play.'
-                              : 'Your move is booked. To change or cancel it, open your plan in Google Play.',
+                              : 'To cancel your plan altogether, open it in Google Play.',
                           color: Ds.mid,
                         ),
                       ),
@@ -238,7 +248,9 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                         wide: true,
                         variant: ButtonVariant.outline,
                         onPressed: () async {
+                          _visiting = true;
                           final opened = await ref.read(tillProvider).openSubscriptions();
+                          if (!opened) _visiting = false;
                           if (!opened && mounted) {
                             await _notice(
                               "Google Play didn't open",

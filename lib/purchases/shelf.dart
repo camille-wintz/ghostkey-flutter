@@ -89,6 +89,21 @@ Future<PurchaseOutcome> restorePurchases(WidgetRef ref) async {
   return settlePurchases(ref);
 }
 
+/// After a visit to the store's own page, where a plan can be cancelled or
+/// changed without us. The server's source hears of that late, so the phone
+/// hands its purchases over first, which has them looked up again.
+Future<void> settleStoreVisit(WidgetRef ref) async {
+  final account = ref.read(sessionProvider).user?.id;
+  if (account == null) return;
+  try {
+    final shelf = await ref.read(storeShelfProvider.future);
+    if (shelf.sdkKey case final key?) await ref.read(tillProvider).restore(key, account);
+  } catch (e) {
+    debugPrint('[purchases] store visit not handed over: $e');
+  }
+  if (ref.context.mounted) await settlePurchases(ref);
+}
+
 /// Have the server read the store, then read the account again.
 /// The store's news can be a moment behind the payment, so a plan just bought
 /// ([expecting]) is asked about again before it is called late.

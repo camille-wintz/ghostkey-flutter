@@ -17,6 +17,7 @@ class _FakeTill implements Till {
   _FakeTill([this.result = TillResult.paid]);
   final TillResult result;
   final bought = <String>[];
+  int handedOver = 0;
 
   @override
   bool get here => true;
@@ -33,7 +34,7 @@ class _FakeTill implements Till {
   }
 
   @override
-  Future<void> restore(String sdkKey, String accountId) async {}
+  Future<void> restore(String sdkKey, String accountId) async => handedOver++;
   @override
   Future<bool> openSubscriptions() async => true;
 }
@@ -244,13 +245,15 @@ void main() {
     expect(find.textContaining('Ends on'), findsOneWidget);
   });
 
-  testWidgets('a booked move down says when it starts', (tester) async {
+  testWidgets('a booked move down says when it starts, and can be called off', (tester) async {
+    final till = _FakeTill();
     await _show(
       tester,
-      till: _FakeTill(),
+      till: till,
+      syncs: const [StoreSync(refused: false, plan: Plan.standard)],
       shelf: _shelf([
-        _plan('basic', change: 'downgrade', refusal: 'manage_in_store'),
-        _plan('standard', refusal: 'current'),
+        _plan('basic', change: 'downgrade', refusal: 'booked'),
+        _plan('standard', change: 'keep', replaces: 'ghostkey_standard'),
       ]),
       snapshot: {
         'plan': 'standard',
@@ -266,9 +269,12 @@ void main() {
     );
     expect(find.textContaining('then move to Basic'), findsOneWidget);
     expect(find.textContaining('Starts on'), findsOneWidget);
-    expect(find.textContaining('Your move is booked'), findsOneWidget);
     expect(_button('Manage in Google Play'), findsOneWidget);
     expect(_button('Cancel subscription'), findsNothing);
+    await tester.tap(_button('Stay on Standard'));
+    await tester.pumpAndSettle();
+    expect(till.bought, ['acc-1:ghostkey_standard:keep']);
+    expect(find.text("You're staying on Standard"), findsOneWidget);
   });
 
   testWidgets('cancelling a plan that ended meanwhile says it is over', (tester) async {
@@ -295,6 +301,46 @@ void main() {
     expect(find.text('Basic had already ended'), findsOneWidget);
     await tester.tap(_button('OK'));
     await tester.pumpAndSettle();
+    expect(_button('Cancel subscription'), findsNothing);
+  });
+
+  testWidgets('back from Google Play, a cancellation made there shows', (tester) async {
+    final till = _FakeTill();
+    final held = <String, Object?>{
+      'provider': 'google_play',
+      'plan': 'basic',
+      'status': 'active',
+      'current_period_end': '2027-01-20',
+    };
+    await _show(
+      tester,
+      till: till,
+      shelf: _shelf([_plan('basic', refusal: 'current')]),
+      snapshot: {'plan': 'basic', 'subscription': held},
+    );
+    void leaveAndReturn() {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+    }
+
+    leaveAndReturn();
+    await tester.pumpAndSettle();
+    expect(till.handedOver, 0, reason: 'only a visit to the store hands purchases over');
+
+    await tester.tap(_button('Manage in Google Play'));
+    held['cancel_at_period_end'] = true;
+    leaveAndReturn();
+    await tester.pumpAndSettle();
+    expect(till.handedOver, 1);
+    expect(find.textContaining('Ends on'), findsOneWidget);
     expect(_button('Cancel subscription'), findsNothing);
   });
 

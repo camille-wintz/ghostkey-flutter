@@ -64,6 +64,7 @@ class PlanCard extends StatelessWidget {
               PlanMove.start => 'Get ${offer.label}',
               PlanMove.upgrade => 'Move up to ${offer.label}',
               PlanMove.downgrade => 'Move down to ${offer.label}',
+              PlanMove.keep => 'Stay on ${offer.label}',
             },
             wide: true,
             lit: lit,
@@ -85,5 +86,6 @@ class PlanCard extends StatelessWidget {
     PlanMove.start => 'Renews every month until you cancel.',
     PlanMove.upgrade => 'You pay the difference for the rest of this month now, and it starts right away.',
     PlanMove.downgrade => 'You keep your plan until the month you paid for ends.',
+    PlanMove.keep => 'Nothing to pay today. It renews every month, as before.',
   };
 }
